@@ -39,7 +39,7 @@ export const holdersAsked = (a: Answers) => isNonOp(a) || cascade(a);
 export const needsManager = (a: Answers) =>
   cascade(a) && (holdersOf(a).length > 0 || a["b.holdersUnknown"] === "yes") && a["b.qOther"] === "no" && controllers25(a).length === 0;
 /** Services that concern a company of the person: only then are its companies and licence asked. */
-const PP_COMPANY_SERVICES = ["formation", "domiciliation", "directorship", "secretariat"];
+const PP_COMPANY_SERVICES = ["formation", "domiciliation", "directorship"];
 export const ppCompanyConcerned = (a: Answers) =>
   isPP(a) && Array.isArray(a["d.servicesPp"]) && (a["d.servicesPp"] as string[]).some((v) => PP_COMPANY_SERVICES.includes(v));
 
@@ -66,17 +66,21 @@ const personFields = (opts: { address?: boolean; birth?: boolean } = {}): FieldD
 
 // ---- options ---------------------------------------------------------------------------------------
 
+// The services questions offer only the AML (LBA) services Ark actually renders: formation, domiciliation, payments
+// (Sam, 29.11: « On liste seulement les services LBA » ; « uniquement proposer les services dont on a déjà discuté » ;
+// no directorship in principle). The others stay valid for forms that already hold them: shown only when already
+// ticked, so they can be read and unticked. Legal secretariat is gone: Ark never rendered it.
+
 const PM_SERVICES: Option[] = [
   { value: "formation", label: t("Création d’une société ou d’une filiale", "Setting up a company or a subsidiary") },
   { value: "domiciliation", label: t("Domiciliation (siège de la société chez nous)", "Domiciliation (company's registered office with us)") },
-  { value: "directorship", label: t("Administrateur ou gérant fourni par nous", "A director or manager provided by us") },
-  { value: "secretariat", label: t("Secrétariat juridique de la société (assemblées, procès-verbaux…)", "Corporate secretarial services (meetings, minutes…)") },
-  { value: "transparency", label: t("Déclaration au registre de transparence", "Filing with the transparency register") },
-  { value: "accounting", label: t("Comptabilité et comptes annuels", "Accounting and annual accounts") },
-  { value: "tax", label: t("Impôts et TVA", "Tax and VAT") },
-  { value: "payroll", label: t("Salaires (paie)", "Payroll") },
-  { value: "restructuring", label: t("Restructuration, fusion ou vente de la société", "Restructuring, merger or sale of the company") },
-  { value: "realEstate", label: t("Conseil pour l’achat ou la vente d’un immeuble", "Advice on buying or selling real estate") },
+  { value: "directorship", label: t("Administrateur ou gérant fourni par nous", "A director or manager provided by us"), showIf: has("d.servicesPm", "directorship") },
+  { value: "transparency", label: t("Déclaration au registre de transparence", "Filing with the transparency register"), showIf: has("d.servicesPm", "transparency") },
+  { value: "accounting", label: t("Comptabilité et comptes annuels", "Accounting and annual accounts"), showIf: has("d.servicesPm", "accounting") },
+  { value: "tax", label: t("Impôts et TVA", "Tax and VAT"), showIf: has("d.servicesPm", "tax") },
+  { value: "payroll", label: t("Salaires (paie)", "Payroll"), showIf: has("d.servicesPm", "payroll") },
+  { value: "restructuring", label: t("Restructuration, fusion ou vente de la société", "Restructuring, merger or sale of the company"), showIf: has("d.servicesPm", "restructuring") },
+  { value: "realEstate", label: t("Conseil pour l’achat ou la vente d’un immeuble", "Advice on buying or selling real estate"), showIf: has("d.servicesPm", "realEstate") },
   { value: "payments", label: t("Paiements faits pour vous", "Payments made for you") },
   { value: "other", label: t("Autre", "Other") },
 ];
@@ -84,13 +88,12 @@ const PM_SERVICES: Option[] = [
 const PP_SERVICES: Option[] = [
   { value: "formation", label: t("Création d’une ou plusieurs sociétés", "Setting up one or more companies") },
   { value: "domiciliation", label: t("Domiciliation (siège de la société chez nous)", "Domiciliation (company's registered office with us)") },
-  { value: "directorship", label: t("Administrateur ou gérant fourni par nous", "A director or manager provided by us") },
-  { value: "secretariat", label: t("Secrétariat juridique de la société (assemblées, procès-verbaux…)", "Corporate secretarial services (meetings, minutes…)") },
-  { value: "accounting", label: t("Comptabilité et comptes annuels", "Accounting and annual accounts") },
-  { value: "tax", label: t("Impôts et TVA", "Tax and VAT") },
-  { value: "payroll", label: t("Salaires (paie)", "Payroll") },
-  { value: "restructuring", label: t("Restructuration, fusion ou vente d’une société", "Restructuring, merger or sale of a company") },
-  { value: "realEstate", label: t("Conseil pour l’achat ou la vente d’un immeuble", "Advice on buying or selling real estate") },
+  { value: "directorship", label: t("Administrateur ou gérant fourni par nous", "A director or manager provided by us"), showIf: has("d.servicesPp", "directorship") },
+  { value: "accounting", label: t("Comptabilité et comptes annuels", "Accounting and annual accounts"), showIf: has("d.servicesPp", "accounting") },
+  { value: "tax", label: t("Impôts et TVA", "Tax and VAT"), showIf: has("d.servicesPp", "tax") },
+  { value: "payroll", label: t("Salaires (paie)", "Payroll"), showIf: has("d.servicesPp", "payroll") },
+  { value: "restructuring", label: t("Restructuration, fusion ou vente d’une société", "Restructuring, merger or sale of a company"), showIf: has("d.servicesPp", "restructuring") },
+  { value: "realEstate", label: t("Conseil pour l’achat ou la vente d’un immeuble", "Advice on buying or selling real estate"), showIf: has("d.servicesPp", "realEstate") },
   { value: "payments", label: t("Paiements faits pour vous", "Payments made for you") },
   { value: "other", label: t("Autre", "Other") },
 ];

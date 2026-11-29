@@ -1786,3 +1786,19 @@ test("bank access on a form signed before it existed: the old revision stays com
   // Revision 1's PDF is the one that was signed: never rebuilt.
   assert.ok(signedPdf.equals(Buffer.from((await f.storage.readFile(record.driveId, rev.folderId, rev.pdf!.name))!)), "revision 1's PDF unchanged, byte for byte");
 });
+
+test("the services questions offer only the AML services; a retired one stays valid when already ticked", () => {
+  const lba = ["formation", "domiciliation", "payments", "other"];
+  for (const id of ["d.servicesPm", "d.servicesPp"]) {
+    const field = getField(id)!;
+    const shown = (answers: Record<string, unknown>) =>
+      (field.options || []).filter((o) => !o.showIf || (o.showIf as (a: Record<string, unknown>) => boolean)(answers)).map((o) => o.value);
+    assert.deepEqual(shown({}), lba);
+    assert.ok(shown({ [id]: ["accounting"] }).includes("accounting"));
+    assert.ok(!shown({ [id]: ["accounting"] }).includes("payroll"));
+    assert.ok(shown({ [id]: ["directorship"] }).includes("directorship"));
+    assert.equal(validateField(field, ["domiciliation", "accounting", "directorship"]), null);
+    assert.equal(validateField(field, ["secretariat"]), "invalid_option");
+    assert.deepEqual(sanitizeAnswers({ [id]: ["accounting", "domiciliation"] })[id], ["accounting", "domiciliation"]);
+  }
+});
