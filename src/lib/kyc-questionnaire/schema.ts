@@ -66,8 +66,8 @@ const personFields = (opts: { address?: boolean; birth?: boolean } = {}): FieldD
 
 // ---- options ---------------------------------------------------------------------------------------
 
-// The services questions offer only the AML (LBA) services Ark actually renders: formation, domiciliation, payments
-// (Sam, 29.11: « On liste seulement les services LBA » ; « uniquement proposer les services dont on a déjà discuté » ;
+// The services questions offer only the AML (LBA) services Ark actually renders: formation, domiciliation, real-estate
+// advice, payments (Sam, 29.11: « On liste seulement les services LBA » ; « uniquement proposer les services dont on a déjà discuté » ;
 // no directorship in principle). The others stay valid for forms that already hold them: shown only when already
 // ticked, so they can be read and unticked. Legal secretariat is gone: Ark never rendered it.
 
@@ -80,7 +80,7 @@ const PM_SERVICES: Option[] = [
   { value: "tax", label: t("Impôts et TVA", "Tax and VAT"), showIf: has("d.servicesPm", "tax") },
   { value: "payroll", label: t("Salaires (paie)", "Payroll"), showIf: has("d.servicesPm", "payroll") },
   { value: "restructuring", label: t("Restructuration, fusion ou vente de la société", "Restructuring, merger or sale of the company"), showIf: has("d.servicesPm", "restructuring") },
-  { value: "realEstate", label: t("Conseil pour l’achat ou la vente d’un immeuble", "Advice on buying or selling real estate"), showIf: has("d.servicesPm", "realEstate") },
+  { value: "realEstate", label: t("Conseil pour l’achat ou la vente d’un immeuble", "Advice on buying or selling real estate") },
   { value: "payments", label: t("Paiements faits pour vous", "Payments made for you") },
   { value: "other", label: t("Autre", "Other") },
 ];
@@ -93,7 +93,7 @@ const PP_SERVICES: Option[] = [
   { value: "tax", label: t("Impôts et TVA", "Tax and VAT"), showIf: has("d.servicesPp", "tax") },
   { value: "payroll", label: t("Salaires (paie)", "Payroll"), showIf: has("d.servicesPp", "payroll") },
   { value: "restructuring", label: t("Restructuration, fusion ou vente d’une société", "Restructuring, merger or sale of a company"), showIf: has("d.servicesPp", "restructuring") },
-  { value: "realEstate", label: t("Conseil pour l’achat ou la vente d’un immeuble", "Advice on buying or selling real estate"), showIf: has("d.servicesPp", "realEstate") },
+  { value: "realEstate", label: t("Conseil pour l’achat ou la vente d’un immeuble", "Advice on buying or selling real estate") },
   { value: "payments", label: t("Paiements faits pour vous", "Payments made for you") },
   { value: "other", label: t("Autre", "Other") },
 ];

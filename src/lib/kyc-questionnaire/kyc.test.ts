@@ -1788,7 +1788,7 @@ test("bank access on a form signed before it existed: the old revision stays com
 });
 
 test("the services questions offer only the AML services; a retired one stays valid when already ticked", () => {
-  const lba = ["formation", "domiciliation", "payments", "other"];
+  const lba = ["formation", "domiciliation", "realEstate", "payments", "other"];
   for (const id of ["d.servicesPm", "d.servicesPp"]) {
     const field = getField(id)!;
     const shown = (answers: Record<string, unknown>) =>
