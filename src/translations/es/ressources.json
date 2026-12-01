@@ -133,6 +133,10 @@
         {
           "labelKey": "Portal PYME de la Confederación",
           "url": "https://www.kmu.admin.ch/fr"
+        },
+        {
+          "labelKey": "Portail PME de la Confédération",
+          "url": "https://www.kmu.admin.ch/kmu/fr/home.html"
         }
       ],
       "category": "general",
@@ -201,6 +205,10 @@
         {
           "labelKey": "Impuestos - Portal oficial suizo (ch.ch)",
           "url": "https://www.ch.ch/fr/impots-et-finances/"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -228,6 +236,10 @@
         {
           "labelKey": "Portal PYME - Fiscalidad",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -253,6 +265,10 @@
         {
           "labelKey": "Portal PYME - Fiscalidad",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -281,6 +297,10 @@
         {
           "labelKey": "Portal PYME - Fiscalidad",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -309,6 +329,10 @@
         {
           "labelKey": "Portal PYME - Fiscalidad",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -337,6 +361,10 @@
         {
           "labelKey": "Portal PYME - Fiscalidad",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -363,6 +391,10 @@
         {
           "labelKey": "Portal PYME - Fiscalidad",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -592,10 +624,6 @@
         {
           "labelKey": "Registro Mercantil - Cantón de Ginebra",
           "url": "https://www.ge.ch/organisation/ocirt-registre-du-commerce-rc"
-        },
-        {
-          "labelKey": "Registre du commerce - Canton de Genève",
-          "url": "https://www.ge.ch/organisation/registre-du-commerce"
         }
       ],
       "category": "corporate",
@@ -1940,7 +1968,7 @@
         },
         {
           "labelKey": "Lista de control - Cierre de proyecto - Hermes",
-          "url": "https://www.hermes.admin.ch/fr/gestion-de-projet/ergebnisse/liste-de-controle-cloture-du-projet.html"
+          "url": "https://www.hermes.admin.ch/fr/gestion-de-projet/resultats/liste-de-controle-cloture-du-projet.html"
         },
         {
           "labelKey": "Cierre contable PYME: plazos y control interno",

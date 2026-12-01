@@ -47,7 +47,7 @@
         },
         {
           "labelKey": "Portail PME de la Confédération",
-          "url": "https://www.kmu.admin.ch/kmu/fr/home.html"
+          "url": "https://www.kmu.admin.ch/fr"
         }
       ]
     },
@@ -164,6 +164,10 @@
         {
           "labelKey": "SME Portal of the Confederation",
           "url": "https://www.kmu.admin.ch/fr"
+        },
+        {
+          "labelKey": "Portail PME de la Confédération",
+          "url": "https://www.kmu.admin.ch/kmu/fr/home.html"
         }
       ],
       "category": "general",
@@ -212,6 +216,10 @@
         {
           "labelKey": "SME Portal - Taxation",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "corporate",
@@ -238,6 +246,10 @@
         {
           "labelKey": "SME Portal - Taxation",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -263,6 +275,10 @@
         {
           "labelKey": "SME Portal - Taxation",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -289,6 +305,10 @@
         {
           "labelKey": "SME Portal - Taxation",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -317,6 +337,10 @@
         {
           "labelKey": "SME Portal - Taxation",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -345,6 +369,10 @@
         {
           "labelKey": "SME Portal - Taxation",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -1988,7 +2016,7 @@
         },
         {
           "labelKey": "Checklist – Project Closing – Hermes",
-          "url": "https://www.hermes.admin.ch/fr/gestion-de-projet/ergebnisse/liste-de-controle-cloture-du-projet.html"
+          "url": "https://www.hermes.admin.ch/fr/gestion-de-projet/resultats/liste-de-controle-cloture-du-projet.html"
         },
         {
           "labelKey": "SME Accounting Closing: Deadlines and Internal Control",
@@ -3715,7 +3743,7 @@
         },
         {
           "labelKey": "Portail PME de la Confédération",
-          "url": "https://www.kmu.admin.ch/kmu/fr/home.html"
+          "url": "https://www.kmu.admin.ch/fr"
         }
       ],
       "series": "sogc-faillites-romandie",
@@ -3791,16 +3819,8 @@
           "url": "https://www.ge.ch/assurance-maladie-frontaliers-residant-france"
         },
         {
-          "labelKey": "ge.ch: FAQ on health insurance for cross-border workers living in France (French)",
-          "url": "https://www.ge.ch/document/faq-assurance-maladie-frontaliers-residant-france"
-        },
-        {
-          "labelKey": "ge.ch: cancelling an automatic health insurance enrolment (French)",
-          "url": "https://www.ge.ch/annulation-affiliation-office-assurance-maladie"
-        },
-        {
           "labelKey": "FOPH: health insurance premiums (priminfo.admin.ch)",
-          "url": "https://www.priminfo.admin.ch/fr"
+          "url": "https://www.priminfo.admin.ch/fr/praemien"
         },
         {
           "labelKey": "ch.ch: health insurance",
@@ -3809,10 +3829,6 @@
         {
           "labelKey": "Fedlex: Federal Health Insurance Act (LAMal, SR 832.10)",
           "url": "https://www.fedlex.admin.ch/eli/cc/1995/1328_1328_1328/fr"
-        },
-        {
-          "labelKey": "Fedlex: Federal Accident Insurance Act (LAA, SR 832.20)",
-          "url": "https://www.fedlex.admin.ch/eli/cc/1982/1676_1676_1676/fr"
         }
       ]
     },
@@ -3853,7 +3869,7 @@
         },
         {
           "labelKey": "Règles officielles sur la gouvernance (admin.ch)",
-          "url": "https://www.admin.ch/opc/fr/classified-compilation/19110009/index.html"
+          "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr"
         }
       ]
     }

@@ -47,7 +47,7 @@
         },
         {
           "labelKey": "Portail PME de la Confédération",
-          "url": "https://www.kmu.admin.ch/kmu/fr/home.html"
+          "url": "https://www.kmu.admin.ch/fr"
         }
       ]
     },
@@ -129,6 +129,10 @@
         {
           "labelKey": "Odoo Accounting Documentation",
           "url": "https://www.odoo.com/documentation/17.0/applications/finance/accounting.html"
+        },
+        {
+          "labelKey": "Odoo - Documentation officielle",
+          "url": "https://www.odoo.com/documentation"
         }
       ],
       "title": "Plan comptable suisse PME : tendances 2026, plan analytique et pilotage Odoo",
@@ -194,6 +198,10 @@
         {
           "labelKey": "Portail PME de la Confédération",
           "url": "https://www.kmu.admin.ch/fr"
+        },
+        {
+          "labelKey": "Portail PME de la Confédération",
+          "url": "https://www.kmu.admin.ch/kmu/fr/home.html"
         }
       ],
       "category": "incorporation",
@@ -224,6 +232,10 @@
         {
           "labelKey": "Portail PME de la Confédération",
           "url": "https://www.kmu.admin.ch/fr"
+        },
+        {
+          "labelKey": "Portail PME de la Confédération",
+          "url": "https://www.kmu.admin.ch/kmu/fr/home.html"
         }
       ],
       "category": "general",
@@ -298,6 +310,10 @@
         {
           "labelKey": "Portail PME de la Confédération",
           "url": "https://www.kmu.admin.ch/fr"
+        },
+        {
+          "labelKey": "Portail PME de la Confédération",
+          "url": "https://www.kmu.admin.ch/kmu/fr/home.html"
         }
       ],
       "category": "general",
@@ -1994,7 +2010,7 @@
         },
         {
           "labelKey": "Liste de contrôle - Clôture du projet - Hermes",
-          "url": "https://www.hermes.admin.ch/fr/gestion-de-projet/ergebnisse/liste-de-controle-cloture-du-projet.html"
+          "url": "https://www.hermes.admin.ch/fr/gestion-de-projet/resultats/liste-de-controle-cloture-du-projet.html"
         },
         {
           "labelKey": "Clôture comptable PME: délais et contrôle interne",
@@ -3716,7 +3732,7 @@
         },
         {
           "labelKey": "Portail PME de la Confédération",
-          "url": "https://www.kmu.admin.ch/kmu/fr/home.html"
+          "url": "https://www.kmu.admin.ch/fr"
         }
       ],
       "series": "sogc-faillites-romandie",
@@ -3792,16 +3808,8 @@
           "url": "https://www.ge.ch/assurance-maladie-frontaliers-residant-france"
         },
         {
-          "labelKey": "ge.ch : FAQ assurance-maladie des frontaliers résidant en France",
-          "url": "https://www.ge.ch/document/faq-assurance-maladie-frontaliers-residant-france"
-        },
-        {
-          "labelKey": "ge.ch : annulation d'affiliation d'office à l'assurance-maladie",
-          "url": "https://www.ge.ch/annulation-affiliation-office-assurance-maladie"
-        },
-        {
           "labelKey": "OFSP : primes d'assurance-maladie (priminfo.admin.ch)",
-          "url": "https://www.priminfo.admin.ch/fr"
+          "url": "https://www.priminfo.admin.ch/fr/praemien"
         },
         {
           "labelKey": "ch.ch : assurance-maladie",
@@ -3810,10 +3818,6 @@
         {
           "labelKey": "Fedlex : loi fédérale sur l'assurance-maladie (LAMal, RS 832.10)",
           "url": "https://www.fedlex.admin.ch/eli/cc/1995/1328_1328_1328/fr"
-        },
-        {
-          "labelKey": "Fedlex : loi fédérale sur l'assurance-accidents (LAA, RS 832.20)",
-          "url": "https://www.fedlex.admin.ch/eli/cc/1982/1676_1676_1676/fr"
         }
       ]
     },
@@ -3854,7 +3858,7 @@
         },
         {
           "labelKey": "Règles officielles sur la gouvernance (admin.ch)",
-          "url": "https://www.admin.ch/opc/fr/classified-compilation/19110009/index.html"
+          "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr"
         }
       ]
     }
