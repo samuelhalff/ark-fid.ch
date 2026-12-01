@@ -62,17 +62,17 @@
     "/services/accounting": {
       "title": "Comptabilité à Genève pour PME suisses | Ark Fiduciaire",
       "description": "Comptabilité à Genève pour PME suisses: tenue comptable, TVA, bouclements, reporting, tableaux de bord et coordination avec les équipes finance.",
-      "keywords": "comptabilité genève, fiduciaire genève, comptabilité PME genève, expert comptable genève, comptable genève, comptable genève salaire, finance genève, comptable genève offre d emploi, stage comptabilité genève, formation comptabilité genève, comptabilité pme genève sàrl"
+      "keywords": "comptabilité genève, fiduciaire genève, comptabilité PME genève, expert comptable genève, comptable genève, comptable genève emploi, comptable genève salaire, formation comptabilité genève, stage comptabilité genève, emploi comptabilité genève"
     },
     "/services/corporate": {
       "title": "Administration corporate à Genève | Ark Fiduciaire",
       "description": "Administration corporate et secrétariat juridique à Genève. Accompagnement de la constitution à la gestion quotidienne de votre entreprise.",
-      "keywords": "administration corporate suisse, secrétariat juridique suisse, gouvernance d'entreprise suisse, gestion administrative suisse, conseil en structuration d'entreprise, support organisationnel suisse, conformité entreprise suisse, gestion des registres d'actionnaires, optimisation administrative suisse, gestion documentaire suisse, domiciliation entreprise suisse, gestion des risques entreprise, conseils en gouvernance suisse, gestion des réunions d'entreprise, préparation des rapports annuels, suivi des obligations légales, support administratif pour PME, conseils en conformité suisse, gestion des documents légaux, accompagnement administratif suisse, gestion des procès-verbaux, assistance à la création d'entreprise, organisation d’assemblées générales, secrétariat d’entreprise Genève, conformité réglementaire suisse, gestion des statuts d’entreprise, accompagnement juridique PME suisse, gestion des contrats commerciaux, support administratif pour sociétés internationales, conseil en structuration de filiales, gestion des obligations fiscales suisses, accompagnement à la transformation d'entreprise, gestion des formalités légales, conseil en organisation interne, optimisation des processus administratifs, assistance à la rédaction de documents, gestion des assemblées générales suisses, conseil en gouvernance d'entreprise, gestion des documents officiels, accompagnement à la création de filiales, assistance administrative pour entreprises, support juridique pour sociétés suisses, gestion des mandats d'administrateur, externalisation administrative suisse, conseils en organisation de conseils d'administration, gestion des pouvoirs de signature, accompagnement à la modification statutaire"
+      "keywords": "administration corporate suisse, secrétariat juridique suisse, gouvernance d'entreprise suisse, gestion administrative suisse, gestion des registres d'actionnaires, gestion documentaire suisse, conformité entreprise suisse, support administratif pour PME, gestion des procès-verbaux, organisation d’assemblées générales, gestion des statuts d’entreprise, gestion des obligations fiscales suisses, externalisation administrative suisse, gestion des documents officiels, accompagnement à la création de filiales"
     },
     "/services/domiciliation": {
       "title": "Domiciliation d’entreprise à Genève, Suisse | Ark Fiduciaire",
       "description": "Domiciliation d’entreprise à Genève et en Suisse : adresse de siège, contrat de domiciliation, gestion du courrier et obligations de substance.",
-      "keywords": "domiciliation genève, domiciliation geneve pas cher, domicile genève, domiciliation entreprise genève, domiciliation particulier genève, domiciliation entreprise genève prix, domiciliation fiscale genève, domiciliation indépendant genève, domiciliation sàrl genève, adresse domiciliation genève",
+      "keywords": "domiciliation genève, domiciliation geneve pas cher, domicile genève, domiciliation entreprise genève, domiciliation particulier genève, domiciliation entreprise genève prix, domiciliation fiscale genève, domiciliation indépendant genève, adresse commerciale genève, boite postale genève, siège social genève, service courrier genève, location adresse genève",
       "topics": [
         "domiciliation genève",
         "adresse siège social",
@@ -97,17 +97,17 @@
     "/services/payroll": {
       "title": "Externalisation des salaires en Suisse | Ark Fiduciaire",
       "description": "Externalisez vos salaires en Suisse : fiches de salaire, certificats, assurances sociales, ANOBAG et Swissdec. Gestion complète par une fiduciaire genevoise.",
-      "keywords": "gestion salaires suisse, externalisation paie suisse, logiciel paie suisse, conformité paie suisse, gestion paie suisse, conseils charges sociales suisse, optimisation paie suisse, audit paie suisse, gestion paie PME suisse, externalisation gestion paie, gestion salaire suisse romande, solutions paie suisse, simplification paie suisse, gestion paie entreprise suisse, calcul charges sociales suisse, automatisation gestion paie, sécurité données paie, gestion salaire suisse, gestion patrimoine salaire suisse, gestion paie multilingue suisse, externalisation paie romande, conseils gestion RH suisse, paie numérique suisse, gestion RH suisse, externalisation ressources humaines suisse, conformité réglementaire suisse, gestion paie en ligne suisse, paie pour PME suisse, externalisation paie Genève, gestion paie Lausanne, conseils paie suisse"
+      "keywords": "gestion salaires suisse, externalisation paie suisse, conformité paie suisse, gestion paie suisse, gestion salaire suisse, gestion patrimoine salaire suisse, gestion paie multilingue suisse, paie numérique suisse, conseils gestion RH suisse"
     },
     "/services/taxes": {
       "title": "Fiscalité PME et entrepreneurs à Genève | Ark Fiduciaire",
       "description": "Fiscalité à Genève pour sociétés et entrepreneurs: déclarations, TVA, fiscalité internationale, planification et coordination avec les obligations suisses.",
-      "keywords": "fiscalité genève, déclaration impôts genève, conseil fiscal suisse, fiduciaire genève impôts, tva suisse"
+      "keywords": "fiscalité genève, déclaration impôts genève, conseil fiscal suisse, fiduciaire genève impôts, tva suisse, finance genève, fiscal genève, formation fiscalité genève, optimisation fiscale genève"
     },
     "/services/incorporation": {
       "title": "Création de société à Genève : Sàrl ou SA | Ark Fiduciaire",
       "description": "Création de société à Genève, Sàrl ou SA : choix de la forme, documents, dépôt du capital, inscription au registre du commerce et suivi administratif.",
-      "keywords": "création société genève, création entreprise genève, creation sarl geneve, ouvrir societe geneve, démarches création société suisse, inscription registre commerce genève, formalités création entreprise genève, coût création société suisse, conseils création société genève, accompagnement création entreprise suisse, création société suisse, création sàrl suisse, création sa genève, fiscalité entreprise genève, immatriculation société suisse",
+      "keywords": "création société genève, création sarl genève, création entreprise genève, ouvrir societe genève, démarches création société suisse, inscription registre commerce genève, coût création société suisse, conseils création société genève, accompagnement création entreprise suisse, formalités création entreprise genève, immatriculation société suisse, création sa genève, fiscalité entreprise genève, statut juridique société genève, étapes création société suisse, choix forme juridique genève, conseils entrepreneurs genève, création société suisse, création sàrl suisse, business plan genève",
       "topics": [
         "créer une société suisse",
         "constituer sàrl",
