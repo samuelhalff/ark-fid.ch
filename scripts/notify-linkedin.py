@@ -53,7 +53,7 @@ def main() -> int:
     else:
         summary = description
     if summary:
-        sep = ' ' if summary[-1:] in '.!?' else '. '
+        sep = ' ' if summary[-1:] in '.!?…' else '. '
         comment = f"{summary}{sep}Découvrez l'article complet sur Ark Fiduciaire →"
     else:
         comment = f'Découvrez notre dernier article : {title} →'
