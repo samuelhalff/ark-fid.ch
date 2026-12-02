@@ -24,7 +24,9 @@ concurrency:
 jobs:
   notify:
     # Articles from the AI pipeline are already posted by that workflow (notify-linkedin.py).
-    if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'chore(ressources): AI article')
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      !startsWith(github.event.head_commit.message, 'chore(ressources): AI article')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
