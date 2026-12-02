@@ -233,8 +233,6 @@ export function analyticsAttribution(a: Attribution | null | undefined): Record<
 export const CONVERSION_EVENTS = [
   "generate_lead",
   "contact_form_start",
-  "contact_form_started",
-  "contact_form_submitted",
   "agent_open",
   "agent_first_message",
   "agent_first_response",

@@ -124,7 +124,7 @@ test("conversion events carry the same attribution; own properties win; others u
   const lead = withConversionAttribution("generate_lead", { method: "contact_form", form_id: "contact" }, a);
   assert.deepEqual(lead, { canal: "google", referent_domaine: "google.com", page_arrivee: "/fr/fiscalite/", utm_campaign: "impots", method: "contact_form", form_id: "contact" });
   const keys = (o: unknown) => ["canal", "referent_domaine", "page_arrivee", "utm_campaign"].map((k) => (o as Record<string, unknown>)[k]);
-  for (const name of ["contact_form_start", "contact_form_started", "contact_form_submitted", "agent_open", "agent_first_message", "agent_lead_confirmed", "contact_channel_click"]) {
+  for (const name of ["contact_form_start", "agent_open", "agent_first_message", "agent_lead_confirmed", "contact_channel_click"]) {
     assert.deepEqual(keys(withConversionAttribution(name, { form_id: "x" }, a)), keys(lead), name);
   }
   assert.ok(isConversionEvent("select_content", { content_type: "cta", item_id: "tel" }));
