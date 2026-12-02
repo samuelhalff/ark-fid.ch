@@ -2,7 +2,7 @@
 
 import posthog from "@/src/lib/posthog-lazy";
 import { getAnalyticsAttribution, getAttribution, withConversionAttribution } from "@/src/lib/attribution";
-import { AI_SOURCE_KEY, gaClientIdFromCookies, hasEffectiveConsent, readConsentChoice } from "@/src/lib/consent-mode";
+import { AI_SOURCE_KEY, gaClientIdFromCookies, hasEffectiveConsent, isInternalTraffic, readConsentChoice } from "@/src/lib/consent-mode";
 import { isAnalyticsFree } from "@/src/lib/analytics-free";
 
 const posthogConfigured = Boolean(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST);
@@ -31,6 +31,8 @@ export type AnalyticsParams = Record<string, string | number | boolean>;
 export function trackEvent(name: string, params?: AnalyticsParams) {
   // KYC and tax questionnaire pages: nothing leaves the browser (src/lib/analytics-free.ts).
   if (typeof window !== "undefined" && isAnalyticsFree(window.location.hostname, window.location.pathname)) return;
+  // Internal device (?interne=1, see consent-mode.ts): nothing is sent.
+  if (isInternalTraffic()) return;
   // Lead and conversion events: first-touch attribution unless refused (src/lib/attribution.ts).
   params = withConversionAttribution(name, params, getAnalyticsAttribution(hasEffectiveConsent())) as AnalyticsParams | undefined;
   if (name === "generate_lead") {

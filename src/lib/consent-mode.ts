@@ -303,6 +303,59 @@ const GTM_ID_PATTERN = /^GTM-[A-Z0-9]{4,12}$/;
 export const GTM_DATA_LAYER = "gtmDataLayer";
 
 /**
+ * Internal traffic (Sam, tests), same rule as guide-assurance.ch: opening any
+ * page with ?interne=1 marks the device (localStorage), ?interne=0 clears it.
+ * A marked device loads neither gtag.js/GA4, GTM, PostHog nor the OpenAI
+ * pixel, so its visits never count. PostHog is also skipped on local hosts
+ * (localhost, 127.0.0.1): dev sessions never reach the project.
+ * INTERNAL_FLAG_SNIPPET runs first in the inline bootstrap below, before any
+ * library is injected; isInternalTraffic is the client-side check.
+ */
+export const INTERNAL_KEY = "mesure-interne";
+
+export const INTERNAL_FLAG_SNIPPET =
+  "try{var iq=new URLSearchParams(location.search).get('interne');if(iq==='1')window.__mesureInterne=true;var ls=window.localStorage;" +
+  `if(iq==='1')ls.setItem('${INTERNAL_KEY}','1');else if(iq==='0')ls.removeItem('${INTERNAL_KEY}');` +
+  `else if(ls.getItem('${INTERNAL_KEY}')==='1')window.__mesureInterne=true;}catch(e){}`;
+
+/** ?interne=1 → on, ?interne=0 → off, otherwise the stored flag. */
+export function internalFlag(param: string | null, stored: string | null): boolean {
+  if (param === "1") return true;
+  if (param === "0") return false;
+  return stored === "1";
+}
+
+export function isLocalHost(hostname: string): boolean {
+  const h = (hostname || "").toLowerCase().replace(/^\[|\]$/g, "");
+  return h === "localhost" || h.endsWith(".localhost") || h === "127.0.0.1" || h === "0.0.0.0" || h === "::1";
+}
+
+/** Client check, same logic as the snippet (also applies ?interne= reached by client-side navigation). */
+export function isInternalTraffic(): boolean {
+  if (typeof window === "undefined") return false;
+  const w = window as unknown as { __mesureInterne?: boolean };
+  let param: string | null = null;
+  try {
+    param = new URLSearchParams(window.location.search).get("interne");
+    if (param === "1") window.localStorage.setItem(INTERNAL_KEY, "1");
+    else if (param === "0") window.localStorage.removeItem(INTERNAL_KEY);
+    const on = internalFlag(param, window.localStorage.getItem(INTERNAL_KEY));
+    w.__mesureInterne = on;
+    return on;
+  } catch {
+    // Storage unavailable: the URL parameter still counts for this page.
+    if (param === "1") w.__mesureInterne = true;
+    return param === "1" || (param !== "0" && Boolean(w.__mesureInterne));
+  }
+}
+
+/** PostHog stays off for internal devices and on local hosts. */
+export function isPostHogBlocked(): boolean {
+  if (typeof window === "undefined") return true;
+  return isInternalTraffic() || isLocalHost(window.location.hostname);
+}
+
+/**
  * Inline script for the root layout. Runs before any gtag 'js'/'config' or
  * event: the defaults (CONSENT_DEFAULT_RULES, most specific region first),
  * then the stored choice as an update, the AI-assistant referrer as
@@ -324,6 +377,7 @@ export function buildConsentBootstrap(measurementId: string, gtmId?: string): st
   const layer = JSON.stringify(GTM_DATA_LAYER);
   return [
     "(function(){",
+    INTERNAL_FLAG_SNIPPET,
     "window.dataLayer=window.dataLayer||[];",
     "function gtag(){window.dataLayer.push(arguments);}",
     "window.gtag=gtag;",
@@ -366,7 +420,7 @@ export function buildConsentBootstrap(measurementId: string, gtmId?: string): st
     // document.currentScript is gone once this script has run.
     "var cs=document.currentScript,nn=cs&&cs.nonce;",
     "function add(src){var s=document.createElement('script');s.async=true;s.src=src;if(nn)s.nonce=nn;(document.head||document.documentElement).appendChild(s);}",
-    "function ld(){",
+    "function ld(){if(window.__mesureInterne)return;",
     `add('https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(${id}));`,
     ...(gtm
       ? [
@@ -380,7 +434,8 @@ export function buildConsentBootstrap(measurementId: string, gtmId?: string): st
     "var E=['pointerdown','keydown','scroll','touchstart','mousemove'],gone=false;",
     "function go(){if(gone)return;gone=true;for(var i=0;i<E.length;i++){window.removeEventListener(E[i],go,true);}idle();}",
     "function arm(){for(var i=0;i<E.length;i++){window.addEventListener(E[i],go,{capture:true,passive:true});}setTimeout(go,8000);}",
-    "if(document.readyState==='complete'){arm();}else{window.addEventListener('load',arm,{once:true});}",
+    // Internal device (?interne=1): gtag.js and gtm.js never load.
+    "if(!window.__mesureInterne){if(document.readyState==='complete'){arm();}else{window.addEventListener('load',arm,{once:true});}}",
     "})();",
   ].join("");
 }

@@ -12,12 +12,16 @@ import {
   sharedConsentDomain,
   normaliseStoredConsent,
   gaClientIdFromCookies,
+  internalFlag,
+  isLocalHost,
 } from "./consent-mode.ts";
 
-type Run = { calls: unknown[][]; gtmCalls: unknown[]; scripts: { src: string; nonce?: string }[]; session: Record<string, string>; win: Record<string, unknown> };
+type Run = { calls: unknown[][]; gtmCalls: unknown[]; scripts: { src: string; nonce?: string }[]; session: Record<string, string>; local: Record<string, string>; win: Record<string, unknown> };
 
 function runBootstrap(opts: {
   stored?: string;
+  internal?: string;
+  storageThrows?: boolean;
   cookie?: string;
   nonce?: string;
   cookiesEnabled?: boolean;
@@ -77,8 +81,18 @@ function runBootstrap(opts: {
     },
   };
   sandbox.window.dataLayer = dataLayer;
-  sandbox.window.localStorage = {
-    getItem: () => (opts.stored === undefined ? null : opts.stored),
+  const local: Record<string, string> = opts.internal ? { "mesure-interne": opts.internal } : {};
+  const boom = () => {
+    throw new Error("storage blocked");
+  };
+  sandbox.window.localStorage = opts.storageThrows ? { getItem: boom, setItem: boom, removeItem: boom } : {
+    getItem: (k: string) => (k in local ? local[k] : opts.stored === undefined ? null : opts.stored),
+    setItem: (k: string, v: string) => {
+      local[k] = String(v);
+    },
+    removeItem: (k: string) => {
+      delete local[k];
+    },
   };
   vm.runInNewContext(buildConsentBootstrap("G-TEST1234", opts.gtmId), sandbox);
   const fireLoad = () => loadListeners.splice(0).forEach((fn) => fn());
@@ -103,6 +117,7 @@ function runBootstrap(opts: {
     ),
     scripts,
     session,
+    local,
     win: sandbox.window,
     fireLoad,
     fireGesture,
@@ -328,4 +343,37 @@ test("bootstrap follows the same storage rule", () => {
   const noCookies = runBootstrap({ stored: "accepted", cookiesEnabled: false });
   const local = noCookies.calls.find((c) => c[0] === "consent" && c[1] === "update");
   assert.equal((local?.[2] as Record<string, unknown>).analytics_storage, "granted");
+});
+
+test("internal traffic: ?interne=1 marks the device, ?interne=0 clears it, local hosts are detected", () => {
+  assert.equal(internalFlag("1", null), true);
+  assert.equal(internalFlag(null, "1"), true);
+  assert.equal(internalFlag("0", "1"), false);
+  assert.equal(internalFlag(null, null), false);
+  assert.equal(internalFlag("yes", null), false);
+  for (const h of ["localhost", "LOCALHOST:5055", "127.0.0.1", "[::1]", "app.localhost"]) assert.equal(isLocalHost(h.split(/:(?=\d+$)/)[0]), true, h);
+  for (const h of ["ark-fid.ch", "houle.ai", "localhost.example.com", ""]) assert.equal(isLocalHost(h), false, h);
+});
+
+test("bootstrap: an internal device loads neither gtag.js nor gtm.js", () => {
+  const marked = runBootstrap({ search: "?interne=1", gtmId: "GTM-P6QT792D" });
+  assert.equal(marked.scripts.length, 0);
+  assert.equal(marked.local["mesure-interne"], "1");
+  assert.equal(marked.win.__mesureInterne, true);
+  const remembered = runBootstrap({ internal: "1", gtmId: "GTM-P6QT792D" });
+  assert.equal(remembered.scripts.length, 0);
+  const cleared = runBootstrap({ internal: "1", search: "?interne=0", gtmId: "GTM-P6QT792D" });
+  assert.equal(cleared.scripts.length, 2);
+  assert.equal("mesure-interne" in cleared.local, false);
+  assert.equal(runBootstrap({ gtmId: "GTM-P6QT792D" }).scripts.length, 2);
+});
+
+test("bootstrap: ?interne=1 counts even without storage, and a flag set before the deferred load wins", () => {
+  assert.equal(runBootstrap({ search: "?interne=1", storageThrows: true, gtmId: "GTM-P6QT792D" }).scripts.length, 0);
+  const late = runBootstrap({ gtmId: "GTM-P6QT792D", hold: true });
+  late.win.__mesureInterne = true;
+  late.fireLoad();
+  late.fireGesture();
+  late.flushIdle();
+  assert.equal(late.scripts.length, 0);
 });

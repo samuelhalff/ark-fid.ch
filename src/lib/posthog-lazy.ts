@@ -17,12 +17,13 @@
  *   autocapture everywhere.
  * Calls made before the library is ready are queued, then replayed.
  * KYC and tax questionnaire pages (isAnalyticsFree): PostHog never loads and
- * every call is dropped, see src/lib/analytics-free.ts.
+ * every call is dropped, see src/lib/analytics-free.ts. Same on an internal
+ * device (?interne=1) and on localhost (isPostHogBlocked, consent-mode.ts).
  * First-touch attribution (src/lib/attribution.ts), unless refused: lead and
  * conversion events carry it; canal and ai_source are session properties,
  * unregistered on "Refuser".
  */
-import { hasEffectiveConsent } from "@/src/lib/consent-mode";
+import { hasEffectiveConsent, isPostHogBlocked } from "@/src/lib/consent-mode";
 import { afterFirstInteraction } from "@/src/lib/first-interaction";
 import { isReplayExcluded } from "@/src/lib/replay-policy";
 import { isAnalyticsFree } from "@/src/lib/analytics-free";
@@ -61,6 +62,7 @@ export function syncSessionRecording() {
   try {
     const want =
       hasEffectiveConsent() &&
+      !isPostHogBlocked() &&
       !analyticsFreePage() &&
       !isReplayExcluded(window.location.hostname, window.location.pathname);
     const started = instance.sessionRecordingStarted();
@@ -96,8 +98,12 @@ function wipeIdentifiers() {
 const analyticsFreePage = () =>
   typeof window !== "undefined" && isAnalyticsFree(window.location.hostname, window.location.pathname);
 
+/** Analytics-free page, internal device or local host: PostHog never loads. */
+const postHogOff = () => analyticsFreePage() || isPostHogBlocked();
+
 async function load() {
   if (!TOKEN || !HOST || typeof window === "undefined" || analyticsFreePage()) return;
+  if (isPostHogBlocked()) return;
   const { default: posthog } = await import("posthog-js");
   posthog.init(TOKEN, {
     api_host: HOST,
@@ -122,7 +128,8 @@ async function load() {
     },
     // Pages with client data: no click/heatmap events at all (replay is off there too).
     before_send: <T extends { event?: string } | null>(event: T): T | null => {
-      if (analyticsFreePage()) return null;
+      // Internal device marked after init (client navigation, another tab): drop automatic events too.
+      if (analyticsFreePage() || isPostHogBlocked()) return null;
       if (event && CLICK_EVENTS.has(event.event || "") && isReplayExcluded(location.hostname, location.pathname)) return null;
       return event;
     },
@@ -149,7 +156,7 @@ async function load() {
 
 /** Starts PostHog at the first gesture after load (or 8 s after load), in idle time. */
 export function startPostHogAfterLoad() {
-  if (typeof window === "undefined" || loading || analyticsFreePage()) return;
+  if (typeof window === "undefined" || loading || postHogOff()) return;
   loading = new Promise<void>((resolve) => {
     const go = () => {
       load()
@@ -161,7 +168,7 @@ export function startPostHogAfterLoad() {
 }
 
 function call(method: Call[0], args: unknown[]) {
-  if (typeof window === "undefined" || analyticsFreePage()) return;
+  if (typeof window === "undefined" || postHogOff()) return;
   if (instance) {
     try {
       (instance[method] as (...a: unknown[]) => unknown)(...args);

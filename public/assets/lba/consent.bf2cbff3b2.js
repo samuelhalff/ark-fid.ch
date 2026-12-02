@@ -2,6 +2,10 @@
 // Loaded first in <head>, before any gtag 'js'/'config' or event. The build fills in the
 // measurement id and the EEA + UK region list from src/lib/consent-mode.ts.
 (function(){
+  // Internal device (?interne=1 marks it, ?interne=0 clears; same rule as src/lib/consent-mode.ts):
+  // no gtag at all (callers check typeof window.gtag).
+  var iq=null,on=false;try{iq=new URLSearchParams(location.search).get('interne');on=iq==='1';var ls=window.localStorage;if(iq==='1')ls.setItem('mesure-interne','1');else if(iq==='0')ls.removeItem('mesure-interne');else on=ls.getItem('mesure-interne')==='1';}catch(e){}
+  if(on)return;
   var ID='G-BXZ54E31FL',EEA_UK=["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IS","IE","IT","LV","LI","LT","LU","MT","NL","NO","PL","PT","RO","SK","SI","ES","SE","GB"],KEY='cookieConsent';
   window.dataLayer=window.dataLayer||[];
   function gtag(){window.dataLayer.push(arguments)}

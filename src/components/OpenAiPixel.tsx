@@ -7,11 +7,12 @@
  * the SDK is
  * told to stop. Rendered outside <Defer> so it exists before an early lead submit
  * (trackEvent("generate_lead") → registration_completed, see lib/analytics).
+ * Never on an internal device (?interne=1, consent-mode.ts).
  * Add ?oaiq_debug=1 to any URL to see Pixel activity in the console.
  */
 
 import { useEffect, useState } from "react";
-import { hasEffectiveConsent } from "@/src/lib/consent-mode";
+import { hasEffectiveConsent, isInternalTraffic } from "@/src/lib/consent-mode";
 import { afterFirstInteraction } from "@/src/lib/first-interaction";
 
 const OPENAI_PIXEL_ID = "QyP6CF1DnGvrLSxLza28qc";
@@ -20,6 +21,8 @@ export default function OpenAiPixel({ nonce }: { nonce?: string }) {
   const [allowed, setAllowed] = useState<boolean | null>(null);
 
   useEffect(() => {
+    // Internal device (?interne=1): the pixel never loads.
+    if (isInternalTraffic()) return;
     setAllowed(hasEffectiveConsent());
     const refresh = () => setAllowed(hasEffectiveConsent());
     window.addEventListener("storage", refresh);
