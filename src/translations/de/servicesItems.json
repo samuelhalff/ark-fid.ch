@@ -1,15 +1,15 @@
 {
     "Accounting": {
         "Title": "Buchhaltung",
-        "Description": "Umfassende Buchhaltungsdienstleistungen, einschließlich Buchführung und Finanzberichterstattung. Wir setzen auf maßgeschneiderte KI-Tools, um Effizienz zu gewinnen und Ihnen das Leben zu erleichtern."
+        "Description": "Umfassende Buchhaltungsdienstleistungen, einschliesslich Buchführung und Finanzberichterstattung. Wir setzen auf massgeschneiderte KI-Tools, um Effizienz zu gewinnen und Ihnen das Leben zu erleichtern."
     },
     "TaxesCompanyPersonal": {
         "Title": "Steuern",
-        "Description": "Wir behandeln alle Aspekte der Steuerkonformität, einschließlich Mehrwertsteueranmeldung, Körperschaftssteuererklärungen und Einkommensteuererklärungen für Privatpersonen."
+        "Description": "Wir behandeln alle Aspekte der Steuerkonformität, einschliesslich Mehrwertsteueranmeldung, Körperschaftssteuererklärungen und Einkommensteuererklärungen für Privatpersonen."
     },
     "PayrollHR": {
         "Title": "Lohnbuchhaltung & HR",
-        "Description": "Wir verwalten die Lohnverarbeitung, einschließlich Gehaltsberechnungen, Lohnzettelgenerierung und Einhaltung der schweizerischen Sozialversicherungsvorschriften."
+        "Description": "Wir verwalten die Lohnverarbeitung, einschliesslich Gehaltsberechnungen, Lohnzettelgenerierung und Einhaltung der schweizerischen Sozialversicherungsvorschriften."
     },
     "OutsourcingServices": {
         "Title": "Outsourcing-Dienstleistungen",
@@ -23,7 +23,7 @@
     "ShowLess": "Weniger anzeigen",
     "CorporateServices": {
         "Title": "Unternehmensdienstleistungen",
-        "Description": "Wir bieten eine Reihe von Unternehmensdienstleistungen, einschließlich Firmengründung, Compliance-Management und Corporate-Governance-Unterstützung, um sicherzustellen, dass Ihr Unternehmen reibungslos funktioniert."
+        "Description": "Wir bieten eine Reihe von Unternehmensdienstleistungen, einschliesslich Firmengründung, Compliance-Management und Corporate-Governance-Unterstützung, um sicherzustellen, dass Ihr Unternehmen reibungslos funktioniert."
     },
     "Incorporation": {
         "Title": "Firmengründung",

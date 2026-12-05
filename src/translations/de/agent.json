@@ -7,7 +7,7 @@
         "Description": "Geben Sie Ihre E-Mail ein, um den Chat zu nutzen.",
         "Helper": "Wir nutzen sie, um Ihre Schätzung zu senden und bei Bedarf nachzufassen.",
         "VerificationLabel": "Bestätigung",
-        "VerificationRequired": "Bitte schließen Sie die Verifizierung ab.",
+        "VerificationRequired": "Bitte schliessen Sie die Verifizierung ab.",
         "Fields": {
             "Name": "Name",
             "Email": "E-Mail"
