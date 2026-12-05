@@ -4,6 +4,11 @@ import { FC, useMemo } from "react";
 import { cn } from "@/src/lib/utils";
 import { getGaClientId, trackEvent } from "@/src/lib/analytics";
 import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
+import {
+  FOUND_VIA_DETAIL_MAX,
+  FOUND_VIA_WITH_DETAIL,
+  normalizeFoundVia,
+} from "@/src/lib/found-via";
 import { Card, CardContent } from "@/src/components/ui/card";
 import {
   Form,
@@ -36,6 +41,8 @@ const defaultValues = {
   companyName: "",
   phone: "",
   subject: "",
+  foundVia: "",
+  foundViaDetail: "",
 };
 
 // Build the schema from provided error messages (server-supplied)
@@ -51,6 +58,9 @@ const createFormSchema = (errors: {
     companyName: z.string().optional(),
     phone: z.string().optional(),
     subject: z.string().optional(),
+    // Optional, never validated: it must not block a submission.
+    foundVia: z.string().optional(),
+    foundViaDetail: z.string().optional(),
     message: z
       .string()
       .min(1, { message: errors.required })
@@ -98,6 +108,15 @@ interface ContactFormProps {
       error: string;
     };
     subjects?: Array<{ label: string; value: string }>;
+    /** Optional « Comment nous avez-vous trouvés ? » select (src/lib/found-via.ts). */
+    foundVia?: {
+      label: string;
+      placeholder: string;
+      options: Array<{ label: string; value: string }>;
+      detailLabel: string;
+      detailPlaceholderAi: string;
+      detailPlaceholderOther: string;
+    };
   };
   redirectPath?: string; // locale-aware redirect after success
   /** Additional classes merged into the inner Card element */
@@ -127,6 +146,8 @@ const ContactForm: FC<ContactFormProps> = ({
     mode: "onTouched",
   });
 
+  const foundViaValue = form.watch("foundVia");
+
   const formStartTracked = React.useRef(false);
   const handleFormFocus = () => {
     if (formStartTracked.current) return;
@@ -142,6 +163,8 @@ const ContactForm: FC<ContactFormProps> = ({
     };
     try {
       const attribution = getAttributionPayload();
+      const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...fields } = data;
+      const found = normalizeFoundVia(rawFoundVia, rawDetail);
       const res = await fetch("/api/contact/", {
         method: "POST",
         headers: {
@@ -149,7 +172,8 @@ const ContactForm: FC<ContactFormProps> = ({
           Accept: "application/json",
         },
         body: JSON.stringify({
-          ...data,
+          ...fields,
+          ...found,
           pageUrl: currentPageUrl(),
           referrer: attribution.referrer,
           gaClientId: getGaClientId() || "",
@@ -160,7 +184,12 @@ const ContactForm: FC<ContactFormProps> = ({
         errorType = res.status >= 500 ? "http_5xx" : "http_4xx";
         throw new Error("Network response was not ok");
       }
-      trackEvent("generate_lead", { method: "contact_form", form_id: "contact" });
+      // Select value only: the free-text detail never goes to analytics.
+      trackEvent("generate_lead", {
+        method: "contact_form",
+        form_id: "contact",
+        ...(found.foundVia ? { found_via: found.foundVia } : {}),
+      });
       form.reset(defaultValues);
       toast.success(strings.toasts.success, {
         action: { label: "Close", onClick: () => toast.dismiss },
@@ -390,6 +419,75 @@ const ContactForm: FC<ContactFormProps> = ({
                     </FormItem>
                   )}
                 />
+                {strings.foundVia ? (
+                  <div className="flex flex-col gap-3">
+                    <FormField
+                      control={form.control}
+                      name="foundVia"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="form-label">
+                            {strings.foundVia!.label}
+                          </FormLabel>
+                          <div className="relative">
+                            <FormControl>
+                              <select
+                                {...field}
+                                disabled={sending}
+                                className={cn(
+                                  "flex h-10 w-full appearance-none rounded-md bg-surface-warm px-3 py-2 pr-9 text-base shadow-[inset_0_0_0_1px_rgba(20,16,14,0.06),0_1px_2px_rgba(20,16,14,0.04)] outline-none transition-[background-color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-card dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.22)]",
+                                  !field.value && "text-muted-foreground"
+                                )}
+                              >
+                                <option value="">{strings.foundVia!.placeholder}</option>
+                                {strings.foundVia!.options.map((option) => (
+                                  <option
+                                    key={option.value}
+                                    value={option.value}
+                                    className="text-foreground"
+                                  >
+                                    {option.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </FormControl>
+                            <ChevronDownIcon
+                              aria-hidden
+                              className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                            />
+                          </div>
+                        </FormItem>
+                      )}
+                    />
+                    {foundViaValue && FOUND_VIA_WITH_DETAIL.has(foundViaValue) ? (
+                      <FormField
+                        control={form.control}
+                        name="foundViaDetail"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="form-label">
+                              {strings.foundVia!.detailLabel}
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                type="text"
+                                autoComplete="off"
+                                maxLength={FOUND_VIA_DETAIL_MAX}
+                                placeholder={
+                                  foundViaValue === "ai_assistant"
+                                    ? strings.foundVia!.detailPlaceholderAi
+                                    : strings.foundVia!.detailPlaceholderOther
+                                }
+                                disabled={sending}
+                              />
+                            </FormControl>
+                          </FormItem>
+                        )}
+                      />
+                    ) : null}
+                  </div>
+                ) : null}
                 <FormField
                   control={form.control}
                   name="consent"

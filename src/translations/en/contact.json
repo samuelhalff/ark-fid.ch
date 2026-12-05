@@ -29,7 +29,21 @@
         "Sending": "Sending",
         "Success": "Message sent successfully!",
         "Error": "Failed to send message. Please try again.",
-        "AttributionNotice": "With your message we also send how you found our site (referring site, campaign, pages viewed during this visit). Details in our privacy policy."
+        "AttributionNotice": "With your message we also send how you found our site (referring site, campaign, pages viewed during this visit). Details in our privacy policy.",
+        "FoundVia": {
+            "Label": "How did you find us? (optional)",
+            "Placeholder": "Choose",
+            "Options": {
+                "Google": "Google",
+                "AiAssistant": "ChatGPT / other AI assistant",
+                "LinkedIn": "LinkedIn",
+                "Recommendation": "Recommendation",
+                "Other": "Other"
+            },
+            "DetailLabel": "Tell us more (optional)",
+            "DetailPlaceholderAi": "For example, what you asked the AI",
+            "DetailPlaceholderOther": "For example, an event, an article, a partner"
+        }
     },
     "Contact": {
         "CompanyName": "Ark Fiduciaire SA",

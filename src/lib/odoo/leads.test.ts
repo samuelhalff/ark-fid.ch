@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { buildOdooLeadValues } from "./leads.ts";
+import { buildOdooLeadValues, formatLeadDescription } from "./leads.ts";
 
 test("buildOdooLeadValues uses the sender name as the lead title when present", () => {
   const values = buildOdooLeadValues(
@@ -28,6 +28,37 @@ test("buildOdooLeadValues falls back to company name before email", () => {
   );
 
   assert.equal(values.name, "Sender SA");
+});
+
+test("formatLeadDescription adds the self-declared channel before the message", () => {
+  const description = formatLeadDescription({
+    email: "jane@example.com",
+    sourceDetail: "contact_form",
+    foundVia: "ai_assistant",
+    foundViaDetail: "fiduciaire Genève PME",
+    message: "Bonjour",
+  });
+  assert.match(description, /Found via: ai_assistant \(fiduciaire Genève PME\)\n\nMessage:/);
+});
+
+test("formatLeadDescription strips markup from the channel detail", () => {
+  const description = formatLeadDescription({
+    email: "jane@example.com",
+    sourceDetail: "contact_form",
+    foundVia: "other",
+    foundViaDetail: '<a href="https://x.test">salon</a>',
+  });
+  assert.doesNotMatch(description, /[<>]/);
+  assert.match(description, /Found via: other \(a href="https:\/\/x.test"salon\/a\)/);
+});
+
+test("formatLeadDescription omits the channel line when not given", () => {
+  const description = formatLeadDescription({
+    email: "jane@example.com",
+    sourceDetail: "contact_form",
+    message: "Bonjour",
+  });
+  assert.doesNotMatch(description, /Found via/);
 });
 
 test("postOdooLeadNote retries once and reports failures", async (t) => {

@@ -27,6 +27,9 @@ export type WebsiteLeadInput = {
   landingPage?: string;
   gclid?: string;
   pagesViewed?: string[];
+  /** Self-declared channel (src/lib/found-via.ts) and optional detail. */
+  foundVia?: string;
+  foundViaDetail?: string;
   transcript?: LeadTranscriptMessage[];
   assignedUserId?: number;
   sourceId?: number;
@@ -117,6 +120,14 @@ export function formatLeadDescription(input: WebsiteLeadInput) {
           .map((page) => sanitizeAttributionValue(page))
           .filter(Boolean)
           .join(" > ")}`
+      : null,
+    sanitizeAttributionValue(input.foundVia)
+      ? `Found via: ${sanitizeAttributionValue(input.foundVia)}${
+          // Free text from the visitor: no markup in the HTML description.
+          trim(input.foundViaDetail).replace(/[<>]/g, "")
+            ? ` (${trim(input.foundViaDetail).replace(/[<>]/g, "")})`
+            : ""
+        }`
       : null,
     input.message ? `Message:\n${input.message}` : null,
   ].filter(Boolean);

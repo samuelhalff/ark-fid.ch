@@ -3,6 +3,7 @@ import { z } from "zod";
 import { runWithTimeout } from "@/src/lib/agent/resilience";
 import { createOdooWebsiteLead } from "@/src/lib/odoo/leads";
 import { attributionSchema } from "@/src/lib/agent/request-validation";
+import { FOUND_VIA_LABELS_FR, normalizeFoundVia } from "@/src/lib/found-via";
 
 export const runtime = "nodejs";
 export const revalidate = 0;
@@ -32,6 +33,10 @@ const contactSchema = z.object({
     .optional()
     .or(z.literal("")),
   attribution: attributionSchema,
+  // Optional « Comment nous avez-vous trouvés ? »: accepted as anything and
+  // normalised below, so it can never turn a valid lead into a 400.
+  foundVia: z.unknown().optional(),
+  foundViaDetail: z.unknown().optional(),
 });
 
 const getEmailDomain = (email: string) =>
@@ -66,6 +71,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid_request" }, { status: 400 });
   }
 
+  const { foundVia, foundViaDetail } = normalizeFoundVia(
+    payload.foundVia,
+    payload.foundViaDetail,
+  );
+
   try {
     const internal = INTERNAL_DOMAINS.has(getEmailDomain(payload.email));
     const odooLeadId = await createOdooWebsiteLead({
@@ -83,6 +93,8 @@ export async function POST(request: Request) {
       landingPage: payload.attribution?.landingPage || undefined,
       gclid: payload.attribution?.gclid || undefined,
       pagesViewed: payload.attribution?.pages,
+      foundVia,
+      foundViaDetail,
     });
     if (!internal && !odooLeadId) {
       throw new Error("odoo_lead_missing");
@@ -96,6 +108,8 @@ export async function POST(request: Request) {
           ...payload,
           gaClientId: undefined,
           attribution: undefined,
+          foundVia: foundVia ? FOUND_VIA_LABELS_FR[foundVia] : undefined,
+          foundViaDetail,
         });
       } catch (error) {
         if (DEBUG_VALIDATION) {

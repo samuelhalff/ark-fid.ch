@@ -29,7 +29,21 @@
         "Sending": "Envoi en cours",
         "Success": "Message envoyé avec succès !",
         "Error": "Échec de l'envoi du message. Veuillez réessayer.",
-        "AttributionNotice": "Avec votre message, nous transmettons aussi la façon dont vous avez trouvé notre site (site d'origine, campagne, pages consultées pendant cette visite). Détails dans notre politique de confidentialité."
+        "AttributionNotice": "Avec votre message, nous transmettons aussi la façon dont vous avez trouvé notre site (site d'origine, campagne, pages consultées pendant cette visite). Détails dans notre politique de confidentialité.",
+        "FoundVia": {
+            "Label": "Comment nous avez-vous trouvés ? (facultatif)",
+            "Placeholder": "Choisir",
+            "Options": {
+                "Google": "Google",
+                "AiAssistant": "ChatGPT / autre assistant IA",
+                "LinkedIn": "LinkedIn",
+                "Recommendation": "Recommandation",
+                "Other": "Autre"
+            },
+            "DetailLabel": "Précisez (facultatif)",
+            "DetailPlaceholderAi": "Par exemple, ce que vous avez demandé à l'IA",
+            "DetailPlaceholderOther": "Par exemple, un salon, un article, un partenaire"
+        }
     },
     "Errors": {
         "Required": "Ce champ est obligatoire",

@@ -1,4 +1,5 @@
 import PageFaq from "@/src/components/site/page-faq";
+import { buildFoundViaStrings } from "@/src/lib/found-via";
 import { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { generateMetadataForPage } from "@/src/lib/metadata";
@@ -179,6 +180,7 @@ export default async function ContactPage(
         (t("Form.Success") as string) || "Thanks! We'll get back to you soon.",
       error: (t("Form.Error") as string) || "Something went wrong.",
     },
+    foundVia: buildFoundViaStrings(t),
     subjects: services.map((service) => ({
       label: tServices(service.titleKey) as string,
       value: service.href.replace("/services/", ""),

@@ -29,7 +29,21 @@
         "Sending": "Senden",
         "Success": "Nachricht erfolgreich gesendet!",
         "Error": "Fehler beim Senden der Nachricht. Bitte versuchen Sie es erneut.",
-        "AttributionNotice": "Mit Ihrer Nachricht übermitteln wir auch, wie Sie auf unsere Website gekommen sind (verweisende Website, Kampagne, während dieses Besuchs angesehene Seiten). Details in unserer Datenschutzerklärung."
+        "AttributionNotice": "Mit Ihrer Nachricht übermitteln wir auch, wie Sie auf unsere Website gekommen sind (verweisende Website, Kampagne, während dieses Besuchs angesehene Seiten). Details in unserer Datenschutzerklärung.",
+        "FoundVia": {
+            "Label": "Wie haben Sie uns gefunden? (optional)",
+            "Placeholder": "Auswählen",
+            "Options": {
+                "Google": "Google",
+                "AiAssistant": "ChatGPT / anderer KI-Assistent",
+                "LinkedIn": "LinkedIn",
+                "Recommendation": "Empfehlung",
+                "Other": "Andere"
+            },
+            "DetailLabel": "Genauer (optional)",
+            "DetailPlaceholderAi": "Zum Beispiel, was Sie die KI gefragt haben",
+            "DetailPlaceholderOther": "Zum Beispiel eine Messe, ein Artikel, ein Partner"
+        }
     },
     "Errors": {
         "Required": "Dieses Feld ist erforderlich",

@@ -1,4 +1,5 @@
 import React from "react";
+import { buildFoundViaStrings } from "@/src/lib/found-via";
 import { headers } from "next/headers";
 import { Metadata } from "next";
 import dynamic from "next/dynamic";
@@ -118,6 +119,7 @@ export default async function ServicesPage(
         (t("Form.Success") as string) || "Thanks! We'll get back to you soon.",
       error: (t("Form.Error") as string) || "Something went wrong.",
     },
+    foundVia: buildFoundViaStrings(t),
   } as const;
 
   return (

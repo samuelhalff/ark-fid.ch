@@ -404,3 +404,13 @@ Removed: `services:GoogleReviews.Rating`, `.Count`, `.Label`, `.CTA` (the hardco
 ## Google reviews in the testimonials carousel (Nov 2026)
 
 Two verbatim Google reviews at the top of `testimonials:List` in all locales: Pierre S. (Jul 2026, written in English; replaces the earlier paraphrased « Pierre Saouter » entry) and Mathis L. (Oct 2026, written in French). Fields: `source: "google"`, `date` (YYYY-MM), `lang`, `original`. In other languages the card shows the translation plus « translated from … · original: "…" »; quotes over 240 characters are clamped to five lines with a toggle. New keys in all locales: `testimonials:GoogleSource`, `testimonials:TranslatedFrom.fr` / `.en`, `testimonials:Original`, `testimonials:ReadMore`, `testimonials:ReadLess`.
+
+## « Comment nous avez-vous trouvés ? » (Dec 2026)
+
+Added to the `contact` namespace in all locales (`fr`, `en`, `de`, `es`, `pt`):
+
+- `contact:Form.FoundVia.Label`, `.Placeholder` — optional select after the message field of the contact form (`src/components/ui/contact-form.tsx`, strings built by `buildFoundViaStrings` in `src/lib/found-via.ts`).
+- `contact:Form.FoundVia.Options.Google` / `.AiAssistant` / `.LinkedIn` / `.Recommendation` / `.Other` — option labels (values `google`, `ai_assistant`, `linkedin`, `recommendation`, `other`).
+- `contact:Form.FoundVia.DetailLabel`, `.DetailPlaceholderAi`, `.DetailPlaceholderOther` — optional « Précisez » input shown for `ai_assistant` and `other`.
+
+The value reaches the Odoo lead description (`Found via:` line, detail in brackets) and the Formspark email (`foundVia`, `foundViaDetail`). Only the select value goes to analytics, as `found_via` on `generate_lead`; the free text never does.

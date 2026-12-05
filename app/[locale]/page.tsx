@@ -1,4 +1,5 @@
 import { type Metadata } from "next";
+import { buildFoundViaStrings } from "@/src/lib/found-via";
 import { headers } from "next/headers";
 import Hero from "@/app/[locale]/home/components/hero";
 import ContactForm from "@/src/components/ui/lazy-contact-form";
@@ -133,6 +134,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
         (t("Form.Success") as string) || "Thanks! We'll get back to you soon.",
       error: (t("Form.Error") as string) || "Something went wrong.",
     },
+    foundVia: buildFoundViaStrings(t),
   } as const;
 
   const trustItems = [
