@@ -153,10 +153,16 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
       description: homeT("Trust.Gaap.Description") as string,
     },
   ];
-  const entitySummary =
-    activeLocale === "fr"
-      ? "Ark Fiduciaire SA est une fiduciaire basée à Genève qui accompagne PME suisses, entrepreneurs, sociétés internationales et familles dans la comptabilité, la fiscalité, les salaires, la domiciliation, l’administration corporate, l’implémentation Odoo et la coordination administrative."
-      : "Ark Fiduciaire SA is a Geneva-based fiduciary firm supporting Swiss SMEs, entrepreneurs, international companies and families with accounting, tax, payroll, domiciliation, corporate administration, Odoo implementation and administrative coordination.";
+  // Approved identity sentence (docs/principes-seo-geo.md), same wording as
+  // the JSON-LD, llms.txt and the about page.
+  const entitySummaryByLocale: Record<string, string> = {
+    fr: "Ark Fiduciaire est une fiduciaire genevoise qui tient la comptabilité, la fiscalité, les salaires et l'administration des PME, des fondateurs et des particuliers en Suisse.",
+    en: "Ark Fiduciaire is a Geneva fiduciary firm that handles accounting, tax, payroll and administration for SMEs, founders and private individuals in Switzerland.",
+    de: "Ark Fiduciaire ist ein Genfer Treuhandunternehmen, das die Buchhaltung, die Steuern, die Löhne und die Administration von KMU, Gründern und Privatpersonen in der Schweiz übernimmt.",
+    es: "Ark Fiduciaire es una fiduciaria ginebrina que lleva la contabilidad, la fiscalidad, las nóminas y la administración de pymes, fundadores y particulares en Suiza.",
+    pt: "A Ark Fiduciaire é uma fiduciária de Genebra que cuida da contabilidade, da fiscalidade, dos salários e da administração de PMEs, fundadores e particulares na Suíça.",
+  };
+  const entitySummary = entitySummaryByLocale[activeLocale] ?? entitySummaryByLocale.en;
   const entityFacts =
     activeLocale === "fr"
       ? [
