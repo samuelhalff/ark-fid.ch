@@ -6,7 +6,7 @@
 import { SITE_URL, publicPages, type PublicLocale, type PublicPage } from "./public-pages";
 
 export const LLMS_INTRO =
-  "Ark Fiduciaire SA is a Geneva-based fiduciary firm serving Swiss SMEs, founders, international groups, and private clients with accounting, tax, payroll, corporate administration, company incorporation, Odoo implementation, and cross-border mobility support.";
+  "Ark Fiduciaire is a Geneva fiduciary firm that handles accounting, tax, payroll and administration for SMEs, founders and private individuals in Switzerland.";
 
 const PROFILE = `Ark Fiduciaire focuses on practical Swiss business administration. The firm supports:
 

@@ -13,6 +13,15 @@ Ce document part d'une liste de 30 conseils SEO/GEO publiée en décembre 2026. 
 5. **Aucune action externe sans Sam.** Démarchage, Reddit, e-mails à des auteurs, nouveaux profils : l'agent rédige, Sam publie ou envoie.
 6. **Confidentialité.** Les données « propriétaires » publiées sont toujours agrégées et anonymisées : jamais de donnée d'un client, d'un dossier ou d'une facture.
 
+## Phrases d'identité (validées par Sam le 2026-12-05)
+
+Reprises mot pour mot (conseil 13). Les autres langues en sont des traductions fidèles.
+
+- **Ark Fiduciaire** : « Ark Fiduciaire est une fiduciaire genevoise qui tient la comptabilité, la fiscalité, les salaires et l'administration des PME, des fondateurs et des particuliers en Suisse. »
+- **houle** : « houle est un cabinet genevois indépendant de conseil et d'intégration en IA, qui choisit pour chaque usage le bon modèle, y compris des modèles hébergés en Suisse quand le secret ou les données l'exigent. »
+- **Guide Assurance** : « Guide Assurance explique les assurances en Suisse romande à partir des données officielles et compare les primes LAMal sans recommander d'assureur. »
+- **Ridger** : « Ridger est un multi-family office genevois qui coordonne, consolide et rend compte pour les familles et leurs structures, sans gérer d'actifs ni donner de conseil en placement. »
+
 ## Les 30 conseils, triés
 
 ### Search Console (1 à 6)

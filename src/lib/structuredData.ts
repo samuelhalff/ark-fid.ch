@@ -413,8 +413,8 @@ export function buildOrganizationGraph(locale: string = "fr") {
         knowsLanguage: arkOrganization.languages,
         description:
           locale === "fr"
-            ? "Ark Fiduciaire SA est une fiduciaire basée à Genève pour PME suisses, entrepreneurs, familles et sociétés internationales."
-            : "Ark Fiduciaire SA is a Geneva-based fiduciary firm for Swiss SMEs, entrepreneurs, families and international companies.",
+            ? "Ark Fiduciaire est une fiduciaire genevoise qui tient la comptabilité, la fiscalité, les salaires et l'administration des PME, des fondateurs et des particuliers en Suisse."
+            : "Ark Fiduciaire is a Geneva fiduciary firm that handles accounting, tax, payroll and administration for SMEs, founders and private individuals in Switzerland.",
         makesOffer: offerNodes.map((offer) => ({
           "@id": offer["@id"] as string,
         })),
