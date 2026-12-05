@@ -13,6 +13,39 @@ const ARTICLE_CONSOLIDATIONS_2026_10 = [
   ["nouveautes-paie-geneve-2025-regles-frontaliers-teletravail", "paie-frontaliers-teletravail-2026-regles-controle"],
   ["mise-en-place-ou-amelioration-du-controle-des-proces-verbaux-et-assemblees-generales-en-pme-geneve-2025-solutions-pratiques", "proces-verbal-assemblee-generale-obligations-redaction-suisse-2025"],
 ];
+// Duplicate AI-article consolidation (audit 2026-12-05): source removed from every
+// locale, unique content merged into the winner first where the audit asked for it.
+const ARTICLE_CONSOLIDATIONS_2026_12 = [
+  ["opting-out-revision-suisse-2026-conditions-risques-documents-checklist", "opting-out-revision-suisse-conditions-risques-checklist-2026"],
+  ["frontaliers-teletravail-2026-geneve-paies-assurances-sociales-seuils-controles", "paie-frontaliers-teletravail-2026-regles-controle"],
+  ["diversite-independance-conseil-administration-sa-suisse-2026", "nouvelles-exigences-gouvernance-pme-suisse-2026-conseil-administration"],
+  ["facturation-electronique-suisse-2026-qr-archivage-odoo-automatismes-pme", "odoo-facture-qr-camt-rapprochement-bancaire-suisse-2026"],
+  ["rapport-due-diligence-financiere-acquisition-pme-suisse-2026", "due-diligence-financiere-achat-pme-suisse-controles-cles-2026"],
+  ["due-diligence-financiere-pme-suisse-controles-avant-acquisition-2026", "due-diligence-financiere-achat-pme-suisse-controles-cles-2026"],
+  ["due-diligence-financiere-achat-pme-suisse-checklist-experts-2026", "due-diligence-financiere-achat-pme-suisse-controles-cles-2026"],
+  ["risques-et-defis-domiciliation-bancaire-suisse-2026", "domiciliation-suisse-substance-risques-guide-2026"],
+  ["choix-adresse-et-domiciliation-siege-suisse-2026-obligations-strategies-risques", "domiciliation-suisse-substance-risques-guide-2026"],
+  ["reglementations-domiciliation-entreprise-suisse-substance-transparence-2026", "domiciliation-suisse-substance-risques-guide-2026"],
+  ["preparer-dossier-audit-pme-suisse-2026-checklist-justificatifs-controles", "revision-controle-restreint-ordinaire-opting-out-suisse-2026"],
+  ["revision-audit-controle-restreint-ordinaire-pme-suisse-2026", "revision-controle-restreint-ordinaire-opting-out-suisse-2026"],
+  ["budget-forecast-pme-piloter-cashflow-2026", "tableau-de-bord-dirigeant-kpis-financiers-pme-suisse-2026"],
+  ["tableau-de-bord-financier-pme-kpis-essentiels-indicateurs-suisse-2026", "tableau-de-bord-dirigeant-kpis-financiers-pme-suisse-2026"],
+  ["transmission-entreprise-familiale-valorisation-fiscalite-comptabilite-suisse-2026", "transmission-entreprise-geneve-succession-strategique-pme-famille-2025"],
+  ["succession-entrepreneur-cartographie-preparation-fiscalite-gouvernance-suisse-2026", "succession-entrepreneur-suisse-preparer-patrimoine-societe-fiscalite-2026"],
+  ["processus-creation-sarl-geneve-etapes-registre-commerce-capital-2026", "creer-sarl-sa-geneve-criteres-capital-fiscalite-gouvernance-2026"],
+  ["switzerland-vat-rate-2026-complete-guide-exceptions", "optimiser-declaration-tva-suisse-2026-erreurs-courantes-et-guides-concrets-pme-independants"],
+  ["modifications-tva-2025-changements-commerces-entreprises", "optimiser-declaration-tva-suisse-2026-erreurs-courantes-et-guides-concrets-pme-independants"],
+  ["odoo-controle-interne-droits-acces-piste-audit-factures-fournisseurs-pme-2026", "odoo-comptabilite-tva-suisse-parametrage-controles"],
+  ["inventaire-stock-cloture-comptable-pme-suisse-2026", "cloture-comptable-pme-checklist-delais-controle"],
+  ["controle-interne-pme-securisation-facturation-achats-paiements-acces-bancaires-2026", "controle-interne-pme-separation-taches-matrice-acces-risques-2026"],
+];
+// Articles whose best destination is a service page. Only FR localizes service
+// slugs (src/lib/paths.ts), so FR gets its own rule to avoid a second hop.
+// [source slug, base service path, FR service path]
+const ARTICLE_TO_SERVICE_2026_12 = [
+  ["outsourcing-bpo-pme-geneve-2026-avantages-risques-mythes-realite", "/services/outsourcing", "/services/externalisation"],
+  ["declaration-personnes-privees-suisse-processus-outils-canton-2026", "/services/taxes", "/services/fiscalite"],
+];
 const ARTICLE_PREFIX = "/:locale/ressources/articles/";
 const consolidationRedirects = (pairs) =>
   pairs.flatMap(([source, target]) =>
@@ -21,6 +54,21 @@ const consolidationRedirects = (pairs) =>
       destination: `${ARTICLE_PREFIX}${target}/`,
       permanent: true,
     })),
+  );
+const articleToServiceRedirects = (rows) =>
+  rows.flatMap(([source, servicePath, frServicePath]) =>
+    ["/", ""].flatMap((slash) => [
+      {
+        source: `/fr/ressources/articles/${source}${slash}`,
+        destination: `/fr${frServicePath}/`,
+        permanent: true,
+      },
+      {
+        source: `/:locale(en|de|es|pt)/ressources/articles/${source}${slash}`,
+        destination: `/:locale${servicePath}/`,
+        permanent: true,
+      },
+    ]),
   );
 
 /** @type {import('next').NextConfig} */
@@ -248,6 +296,8 @@ const baseConfig = {
         permanent: true,
       },
       ...consolidationRedirects(ARTICLE_CONSOLIDATIONS_2026_10),
+      ...consolidationRedirects(ARTICLE_CONSOLIDATIONS_2026_12),
+      ...articleToServiceRedirects(ARTICLE_TO_SERVICE_2026_12),
       // Duplicate-article consolidation (Oct 2026): source removed from all locales
       {
         source: "/:locale/ressources/articles/domiciliation-suisse-entreprises-contrats-substance-risques-2026/",

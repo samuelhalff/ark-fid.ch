@@ -64,6 +64,29 @@ const PAIRS = [
     "frais-professionnels-dirigeant-pme-suisse-bar%C3%A8mes-2026-limites-justificatifs-controles",
     "frais-professionnels-dirigeant-pme-suisse-baremes-2026-limites-justificatifs-controles",
   ],
+  // Duplicate AI-article consolidation 2026-12-05
+  ["opting-out-revision-suisse-2026-conditions-risques-documents-checklist", "opting-out-revision-suisse-conditions-risques-checklist-2026"],
+  ["frontaliers-teletravail-2026-geneve-paies-assurances-sociales-seuils-controles", "paie-frontaliers-teletravail-2026-regles-controle"],
+  ["diversite-independance-conseil-administration-sa-suisse-2026", "nouvelles-exigences-gouvernance-pme-suisse-2026-conseil-administration"],
+  ["facturation-electronique-suisse-2026-qr-archivage-odoo-automatismes-pme", "odoo-facture-qr-camt-rapprochement-bancaire-suisse-2026"],
+  ["rapport-due-diligence-financiere-acquisition-pme-suisse-2026", "due-diligence-financiere-achat-pme-suisse-controles-cles-2026"],
+  ["due-diligence-financiere-pme-suisse-controles-avant-acquisition-2026", "due-diligence-financiere-achat-pme-suisse-controles-cles-2026"],
+  ["due-diligence-financiere-achat-pme-suisse-checklist-experts-2026", "due-diligence-financiere-achat-pme-suisse-controles-cles-2026"],
+  ["risques-et-defis-domiciliation-bancaire-suisse-2026", "domiciliation-suisse-substance-risques-guide-2026"],
+  ["choix-adresse-et-domiciliation-siege-suisse-2026-obligations-strategies-risques", "domiciliation-suisse-substance-risques-guide-2026"],
+  ["reglementations-domiciliation-entreprise-suisse-substance-transparence-2026", "domiciliation-suisse-substance-risques-guide-2026"],
+  ["preparer-dossier-audit-pme-suisse-2026-checklist-justificatifs-controles", "revision-controle-restreint-ordinaire-opting-out-suisse-2026"],
+  ["revision-audit-controle-restreint-ordinaire-pme-suisse-2026", "revision-controle-restreint-ordinaire-opting-out-suisse-2026"],
+  ["budget-forecast-pme-piloter-cashflow-2026", "tableau-de-bord-dirigeant-kpis-financiers-pme-suisse-2026"],
+  ["tableau-de-bord-financier-pme-kpis-essentiels-indicateurs-suisse-2026", "tableau-de-bord-dirigeant-kpis-financiers-pme-suisse-2026"],
+  ["transmission-entreprise-familiale-valorisation-fiscalite-comptabilite-suisse-2026", "transmission-entreprise-geneve-succession-strategique-pme-famille-2025"],
+  ["succession-entrepreneur-cartographie-preparation-fiscalite-gouvernance-suisse-2026", "succession-entrepreneur-suisse-preparer-patrimoine-societe-fiscalite-2026"],
+  ["processus-creation-sarl-geneve-etapes-registre-commerce-capital-2026", "creer-sarl-sa-geneve-criteres-capital-fiscalite-gouvernance-2026"],
+  ["switzerland-vat-rate-2026-complete-guide-exceptions", "optimiser-declaration-tva-suisse-2026-erreurs-courantes-et-guides-concrets-pme-independants"],
+  ["modifications-tva-2025-changements-commerces-entreprises", "optimiser-declaration-tva-suisse-2026-erreurs-courantes-et-guides-concrets-pme-independants"],
+  ["odoo-controle-interne-droits-acces-piste-audit-factures-fournisseurs-pme-2026", "odoo-comptabilite-tva-suisse-parametrage-controles"],
+  ["inventaire-stock-cloture-comptable-pme-suisse-2026", "cloture-comptable-pme-checklist-delais-controle"],
+  ["controle-interne-pme-securisation-facturation-achats-paiements-acces-bancaires-2026", "controle-interne-pme-separation-taches-matrice-acces-risques-2026"],
 ];
 
 describe("article slugs", () => {
@@ -125,6 +148,27 @@ describe("duplicate article redirects", () => {
         );
         assert.equal(redirectedSlugs.has(target), false);
       });
+    });
+  }
+
+  // Articles redirected to a service page (2026-12-05): FR has localized service slugs.
+  for (const [source, base, fr] of [
+    ["outsourcing-bpo-pme-geneve-2026-avantages-risques-mythes-realite", "/services/outsourcing", "/services/externalisation"],
+    ["declaration-personnes-privees-suisse-processus-outils-canton-2026", "/services/taxes", "/services/fiscalite"],
+  ]) {
+    it(`${source} redirects in one hop to the localized service page`, () => {
+      for (const slash of ["/", ""]) {
+        const frRule = rules.filter((r) => r.source === `/fr/ressources/articles/${source}${slash}`);
+        assert.equal(frRule.length, 1);
+        assert.equal(frRule[0].permanent, true);
+        assert.equal(frRule[0].destination, `/fr${fr}/`);
+        const other = rules.filter((r) => r.source === `/:locale(en|de|es|pt)/ressources/articles/${source}${slash}`);
+        assert.equal(other.length, 1);
+        assert.equal(other[0].destination, `/:locale${base}/`);
+      }
+      for (const locale of LOCALES) {
+        assert.equal(slugsFor(locale).has(source), false, `${source} still in ${locale}`);
+      }
     });
   }
 

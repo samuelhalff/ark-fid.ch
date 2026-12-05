@@ -6,7 +6,7 @@ export const serviceArticles: Record<string, string[]> = {
   "/services/domiciliation": [
     "domiciliation-suisse-substance-risques-guide-2026",
     "domiciliation-entreprise-geneve",
-    "reglementations-domiciliation-entreprise-suisse-substance-transparence-2026",
+    "aml-lba-domiciliation-incorporation-suisse-so-fit",
   ],
   "/services/accounting": [
     "controle-interne-pme-separation-taches-matrice-acces-risques-2026",
@@ -35,8 +35,8 @@ export const serviceArticles: Record<string, string[]> = {
   ],
   "/services/odoo": [
     "odoo-comptabilite-tva-suisse-parametrage-controles",
-    "odoo-controle-interne-droits-acces-piste-audit-factures-fournisseurs-pme-2026",
-    "facturation-electronique-suisse-2026-qr-archivage-odoo-automatismes-pme",
+    "odoo-facture-qr-camt-rapprochement-bancaire-suisse-2026",
+    "e-commerce-suisse-tva-paiements-commission-marketplaces-odoo-2026",
   ],
   "/services/immigration": ["anobag-suisse-permis-travail"],
   "/services/family-office": [
@@ -45,9 +45,9 @@ export const serviceArticles: Record<string, string[]> = {
     "ridger-multi-family-office-groupe-ark",
   ],
   "/services/mergers-acquisitions": [
-    "due-diligence-financiere-achat-pme-suisse-checklist-experts-2026",
-    "due-diligence-financiere-pme-suisse-controles-avant-acquisition-2026",
-    "rapport-due-diligence-financiere-acquisition-pme-suisse-2026",
+    "due-diligence-financiere-achat-pme-suisse-controles-cles-2026",
+    "fusion-et-acquisition-en-suisse-romande-2025-etapes-defis-et-opportunites-pour-les-pme",
+    "acquisition-entreprise-geneve-pme-conseils-strategiques-2025",
   ],
   "/services/outsourcing": [
     "externalisation-comptabilite-geneve-pme-avantages-etapes-solutions-2025",

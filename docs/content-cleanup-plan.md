@@ -39,3 +39,30 @@ Reduce duplicate and near-duplicate resource content so search engines and AI as
 - Point Odoo articles to `/fr/services/odoo/` and `/en/services/odoo/`.
 - Point payroll/social charge articles to `/fr/services/paie/` and `/en/services/payroll/`.
 - Point accounting close/checklist articles to `/fr/services/comptabilite/` and `/en/services/accounting/`.
+
+## Consolidation 2026-12-05 (audit of AI-written duplicates)
+
+24 duplicate articles were removed from every locale and redirected permanently, in one hop, to the article
+or service page that stays (`ARTICLE_CONSOLIDATIONS_2026_12` and `ARTICLE_TO_SERVICE_2026_12` in
+`next.config.js`, tested in `scripts/article-redirects.test.js`). Where the audit asked for a merge, the
+short unique and legally checked content of the source was moved into the winner first.
+
+| Winner | Removed (301) |
+| --- | --- |
+| `opting-out-revision-suisse-conditions-risques-checklist-2026` | `opting-out-revision-suisse-2026-conditions-risques-documents-checklist` |
+| `paie-frontaliers-teletravail-2026-regles-controle` | `frontaliers-teletravail-2026-geneve-paies-assurances-sociales-seuils-controles` |
+| `nouvelles-exigences-gouvernance-pme-suisse-2026-conseil-administration` | `diversite-independance-conseil-administration-sa-suisse-2026` (merged) |
+| `odoo-facture-qr-camt-rapprochement-bancaire-suisse-2026` | `facturation-electronique-suisse-2026-qr-archivage-odoo-automatismes-pme` (merged) |
+| `due-diligence-financiere-achat-pme-suisse-controles-cles-2026` | `rapport-due-diligence-financiere-acquisition-pme-suisse-2026`, `due-diligence-financiere-pme-suisse-controles-avant-acquisition-2026`, `due-diligence-financiere-achat-pme-suisse-checklist-experts-2026` |
+| `domiciliation-suisse-substance-risques-guide-2026` | `risques-et-defis-domiciliation-bancaire-suisse-2026`, `choix-adresse-et-domiciliation-siege-suisse-2026-obligations-strategies-risques`, `reglementations-domiciliation-entreprise-suisse-substance-transparence-2026` |
+| `revision-controle-restreint-ordinaire-opting-out-suisse-2026` | `preparer-dossier-audit-pme-suisse-2026-checklist-justificatifs-controles`, `revision-audit-controle-restreint-ordinaire-pme-suisse-2026` (merged) |
+| `tableau-de-bord-dirigeant-kpis-financiers-pme-suisse-2026` | `budget-forecast-pme-piloter-cashflow-2026`, `tableau-de-bord-financier-pme-kpis-essentiels-indicateurs-suisse-2026` (merged) |
+| `/services/outsourcing` (FR `/services/externalisation`) | `outsourcing-bpo-pme-geneve-2026-avantages-risques-mythes-realite` |
+| `transmission-entreprise-geneve-succession-strategique-pme-famille-2025` | `transmission-entreprise-familiale-valorisation-fiscalite-comptabilite-suisse-2026` |
+| `succession-entrepreneur-suisse-preparer-patrimoine-societe-fiscalite-2026` | `succession-entrepreneur-cartographie-preparation-fiscalite-gouvernance-suisse-2026` |
+| `/services/taxes` (FR `/services/fiscalite`) | `declaration-personnes-privees-suisse-processus-outils-canton-2026` |
+| `creer-sarl-sa-geneve-criteres-capital-fiscalite-gouvernance-2026` | `processus-creation-sarl-geneve-etapes-registre-commerce-capital-2026` |
+| `optimiser-declaration-tva-suisse-2026-erreurs-courantes-et-guides-concrets-pme-independants` | `switzerland-vat-rate-2026-complete-guide-exceptions`, `modifications-tva-2025-changements-commerces-entreprises` |
+| `odoo-comptabilite-tva-suisse-parametrage-controles` | `odoo-controle-interne-droits-acces-piste-audit-factures-fournisseurs-pme-2026` (merged) |
+| `cloture-comptable-pme-checklist-delais-controle` | `inventaire-stock-cloture-comptable-pme-suisse-2026` (merged) |
+| `controle-interne-pme-separation-taches-matrice-acces-risques-2026` | `controle-interne-pme-securisation-facturation-achats-paiements-acces-bancaires-2026` |
