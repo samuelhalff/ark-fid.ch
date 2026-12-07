@@ -211,6 +211,6 @@ jobs:
           ARTICLE_SLUG: ${{ steps.detect-article.outputs.slug }}
           ARTICLE_DESCRIPTION: ${{ steps.detect-article.outputs.description }}
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
-          ZAPIER_LINKEDIN_TOKEN: ${{ secrets.ZAPIER_LINKEDIN_TOKEN }}
+          ZAPIER_LINKEDIN_WEBHOOK: ${{ secrets.ZAPIER_LINKEDIN_WEBHOOK }}
         run: |
           timeout -k 30s 3m python3 scripts/notify-linkedin.py

@@ -11,7 +11,7 @@ import os
 import sys
 import urllib.request
 
-WEBHOOK = 'https://hooks.zapier.com/hooks/catch/3870740/u06k73r/'
+WEBHOOK = os.environ.get('ZAPIER_LINKEDIN_WEBHOOK', '')  # secret GitHub, jamais dans le code (dépôt public)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -61,12 +61,13 @@ def main() -> int:
     payload = json.dumps({
         'title': title, 'url': article_url, 'description': description,
         'image_url': image_url, 'comment': comment,
-        # Jeton vérifié par le filtre du Zap : l'URL du webhook est publique (dépôt public).
-        'token': os.environ.get('ZAPIER_LINKEDIN_TOKEN', ''),
     }).encode('utf-8')
     if os.environ.get('DRY_RUN'):
         print(payload.decode('utf-8'))
         return 0
+    if not WEBHOOK:
+        print('⚠️ ZAPIER_LINKEDIN_WEBHOOK absent : rien envoyé')
+        return 1
     req = urllib.request.Request(WEBHOOK, data=payload, headers={'Content-Type': 'application/json'}, method='POST')
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:

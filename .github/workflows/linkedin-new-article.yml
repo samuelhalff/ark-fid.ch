@@ -81,7 +81,7 @@ jobs:
         if: steps.detect.outputs.slugs != ''
         env:
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
-          ZAPIER_LINKEDIN_TOKEN: ${{ secrets.ZAPIER_LINKEDIN_TOKEN }}
+          ZAPIER_LINKEDIN_WEBHOOK: ${{ secrets.ZAPIER_LINKEDIN_WEBHOOK }}
         run: |
           for slug in ${{ steps.detect.outputs.slugs }}; do
             python3 scripts/notify-linkedin.py "$slug"
