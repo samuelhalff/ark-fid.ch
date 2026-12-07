@@ -822,6 +822,12 @@ export interface StaffDocItem {
   label: string;
   help?: string;
   required: boolean;
+  /**
+   * A person confirmed the line (Sam, 2026-12-07): an office line written unconfirmed (`"confirmed":false`, Cadence's
+   * proposals) stays off everything the client sees (status page, missing list and counts, reminders) until a
+   * person keeps it when sending a reminder. Lines without the flag (legacy, plain lines) are confirmed.
+   */
+  confirmed: boolean;
 }
 
 /** A staff item read from a JSON line of « Documents à demander »: an object with a label, else null. */
@@ -830,46 +836,74 @@ function staffJsonLine(line: string): StaffDocItem | null {
   try {
     const raw: unknown = JSON.parse(line);
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-    const { label, help, required } = raw as Record<string, unknown>;
+    const { label, help, required, confirmed } = raw as Record<string, unknown>;
     if (typeof label !== "string" || !label.trim()) return null;
     const text = typeof help === "string" ? help.trim() : "";
-    return { label: label.trim(), ...(text ? { help: text } : {}), required: required !== false };
+    return { label: label.trim(), ...(text ? { help: text } : {}), required: required !== false, confirmed: confirmed !== false };
   } catch {
     return null;
   }
 }
 
 /**
- * Staff "Documents à demander" (one per line): a JSON line `{"label","help"?,"required"?}`, or a
- * plain line (legacy: split on `;`, bullet stripped), required. First of a label wins; 30 at most.
+ * Staff "Documents à demander" (one per line): a JSON line `{"label","help"?,"required"?,"confirmed"?}`, or a
+ * plain line (legacy: split on `;`, bullet stripped), required and confirmed. First of a label wins; 30 at most.
  */
 export function staffDocItems(text: string | undefined): StaffDocItem[] {
   const out: StaffDocItem[] = [];
   for (const line of (text || "").split(/\r?\n/)) {
     const json = staffJsonLine(line.trim());
-    const items = json ? [json] : line.split(";").map((l) => l.replace(/^[-•*]\s*/, "").trim()).filter(Boolean).map((label) => ({ label, required: true }));
+    const items = json ? [json] : line.split(";").map((l) => l.replace(/^[-•*]\s*/, "").trim()).filter(Boolean).map((label) => ({ label, required: true, confirmed: true }));
     for (const entry of items) if (!out.some((o) => o.label === entry.label)) out.push(entry);
   }
   return out.slice(0, 30);
 }
+
+/**
+ * Stored text of staff items, one per line: a plain required confirmed document as its label (when the plain
+ * reading keeps it as is: no « ; », no leading bullet or « { »), any other as a JSON line (`confirmed` written
+ * only when false).
+ */
+export function staffDocsLines(docs: (StaffDocItem & { line?: true })[]): string {
+  const plain = (d: StaffDocItem & { line?: true }) => d.confirmed && (d.line || (d.required && !d.help && !/;|^[-•*{]/.test(d.label)));
+  return docs
+    .slice(0, 30)
+    .map((d) => (plain(d) ? d.label : JSON.stringify({ label: d.label, ...(d.help ? { help: d.help } : {}), required: d.required, ...(d.confirmed ? {} : { confirmed: false }) })))
+    .join("\n");
+}
+
 const staffRowId = (line: string) => `stf${createHash("sha256").update(line.toLowerCase()).digest("hex").slice(0, 12)}`;
+/** The document key of a staff line (as in the checklist, the staff documents, officeDocs and confirmDocs). */
+export const staffDocKey = (label: string) => `ark-doc:${staffRowId(label)}`;
+
+/** Which staff lines join the draft: confirmed ones always; `unconfirmed` (staff views) all; `confirm`: these keys too. */
+export interface StaffDocsScope {
+  unconfirmed?: boolean;
+  confirm?: Iterable<string>;
+}
 
 /**
  * The draft with the staff items merged (in memory only: the stored draft is never rewritten
- * here, so a concurrent autosave cannot be overwritten).
+ * here, so a concurrent autosave cannot be overwritten). By default only confirmed lines (what the client sees).
  */
-export function withStaffDocs(draft: Draft, staffDocs: string | undefined): Draft {
+export function withStaffDocs(draft: Draft, staffDocs: string | undefined, scope: StaffDocsScope = {}): Draft {
   const rows = Array.isArray(draft.answers["start.arkDocs"]) ? (draft.answers["start.arkDocs"] as Row[]) : [];
   const own = rows.filter((r) => r.staff !== "1");
-  const wanted = staffDocItems(staffDocs).map((doc) => ({ _id: staffRowId(doc.label), label: doc.label.slice(0, 200), staff: "1", ...(doc.help ? { help: doc.help.slice(0, 1000) } : {}), ...(doc.required ? {} : { required: "0" }) }) as Row);
+  const confirm = new Set(scope.confirm || []);
+  const wanted = staffDocItems(staffDocs)
+    .filter((doc) => doc.confirmed || scope.unconfirmed || confirm.has(staffDocKey(doc.label)))
+    .map((doc) => ({ _id: staffRowId(doc.label), label: doc.label.slice(0, 200), staff: "1", ...(doc.help ? { help: doc.help.slice(0, 1000) } : {}), ...(doc.required ? {} : { required: "0" }) }) as Row);
   if (!wanted.length && own.length === rows.length) return draft;
   return { ...draft, answers: { ...draft.answers, "start.arkDocs": [...own, ...wanted] } };
 }
 
-export async function syncStaffDocs(storage: TaxStorage, info: CaseInfo): Promise<Draft | null> {
+export async function syncStaffDocs(storage: TaxStorage, info: CaseInfo, scope: StaffDocsScope = {}): Promise<Draft | null> {
   const draft = await readDraft(storage, info);
-  return draft ? withStaffDocs(draft, info.main.staffDocs) : null;
+  return draft ? withStaffDocs(draft, info.main.staffDocs, scope) : null;
 }
+
+/** Keys of the office lines not confirmed yet (shown to the office only). */
+export const unconfirmedStaffKeys = (staffDocs: string | undefined) => new Set(staffDocItems(staffDocs).filter((d) => !d.confirmed).map((d) => staffDocKey(d.label)));
 
 /** Sets the status only if the tracker row (read fresh) is still in an automatic state. */
 async function autoStatus(record: ReturnRecord, missing: number) {
@@ -933,7 +967,8 @@ async function currentDocs(storage: TaxStorage, info: CaseInfo, draft: Draft): P
  * then the client's "later" / "not applicable"). Items without a year belong to the main year.
  */
 export async function caseDocuments(storage: TaxStorage, info: CaseInfo, taxYear: number): Promise<{ docs: DocResult[]; answers: Answers }> {
-  const draft = await syncStaffDocs(storage, info);
+  // The office sees its unconfirmed lines too (Cadence shows them « Ajouté par le cabinet »).
+  const draft = await syncStaffDocs(storage, info, { unconfirmed: true });
   if (!draft) return { docs: [], answers: {} };
   const docs = (await currentDocs(storage, info, draft)).filter((d) => (d.item.year ?? info.main.taxYear) === taxYear);
   return { docs, answers: draft.answers };
@@ -951,16 +986,30 @@ export function nextStaffStatus(current: string | undefined, missing: number): s
  * After submission: recounts the documents (files, office receipts, client statuses, staff items), writes the
  * missing list and the counts to the tracker and moves the status. Returns the missing labels.
  */
-export async function refreshMissing(storage: TaxStorage, info: CaseInfo): Promise<{ labels: string[]; docs: DocResult[] }> {
-  const draft = await syncStaffDocs(storage, info);
+export async function refreshMissing(storage: TaxStorage, info: CaseInfo, opts: { confirm?: string[]; dryRun?: boolean } = {}): Promise<{ labels: string[]; docs: DocResult[] }> {
+  // Confirmed office lines only (plus `confirm`): an unconfirmed line neither counts nor triggers a mail.
+  const draft = await syncStaffDocs(storage, info, { confirm: opts.confirm });
   if (!draft) return { labels: [], docs: [] };
   const docs = await currentDocs(storage, info, draft);
   const labels = docs.filter(outstanding).map((d) => d.item.label[info.language] || d.item.label.fr);
+  if (opts.dryRun) return { labels, docs };
   const labelsFr = docs.filter(outstanding).map((d) => d.item.label.fr);
   await sharePointPorts().tracker.upsert({ ...info.main, missingDocs: labelsFr.join("\n"), docsReceived: docs.filter(isReceived).length, docsExpected: docs.length });
   await autoStatus(info.main, labels.length);
   forget(info.caseId);
   return { labels, docs };
+}
+
+/**
+ * The documents still to come as the client would see them now (the missing list a reminder points to), with
+ * the office lines not confirmed yet that are still to come, flagged `unconfirmed` (staff « Relancer » preview).
+ * Received ones (a client file, or held by the office) are never listed.
+ */
+export async function outstandingDocs(storage: TaxStorage, info: CaseInfo): Promise<{ key: string; label: string; unconfirmed: boolean }[]> {
+  const draft = await syncStaffDocs(storage, info, { unconfirmed: true });
+  if (!draft) return [];
+  const pending = unconfirmedStaffKeys(info.main.staffDocs);
+  return (await currentDocs(storage, info, draft)).filter(outstanding).map((d) => ({ key: d.item.key, label: d.item.label[info.language] || d.item.label.fr, unconfirmed: pending.has(d.item.key) }));
 }
 
 /** After submission: the client added documents from the status page and says "done". */

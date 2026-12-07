@@ -281,7 +281,7 @@ test("staffDocs: objects with help and required stored as JSON lines; strings as
     { label: "Bail à loyer", help: "Le bail signé", required: false },
     { label: "Organigramme", help: "Qui détient quoi", required: true },
     { label: "Prêt; contrat", required: true },
-  ]);
+  ].map((d) => ({ ...d, confirmed: true, key: service.staffDocKey(d.label) })), "no flag sent: confirmed (as before)");
   // Legacy strings: stored exactly as before (a « ; » still splits when read).
   const legacy = await staff.staffAction(caseId, "staffDocs", { taxYear: YEAR, staffDocs: ["A; B", " C "] }, meta("sdocs-0002"), deps);
   assert.equal(row().staffDocs, "A; B\nC");
@@ -597,4 +597,158 @@ test("prefill: refused without by, closed for the office, submitted, unknown; re
   row.state = "submitted";
   await assert.rejects(prefill(caseId, { answers }, "pr-6"), refusedWith("already_submitted", 409));
   assert.deepEqual(await storedDraft(caseId), saved);
+});
+
+// ---- office lines confirmed by a person (Sam, 2026-12-07) ----------------------------------------------
+
+/** A submitted return with an empty draft (no checklist line of its own), last mail 10 days ago. */
+async function submittedCase(key: string) {
+  const created = await staff.createReturn({ ...person(), sendInvitation: false }, { idempotencyKey: key }, deps);
+  const caseId = created.summary.caseId;
+  const row = rows(caseId)[0];
+  await writeSystemFile(storage, row, service.DRAFT_FILE, new TextEncoder().encode(JSON.stringify({ version: 1, savedAt: "", stepId: "start", answers: {}, docStatus: {}, locale: "fr" })), "application/json");
+  await mem.ports.tracker.upsert({ ...row, state: "submitted", submittedAt: new Date(clock - 10 * DAY).toISOString() });
+  service.forgetCase(caseId);
+  return caseId;
+}
+const clientLabels = async (caseId: string) => {
+  service.forgetCase(caseId);
+  const draft = await service.syncStaffDocs(storage, await service.getCase(caseId));
+  return ((draft?.answers["start.arkDocs"] as { label: string }[] | undefined) || []).map((r) => r.label);
+};
+const staffDocsOf = (r: ReturnRecord) => staff.summarize(r).staffDocItems;
+const UBS = "Relevé UBS";
+const NOTAIRE = "Décompte du notaire";
+
+test("office lines: an unconfirmed line stays off the client's list and the missing count; a line without the flag stays visible; the office sees confirmed", async () => {
+  const caseId = await submittedCase("create-key-unconf");
+  const row = () => rows(caseId)[0];
+  await assert.rejects(staff.staffAction(caseId, "staffDocs", { taxYear: YEAR, staffDocs: [{ label: "A", confirmed: "no" }] }, meta("unconf-bad"), deps), /invalid_staff_docs/);
+  const done = await staff.staffAction(caseId, "staffDocs", { taxYear: YEAR, staffDocs: [UBS, { label: NOTAIRE, confirmed: false }] }, meta("unconf-0001"), deps);
+  assert.equal(row().staffDocs, `${UBS}\n${JSON.stringify({ label: NOTAIRE, required: true, confirmed: false })}`);
+  assert.deepEqual(done.summary.staffDocItems.map((d) => [d.label, d.confirmed, d.key]), [[UBS, true, service.staffDocKey(UBS)], [NOTAIRE, false, service.staffDocKey(NOTAIRE)]]);
+  // Client side: the status page's list, the missing list and the counts know only the confirmed line.
+  assert.deepEqual(await clientLabels(caseId), [UBS]);
+  assert.equal(row().missingDocs, UBS);
+  assert.equal(row().docsExpected, 1);
+  assert.deepEqual((await service.refreshMissing(storage, await service.getCase(caseId))).labels, [UBS]);
+  // Office side: both, each saying whether a person confirmed it.
+  const one = await staff.staffReturn(caseId, String(YEAR), deps);
+  assert.deepEqual(one.documents.map((d) => [d.label, d.confirmed]), [[UBS, true], [NOTAIRE, false]]);
+  // A legacy line (no flag) sent back unconfirmed stays confirmed: once shown, only dropping it takes it away.
+  await staff.staffAction(caseId, "staffDocs", { taxYear: YEAR, staffDocs: [{ label: UBS, confirmed: false }, { label: NOTAIRE, confirmed: false }] }, meta("unconf-0002"), deps);
+  assert.deepEqual(await clientLabels(caseId), [UBS]);
+  assert.deepEqual(staffDocsOf(row()).map((d) => d.confirmed), [true, false]);
+});
+
+test("remindPreview: exactly what remind would send (unconfirmed lines flagged), nothing sent nor written; remind confirms only the kept lines, only when it sends", async () => {
+  const caseId = await submittedCase("create-key-preview");
+  const row = () => rows(caseId)[0];
+  await staff.staffAction(caseId, "staffDocs", { taxYear: YEAR, staffDocs: [UBS, { label: NOTAIRE, confirmed: false }] }, meta("prev-0001"), deps);
+  const [ubs, notaire] = [service.staffDocKey(UBS), service.staffDocKey(NOTAIRE)];
+  const before = { mails: mails.length, row: JSON.stringify(row()) };
+  const preview = await staff.staffAction(caseId, "remindPreview", { taxYear: YEAR }, meta("prev-0002"), deps);
+  assert.deepEqual(preview.extra, {
+    documents: [{ key: ubs, label: UBS, unconfirmed: false }, { key: notaire, label: NOTAIRE, unconfirmed: true }],
+    kind: "missing",
+    sendable: true,
+    to: row().email,
+  });
+  assert.equal(mails.length, before.mails, "the preview sends nothing");
+  assert.equal(JSON.stringify(row()), before.row, "nor writes anything (counters, missing list, lines)");
+
+  // The office holds UBS: only the unconfirmed line is still to come. Without confirmDocs it does not count.
+  await staff.staffAction(caseId, "officeDocs", { taxYear: YEAR, officeDocs: [ubs] }, meta("prev-0003"), deps);
+  const alone = await staff.staffAction(caseId, "remindPreview", { taxYear: YEAR }, meta("prev-0004"), deps);
+  assert.deepEqual(alone.extra?.documents, [{ key: notaire, label: NOTAIRE, unconfirmed: true }], "received by the office: not listed");
+  assert.equal(row().staffStatus, "Dossier complet", "no confirmed line missing: complete");
+  assert.equal(alone.extra?.sendable, false);
+  assert.equal(alone.extra?.reason, "closed");
+  const plain = await staff.staffAction(caseId, "remind", { taxYear: YEAR }, meta("prev-0005"), deps);
+  assert.deepEqual([plain.extra?.sent, plain.extra?.reason], [false, "closed"], "preview and remind agree");
+  const bogus = await staff.staffAction(caseId, "remindPreview", { taxYear: YEAR, confirmDocs: ["ark-doc:stf000000000000"] }, meta("prev-0005b"), deps);
+  assert.deepEqual([bogus.extra?.sendable, bogus.extra?.reason], [false, "nothing_missing"], "a key of no unconfirmed line counts for nothing");
+  assert.equal(staffDocsOf(row())[1].confirmed, false, "remind without confirmDocs confirms nothing");
+  const kept = await staff.staffAction(caseId, "remindPreview", { taxYear: YEAR, confirmDocs: [notaire] }, meta("prev-0006"), deps);
+  assert.equal(kept.extra?.sendable, true, "with the line kept, the preview says it would send");
+  await assert.rejects(staff.staffAction(caseId, "remind", { taxYear: YEAR, confirmDocs: "x" }, meta("prev-bad"), deps), /invalid_confirm_docs/);
+
+  // Sent with the line kept (and keys that match no unconfirmed line): confirmed, counted, no list in the mail.
+  const body = { taxYear: YEAR, confirmDocs: [notaire, "ark-doc:stf000000000000", ubs] };
+  const sent = await staff.staffAction(caseId, "remind", body, meta("prev-0007"), deps);
+  assert.deepEqual([sent.extra?.sent, sent.extra?.kind], [true, "missing"]);
+  assert.equal(mails.length, before.mails + 1);
+  assert.doesNotMatch(mails.at(-1)!.html, new RegExp(NOTAIRE), "the mail lists no document");
+  assert.deepEqual(staffDocsOf(row()).map((d) => d.confirmed), [true, true]);
+  assert.deepEqual(await clientLabels(caseId), [UBS, NOTAIRE], "the client sees it now");
+  assert.equal(row().missingDocs, NOTAIRE);
+  assert.equal(row().missingRemindersSent, 1);
+  assert.equal(row().staffStatus, "Documents manquants", "reopened by the kept line");
+  const replay = await staff.staffAction(caseId, "remind", body, meta("prev-0007"), deps);
+  assert.equal(replay.replayed, true);
+  assert.equal(mails.length, before.mails + 1, "a retry sends nothing more");
+
+  // Too soon: nothing sent, so nothing confirmed.
+  await staff.staffAction(caseId, "staffDocs", { taxYear: YEAR, staffDocs: [UBS, NOTAIRE, { label: "Bail", confirmed: false }] }, meta("prev-0008"), deps);
+  const bail = service.staffDocKey("Bail");
+  const soonPreview = await staff.staffAction(caseId, "remindPreview", { taxYear: YEAR, confirmDocs: [bail] }, meta("prev-0009"), deps);
+  assert.deepEqual([soonPreview.extra?.sendable, soonPreview.extra?.reason], [false, "too_soon"]);
+  assert.ok(soonPreview.extra?.nextAt);
+  const soon = await staff.staffAction(caseId, "remind", { taxYear: YEAR, confirmDocs: [bail] }, meta("prev-0010"), deps);
+  assert.deepEqual([soon.extra?.sent, soon.extra?.reason, soon.extra?.nextAt], [false, "too_soon", soonPreview.extra?.nextAt]);
+  assert.equal(staffDocsOf(row())[2].confirmed, false, "too_soon: the line stays unconfirmed");
+  assert.deepEqual(await clientLabels(caseId), [UBS, NOTAIRE]);
+  assert.equal(mails.length, before.mails + 1);
+});
+
+test("undo and drop: a receipt left out of officeDocs is to come again everywhere; a dropped line clears nothing else and its officeDocs key is harmless", async () => {
+  const caseId = await submittedCase("create-key-undo");
+  const row = () => rows(caseId)[0];
+  await staff.staffAction(caseId, "staffDocs", { taxYear: YEAR, staffDocs: [UBS, { label: NOTAIRE, confirmed: false }, "Attestation 3a"] }, meta("undo-0001"), deps);
+  const [ubs, notaire, att] = [UBS, NOTAIRE, "Attestation 3a"].map((l) => service.staffDocKey(l));
+  const officeKeys = async () => service.officeKeys(await service.officeDocs(storage, await service.getCase(caseId)));
+  const previewKeys = async (k: string) => ((await staff.staffAction(caseId, "remindPreview", { taxYear: YEAR }, meta(k), deps)).extra?.documents as { key: string }[]).map((d) => d.key);
+
+  await staff.staffAction(caseId, "officeDocs", { taxYear: YEAR, officeDocs: [ubs, notaire] }, meta("undo-0002"), deps);
+  assert.equal(row().missingDocs, "Attestation 3a");
+  assert.deepEqual(await previewKeys("undo-0003"), [att]);
+  // Undo of the UBS receipt: the whole list sent again without it.
+  await staff.staffAction(caseId, "officeDocs", { taxYear: YEAR, officeDocs: [notaire] }, meta("undo-0004"), deps);
+  assert.deepEqual(await officeKeys(), [notaire], "back on the client's to-do (no longer office-held)");
+  assert.equal(row().missingDocs, `${UBS}\nAttestation 3a`, "back in the missing list");
+  assert.equal(row().docsReceived, 0, "the unconfirmed line never counts, received or not");
+  assert.deepEqual(await previewKeys("undo-0005"), [ubs, att], "back in the reminder");
+  assert.equal((await staff.staffReturn(caseId, String(YEAR), deps)).documents.find((d) => d.key === ubs)?.status, "missing");
+
+  // Drop the unconfirmed line (staffDocs without it): the rest is untouched, its officeDocs key is harmless.
+  await staff.staffAction(caseId, "staffDocs", { taxYear: YEAR, staffDocs: [UBS, "Attestation 3a"] }, meta("undo-0006"), deps);
+  const docs = (await staff.staffReturn(caseId, String(YEAR), deps)).documents;
+  assert.deepEqual(docs.map((d) => [d.key, d.status, d.confirmed]), [[ubs, "missing", true], [att, "missing", true]]);
+  assert.equal(row().missingDocs, `${UBS}\nAttestation 3a`);
+  assert.equal(row().docsExpected, 2);
+  assert.deepEqual(await clientLabels(caseId), [UBS, "Attestation 3a"]);
+  assert.deepEqual(await previewKeys("undo-0007"), [ubs, att]);
+});
+
+test("remind: a mail that fails to go confirms nothing (the kept lines go back to unconfirmed and out of the counts)", async () => {
+  const caseId = await submittedCase("create-key-sendfail");
+  const row = () => rows(caseId)[0];
+  await staff.staffAction(caseId, "staffDocs", { taxYear: YEAR, staffDocs: [UBS, { label: NOTAIRE, confirmed: false }] }, meta("fail-0001"), deps);
+  const saved = deps.campaign.sendMail;
+  deps.campaign.sendMail = async () => {
+    throw new Error("graph down");
+  };
+  try {
+    await assert.rejects(staff.staffAction(caseId, "remind", { taxYear: YEAR, confirmDocs: [service.staffDocKey(NOTAIRE)] }, meta("fail-0002"), deps), /graph down/);
+  } finally {
+    deps.campaign.sendMail = saved;
+  }
+  assert.equal(staffDocsOf(row())[1].confirmed, false);
+  assert.deepEqual(await clientLabels(caseId), [UBS]);
+  assert.equal(row().missingDocs, UBS);
+  assert.equal(row().missingRemindersSent || 0, 0);
+  // The retry with the same key, mail working: sent and confirmed.
+  const retry = await staff.staffAction(caseId, "remind", { taxYear: YEAR, confirmDocs: [service.staffDocKey(NOTAIRE)] }, meta("fail-0002"), deps);
+  assert.equal(retry.extra?.sent, true);
+  assert.equal(staffDocsOf(row())[1].confirmed, true);
 });

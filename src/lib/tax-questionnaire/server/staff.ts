@@ -18,7 +18,7 @@ import { inviteMember, isClosed, isPlanned, lang, MISSING_STOP_STATUSES, nextMai
 import { clientsFromCadence } from "./cadence-registry";
 import { linkMail } from "./mails";
 import type { ReturnRecord } from "./ports";
-import { caseDocuments, clientKey as computeClientKey, createInvitedReturn, forgetCase, getCase, prefillDraft, readDraft, refreshMissing, SERVER_OWNED, ServiceError, setOfficeDocs, staffDocItems, type StaffDocItem } from "./service";
+import { caseDocuments, clientKey as computeClientKey, createInvitedReturn, forgetCase, getCase, outstandingDocs, prefillDraft, readDraft, refreshMissing, SERVER_OWNED, ServiceError, setOfficeDocs, staffDocItems, staffDocKey, staffDocsLines, unconfirmedStaffKeys, type StaffDocItem } from "./service";
 import { normalise, sharePointPorts } from "./sharepoint-registry";
 import type { TaxStorage } from "./storage";
 
@@ -55,7 +55,7 @@ export function appCampaignDeps(storage: TaxStorage, ledger?: CampaignLedger): C
     issueLink,
     hashEmail: emailHash,
     createInvitedReturn,
-    refreshMissing: async (record) => (await refreshMissing(storage, await getCase(record.caseId))).labels,
+    refreshMissing: async (record, opts) => (await refreshMissing(storage, await getCase(record.caseId), opts)).labels,
     // The daily staff digest: off once Cadence gives the list (Cadence's screens replace it); the internal
     // e-mail on each submission stays.
     staffRecipients: clientsFromCadence() ? [] : (env("TAX_QF_STAFF_ALERT_TO") || "samuel.halff@ark-fid.ch,sebastien.gallie@ark-fid.ch").split(",").map((v) => v.trim()).filter(Boolean),
@@ -97,8 +97,11 @@ export interface ReturnSummary {
   extendedTo?: string;
   /** Labels of the documents Ark asked for (« Documents à demander »). */
   staffDocs: string[];
-  /** The same, with their explanation and whether they are required. */
-  staffDocItems: StaffDocItem[];
+  /**
+   * The same, with their explanation, whether they are required, their document key and whether a person confirmed
+   * them (`confirmed: false`: added by the office, not shown to the client yet).
+   */
+  staffDocItems: (StaffDocItem & { key: string })[];
   updatedAt: string;
 }
 
@@ -157,7 +160,7 @@ export function summarize(r: ReturnRecord): ReturnSummary {
     closed: r.state === "declined" || (!!r.staffStatus && STOP_STATUSES.includes(r.staffStatus)),
     ...(r.extendedTo ? { extendedTo: r.extendedTo.slice(0, 10) } : {}),
     staffDocs: staffDocItems(r.staffDocs).map((doc) => doc.label),
-    staffDocItems: staffDocItems(r.staffDocs),
+    staffDocItems: staffDocItems(r.staffDocs).map((doc) => ({ ...doc, key: staffDocKey(doc.label) })),
     updatedAt: r.modifiedAt || "",
   };
 }
@@ -379,6 +382,9 @@ export async function staffReturn(caseId: string, year: unknown, deps: Pick<Staf
   // « Rempli par Ark »: answer key → who at Ark entered its current value (office sessions).
   const filledBy = (await readDraft(deps.storage, info))?.filledBy || {};
   const language = lang(row.language);
+  // Office lines (« Documents à demander ») say whether a person confirmed them; the others have no such flag.
+  const officeLines = new Set(staffDocItems(info.main.staffDocs).map((doc) => staffDocKey(doc.label)));
+  const pending = unconfirmedStaffKeys(info.main.staffDocs);
   const documents = docs.map((d) => ({
     key: d.item.key,
     code: d.item.code,
@@ -386,6 +392,7 @@ export async function staffReturn(caseId: string, year: unknown, deps: Pick<Staf
     ...(whereToFind(d.item, language) ? { help: whereToFind(d.item, language) } : {}),
     required: !d.item.optional,
     status: (d.status === "uploaded" ? "received" : d.status) as StaffDocStatus,
+    ...(officeLines.has(d.item.key) ? { confirmed: !pending.has(d.item.key) } : {}),
     ...(d.files[0]?.webUrl ? { fileUrl: d.files[0].webUrl, size: d.files[0].size, ...(d.files[0].createdAt ? { receivedAt: d.files[0].createdAt } : {}) } : {}),
   }));
   return { ...summarize(row), documents, answers, filledBy, questions: staffQuestions(answers), pages: staffPages(answers, lang(pagesLang || "fr")) };
@@ -521,7 +528,7 @@ export function staffQuestions(a: Answers): StaffQuestion[] {
 
 // ---- actions -----------------------------------------------------------------------------------------
 
-export const STAFF_ACTIONS = ["link", "remind", "exclude", "include", "deadline", "staffDocs", "officeDocs", "attach", "assist", "prefill"] as const;
+export const STAFF_ACTIONS = ["link", "remind", "remindPreview", "exclude", "include", "deadline", "staffDocs", "officeDocs", "attach", "assist", "prefill"] as const;
 export type StaffAction = (typeof STAFF_ACTIONS)[number];
 
 export interface ActionBody {
@@ -534,6 +541,8 @@ export interface ActionBody {
   staffDocs?: unknown;
   /** `officeDocs`: the document keys the office holds for that year (the whole list, replaced). */
   officeDocs?: unknown;
+  /** `remind` / `remindPreview`: keys of unconfirmed office lines the person kept (confirmed when the mail goes). */
+  confirmDocs?: unknown;
   clientRef?: unknown;
   /** `assist`: who at Ark will fill the form (required, ≤ 120 characters). */
   by?: unknown;
@@ -544,36 +553,37 @@ export interface ActionBody {
 }
 
 /**
- * `staffDocs` entries: a label (as before) or `{label, help?, required?}` (required by default).
- * Stored one per line: a plain required document as its label, any other as a JSON line.
- * First of a label (whatever the case) wins; 30 at most.
+ * `staffDocs` entries: a label (as before) or `{label, help?, required?, confirmed?}` (required and confirmed by
+ * default; a plain label is confirmed). Stored one per line (staffDocsLines). First of a label (whatever the case)
+ * wins; 30 at most. A line already confirmed stays confirmed (`previous`): once the client was shown a line, only
+ * dropping it takes it away.
  */
-function staffDocsText(raw: unknown): string {
+function staffDocsText(raw: unknown, previous: string | undefined): string {
   const bad = () => new ServiceError("invalid_staff_docs", 400);
   if (!Array.isArray(raw)) throw bad();
+  const shown = new Set(staffDocItems(previous).filter((d) => d.confirmed).map((d) => d.label.toLowerCase()));
   const docs: (StaffDocItem & { line?: true })[] = [];
   for (const entry of raw) {
     let doc: StaffDocItem & { line?: true };
     if (typeof entry === "string") {
       const label = entry.replace(/\s+/g, " ").trim().slice(0, 200);
       if (!label) continue;
-      doc = { label, required: true, line: true };
+      doc = { label, required: true, confirmed: true, line: true };
     } else {
       if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw bad();
-      const { label, help, required } = entry as Record<string, unknown>;
+      const { label, help, required, confirmed } = entry as Record<string, unknown>;
       const name = typeof label === "string" ? label.replace(/\s+/g, " ").trim() : "";
       if (!name || name.length > 200) throw bad();
       if (help !== undefined && help !== null && typeof help !== "string") throw bad();
       const text = typeof help === "string" ? help.trim() : "";
       if (text.length > 1000) throw bad();
       if (required !== undefined && typeof required !== "boolean") throw bad();
-      doc = { label: name, ...(text ? { help: text } : {}), required: required !== false };
+      if (confirmed !== undefined && typeof confirmed !== "boolean") throw bad();
+      doc = { label: name, ...(text ? { help: text } : {}), required: required !== false, confirmed: confirmed !== false || shown.has(name.toLowerCase()) };
     }
     if (!docs.some((d) => d.label.toLowerCase() === doc.label.toLowerCase())) docs.push(doc);
   }
-  // An object the plain-line reading would alter (« ; », a leading bullet or « { ») goes as JSON too.
-  const plain = (d: StaffDocItem & { line?: true }) => d.line || (d.required && !d.help && !/;|^[-•*{]/.test(d.label));
-  return docs.slice(0, 30).map((d) => (plain(d) ? d.label : JSON.stringify({ label: d.label, ...(d.help ? { help: d.help } : {}), required: d.required }))).join("\n");
+  return staffDocsLines(docs);
 }
 
 export type ActionResult = { summary: ReturnSummary; link?: LinkResult; replayed: boolean; extra?: Record<string, unknown> };
@@ -584,7 +594,8 @@ export async function staffAction(caseId: string, action: StaffAction, body: Act
     if (action === "prefill") return prefillAction(caseId, body, meta, deps);
     const rows = await caseRows(caseId);
     if (action === "link") return linkAction(rows, body, meta, deps);
-    if (action === "remind") return remindAction(yearRow(rows, requireYear(body)), meta, deps);
+    if (action === "remind") return remindAction(yearRow(rows, requireYear(body)), body, meta, deps);
+    if (action === "remindPreview") return remindPreview(yearRow(rows, requireYear(body)), body, deps);
     const tracker = deps.campaign.tracker;
     if (action === "attach") {
       const clientRef = optionalRef(body.clientRef, "client_ref");
@@ -602,7 +613,7 @@ export async function staffAction(caseId: string, action: StaffAction, body: Act
       if (extendedTo && (!DATE_RE.test(extendedTo) || Number.isNaN(Date.parse(`${extendedTo}T12:00:00Z`)))) throw new ServiceError("invalid_extended_to", 400);
       await tracker.setStaffFields(row.trackerId, { extendedTo });
     } else if (action === "staffDocs") {
-      await tracker.setStaffFields(row.trackerId, { staffDocs: staffDocsText(body.staffDocs) });
+      await tracker.setStaffFields(row.trackerId, { staffDocs: staffDocsText(body.staffDocs, row.staffDocs) });
       // A submitted return: the missing list, counts and status follow at once (not at the next cron run).
       if (row.state === "submitted") {
         forgetCase(caseId);
@@ -663,15 +674,77 @@ async function linkAction(rows: ReturnRecord[], body: ActionBody, meta: { idempo
   return { summary: summarize(main), link, replayed: false };
 }
 
+type RemindKind = "invitation" | "missing" | "reminder";
+type RemindPlan = { kind: RemindKind | null; reason?: string; more?: Record<string, unknown>; prefs?: Awaited<ReturnType<StaffDeps["campaign"]["prefs"]["get"]>> };
+
+/** `confirmDocs`: keys (strings), at most 100; anything else is refused. */
+function confirmKeys(raw: unknown): string[] {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw) || raw.length > 100 || raw.some((k) => typeof k !== "string" || !k.trim() || k.length > 120)) throw new ServiceError("invalid_confirm_docs", 400);
+  return [...new Set((raw as string[]).map((k) => k.trim()))];
+}
+
 /**
- * "Relancer": the mail follows the state — the invitation if never invited, the missing
- * documents once submitted, the campaign reminder once invited (same counters as the campaign).
- * The campaign's rules hold: never two mails within three days (too_soon + nextAt), nothing for
- * an excluded client (excluded) or a closed return (closed), no reminder for a return the client
- * started without an invitation (nothing_to_send: the campaign only reminds invited returns).
- * Every refusal is { sent: false, kind, reason }.
+ * THE « Relancer » decision, shared by `remind` and `remindPreview` (so the preview never says what the send would
+ * not do), with no side effect. The mail follows the state — the invitation if never invited, the missing
+ * documents once submitted, the campaign reminder once invited. The campaign's rules hold: never two mails within
+ * three days (too_soon + nextAt), nothing for an excluded client (excluded) or a closed return (closed), no
+ * reminder for a return the client started without an invitation (nothing_to_send), no missing-documents mail when
+ * nothing is missing (nothing_missing; the office lines in `confirm` count as confirmed, other unconfirmed ones not).
  */
-async function remindAction(row: ReturnRecord, meta: { idempotencyKey: string; payloadHash: string }, deps: StaffDeps): Promise<ActionResult> {
+async function planRemind(row: ReturnRecord, confirm: string[], deps: StaffDeps): Promise<RemindPlan> {
+  const now = deps.now();
+  const kind: RemindKind | null = row.state === "submitted" ? "missing" : row.invitedAt ? "reminder" : row.state === "invited" ? "invitation" : null;
+  // « Dossier complet » is the app's own state (no confirmed line missing): lines kept now may reopen it (then
+  // nothing_missing if none of them is still to come).
+  const reopened = row.staffStatus === "Dossier complet" && confirm.length > 0;
+  if (kind === "missing" ? !!row.staffStatus && MISSING_STOP_STATUSES.includes(row.staffStatus) && !reopened : isClosed(row)) return { kind, reason: "closed" };
+  const prefs = row.clientKey ? await deps.campaign.prefs.get(row.clientKey) : null;
+  const clientRows = row.clientKey ? await deps.campaign.tracker.findByClientKey(row.clientKey) : [];
+  if (prefs?.excluded || row.excludedFromCampaign || clientRows.some((r) => r.excludedFromCampaign)) return { kind, reason: "excluded" };
+  if (!kind) return { kind, reason: "nothing_to_send" };
+  if (kind === "missing") {
+    const nextAt = nextMailAt(row.lastMissingReminderAt || row.submittedAt, now);
+    if (nextAt) return { kind, reason: "too_soon", more: { nextAt } };
+    forgetCase(row.caseId);
+    const missing = deps.campaign.refreshMissing ? await deps.campaign.refreshMissing(row, { dryRun: true, confirm }) : lines(row.missingDocs);
+    if (!missing.length) return { kind, reason: "nothing_missing" };
+  } else if (kind === "reminder") {
+    const nextAt = nextMailAt(row.lastReminderAt || row.invitedAt, now);
+    if (nextAt) return { kind, reason: "too_soon", more: { nextAt } };
+  }
+  return { kind, prefs };
+}
+
+/**
+ * Sets `confirmed` on the office lines of these keys whose flag differs (re-read just before writing). Keys that
+ * are not a line of the return are ignored; idempotent (a retry finds them set). Returns the keys it changed.
+ */
+async function setStaffConfirmed(row: ReturnRecord, keys: string[], confirmed: boolean, deps: StaffDeps): Promise<string[]> {
+  if (!keys.length || !row.trackerId) return [];
+  const wanted = new Set(keys);
+  const fresh = await reread(row);
+  const changed: string[] = [];
+  const docs = staffDocItems(fresh.staffDocs).map((doc) => {
+    const key = staffDocKey(doc.label);
+    if (doc.confirmed === confirmed || !wanted.has(key)) return doc;
+    changed.push(key);
+    return { ...doc, confirmed };
+  });
+  if (changed.length) {
+    await deps.campaign.tracker.setStaffFields(row.trackerId, { staffDocs: staffDocsLines(docs) });
+    forgetCase(row.caseId);
+  }
+  return changed;
+}
+
+/**
+ * "Relancer": sends the mail planRemind decides. Every refusal is { sent: false, kind, reason } and changes
+ * nothing. `confirmDocs`: unconfirmed office lines the person kept; confirmed only when the mail goes, just before
+ * it (the status page the mail links to then shows them); a retry with the same Idempotency-Key finds them
+ * confirmed. Without it nothing is confirmed. The mail itself never lists documents.
+ */
+async function remindAction(row: ReturnRecord, body: ActionBody, meta: { idempotencyKey: string; payloadHash: string }, deps: StaffDeps): Promise<ActionResult> {
   const now = deps.now();
   const KINDS = ["invitation", "missing", "reminder"] as const;
   if (await replayOf(deps, row.caseId, meta)) {
@@ -679,29 +752,50 @@ async function remindAction(row: ReturnRecord, meta: { idempotencyKey: string; p
     for (const k of KINDS) if (await deps.ledger.has(`staff:${row.caseId}:${meta.idempotencyKey}:kind:${k}`)) kind = k;
     return { summary: summarize(row), replayed: true, extra: { sent: true, ...(kind ? { kind } : {}) } };
   }
-  const kind = row.state === "submitted" ? "missing" : row.invitedAt ? "reminder" : row.state === "invited" ? "invitation" : null;
-  const refuse = (reason: string, more: Record<string, unknown> = {}) => ({ summary: summarize(row), replayed: false, extra: { sent: false, kind, reason, ...more } });
-  if (kind === "missing" ? !!row.staffStatus && MISSING_STOP_STATUSES.includes(row.staffStatus) : isClosed(row)) return refuse("closed");
-  const prefs = row.clientKey ? await deps.campaign.prefs.get(row.clientKey) : null;
-  const clientRows = row.clientKey ? await deps.campaign.tracker.findByClientKey(row.clientKey) : [];
-  if (prefs?.excluded || row.excludedFromCampaign || clientRows.some((r) => r.excludedFromCampaign)) return refuse("excluded");
-  if (!kind) return refuse("nothing_to_send");
-  const member = { clientKey: row.clientKey, email: row.email, name: row.name, language: lang(row.language), prefs };
-  if (kind === "invitation") {
-    await inviteMember(deps.campaign, member, row.taxYear, { now, origin: deps.origin, existing: row });
-  } else if (kind === "missing") {
-    const nextAt = nextMailAt(row.lastMissingReminderAt || row.submittedAt, now);
-    if (nextAt) return refuse("too_soon", { nextAt });
-    const missing = deps.campaign.refreshMissing ? await deps.campaign.refreshMissing(row) : lines(row.missingDocs);
-    if (!missing.length) return refuse("nothing_missing");
-    await sendMissingReminder(deps.campaign, await reread(row), { now, origin: deps.origin });
-  } else {
-    const nextAt = nextMailAt(row.lastReminderAt || row.invitedAt, now);
-    if (nextAt) return refuse("too_soon", { nextAt });
-    await sendReminder(deps.campaign, row, member, { now, origin: deps.origin });
+  const confirm = confirmKeys(body.confirmDocs);
+  const plan = await planRemind(row, confirm, deps);
+  const kind = plan.kind;
+  if (plan.reason || !kind) return { summary: summarize(row), replayed: false, extra: { sent: false, kind, reason: plan.reason || "nothing_to_send", ...(plan.more || {}) } };
+  const confirmed = await setStaffConfirmed(row, confirm, true, deps);
+  const member = { clientKey: row.clientKey, email: row.email, name: row.name, language: lang(row.language), prefs: plan.prefs ?? null };
+  try {
+    if (kind === "invitation") {
+      await inviteMember(deps.campaign, member, row.taxYear, { now, origin: deps.origin, existing: row });
+    } else if (kind === "missing") {
+      // The missing list, counts and status follow (the lines just confirmed included), then the mail.
+      if (deps.campaign.refreshMissing) await deps.campaign.refreshMissing(await reread(row));
+      await sendMissingReminder(deps.campaign, await reread(row), { now, origin: deps.origin });
+    } else {
+      await sendReminder(deps.campaign, row, member, { now, origin: deps.origin });
+    }
+  } catch (error) {
+    // Not sent: the lines confirmed for this mail go back to unconfirmed (and out of the counts).
+    if (confirmed.length) {
+      await setStaffConfirmed(row, confirmed, false, deps).catch(() => undefined);
+      if (kind === "missing" && deps.campaign.refreshMissing) await deps.campaign.refreshMissing(await reread(row)).catch(() => undefined);
+    }
+    throw error;
   }
   await remember(deps, row.caseId, meta, kind);
   return { summary: summarize(await reread(row)), replayed: false, extra: { sent: true, kind } };
+}
+
+/**
+ * "Relancer" preview: nothing sent, written or counted. What `remind` with the same `confirmDocs` would do
+ * (planRemind: kind, sendable, reason, nextAt), the recipient, and the documents the client would see on the
+ * status page: the missing ones, plus the office lines not confirmed yet still to come (`unconfirmed: true`).
+ */
+async function remindPreview(row: ReturnRecord, body: ActionBody, deps: StaffDeps): Promise<ActionResult> {
+  const plan = await planRemind(row, confirmKeys(body.confirmDocs), deps);
+  forgetCase(row.caseId);
+  const documents = await outstandingDocs(deps.storage, await getCase(row.caseId));
+  forgetCase(row.caseId);
+  const sendable = !plan.reason && !!plan.kind;
+  return {
+    summary: summarize(row),
+    replayed: false,
+    extra: { documents, kind: plan.kind, sendable, ...(sendable ? {} : { reason: plan.reason || "nothing_to_send" }), ...(plan.more || {}), ...(row.email ? { to: row.email } : {}) },
+  };
 }
 
 /**

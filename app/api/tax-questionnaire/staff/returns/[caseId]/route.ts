@@ -4,7 +4,7 @@ import { staffRoute } from "@/src/lib/tax-questionnaire/server/staff-http";
 
 /**
  * Cadence API for one case:
- *   GET  ?year=<taxYear> — the return (latest year by default) with its documents, answers and
+ *   GET  ?year=<taxYear> — the return (latest year by default) with its documents (office lines carry confirmed), answers and
  *        filledBy (answer key → who at Ark entered it; submittedBy when Ark sent it), and questions
  *        (what the client sees now, in French: [{id, kind: field|group, step, stepTitle, label, type?,
  *        options?: [{value, label}], required?, fields?, maxRows?}]), and pages (the answers to read,
@@ -13,8 +13,13 @@ import { staffRoute } from "@/src/lib/tax-questionnaire/server/staff-http";
  *        questions only — the tabs Situation / Revenus / Fortune / Déductions);
  *   POST {action, taxYear?, email?, send?, extendedTo?, staffDocs?, officeDocs?, clientRef?, by?, ttlMinutes?, answers?} (Idempotency-Key required):
  *        link (per case: new staff link; email changes the address; send mails it) |
- *        remind {taxYear} | exclude / include {taxYear} | deadline {taxYear, extendedTo} |
- *        staffDocs {taxYear, staffDocs: (string | {label, help?, required?})[]} | officeDocs {taxYear, officeDocs: string[]} (document keys the
+ *        remind {taxYear, confirmDocs?: string[]} (answer adds sent, kind, reason?, nextAt?; confirmDocs: keys of
+ *        unconfirmed office lines the person kept, confirmed only when the mail goes) |
+ *        remindPreview {taxYear, confirmDocs?} (nothing sent nor written: answer adds documents: [{key, label,
+ *        unconfirmed}], kind, sendable, reason?, nextAt?, to? — what remind with the same confirmDocs would do) |
+ *        exclude / include {taxYear} | deadline {taxYear, extendedTo} |
+ *        staffDocs {taxYear, staffDocs: (string | {label, help?, required?, confirmed?})[]} (confirmed: false = added by
+ *        the office, hidden from the client until confirmed; a line already confirmed stays so) | officeDocs {taxYear, officeDocs: string[]} (document keys the
  *        office holds: off the client's to-do, missing list and reminders) | attach {clientRef} |
  *        assist {taxYear, by, ttlMinutes?} (office access « Code cabinet »: answer adds
  *        assist: {link (#assist=), code, expiresAt}; single use; nothing e-mailed) |

@@ -52,8 +52,12 @@ export interface CampaignDeps {
   ledger?: CampaignLedger;
   /** E-mail fingerprint used by the access store (the app passes access.emailHash, keyed). */
   hashEmail?: (email: string) => string;
-  /** Optional: recounts a submitted return's missing documents (tracker updated), returns the labels. */
-  refreshMissing?: (record: ReturnRecord) => Promise<string[]>;
+  /**
+   * Optional: recounts a submitted return's missing documents (tracker updated), returns the labels. Only the
+   * office lines a person confirmed count; `confirm`: office line keys counted as confirmed too; `dryRun`: only
+   * returns the labels (nothing written: the staff « Relancer » preview and decision).
+   */
+  refreshMissing?: (record: ReturnRecord, opts?: { confirm?: string[]; dryRun?: boolean }) => Promise<string[]>;
   /** Optional cleanup of abandoned drafts (cron task "cleanup"); implemented by the app. */
   cleanupAbandonedDrafts?: () => Promise<{ deleted: number }>;
 }

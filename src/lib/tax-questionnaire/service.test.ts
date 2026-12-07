@@ -204,12 +204,13 @@ test("after submission: missing list and status on the tracker, staff items merg
 test("staff documents: JSON lines carry help and « facultatif »; legacy lines unchanged; an optional one never blocks nor counts missing", async () => {
   // Parser: legacy lines (split on « ; », bullet stripped), JSON lines, label-exact dedupe.
   assert.deepEqual(service.staffDocItems("- Relevé UBS; Attestation 3a\nRelevé UBS\n{\"label\":\"Bail\",\"help\":\"Le bail signé\",\"required\":false}\n{broken"), [
-    { label: "Relevé UBS", required: true },
-    { label: "Attestation 3a", required: true },
-    { label: "Bail", help: "Le bail signé", required: false },
-    { label: "{broken", required: true },
+    { label: "Relevé UBS", required: true, confirmed: true },
+    { label: "Attestation 3a", required: true, confirmed: true },
+    { label: "Bail", help: "Le bail signé", required: false, confirmed: true },
+    { label: "{broken", required: true, confirmed: true },
   ]);
-  assert.deepEqual(service.staffDocItems("{\"label\":\"  \"}"), [{ label: "{\"label\":\"  \"}", required: true }], "no label: read as a plain line");
+  assert.deepEqual(service.staffDocItems("{\"label\":\"  \"}"), [{ label: "{\"label\":\"  \"}", required: true, confirmed: true }], "no label: read as a plain line");
+  assert.deepEqual(service.staffDocItems("{\"label\":\"Bail\",\"required\":true,\"confirmed\":false}"), [{ label: "Bail", required: true, confirmed: false }], "only an explicit false is unconfirmed");
   const email = "optional@example.com";
   const base = answers(email, { "start.firstName": "Op", "start.lastName": "Tional" });
   const info = await service.createCase(storage, { identity: { email, firstName: "Op", lastName: "Tional" }, locale: "fr", answers: base });
