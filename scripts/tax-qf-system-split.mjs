@@ -3,15 +3,16 @@
  * Moves the application's own files of each tax-questionnaire case into the case folder's
  * `_system/` sub-folder (same drive, same item ids; nothing is deleted or renamed).
  *
- *   set -a; . ./.env; set +a
- *   node --import ./scripts/ts-relative-resolve.mjs scripts/tax-qf-system-split.mjs            # dry run, every case, read-only
- *   node --import ./scripts/ts-relative-resolve.mjs scripts/tax-qf-system-split.mjs --case <caseId>            # dry run, one case
- *   node --import ./scripts/ts-relative-resolve.mjs scripts/tax-qf-system-split.mjs --case <caseId> --apply    # moves that case
+ *   set -a; . ./.env; set +a      # Node 20 is fine: tsx runs the TypeScript modules
+ *   npx -y tsx scripts/tax-qf-system-split.mjs            # dry run, every case, read-only
+ *   npx -y tsx scripts/tax-qf-system-split.mjs --case <caseId>            # dry run, one case
+ *   npx -y tsx scripts/tax-qf-system-split.mjs --case <caseId> --apply    # moves that case
  *
  * Dry run (default): prints, per case and year folder, what would move, and writes nothing (the
  * tracker list is read with plain GETs). --apply needs --case: one case at a time, replayable
  * (a file already in `_system/` is skipped), stops at a name conflict, never deletes, then points
- * the tracker row's jsonUrl at the moved questionnaire.json.
+ * the tracker row's jsonUrl (only that field) at the questionnaire.json where it is now; a rerun repairs
+ * a row left behind by a failed tracker update. A conflict stops that case (nothing renamed or duplicated).
  * Order of use: the two DEMO cases, then Alex's, then the draft.
  */
 const args = process.argv.slice(2);
@@ -28,7 +29,7 @@ if (apply && !only) {
 
 const { getGraph, getStorage } = await import("../src/lib/tax-questionnaire/server/storage.ts");
 const { trackerRecord, sharePointPorts } = await import("../src/lib/tax-questionnaire/server/sharepoint-registry.ts");
-const { applyFolder, countFiles, describeMove, planFolder } = await import("../src/lib/tax-questionnaire/server/system-split.ts");
+const { applyFolder, countFiles, describeMove, jsonUrlRepair, planFolder } = await import("../src/lib/tax-questionnaire/server/system-split.ts");
 
 const storage = getStorage();
 if (storage.kind !== "graph") {
@@ -78,20 +79,28 @@ for (const caseId of caseIds) {
       totals.filesToMove += plan.moves.length;
       totals.conflicts += plan.conflicts.length;
       caseMoves += plan.moves.length;
+      const repair = await jsonUrlRepair(storage, record);
+      if (repair) console.log(`    tracker jsonUrl to repair -> ${repair}`);
       if (apply) {
         if (plan.conflicts.length) {
           console.log("    -> not applied (conflict); the case is left as is.");
-          continue;
+          totals.errors++;
+          break;
         }
-        const tracker = sharePointPorts().tracker;
-        const result = await applyFolder(storage, plan, async (url) => void (await tracker.upsert({ ...record, jsonUrl: url })));
+        const result = await applyFolder(storage, plan);
         console.log(`    -> moved ${result.moved}; files before ${result.before}, after ${result.after}`);
+        const url = await jsonUrlRepair(storage, record);
+        if (url && record.trackerId) {
+          await sharePointPorts().tracker.setJsonUrl(record.trackerId, url);
+          console.log("    -> tracker jsonUrl repaired");
+        }
       } else {
         console.log(`    (dry run: ${await countFiles(storage, record)} file(s) in the folder, nothing written)`);
       }
     } catch (error) {
       totals.errors++;
-      console.log(`  ${record.taxYear}  ERROR ${error instanceof Error ? error.message : String(error)}`);
+      console.log(`  ${record.taxYear}  ERROR ${error instanceof Error ? error.message : String(error)}${apply ? " -> case stopped" : ""}`);
+      if (apply) break;
     }
   }
   if (caseMoves) totals.casesWithMoves++;

@@ -57,7 +57,8 @@ export interface TaxStorage {
   readHead(driveId: string, itemId: string, bytes: number): Promise<Uint8Array>;
   putFile(driveId: string, parentId: string, name: string, content: Uint8Array, contentType: string): Promise<StoredFile>;
   readFile(driveId: string, parentId: string, name: string): Promise<Uint8Array | null>;
-  moveFile(driveId: string, itemId: string, newParentId: string): Promise<void>;
+  /** `conflict: "fail"` refuses (409) when the name is taken at the destination instead of renaming. */
+  moveFile(driveId: string, itemId: string, newParentId: string, conflict?: "rename" | "fail"): Promise<void>;
   deleteFile(driveId: string, itemId: string): Promise<void>;
   /** Appends one immutable event file under `_system/_events/` of a folder. */
   appendEvent(driveId: string, folderId: string, event: Record<string, unknown>): Promise<void>;
@@ -268,8 +269,8 @@ export class GraphStorage implements TaxStorage {
     return new Uint8Array(await res.arrayBuffer());
   }
 
-  async moveFile(driveId: string, itemId: string, newParentId: string) {
-    await this.json(`/drives/${driveId}/items/${itemId}?@microsoft.graph.conflictBehavior=rename`, {
+  async moveFile(driveId: string, itemId: string, newParentId: string, conflict: "rename" | "fail" = "rename") {
+    await this.json(`/drives/${driveId}/items/${itemId}?@microsoft.graph.conflictBehavior=${conflict}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ parentReference: { id: newParentId } }),
@@ -415,9 +416,11 @@ export class MockStorage implements TaxStorage {
       return null;
     }
   }
-  async moveFile(_driveId: string, itemId: string, newParentId: string) {
+  async moveFile(_driveId: string, itemId: string, newParentId: string, conflict: "rename" | "fail" = "rename") {
     const from = this.pathOf(itemId);
-    await fs.rename(from, path.join(this.pathOf(newParentId), path.basename(from)));
+    const to = path.join(this.pathOf(newParentId), path.basename(from));
+    if (conflict === "fail" && (await fs.stat(to).then(() => true, () => false))) throw new StorageError("mock_name_conflict", 409);
+    await fs.rename(from, to);
   }
   async deleteFile(_driveId: string, itemId: string) {
     await fs.rm(this.pathOf(itemId), { force: true, recursive: true });

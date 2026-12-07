@@ -481,6 +481,9 @@ class SharePointTracker implements ReturnTracker {
     if (fields.staffDocs !== undefined) patch.DocumentsADemander = fields.staffDocs;
     if (Object.keys(patch).length) await this.list.update(trackerId, patch);
   }
+  async setJsonUrl(trackerId: string, url: string) {
+    await this.list.update(trackerId, { LinkJson: url });
+  }
   listChanged(since: string) {
     return this.find(since ? `fields/Modified ge ${quote(since)}` : "");
   }
@@ -703,6 +706,12 @@ export function memoryPorts(seed: { crm?: MemoryCrmItem[] } = {}) {
       if (fields.excludedFromCampaign !== undefined) row.excludedFromCampaign = fields.excludedFromCampaign;
       if (fields.extendedTo !== undefined) row.extendedTo = fields.extendedTo || undefined;
       if (fields.staffDocs !== undefined) row.staffDocs = fields.staffDocs;
+      touch(row);
+    },
+    async setJsonUrl(trackerId, url) {
+      const row = returns.find((r) => r.trackerId === trackerId);
+      if (!row) return;
+      row.jsonUrl = url;
       touch(row);
     },
     async listChanged(since) {

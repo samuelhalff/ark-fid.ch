@@ -126,6 +126,8 @@ export interface ReturnTracker {
   markMissingReminder(trackerId: string, sent: number, at: string): Promise<void>;
   /** Staff API: sets staff-owned columns (exclusion, extended deadline, documents to ask for); "" clears the deadline. */
   setStaffFields(trackerId: string, fields: StaffFields): Promise<void>;
+  /** Patches only the address of the submitted questionnaire.json (the `_system` migration); nothing else of the row. */
+  setJsonUrl(trackerId: string, url: string): Promise<void>;
   /** Staff feed: rows whose last change (modifiedAt) is at or after `since` ("" = all rows). */
   listChanged(since: string): Promise<ReturnRecord[]>;
 }

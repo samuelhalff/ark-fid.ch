@@ -12,7 +12,7 @@ const { getStorage } = await import("./server/storage.ts");
 const { memoryPorts, setPortsForTests } = await import("./server/sharepoint-registry.ts");
 const service = await import("./server/service.ts");
 const { readSystemFile, writeSystemFile } = await import("./server/system-files.ts");
-const { applyFolder, countFiles, planFolder } = await import("./server/system-split.ts");
+const { applyFolder, countFiles, jsonUrlRepair, planFolder } = await import("./server/system-split.ts");
 const { checklistFor } = await import("./logic.ts");
 type Storage = ReturnType<typeof getStorage>;
 type Info = Awaited<ReturnType<typeof service.getCase>>;
@@ -154,8 +154,7 @@ test("migration core: dry plan writes nothing; apply moves, twice is the same, n
   assert.deepEqual(plan.conflicts, []);
   assert.deepEqual(await snapshot(info), before, "planning writes nothing");
 
-  const urls: string[] = [];
-  const first = await applyFolder(storage, plan, async (u) => void urls.push(u));
+  const first = await applyFolder(storage, plan);
   assert.equal(first.moved, plan.moves.length);
   assert.equal(first.before, filesBefore);
   assert.equal(first.after, filesBefore, "number of files before = after");
@@ -187,4 +186,58 @@ test("migration core: a name already taken in _system stops the folder, nothing 
   await assert.rejects(applyFolder(storage, plan), /conflict/);
   assert.deepEqual(await snapshot(info), before, "nothing moved");
   assert.ok(await storage.listFiles(driveId, folderId));
+});
+
+test("a rerun repairs the tracker address left behind by a failed tracker update, from where the file is now; only that field is patched", async () => {
+  const { info } = await newCase(true);
+  await toLegacy(info);
+  const legacyUrl = (await storage.listFiles(info.main.driveId, info.main.folderId)).find((f) => f.folder.startsWith("Envoi ") && f.name === "questionnaire.json")!.webUrl;
+  await mem.ports.tracker.upsert({ ...(await mem.ports.tracker.findByCase(info.caseId))[0], jsonUrl: legacyUrl });
+  const row = () => mem.returns.find((r) => r.caseId === info.caseId)!;
+  assert.equal(await jsonUrlRepair(storage, row()), null, "file not moved yet: the address is right");
+  await applyFolder(storage, await planFolder(storage, row())); // the tracker update "fails": never called
+  assert.equal(row().jsonUrl, legacyUrl);
+  assert.deepEqual((await planFolder(storage, row())).moves, [], "the rerun has nothing left to move");
+  const fixed = await jsonUrlRepair(storage, row());
+  assert.match(fixed || "", /_system.*questionnaire\.json$/, "recomputed from the current location");
+  const others = { ...row(), jsonUrl: undefined, modifiedAt: undefined };
+  await mem.ports.tracker.setJsonUrl(row().trackerId!, fixed!);
+  assert.equal(row().jsonUrl, fixed);
+  assert.deepEqual({ ...row(), jsonUrl: undefined, modifiedAt: undefined }, others, "nothing else of the row changed");
+  assert.equal(await jsonUrlRepair(storage, row()), null, "repaired once, nothing more to do");
+});
+
+test("a draft created in _system between plan and apply stops the folder: no renamed copy, nothing overwritten", async () => {
+  const { info } = await newCase(true);
+  await toLegacy(info);
+  const { driveId, folderId } = info.main;
+  const record = (await mem.ports.tracker.findByCase(info.caseId))[0];
+  const plan = await planFolder(storage, record);
+  assert.deepEqual(plan.conflicts, []);
+  await writeSystemFile(storage, info.main, service.DRAFT_FILE, enc({ autosave: true }), "application/json"); // the client saves
+  await assert.rejects(applyFolder(storage, plan), /conflict/);
+  const sys = (await storage.findSubfolder(driveId, folderId, "_system"))!;
+  const names = (await storage.listFiles(driveId, sys)).filter((f) => f.folder === "").map((f) => f.name);
+  assert.deepEqual(names.filter((n) => n.startsWith("draft")), ["draft.json"], "no « draft 1.json »");
+  assert.match(dec(await readSystemFile(storage, info.main, service.DRAFT_FILE))!, /autosave/, "the newer draft is untouched");
+  assert.ok((await storage.listFiles(driveId, folderId)).some((f) => f.folder === "" && f.name === service.DRAFT_FILE), "the legacy draft is still there");
+});
+
+test("moveFile with conflict=fail refuses a taken name (409); the default still renames", async () => {
+  const { info } = await newCase();
+  const { driveId, folderId } = info.main;
+  const a = await storage.ensureSubfolder(driveId, folderId, "A");
+  const b = await storage.ensureSubfolder(driveId, folderId, "B");
+  const one = await storage.putFile(driveId, a, "x.txt", enc("1"), "text/plain");
+  await storage.putFile(driveId, b, "x.txt", enc("2"), "text/plain");
+  await assert.rejects(storage.moveFile(driveId, one.id, b, "fail"), (e: { status?: number }) => e.status === 409);
+  assert.equal(dec(await storage.readFile(driveId, b, "x.txt")), "2");
+  assert.equal(dec(await storage.readFile(driveId, a, "x.txt")), "1");
+});
+
+test("the migration script runs on any Node: documented with tsx, no dependency on Node's own TypeScript loading", async () => {
+  const { readFileSync } = await import("node:fs");
+  const script = readFileSync(new URL("../../../scripts/tax-qf-system-split.mjs", import.meta.url), "utf8");
+  assert.match(script, /npx -y tsx scripts\/tax-qf-system-split\.mjs/);
+  assert.doesNotMatch(script, /ts-relative-resolve/);
 });

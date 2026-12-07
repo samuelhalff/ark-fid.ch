@@ -1,5 +1,5 @@
 import type { ReturnRecord } from "./ports";
-import { SYSTEM_FOLDER, type StoredFile, type TaxStorage } from "./storage";
+import { StorageError, SYSTEM_FOLDER, type StoredFile, type TaxStorage } from "./storage";
 
 /**
  * Moves the application's own files of a case folder into `_system/` (same drive, same item ids,
@@ -62,13 +62,6 @@ export async function countFiles(storage: TaxStorage, loc: Loc): Promise<number>
   return root.length + (sys ? (await storage.listFiles(loc.driveId, sys)).length : 0);
 }
 
-/** The webUrl of a moved file, read back by id after the move. */
-async function webUrlOf(storage: TaxStorage, loc: Loc, move: Move): Promise<string> {
-  const sys = (await storage.findSubfolder(loc.driveId, loc.folderId, SYSTEM_FOLDER)) as string;
-  const found = (await storage.listFiles(loc.driveId, sys)).find((f) => f.id === move.file.id);
-  return found?.webUrl || "";
-}
-
 const decode = (u: string) => {
   try {
     return decodeURIComponent(u);
@@ -76,13 +69,29 @@ const decode = (u: string) => {
     return u;
   }
 };
-const same = (a: string, b: string) => !!a && !!b && decode(a) === decode(b);
 
 /**
- * Applies one folder plan. Refuses a plan with conflicts. `onJsonUrl` receives the new address of a
- * questionnaire.json that the tracker row pointed to (the caller writes the tracker).
+ * The address the tracker row's jsonUrl should have now, or null when it is right (or unknown).
+ * Computed from where the file is NOW, so a rerun repairs a row left behind by a failed tracker
+ * update: the row points at `…/Envoi X/questionnaire.json` while that file sits in `_system/Envoi X/`.
  */
-export async function applyFolder(storage: TaxStorage, plan: FolderPlan, onJsonUrl?: (newUrl: string) => Promise<void>): Promise<{ moved: number; before: number; after: number }> {
+export async function jsonUrlRepair(storage: TaxStorage, record: ReturnRecord): Promise<string | null> {
+  const current = decode(record.jsonUrl || "");
+  const match = /\/(Envoi [^/]+)\/questionnaire\.json$/.exec(current);
+  if (!match || current.includes(`/${SYSTEM_FOLDER}/`)) return null;
+  const sys = await storage.findSubfolder(record.driveId, record.folderId, SYSTEM_FOLDER);
+  const version = sys ? await storage.findSubfolder(record.driveId, sys, match[1]) : null;
+  if (!version) return null;
+  const moved = (await storage.listFiles(record.driveId, version)).find((f) => f.folder === "" && f.name === "questionnaire.json");
+  return moved && moved.webUrl && moved.webUrl !== record.jsonUrl ? moved.webUrl : null;
+}
+
+/**
+ * Applies one folder plan. Refuses a plan with conflicts; a conflict met while moving stops the
+ * folder (what was moved stays moved, a rerun continues). The tracker address is repaired
+ * separately, from the current location, by jsonUrlRepair.
+ */
+export async function applyFolder(storage: TaxStorage, plan: FolderPlan): Promise<{ moved: number; before: number; after: number }> {
   if (plan.conflicts.length) throw new Error(`conflict: ${plan.conflicts.join("; ")}`);
   const loc: Loc = plan.record;
   const before = await countFiles(storage, loc);
@@ -95,10 +104,14 @@ export async function applyFolder(storage: TaxStorage, plan: FolderPlan, onJsonU
       if (!subs.has(move.sub)) subs.set(move.sub, await storage.ensureSubfolder(loc.driveId, sys, move.sub));
       parent = subs.get(move.sub) as string;
     }
-    await storage.moveFile(loc.driveId, move.file.id, parent);
-    if (onJsonUrl && move.file.name === "questionnaire.json" && same(move.file.webUrl, plan.record.jsonUrl || "")) {
-      const url = await webUrlOf(storage, loc, move);
-      if (url) await onJsonUrl(url);
+    // The target is checked again right before the move (a client autosave may have created it since
+    // the plan), and the move itself refuses a taken name: never a renamed copy.
+    if (await storage.readFile(loc.driveId, parent, move.file.name)) throw new Error(`conflict: ${move.to}/${move.file.name} exists already`);
+    try {
+      await storage.moveFile(loc.driveId, move.file.id, parent, "fail");
+    } catch (error) {
+      if (error instanceof StorageError && error.status === 409) throw new Error(`conflict: ${move.to}/${move.file.name} exists already`);
+      throw error;
     }
   }
   const after = await countFiles(storage, loc);
