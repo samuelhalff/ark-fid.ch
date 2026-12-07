@@ -13,10 +13,12 @@ import { staffRoute } from "@/src/lib/tax-questionnaire/server/staff-http";
  *        questions only — the tabs Situation / Revenus / Fortune / Déductions);
  *   POST {action, taxYear?, email?, send?, extendedTo?, staffDocs?, officeDocs?, clientRef?, by?, ttlMinutes?, answers?} (Idempotency-Key required):
  *        link (per case: new staff link; email changes the address; send mails it) |
- *        remind {taxYear, confirmDocs?: string[]} (answer adds sent, kind, reason?, nextAt?; confirmDocs: keys of
- *        unconfirmed office lines the person kept, confirmed only when the mail goes) |
+ *        remind {taxYear, confirmDocs?: string[], listVersion?: string} (answer adds sent, kind, reason?, nextAt?;
+ *        confirmDocs: keys of unconfirmed office lines the person kept, confirmed only when the mail goes;
+ *        listVersion: the preview's version — another list now answers reason list_changed, nothing done) |
  *        remindPreview {taxYear, confirmDocs?} (nothing sent nor written: answer adds documents: [{key, label,
- *        unconfirmed}], kind, sendable, reason?, nextAt?, to? — what remind with the same confirmDocs would do) |
+ *        unconfirmed}], version (16 hex, of the list without confirmDocs), kind, sendable, reason?, nextAt?, to? —
+ *        what remind with the same confirmDocs would do) |
  *        exclude / include {taxYear} | deadline {taxYear, extendedTo} |
  *        staffDocs {taxYear, staffDocs: (string | {label, help?, required?, confirmed?})[]} (confirmed: false = added by
  *        the office, hidden from the client until confirmed; a line already confirmed stays so) | officeDocs {taxYear, officeDocs: string[]} (document keys the

@@ -5,7 +5,7 @@
  * staffDocs, officeDocs, attach, assist, prefill). The site stays the only sender of tax e-mails; Cadence asks it to send.
  * Contract: docs/tax-questionnaire.md « API bureau (Cadence) ».
  */
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { parseApiKeys } from "../../kyc-questionnaire/server/signature";
 import { personName } from "../format";
 import { displayValue, getField, getGroup, isBlockVisible, isFilled, isQuestionVisible, isRowFieldVisible, label, validateField, visibleSteps } from "../logic";
@@ -543,6 +543,8 @@ export interface ActionBody {
   officeDocs?: unknown;
   /** `remind` / `remindPreview`: keys of unconfirmed office lines the person kept (confirmed when the mail goes). */
   confirmDocs?: unknown;
+  /** `remind`: the `version` of the list the person saw in `remindPreview` (another list now: list_changed). */
+  listVersion?: unknown;
   clientRef?: unknown;
   /** `assist`: who at Ark will fill the form (required, ≤ 120 characters). */
   by?: unknown;
@@ -717,6 +719,25 @@ async function planRemind(row: ReturnRecord, confirm: string[], deps: StaffDeps)
 }
 
 /**
+ * The list the « Relancer » preview shows (unconfirmed lines included, whatever `confirmDocs`), and its version:
+ * sha256 (16 hex) of the canonical JSON `[[key, label], …]` sorted by key. Same code for the preview and the check.
+ */
+async function previewList(row: ReturnRecord, deps: StaffDeps) {
+  forgetCase(row.caseId);
+  const documents = await outstandingDocs(deps.storage, await getCase(row.caseId));
+  forgetCase(row.caseId);
+  const canonical = documents.map((d) => [d.key, d.label]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  return { documents, version: createHash("sha256").update(JSON.stringify(canonical)).digest("hex").slice(0, 16) };
+}
+
+/** `listVersion`: absent (no check) or a non-empty string of at most 64 characters. */
+function listVersionOf(raw: unknown): string | null {
+  if (raw === undefined || raw === null) return null;
+  if (typeof raw !== "string" || !raw.trim() || raw.length > 64) throw new ServiceError("invalid_list_version", 400);
+  return raw.trim();
+}
+
+/**
  * Sets `confirmed` on the office lines of these keys whose flag differs (re-read just before writing). Keys that
  * are not a line of the return are ignored; idempotent (a retry finds them set). Returns the keys it changed.
  */
@@ -753,8 +774,11 @@ async function remindAction(row: ReturnRecord, body: ActionBody, meta: { idempot
     return { summary: summarize(row), replayed: true, extra: { sent: true, ...(kind ? { kind } : {}) } };
   }
   const confirm = confirmKeys(body.confirmDocs);
+  const seen = listVersionOf(body.listVersion);
   const plan = await planRemind(row, confirm, deps);
   const kind = plan.kind;
+  // The person saw another list in the preview: nothing confirmed, nothing sent (checked before anything is written).
+  if (seen !== null && (await previewList(row, deps)).version !== seen) return { summary: summarize(row), replayed: false, extra: { sent: false, kind, reason: "list_changed" } };
   if (plan.reason || !kind) return { summary: summarize(row), replayed: false, extra: { sent: false, kind, reason: plan.reason || "nothing_to_send", ...(plan.more || {}) } };
   const confirmed = await setStaffConfirmed(row, confirm, true, deps);
   const member = { clientKey: row.clientKey, email: row.email, name: row.name, language: lang(row.language), prefs: plan.prefs ?? null };
@@ -787,14 +811,12 @@ async function remindAction(row: ReturnRecord, body: ActionBody, meta: { idempot
  */
 async function remindPreview(row: ReturnRecord, body: ActionBody, deps: StaffDeps): Promise<ActionResult> {
   const plan = await planRemind(row, confirmKeys(body.confirmDocs), deps);
-  forgetCase(row.caseId);
-  const documents = await outstandingDocs(deps.storage, await getCase(row.caseId));
-  forgetCase(row.caseId);
+  const { documents, version } = await previewList(row, deps);
   const sendable = !plan.reason && !!plan.kind;
   return {
     summary: summarize(row),
     replayed: false,
-    extra: { documents, kind: plan.kind, sendable, ...(sendable ? {} : { reason: plan.reason || "nothing_to_send" }), ...(plan.more || {}), ...(row.email ? { to: row.email } : {}) },
+    extra: { documents, version, kind: plan.kind, sendable, ...(sendable ? {} : { reason: plan.reason || "nothing_to_send" }), ...(plan.more || {}), ...(row.email ? { to: row.email } : {}) },
   };
 }
 

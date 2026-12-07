@@ -650,6 +650,7 @@ test("remindPreview: exactly what remind would send (unconfirmed lines flagged),
   const preview = await staff.staffAction(caseId, "remindPreview", { taxYear: YEAR }, meta("prev-0002"), deps);
   assert.deepEqual(preview.extra, {
     documents: [{ key: ubs, label: UBS, unconfirmed: false }, { key: notaire, label: NOTAIRE, unconfirmed: true }],
+    version: preview.extra?.version,
     kind: "missing",
     sendable: true,
     to: row().email,
@@ -751,4 +752,57 @@ test("remind: a mail that fails to go confirms nothing (the kept lines go back t
   const retry = await staff.staffAction(caseId, "remind", { taxYear: YEAR, confirmDocs: [service.staffDocKey(NOTAIRE)] }, meta("fail-0002"), deps);
   assert.equal(retry.extra?.sent, true);
   assert.equal(staffDocsOf(row())[1].confirmed, true);
+});
+
+test("remind listVersion: the list seen in the preview is the list sent; any key or label change -> list_changed, nothing confirmed nor sent", async () => {
+  const caseId = await submittedCase("create-key-version");
+  const row = () => rows(caseId)[0];
+  await staff.staffAction(caseId, "staffDocs", { taxYear: YEAR, staffDocs: [UBS, { label: NOTAIRE, confirmed: false }] }, meta("ver-0001"), deps);
+  const notaire = service.staffDocKey(NOTAIRE);
+  const preview = await staff.staffAction(caseId, "remindPreview", { taxYear: YEAR }, meta("ver-0002"), deps);
+  const version = String(preview.extra?.version);
+  assert.match(version, /^[0-9a-f]{16}$/);
+  const same = await staff.staffAction(caseId, "remindPreview", { taxYear: YEAR, confirmDocs: [notaire] }, meta("ver-0003"), deps);
+  assert.equal(same.extra?.version, version, "computed without confirmDocs: the same list, the same version");
+  await assert.rejects(staff.staffAction(caseId, "remind", { taxYear: YEAR, listVersion: 3 }, meta("ver-bad"), deps), /invalid_list_version/);
+
+  const before = { mails: mails.length, row: JSON.stringify(row()) };
+  const refusedUnchanged = async (key: string, why: string) => {
+    const r = await staff.staffAction(caseId, "remind", { taxYear: YEAR, confirmDocs: [notaire], listVersion: version }, meta(key), deps);
+    assert.deepEqual([r.extra?.sent, r.extra?.kind, r.extra?.reason], [false, "missing", "list_changed"], why);
+    assert.equal(mails.length, before.mails, `${why}: nothing sent`);
+    assert.equal(staffDocsOf(row()).find((d) => d.key === notaire)?.confirmed ?? false, false, `${why}: nothing confirmed`);
+    assert.equal(row().missingRemindersSent || 0, 0, `${why}: no counter`);
+  };
+  // A line added, removed, relabelled between the preview and the send.
+  await staff.staffAction(caseId, "staffDocs", { taxYear: YEAR, staffDocs: [UBS, { label: NOTAIRE, confirmed: false }, { label: "Bail", confirmed: false }] }, meta("ver-0004"), deps);
+  await refusedUnchanged("ver-0005", "added");
+  await staff.staffAction(caseId, "staffDocs", { taxYear: YEAR, staffDocs: [{ label: NOTAIRE, confirmed: false }] }, meta("ver-0006"), deps);
+  await refusedUnchanged("ver-0007", "removed");
+  await staff.staffAction(caseId, "staffDocs", { taxYear: YEAR, staffDocs: ["Relevé UBS 2025", { label: NOTAIRE, confirmed: false }] }, meta("ver-0008"), deps);
+  await refusedUnchanged("ver-0009", "relabelled");
+  // The refusal is not remembered: the same key, the list back as seen, sends.
+  await staff.staffAction(caseId, "staffDocs", { taxYear: YEAR, staffDocs: [UBS, { label: NOTAIRE, confirmed: false }] }, meta("ver-0010"), deps);
+  const sent = await staff.staffAction(caseId, "remind", { taxYear: YEAR, confirmDocs: [notaire], listVersion: version }, meta("ver-0009"), deps);
+  assert.deepEqual([sent.extra?.sent, sent.extra?.kind], [true, "missing"]);
+  assert.equal(mails.length, before.mails + 1);
+  assert.equal(staffDocsOf(row()).find((d) => d.key === notaire)?.confirmed, true);
+  const replay = await staff.staffAction(caseId, "remind", { taxYear: YEAR, confirmDocs: [notaire], listVersion: version }, meta("ver-0009"), deps);
+  assert.deepEqual([replay.replayed, replay.extra?.sent], [true, true]);
+  assert.equal(mails.length, before.mails + 1, "replay sends nothing");
+  // The confirmed state alone does not change the list's version.
+  assert.equal((await staff.staffAction(caseId, "remindPreview", { taxYear: YEAR }, meta("ver-0011"), deps)).extra?.version, version);
+});
+
+test("remind with an empty document list: the invitation goes (with or without listVersion)", async () => {
+  const created = await staff.createReturn({ ...person(), sendInvitation: false }, { idempotencyKey: "create-key-empty" }, deps);
+  const caseId = created.summary.caseId;
+  await writeSystemFile(storage, rows(caseId)[0], service.DRAFT_FILE, new TextEncoder().encode(JSON.stringify({ version: 1, savedAt: "", stepId: "start", answers: {}, docStatus: {}, locale: "fr" })), "application/json");
+  service.forgetCase(caseId);
+  const preview = await staff.staffAction(caseId, "remindPreview", { taxYear: YEAR }, meta("empty-0001"), deps);
+  assert.deepEqual([preview.extra?.documents, preview.extra?.kind, preview.extra?.sendable], [[], "invitation", true]);
+  const n = mails.length;
+  const sent = await staff.staffAction(caseId, "remind", { taxYear: YEAR, listVersion: preview.extra?.version }, meta("empty-0002"), deps);
+  assert.deepEqual([sent.extra?.sent, sent.extra?.kind], [true, "invitation"]);
+  assert.equal(mails.length, n + 1);
 });
