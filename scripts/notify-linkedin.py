@@ -61,6 +61,8 @@ def main() -> int:
     payload = json.dumps({
         'title': title, 'url': article_url, 'description': description,
         'image_url': image_url, 'comment': comment,
+        # Jeton vérifié par le filtre du Zap : l'URL du webhook est publique (dépôt public).
+        'token': os.environ.get('ZAPIER_LINKEDIN_TOKEN', ''),
     }).encode('utf-8')
     if os.environ.get('DRY_RUN'):
         print(payload.decode('utf-8'))
