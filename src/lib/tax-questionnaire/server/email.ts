@@ -140,30 +140,24 @@ export function internalMail(record: SubmissionRecord, excelName: string, excel:
   };
 }
 
-const CLIENT_TEXT: Record<QfLocale, { subject: string; thanks: string; received: string; pending: string; howTo: string; next: string }> = {
+const CLIENT_TEXT: Record<QfLocale, { subject: string; thanks: string; received: string; next: string }> = {
   fr: {
     subject: "Votre questionnaire fiscal {year}",
     thanks: "Merci, nous avons bien reçu votre questionnaire {year}.",
     received: "Documents reçus :",
-    pending: "Il nous manque encore :",
-    howTo: "Vous pouvez nous les envoyer en répondant à cet email, ou les ajouter dans votre questionnaire.",
-    next: "Nous revenons vers vous après examen de votre dossier.",
+    next: "Nous revenons vers vous après examen de votre dossier. Si un document est nécessaire, nous vous le demanderons.",
   },
   en: {
     subject: "Your {year} tax questionnaire",
     thanks: "Thank you, we have received your {year} questionnaire.",
     received: "Documents received:",
-    pending: "We are still missing:",
-    howTo: "You can send them by replying to this email, or add them in your questionnaire.",
-    next: "We will revert once we have reviewed your file.",
+    next: "We will revert once we have reviewed your file. If a document is needed, we will ask you for it.",
   },
   de: {
     subject: "Ihr Steuerfragebogen {year}",
     thanks: "Vielen Dank, wir haben Ihren Fragebogen {year} erhalten.",
     received: "Erhaltene Dokumente:",
-    pending: "Es fehlen uns noch:",
-    howTo: "Sie können sie uns als Antwort auf diese E-Mail senden oder in Ihrem Fragebogen hochladen.",
-    next: "Wir melden uns nach der Prüfung Ihrer Unterlagen.",
+    next: "Wir melden uns nach der Prüfung Ihrer Unterlagen. Falls ein Dokument nötig ist, werden wir Sie darum bitten.",
   },
 };
 
@@ -176,12 +170,10 @@ export function clientMail(record: SubmissionRecord): MailMessage {
   const year = String(taxYearOf(a));
   const fill = (s: string, values: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_m, k: string) => values[k] ?? "");
   const received = record.docs.filter((d) => d.status === "uploaded");
-  const pending = record.docs.filter((d) => d.status === "later" || d.status === "missing");
   const extraLine = record.extras.length ? [DOC_CATEGORIES.extra.label[record.locale]] : [];
   const receivedList = [...received.map((d) => d.item.label[record.locale]), ...extraLine];
   const blocks: MailBlock[] = [voice.hello(givenName(str(a["start.firstName"]))), fill(text.thanks, { year })];
   if (receivedList.length) blocks.push(text.received, { list: receivedList });
-  if (pending.length) blocks.push(text.pending, { list: pending.map((d) => d.item.label[record.locale]) }, text.howTo);
   blocks.push(text.next, voice.available, voice.bye, voice.sign);
   return {
     from: cfg.from,

@@ -224,7 +224,7 @@ test("remind: mail by state, three-day rule (too_soon with nextAt), campaign cou
     assert.equal(missing.extra?.kind, "missing");
     assert.equal(missing.summary.missingRemindersSent, 1);
     assert.equal(mails.length, n + 3);
-    assert.match(mails.at(-1)!.html, /Certificat de salaire/);
+    assert.doesNotMatch(mails.at(-1)!.html, /Certificat de salaire|Il nous manque/, "Relancer never lists documents to the client");
   } finally {
     deps.campaign.refreshMissing = saved;
   }

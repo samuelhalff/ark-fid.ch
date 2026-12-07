@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { ClientListUnavailable } from "@/src/lib/tax-questionnaire/server/cadence-registry";
-import { inviteMember, isClosed, isPlanned, lang, plannedFor, previousReturn, runCampaign, type CampaignDeps } from "@/src/lib/tax-questionnaire/server/campaign";
+import { inviteMember, isClosed, isPlanned, lang, plannedFor, previousReturn, runScheduledCampaign, type CampaignDeps } from "@/src/lib/tax-questionnaire/server/campaign";
 import { fileLedger } from "@/src/lib/tax-questionnaire/server/ledger";
 import { clientKey as computeClientKey, cleanupAbandonedDrafts } from "@/src/lib/tax-questionnaire/server/service";
 import { appCampaignDeps } from "@/src/lib/tax-questionnaire/server/staff";
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     const storage = getStorage();
     const ledger = fileLedger(storage);
     const ledgerKey = `${task}:${key}`;
-    if (!dryRun && (await ledger.has(ledgerKey))) return json({ ok: true, task, skipped: "already_processed" });
+    if (!dryRun && (task !== "campaign" || env("TAX_QF_CAMPAIGN_SEND") === "1") && (await ledger.has(ledgerKey))) return json({ ok: true, task, skipped: "already_processed" });
 
     if (task === "cleanup") {
       if (env("TAX_QF_CLEANUP_ENABLED") !== "1") return json({ ok: true, task, skipped: "disabled" });
@@ -64,8 +64,10 @@ export async function POST(request: Request) {
       if (!dryRun && result.ok) await ledger.add(ledgerKey);
       return json({ task, ...result }, result.ok ? 200 : 409);
     }
-    const summary = await runCampaign(deps, { now: new Date(), dryRun, origin: env("TAX_QF_PUBLIC_ORIGIN") || "https://tax.ark-fid.ch" });
-    if (!dryRun) await ledger.add(ledgerKey);
+    const sendEnabled = env("TAX_QF_CAMPAIGN_SEND") === "1";
+    const summary = await runScheduledCampaign(deps, { now: new Date(), dryRun, sendEnabled, origin: env("TAX_QF_PUBLIC_ORIGIN") || "https://tax.ark-fid.ch" });
+    // A run that sent nothing (flag off) is not recorded: enabling the flag later lets the day's run go through.
+    if (!dryRun && sendEnabled) await ledger.add(ledgerKey);
     return json({ ok: true, task, ...summary });
   } catch (error) {
     // Cadence did not give its whole list: the campaign skips this run (nothing sent, the key is not

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { campaignMail } from "./server/campaign.ts";
-import { firstNameOf } from "./server/email.ts";
+import { clientMail, firstNameOf } from "./server/email.ts";
+import type { SubmissionRecord } from "./server/excel.ts";
 import { givenName, personName, splitPersonName } from "./format.ts";
 import { linkMail, otpMail, regularisationClientMail } from "./server/mails.ts";
 
@@ -40,10 +41,10 @@ test("invitation (renewal) follows the owner-approved French model", () => {
   assert.equal(mail.replyTo, "samuel.halff@ark-fid.ch");
 });
 
-test("reminder: one line, the missing documents, the link", () => {
-  const mail = campaignMail("reminder", "fr", "a@b.ch", 2025, "https://l", "https://o", { firstName: "Anne", missing: ["Certificat de salaire 2025 – Acme SA"] });
+test("reminder: one line and the link, never a list of documents", () => {
+  const mail = campaignMail("reminder", "fr", "a@b.ch", 2025, "https://l", "https://o", { firstName: "Anne" });
   assert.match(mail.subject, /Rappel/);
-  assert.match(textOf(mail.html), /^Bonjour Anne,\nAvez-vous pu remplir votre questionnaire 2025 \? Il nous manque encore :\n- Certificat de salaire 2025 – Acme SA\nOuvrir le questionnaire\nBien à vous,/);
+  assert.match(textOf(mail.html), /^Bonjour Anne,\nAvez-vous pu remplir votre questionnaire 2025 \?\nOuvrir le questionnaire\nBien à vous,/);
 });
 
 test("no marketing phrasing in any client mail, in any language", () => {
@@ -91,4 +92,25 @@ test("invitation names split back into last and first name without guessing", ()
   assert.deepEqual(splitPersonName("GRANATH Anders"), { lastName: "GRANATH", firstName: "Anders" });
   assert.deepEqual(splitPersonName("PAULINE ALLAMAND"), { lastName: "PAULINE ALLAMAND", firstName: "" });
   assert.deepEqual(splitPersonName("Pauline Allamand"), { lastName: "Pauline Allamand", firstName: "" });
+});
+
+test("confirmation to the client: documents received, never a list of what is missing (Sam, 2026-12-07)", () => {
+  const label = (fr: string) => ({ fr, en: `${fr} (en)`, de: `${fr} (de)` });
+  const item = (code: string, name: string) => ({ key: code, code, label: label(name) });
+  for (const locale of ["fr", "en", "de"] as const) {
+    const record = {
+      locale,
+      answers: { "start.email": "a@b.ch", "start.firstName": "Anne", "start.taxYear": "2025" },
+      docs: [
+        { item: item("uploaded1", "Certificat de salaire"), status: "uploaded", files: [] },
+        { item: item("later0001", "Relevé bancaire"), status: "later", files: [] },
+        { item: item("missing01", "Attestation 3a"), status: "missing", files: [] },
+      ],
+      extras: [],
+    } as unknown as SubmissionRecord;
+    const text = textOf(clientMail(record).html);
+    assert.match(text, new RegExp(`Certificat de salaire \\(${locale}\\)|Certificat de salaire$`, "m"), `${locale}: received document listed`);
+    assert.doesNotMatch(text, /Relevé bancaire|Attestation 3a/, `${locale}: no missing document named`);
+    assert.doesNotMatch(text, /Il nous manque|still missing|Es fehlen|à obtenir/i, `${locale}: no missing-list sentence`);
+  }
 });

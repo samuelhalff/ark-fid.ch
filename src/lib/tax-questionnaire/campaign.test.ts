@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { dueReminder, emailHashOf, knownClientKey, runCampaign, type CampaignDeps, type InvitedReturnInput } from "./server/campaign.ts";
+import { dueReminder, emailHashOf, knownClientKey, runCampaign, runScheduledCampaign, type CampaignDeps, type InvitedReturnInput } from "./server/campaign.ts";
 import type { ClientPreferences, ReturnRecord } from "./server/ports.ts";
 import { clientKey } from "./server/service.ts";
 import type { MailMessage } from "./server/storage.ts";
@@ -232,4 +232,19 @@ test("an e-mail shared by several family members names no client key", () => {
   assert.equal(knownClientKey([a, b], "odoo:1", alice.email), null);
   assert.equal(knownClientKey([a], "odoo:1", alice.email), "k1");
   assert.equal(knownClientKey([a, { ...b, clientRef: "odoo:1" }], "odoo:1", alice.email), "k2");
+});
+
+test("daily run without TAX_QF_CAMPAIGN_SEND: reports like a dry run, sends nothing, writes no counters", async () => {
+  const { deps, sent, tracker, prefs } = setup([alice, bob]);
+  const off = await runScheduledCampaign(deps, { now: at("2026-02-01"), sendEnabled: false });
+  assert.equal(off.dryRun, true);
+  assert.equal(off.sendDisabled, true);
+  assert.equal(off.invitations, 2, "computed as the real run would");
+  assert.equal(sent.length, 0);
+  assert.equal(tracker.size, 0);
+  assert.equal(prefs.size, 0);
+  const on = await runScheduledCampaign(deps, { now: at("2026-02-01"), sendEnabled: true });
+  assert.equal(on.dryRun, false);
+  assert.equal(on.sendDisabled, undefined);
+  assert.equal(sent.length, 2);
 });

@@ -51,14 +51,13 @@ function setup(record: ReturnRecord, missing: () => string[]) {
 const day = (iso: string) => new Date(`${iso}T06:15:00Z`);
 const missingMails = (sent: MailMessage[]) => sent.filter((m) => m.subject.startsWith("Documents pour votre déclaration"));
 
-test("missing documents: reminder 7 days after submission, then every 14 days, with the list and the status link", async () => {
+test("missing documents: reminder 7 days after submission, then every 14 days, without any list, with the status link", async () => {
   const { mem, deps, sent, ready } = setup(submitted(), () => ["Relevé fiscal au 31.12.2025 – UBS"]);
   await ready;
   assert.equal((await runCampaign(deps, { now: day("2026-03-08") })).missingReminders, 0, "day 6");
   assert.equal((await runCampaign(deps, { now: day("2026-03-09") })).missingReminders, 1, "day 7");
   const mail = missingMails(sent)[0];
-  assert.match(mail.html, /Il nous manque encore/);
-  assert.match(mail.html, /Relevé fiscal au 31\.12\.2025 – UBS/);
+  assert.doesNotMatch(mail.html, /Il nous manque|Relevé fiscal au 31\.12\.2025 – UBS/);
   assert.match(mail.html, /acces=status/);
   assert.equal((await runCampaign(deps, { now: day("2026-03-20") })).missingReminders, 0, "11 days later");
   assert.equal((await runCampaign(deps, { now: day("2026-03-23") })).missingReminders, 1, "14 days later");

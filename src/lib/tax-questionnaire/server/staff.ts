@@ -18,7 +18,7 @@ import { inviteMember, isClosed, isPlanned, lang, MISSING_STOP_STATUSES, nextMai
 import { clientsFromCadence } from "./cadence-registry";
 import { linkMail } from "./mails";
 import type { ReturnRecord } from "./ports";
-import { caseDocuments, clientKey as computeClientKey, createInvitedReturn, forgetCase, getCase, missingDocuments, prefillDraft, readDraft, refreshMissing, SERVER_OWNED, ServiceError, setOfficeDocs, staffDocItems, type StaffDocItem } from "./service";
+import { caseDocuments, clientKey as computeClientKey, createInvitedReturn, forgetCase, getCase, prefillDraft, readDraft, refreshMissing, SERVER_OWNED, ServiceError, setOfficeDocs, staffDocItems, type StaffDocItem } from "./service";
 import { normalise, sharePointPorts } from "./sharepoint-registry";
 import type { TaxStorage } from "./storage";
 
@@ -55,7 +55,6 @@ export function appCampaignDeps(storage: TaxStorage, ledger?: CampaignLedger): C
     issueLink,
     hashEmail: emailHash,
     createInvitedReturn,
-    missingDocuments,
     refreshMissing: async (record) => (await refreshMissing(storage, await getCase(record.caseId))).labels,
     // The daily staff digest: off once Cadence gives the list (Cadence's screens replace it); the internal
     // e-mail on each submission stays.
@@ -689,7 +688,7 @@ async function remindAction(row: ReturnRecord, meta: { idempotencyKey: string; p
     if (nextAt) return refuse("too_soon", { nextAt });
     const missing = deps.campaign.refreshMissing ? await deps.campaign.refreshMissing(row) : lines(row.missingDocs);
     if (!missing.length) return refuse("nothing_missing");
-    await sendMissingReminder(deps.campaign, await reread(row), missing, { now, origin: deps.origin });
+    await sendMissingReminder(deps.campaign, await reread(row), { now, origin: deps.origin });
   } else {
     const nextAt = nextMailAt(row.lastReminderAt || row.invitedAt, now);
     if (nextAt) return refuse("too_soon", { nextAt });

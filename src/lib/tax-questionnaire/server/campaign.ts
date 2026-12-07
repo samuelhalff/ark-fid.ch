@@ -54,8 +54,6 @@ export interface CampaignDeps {
   hashEmail?: (email: string) => string;
   /** Optional: recounts a submitted return's missing documents (tracker updated), returns the labels. */
   refreshMissing?: (record: ReturnRecord) => Promise<string[]>;
-  /** Optional: labels of the documents still missing on a return (reminder e-mail). */
-  missingDocuments?: (record: ReturnRecord, language: Lang) => Promise<string[]>;
   /** Optional cleanup of abandoned drafts (cron task "cleanup"); implemented by the app. */
   cleanupAbandonedDrafts?: () => Promise<{ deleted: number }>;
 }
@@ -129,7 +127,7 @@ export function plannedFor(rows: ReturnRecord[], member: { clientKey: string; em
 // ---- mails --------------------------------------------------------------------------------------
 
 /** Client campaign mails, in Samuel's voice (owner-approved French model for the invitation). */
-const TEXT: Record<Lang, { notice: { subject: string; body: string[] }; invitation: { subject: string; lead: string; fresh: string; renewal: string; prepared: string }; reminder: { subject: string; ask: string; missing: string }; missingDocs: { subject: string; lead: string; open: string }; courtesy: string; optout: string }> = {
+const TEXT: Record<Lang, { notice: { subject: string; body: string[] }; invitation: { subject: string; lead: string; fresh: string; renewal: string; prepared: string }; reminder: { subject: string; ask: string }; missingDocs: { subject: string; lead: string; open: string }; courtesy: string; optout: string }> = {
   fr: {
     notice: {
       subject: "Votre déclaration d'impôt {year}",
@@ -145,8 +143,8 @@ const TEXT: Record<Lang, { notice: { subject: string; body: string[] }; invitati
       renewal: "Votre questionnaire reprend les informations de l'an dernier. Merci de corriger ce qui a changé et d'ajouter vos documents {year} :",
       prepared: "Nous avons pré-rempli votre questionnaire avec les informations que vous nous avez transmises. Merci de les vérifier, de compléter ce qui manque et d'ajouter vos documents {year} :",
     },
-    reminder: { subject: "Rappel : votre questionnaire fiscal {year}", ask: "Avez-vous pu remplir votre questionnaire {year} ?", missing: "Avez-vous pu remplir votre questionnaire {year} ? Il nous manque encore :" },
-    missingDocs: { subject: "Documents pour votre déclaration {year}", lead: "Merci pour votre questionnaire {year}. Il nous manque encore :", open: "Ajouter les documents" },
+    reminder: { subject: "Rappel : votre questionnaire fiscal {year}", ask: "Avez-vous pu remplir votre questionnaire {year} ?" },
+    missingDocs: { subject: "Documents pour votre déclaration {year}", lead: "Merci pour votre questionnaire {year}. Si un document est encore nécessaire, vous pouvez l'ajouter ici :", open: "Ajouter les documents" },
     courtesy: "J'espère que vous allez bien.",
     optout: "Ne plus recevoir ces emails",
   },
@@ -162,8 +160,8 @@ const TEXT: Record<Lang, { notice: { subject: string; body: string[] }; invitati
       renewal: "Your questionnaire carries over last year's information. Please correct what has changed and add your {year} documents:",
       prepared: "We have pre-filled your questionnaire with the information you sent us. Please check it, complete what is missing and add your {year} documents:",
     },
-    reminder: { subject: "Reminder: your {year} tax questionnaire", ask: "Have you been able to fill in your {year} questionnaire?", missing: "Have you been able to fill in your {year} questionnaire? We are still missing:" },
-    missingDocs: { subject: "Documents for your {year} tax return", lead: "Thank you for your {year} questionnaire. We are still missing:", open: "Add the documents" },
+    reminder: { subject: "Reminder: your {year} tax questionnaire", ask: "Have you been able to fill in your {year} questionnaire?" },
+    missingDocs: { subject: "Documents for your {year} tax return", lead: "Thank you for your {year} questionnaire. If a document is still needed, you can add it here:", open: "Add the documents" },
     courtesy: "I hope you are well.",
     optout: "Stop receiving these emails",
   },
@@ -179,8 +177,8 @@ const TEXT: Record<Lang, { notice: { subject: string; body: string[] }; invitati
       renewal: "Ihr Fragebogen übernimmt die Angaben des Vorjahres. Bitte korrigieren Sie, was sich geändert hat, und laden Sie Ihre Dokumente {year} hoch:",
       prepared: "Wir haben Ihren Fragebogen mit Ihren Angaben vorausgefüllt. Bitte prüfen und ergänzen Sie ihn und laden Sie Ihre Dokumente {year} hoch:",
     },
-    reminder: { subject: "Erinnerung: Ihr Steuerfragebogen {year}", ask: "Konnten Sie Ihren Fragebogen {year} ausfüllen?", missing: "Konnten Sie Ihren Fragebogen {year} ausfüllen? Es fehlen uns noch:" },
-    missingDocs: { subject: "Dokumente für Ihre Steuererklärung {year}", lead: "Vielen Dank für Ihren Fragebogen {year}. Es fehlen uns noch:", open: "Dokumente hinzufügen" },
+    reminder: { subject: "Erinnerung: Ihr Steuerfragebogen {year}", ask: "Konnten Sie Ihren Fragebogen {year} ausfüllen?" },
+    missingDocs: { subject: "Dokumente für Ihre Steuererklärung {year}", lead: "Vielen Dank für Ihren Fragebogen {year}. Falls noch ein Dokument nötig ist, können Sie es hier hinzufügen:", open: "Dokumente hinzufügen" },
     courtesy: "Ich hoffe, es geht Ihnen gut.",
     optout: "Keine solchen E-Mails mehr erhalten",
   },
@@ -192,8 +190,6 @@ export interface CampaignMailOptions {
   firstName?: string;
   /** Invitation: carried over from this year's return (renewal) or prepared by Ark. */
   variant?: "fresh" | "renewal" | "prepared";
-  /** Reminder: documents still missing (labels), at most a few. */
-  missing?: string[];
 }
 
 export function campaignMail(kind: "notice" | "invitation" | "reminder" | "missing", language: Lang, to: string, taxYear: number, link: string | null, optoutLink: string, options: CampaignMailOptions = {}): MailMessage {
@@ -209,13 +205,9 @@ export function campaignMail(kind: "notice" | "invitation" | "reminder" | "missi
     const variant = options.variant || "fresh";
     blocks = [hello, text.courtesy, fill(text.invitation.lead), fill(text.invitation[variant]), ...linkBlock, voice.codeNote, voice.available, voice.bye, voice.sign];
   } else if (kind === "missing") {
-    const list = (options.missing || []).slice(0, 12);
-    blocks = [hello, fill(text.missingDocs.lead), { list }, ...(link ? [{ link, label: text.missingDocs.open }] : []), voice.codeNote, voice.bye, voice.sign];
+    blocks = [hello, fill(text.missingDocs.lead), ...(link ? [{ link, label: text.missingDocs.open }] : []), voice.codeNote, voice.bye, voice.sign];
   } else {
-    const missing = (options.missing || []).slice(0, 8);
-    blocks = missing.length
-      ? [hello, fill(text.reminder.missing), { list: missing }, ...linkBlock, voice.bye, voice.sign]
-      : [hello, fill(text.reminder.ask), ...linkBlock, voice.bye, voice.sign];
+    blocks = [hello, fill(text.reminder.ask), ...linkBlock, voice.bye, voice.sign];
   }
   const subject = kind === "notice" ? text.notice.subject : kind === "invitation" ? text.invitation.subject : kind === "missing" ? text.missingDocs.subject : text.reminder.subject;
   const cfg = mailConfig();
@@ -374,7 +366,7 @@ const optoutLinkFor = (deps: CampaignDeps, member: Pick<Member, "clientKey" | "e
 
 /**
  * Reminder of an invited, open return (the campaign's +14 days / D-30 / D-10, and Cadence's
- * "Relancer"): fresh invitation link, the documents still missing, one more reminder counted.
+ * "Relancer"): fresh invitation link, one more reminder counted (no list of documents: never ask a client for what they may have sent).
  */
 export async function sendReminder(
   deps: CampaignDeps,
@@ -384,19 +376,18 @@ export async function sendReminder(
 ): Promise<ReturnRecord> {
   const link = await deps.issueLink({ caseId: current.caseId, emailHash: current.emailHash, scope: "edit", purpose: "invitation", ttlMs: INVITATION_TTL, origin: opts.origin, locale: member.language });
   const reminderLang = lang(current.language || member.language);
-  const missing = deps.missingDocuments ? await deps.missingDocuments(current, reminderLang).catch(() => []) : [];
-  await deps.sendMail(campaignMail("reminder", reminderLang, current.email || member.email, current.taxYear, link, await optoutLinkFor(deps, member, opts.origin), { firstName: firstNameOf(current.name || member.name), missing }));
+  await deps.sendMail(campaignMail("reminder", reminderLang, current.email || member.email, current.taxYear, link, await optoutLinkFor(deps, member, opts.origin), { firstName: firstNameOf(current.name || member.name) }));
   const updated = { ...current, remindersSent: (current.remindersSent || 0) + 1, lastReminderAt: iso(opts.now) };
   await deps.tracker.upsert(updated);
   return updated;
 }
 
 /** Missing-documents reminder of a submitted return (status link); returns the new count. */
-export async function sendMissingReminder(deps: CampaignDeps, record: ReturnRecord, missing: string[], opts: { now: Date; origin?: string }): Promise<number> {
+export async function sendMissingReminder(deps: CampaignDeps, record: ReturnRecord, opts: { now: Date; origin?: string }): Promise<number> {
   const language = lang(record.language);
   const link = await deps.issueLink({ caseId: record.caseId, emailHash: record.emailHash, scope: "status", purpose: "status", ttlMs: 30 * DAY, origin: opts.origin, locale: language });
   const optout = await optoutLinkFor(deps, { clientKey: record.clientKey, email: record.email, language }, opts.origin);
-  await deps.sendMail(campaignMail("missing", language, record.email, record.taxYear, link, optout, { firstName: firstNameOf(record.name), missing }));
+  await deps.sendMail(campaignMail("missing", language, record.email, record.taxYear, link, optout, { firstName: firstNameOf(record.name) }));
   const sent = (record.missingRemindersSent || 0) + 1;
   if (record.trackerId) await deps.tracker.markMissingReminder(record.trackerId, sent, iso(opts.now));
   return sent;
@@ -412,6 +403,16 @@ export function nextMailAt(last: string | undefined, now: Date): string | null {
 /** Latest submitted return before a tax year (the renewal source). */
 export const previousReturn = (returns: ReturnRecord[], taxYear: number) =>
   returns.filter((r) => r.state === "submitted" && r.taxYear < taxYear).sort((x, y) => y.taxYear - x.taxYear)[0];
+
+/**
+ * The daily run (cron route). Sam, 2026-12-07: nothing goes to clients automatically unless
+ * TAX_QF_CAMPAIGN_SEND=1 is set; without it the run only computes and reports, like a dry run
+ * (same summary, dryRun: true, sendDisabled: true).
+ */
+export async function runScheduledCampaign(deps: CampaignDeps, opts: { now: Date; dryRun?: boolean; origin?: string; sendEnabled: boolean }): Promise<CampaignSummary & { sendDisabled?: true }> {
+  const summary = await runCampaign(deps, { now: opts.now, dryRun: !!opts.dryRun || !opts.sendEnabled, origin: opts.origin });
+  return opts.sendEnabled ? summary : { ...summary, sendDisabled: true };
+}
 
 export async function runCampaign(deps: CampaignDeps, opts: { now: Date; dryRun?: boolean; maxActions?: number; origin?: string }): Promise<CampaignSummary> {
   const { now } = opts;
@@ -544,7 +545,7 @@ export async function runCampaign(deps: CampaignDeps, opts: { now: Date; dryRun?
       else {
         actions++;
         summary.missingReminders++;
-        if (!dryRun) sent = await sendMissingReminder(deps, record, missing, { now, origin: opts.origin });
+        if (!dryRun) sent = await sendMissingReminder(deps, record, { now, origin: opts.origin });
       }
     }
     const before = escalate.length;
