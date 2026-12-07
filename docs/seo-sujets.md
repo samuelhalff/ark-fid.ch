@@ -16,3 +16,18 @@ Tenu par le SEO mensuel (`scripts/seo/seo_mensuel.py`, workflow `seo-mensuel.yml
 | optimisation fiscale | 74 | 39,7 | l’optimisation fiscale en Suisse : principes et limites pour entrepreneurs et pme |
 | externalisation de la paie | 73 | 67,2 | externalisation de la paie en Suisse : avantages et points de vigilance |
 | revision | 69 | 38,4 | la révision des comptes en Suisse : obligations et déroulement |
+
+## 2026-12-07
+
+| Requête | Impressions (28 j) | Position | Article possible |
+|---|---|---|---|
+| creation societe geneve | 155 | 22,3 | les étapes et points clés pour créer une société à Genève |
+| créer une société en suisse | 100 | 27,7 | comment créer une société en Suisse : démarches et conseils |
+| creation societe suisse | 75 | 22,9 | les principales étapes pour la création d'une société en Suisse |
+| domiciliation entreprise vaud | 71 | 38,3 | la domiciliation d'entreprise dans le canton de Vaud : aspects pratiques et réglementaires |
+| forme juridique entreprise suisse | 66 | 35,5 | choisir la forme juridique adaptée pour une entreprise en Suisse |
+| externaliser la paie suisse | 64 | 31,4 | externaliser la gestion des salaires en Suisse : avantages et points d'attention |
+| création société anonyme suisse | 60 | 41,4 | les étapes pour créer une société anonyme en Suisse |
+| créer une sarl en suisse | 52 | 56,2 | comment créer une Sàrl en Suisse : démarches et particularités |
+| création société suisse | 41 | 25,6 | les principales étapes pour la création d'une société en Suisse |
+| création de filiale en suisse | 36 | 41,9 | ouvrir une filiale en Suisse : processus et enjeux |

@@ -204,6 +204,10 @@
       {
         "Question": "What do you do after the company is registered?",
         "Answer": "We help set up accounting, payroll, administrative contracts and the calendar of obligations. We also offer a registered address and nominee services."
+      },
+      {
+        "Question": "What services do you offer for managing a Swiss company after its incorporation?",
+        "Answer": "After registration, Ark Fiduciaire assists with setting up accounting, payroll, administrative contracts and a schedule of obligations. We provide ongoing support in compliance and reporting, as well as administration, shareholder and mandate services. Our support also covers tax filings and tax registration to help ensure compliance with Swiss authorities."
       }
     ]
   }

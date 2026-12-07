@@ -833,6 +833,355 @@
    ],
    "sujets": [],
    "sujets_ecartes": []
+  },
+  {
+   "date": "2026-12-07",
+   "passage": "https://github.com/samuelhalff/ark-fid.ch/actions/runs/47747808629",
+   "periode": [
+    "2026-11-07",
+    "2026-12-04"
+   ],
+   "changements": [
+    {
+     "type": "meta",
+     "url": "/en/ressources/articles/creer-sarl-sa-geneve-criteres-capital-fiscalite-gouvernance-2026/",
+     "fichier": "src/translations/en/ressources.json",
+     "locale": "en",
+     "requete": "llc registration",
+     "avant": {
+      "title": "LLC Registration in Geneva (2026): Capital, Steps, Costs",
+      "description": "Register an LLC (Sàrl) in Geneva: CHF 20,000 capital, statutes, notarial deed, commercial register filing. Usually 2–4 weeks once the file is complete."
+     },
+     "apres": {
+      "title": "LLC registration Geneva: requirements, procedure and costs",
+      "description": "LLC registration in Geneva covers capital, governance, taxation and procedure. Find practical differences between LLC and Corporation for your business."
+     },
+     "mesures_avant": {
+      "clics": 0,
+      "impressions": 771,
+      "ctr": 0.0,
+      "position": 13.7
+     },
+     "ctr_attendu": 0.012
+    },
+    {
+     "type": "meta",
+     "url": "/pt/ressources/articles/guide-cotisations-sociales-employeurs-suisse-2026/",
+     "fichier": "src/translations/pt/ressources.json",
+     "locale": "pt",
+     "requete": "suiça",
+     "avant": {
+      "title": "Contribuições sociais na Suíça 2026: taxas e empregador",
+      "description": "AVS, AI, APG, AC, LPP e LAA: taxas de 2026, repartição entre empregador e trabalhador, exemplos de cálculo e erros dispendiosos nas PME suíças."
+     },
+     "apres": {
+      "title": "Suiça: contribuições sociais 2026 para empregadores e PME",
+      "description": "Entenda as taxas, obrigações e erros a evitar nas contribuições sociais na Suíça em 2026. Guia prático para empregadores e PME, com exemplos concretos."
+     },
+     "mesures_avant": {
+      "clics": 4,
+      "impressions": 322,
+      "ctr": 0.0124,
+      "position": 5.6
+     },
+     "ctr_attendu": 0.04
+    },
+    {
+     "type": "meta",
+     "url": "/pt/ressources/articles/correspondance-formelle-courrier-recommande-suisse-pme-guide/",
+     "fichier": "src/translations/pt/ressources.json",
+     "locale": "pt",
+     "requete": "carta registada com aviso de recepção",
+     "avant": {
+      "title": "Carta registada na Suíça: o que as PME devem saber",
+      "description": "Forma escrita, prova de notificação e prazos: quando um simples e-mail não basta. Guia da correspondência formal para PME e independentes na Suíça."
+     },
+     "apres": {
+      "title": "Carta registada com aviso de recepção: uso em PME na Suíça",
+      "description": "Carta registada com aviso de recepção: saiba quando usar na Suíça, como comprovar notificações e evitar riscos em contratos e prazos."
+     },
+     "mesures_avant": {
+      "clics": 2,
+      "impressions": 260,
+      "ctr": 0.0077,
+      "position": 6.1
+     },
+     "ctr_attendu": 0.04
+    },
+    {
+     "type": "meta",
+     "url": "/es/ressources/articles/correspondance-formelle-courrier-recommande-suisse-pme-guide/",
+     "fichier": "src/translations/es/ressources.json",
+     "locale": "es",
+     "requete": "correo certificado suiza",
+     "avant": {
+      "title": "Carta certificada en Suiza: lo que deben saber las pymes",
+      "description": "Forma escrita, prueba de notificación y plazos: cuándo un simple correo no basta. Guía de correspondencia formal para pymes y autónomos en Suiza."
+     },
+     "apres": {
+      "title": "Correo certificado Suiza: guía para pymes y autónomos",
+      "description": "La carta certificada en Suiza ofrece seguridad y prueba de envío. Descubre cuándo es imprescindible y cómo gestionarla en tu empresa."
+     },
+     "mesures_avant": {
+      "clics": 3,
+      "impressions": 252,
+      "ctr": 0.0119,
+      "position": 5.6
+     },
+     "ctr_attendu": 0.04
+    },
+    {
+     "type": "meta",
+     "url": "/fr/ressources/articles/creer-entreprise-suisse/",
+     "fichier": "src/translations/fr/ressources.json",
+     "locale": "fr",
+     "requete": "créer une société en suisse",
+     "avant": {
+      "title": "Créer son entreprise en Suisse : formes, étapes, coûts 2026",
+      "description": "Créer sa société en Suisse (Sàrl, SA, entreprise individuelle) : choix de la forme, registre du commerce, TVA, banque, délais et coûts indicatifs."
+     },
+     "apres": {
+      "title": "Créer une société en Suisse : choix, démarches et tarifs",
+      "description": "Formes juridiques, étapes et coûts pour créer une société en Suisse : Sàrl, SA ou entreprise individuelle. Guide pratique Ark Fiduciaire Genève."
+     },
+     "mesures_avant": {
+      "clics": 0,
+      "impressions": 1256,
+      "ctr": 0.0,
+      "position": 23.8
+     },
+     "ctr_attendu": 0.005
+    },
+    {
+     "type": "faq",
+     "url": "/de/ressources/articles/domiciliation-entreprise-geneve/",
+     "fichier": "src/translations/de/ressources.json",
+     "locale": "de",
+     "requete": "firmendomizil schweiz",
+     "apres": {
+      "q": "Was ist ein Firmendomizil in der Schweiz und wofür wird es genutzt?",
+      "a": "Ein Firmendomizil in der Schweiz bietet eine Geschäftsadresse, ohne dass ein eigenes Büro gemietet werden muss. Es eignet sich besonders für Freelancer, Startups und KMU, die Flexibilität wünschen. Die Leistungen umfassen Postbearbeitung, Domizilbestätigung und administrative Services. Die Adresse kann im Handelsregister, auf Rechnungen und der Website verwendet werden."
+     },
+     "autres_langues": {},
+     "mesures_requete": {
+      "clics": 0,
+      "impressions": 123,
+      "ctr": 0.0,
+      "position": 10.2
+     },
+     "mesures_avant": {
+      "clics": 0,
+      "impressions": 1408,
+      "ctr": 0.0,
+      "position": 14.5
+     }
+    },
+    {
+     "type": "faq",
+     "url": "/fr/ressources/articles/faillites-geneve-suisse-romande-statistiques/",
+     "fichier": "src/translations/fr/ressources.json",
+     "locale": "fr",
+     "requete": "fosc genève",
+     "apres": {
+      "q": "Qu'est-ce que la FOSC et quel est son rôle pour les faillites à Genève ?",
+      "a": "La Feuille officielle Suisse du commerce (FOSC) publie les procédures de faillite à Genève et dans les autres cantons. Les chiffres des faillites présentés sur cette page sont extraits des publications de la FOSC, qui regroupent les appels aux créanciers et les suspensions faute d'actif pour chaque canton, permettant ainsi la comparaison des données."
+     },
+     "autres_langues": {},
+     "mesures_requete": {
+      "clics": 0,
+      "impressions": 121,
+      "ctr": 0.0,
+      "position": 8.8
+     },
+     "mesures_avant": {
+      "clics": 24,
+      "impressions": 668,
+      "ctr": 0.0359,
+      "position": 6.4
+     }
+    },
+    {
+     "type": "faq",
+     "url": "/de/ressources/articles/odoo-comptabilite-tva-suisse-parametrage-controles/",
+     "fichier": "src/translations/de/ressources.json",
+     "locale": "de",
+     "requete": "odoo schweiz",
+     "apres": {
+      "q": "Wie unterstützt Odoo die Buchhaltung speziell für Schweizer Unternehmen?",
+      "a": "Odoo bietet eine Schweizer Lokalisierung, die lokale Anforderungen wie Swiss GAAP, spezifische Kontenpläne und die Verwaltung der Schweizer Mehrwertsteuer abdeckt. Sie können Bankkonten nach Schweizer Standards integrieren, Mehrwährungen verwalten und individuelle Finanzberichte erstellen. Odoo hilft zudem, Prozesse zu automatisieren und Fehler bei der MWST-Abrechnung zu vermeiden."
+     },
+     "autres_langues": {},
+     "mesures_requete": {
+      "clics": 0,
+      "impressions": 93,
+      "ctr": 0.0,
+      "position": 8.4
+     },
+     "mesures_avant": {
+      "clics": 4,
+      "impressions": 258,
+      "ctr": 0.0155,
+      "position": 6.9
+     }
+    },
+    {
+     "type": "faq",
+     "url": "/fr/ressources/articles/odoo-comptabilite-tva-suisse-parametrage-controles/",
+     "fichier": "src/translations/fr/ressources.json",
+     "locale": "fr",
+     "requete": "comptabilité odoo suisse",
+     "apres": {
+      "q": "Comment configurer Odoo pour la comptabilité d'une PME Suisse ?",
+      "a": "Pour configurer Odoo pour la comptabilité d'une PME Suisse, il faut choisir la localisation Suisse, importer le plan comptable conforme aux normes locales, intégrer les comptes bancaires suisses, paramétrer les taux de TVA applicables et activer la gestion multi-devises si nécessaire. Odoo propose des outils adaptés aux exigences comptables et fiscales suisses."
+     },
+     "autres_langues": {},
+     "mesures_requete": {
+      "clics": 0,
+      "impressions": 91,
+      "ctr": 0.0,
+      "position": 10.3
+     },
+     "mesures_avant": {
+      "clics": 1,
+      "impressions": 370,
+      "ctr": 0.0027,
+      "position": 13.1
+     }
+    },
+    {
+     "type": "faq",
+     "url": "/fr/services/constitution-entreprise/",
+     "fichier": "src/translations/fr/metadata.json",
+     "locale": "fr",
+     "requete": "gestion de société suisse",
+     "apres": {
+      "q": "Quels services proposez-vous pour la gestion d'une société Suisse après sa création ?",
+      "a": "Après l'inscription, Ark Fiduciaire aide à mettre en place la comptabilité, les salaires, les contrats administratifs et le calendrier des obligations. Nous assurons un support continu en conformité et reporting, ainsi que des services d'administration, d'actionnariat et de mandataire. L'accompagnement couvre aussi les déclarations fiscales et l'enregistrement fiscal pour rester en règle avec les autorités suisses."
+     },
+     "autres_langues": {
+      "de": "/de/services/incorporation/",
+      "en": "/en/services/incorporation/",
+      "es": "/es/services/incorporation/",
+      "pt": "/pt/services/incorporation/"
+     },
+     "mesures_requete": {
+      "clics": 0,
+      "impressions": 78,
+      "ctr": 0.0,
+      "position": 12.3
+     },
+     "mesures_avant": {
+      "clics": 0,
+      "impressions": 1552,
+      "ctr": 0.0,
+      "position": 20.6
+     }
+    }
+   ],
+   "sujets": [
+    {
+     "requete": "creation societe geneve",
+     "angle": "les étapes et points clés pour créer une société à Genève",
+     "impressions": 155,
+     "position": 22.3,
+     "ajoute": "2026-12-07"
+    },
+    {
+     "requete": "créer une société en suisse",
+     "angle": "comment créer une société en Suisse : démarches et conseils",
+     "impressions": 100,
+     "position": 27.7,
+     "ajoute": "2026-12-07"
+    },
+    {
+     "requete": "creation societe suisse",
+     "angle": "les principales étapes pour la création d'une société en Suisse",
+     "impressions": 75,
+     "position": 22.9,
+     "ajoute": "2026-12-07"
+    },
+    {
+     "requete": "domiciliation entreprise vaud",
+     "angle": "la domiciliation d'entreprise dans le canton de Vaud : aspects pratiques et réglementaires",
+     "impressions": 71,
+     "position": 38.3,
+     "ajoute": "2026-12-07"
+    },
+    {
+     "requete": "forme juridique entreprise suisse",
+     "angle": "choisir la forme juridique adaptée pour une entreprise en Suisse",
+     "impressions": 66,
+     "position": 35.5,
+     "ajoute": "2026-12-07"
+    },
+    {
+     "requete": "externaliser la paie suisse",
+     "angle": "externaliser la gestion des salaires en Suisse : avantages et points d'attention",
+     "impressions": 64,
+     "position": 31.4,
+     "ajoute": "2026-12-07"
+    },
+    {
+     "requete": "création société anonyme suisse",
+     "angle": "les étapes pour créer une société anonyme en Suisse",
+     "impressions": 60,
+     "position": 41.4,
+     "ajoute": "2026-12-07"
+    },
+    {
+     "requete": "créer une sarl en suisse",
+     "angle": "comment créer une Sàrl en Suisse : démarches et particularités",
+     "impressions": 52,
+     "position": 56.2,
+     "ajoute": "2026-12-07"
+    },
+    {
+     "requete": "création société suisse",
+     "angle": "les principales étapes pour la création d'une société en Suisse",
+     "impressions": 41,
+     "position": 25.6,
+     "ajoute": "2026-12-07"
+    },
+    {
+     "requete": "création de filiale en suisse",
+     "angle": "ouvrir une filiale en Suisse : processus et enjeux",
+     "impressions": 36,
+     "position": 41.9,
+     "ajoute": "2026-12-07"
+    }
+   ],
+   "sujets_ecartes": [
+    "eingeschränkte revision",
+    "externalisation salaire",
+    "incorporation services",
+    "créer une entreprise en suisse",
+    "payroll outsourcing switzerland",
+    "opting out revision",
+    "составление финансовой отчетности в швейцарии",
+    "deal advisory",
+    "créer une sa en suisse",
+    "fusion acquisition entreprise vaud",
+    "due diligence schweiz",
+    "ch outsourcing",
+    "opting in revision",
+    "services de domiciliation",
+    "sarl suisse",
+    "externalisation des paies suisse",
+    "créer une entreprise genève",
+    "sous traitance paie",
+    "externalisation paie vaud",
+    "créer une société à genève",
+    "outsourcing lohnabrechnungen",
+    "externalisation des salaires",
+    "creation entreprise suisse",
+    "аудит финансовой отчетности в швейцарии",
+    "payroll services in switzerland",
+    "creation entreprise geneve",
+    "fiscalité pme",
+    "externalisation facture",
+    "revisionsstelle",
+    "outsourcing gehaltsabrechnung"
+   ]
   }
  ]
 }
