@@ -11,6 +11,7 @@ process.env.TAX_QF_TOKEN_SECRET = "test-secret-0123456789abcdef0123456789abcdef"
 const { getStorage, MockStorage } = await import("./server/storage.ts");
 const { memoryPorts, setPortsForTests, matchCrm, crmTitle, crmLastName } = await import("./server/sharepoint-registry.ts");
 const service = await import("./server/service.ts");
+const { writeSystemFile, readSystemFile } = await import("./server/system-files.ts");
 const access = await import("./server/access.ts");
 const { docCode } = await import("./documents.ts");
 const { checklistFor } = await import("./logic.ts");
@@ -97,8 +98,13 @@ test("full case: create, upload, submit (Excel, PDF, JSON, consent), CRM prospec
   assert.ok(!/certificat\.pdf|autre\.pdf/.test(client.html), "no file names in the client mail");
   const all = await storage.listFiles(info.main.driveId, info.main.folderId);
   const version = all.filter((f) => f.folder.startsWith("Envoi ")).map((f) => f.name).sort();
-  assert.ok(version.includes("questionnaire.json") && version.includes("consent.json"));
-  assert.ok(version.some((n) => n.endsWith(".xlsx")) && version.some((n) => n.endsWith(".pdf")));
+  assert.ok(version.some((n) => n.endsWith(".xlsx")) && version.some((n) => n.endsWith(".pdf")), "Excel and PDF stay in « Envoi … »");
+  assert.ok(!version.includes("questionnaire.json") && !version.includes("consent.json"), "the json files go to _system");
+  const systemId = (await storage.findSubfolder(info.main.driveId, info.main.folderId, "_system"))!;
+  const inSystem = await storage.listFiles(info.main.driveId, systemId);
+  assert.deepEqual(inSystem.filter((f) => f.folder.startsWith("Envoi ")).map((f) => f.name).sort(), ["consent.json", "etat.json", "questionnaire.json"]);
+  assert.ok(inSystem.some((f) => f.folder === "" && f.name === service.DRAFT_FILE), "draft in _system");
+  assert.ok(!all.some((f) => f.folder === "" && f.name === service.DRAFT_FILE), "no draft at the case root");
   assert.ok(all.some((f) => f.folder === service.FLAGGED_FOLDER), "executable moved aside");
   const record = mem.returns.find((r) => r.caseId === info.caseId)!;
   assert.equal(record.state, "submitted");
@@ -221,7 +227,7 @@ test("staff documents: JSON lines carry help and « facultatif »; legacy lines 
   // An optional own row in the stored draft: the submission goes through without it.
   const stored = (await service.readDraft(storage, info))!;
   const own = [{ _id: "own00001", label: "Plan", required: "0" }];
-  await storage.putFile(info.main.driveId, info.main.folderId, service.DRAFT_FILE, new TextEncoder().encode(JSON.stringify({ ...stored, answers: { ...stored.answers, "start.arkDocs": own } })), "application/json");
+  await writeSystemFile(storage, info.main, service.DRAFT_FILE, new TextEncoder().encode(JSON.stringify({ ...stored, answers: { ...stored.answers, "start.arkDocs": own } })), "application/json");
   const later = Object.fromEntries(Object.entries(allLater(base)));
   const result = await service.finalizeSubmission(storage, await service.getCase(info.caseId), { locale: "fr", answers: base, docStatus: later, privacyAccepted: true, certified: true, submitKey: "optional01" });
   assert.ok(!result.pending.includes("ark-doc:own00001"), "never pending");

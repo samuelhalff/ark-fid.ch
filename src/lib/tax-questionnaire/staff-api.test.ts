@@ -12,6 +12,7 @@ process.env.KYC_QF_API_KEYS = "cadence:kyc-secret-kyc-secret-kyc-secret-0123456"
 
 const { getStorage } = await import("./server/storage.ts");
 const service = await import("./server/service.ts");
+const { writeSystemFile } = await import("./server/system-files.ts");
 const { memoryPorts, setPortsForTests } = await import("./server/sharepoint-registry.ts");
 const staff = await import("./server/staff.ts");
 const access = await import("./server/access.ts");
@@ -23,6 +24,7 @@ type ReturnRecord = import("./server/ports.ts").ReturnRecord;
 type StaffPageField = import("./server/staff.ts").StaffPageField;
 type StaffPageGroup = import("./server/staff.ts").StaffPageGroup;
 const schema = await import("./schema.ts");
+const { docCode } = await import("./documents.ts");
 
 const YEAR = new Date().getUTCFullYear() - 1;
 const DAY = 24 * 60 * 60 * 1000;
@@ -362,19 +364,19 @@ test("officeDocs: a document the office holds leaves the missing list and the re
   const caseId = created.summary.caseId;
   const row = rows(caseId)[0];
   const answers = { "start.arkDocs": [{ _id: "ark0001", label: "Relevé UBS" }, { _id: "ark0002", label: "Attestation 3a" }] };
-  await storage.putFile(row.driveId, row.folderId, service.DRAFT_FILE, new TextEncoder().encode(JSON.stringify({ version: 1, savedAt: "", stepId: "start", answers, docStatus: {}, locale: "fr" })), "application/json");
+  await writeSystemFile(storage, row, service.DRAFT_FILE, new TextEncoder().encode(JSON.stringify({ version: 1, savedAt: "", stepId: "start", answers, docStatus: {}, locale: "fr" })), "application/json");
   service.forgetCase(caseId);
   let one = await staff.staffReturn(caseId, String(YEAR), deps);
   assert.equal(one.documents.length, 2);
   const ubs = one.documents.find((d) => d.label === "Relevé UBS")!;
-  assert.deepEqual(await service.missingDocuments(row, "fr"), ["Relevé UBS", "Attestation 3a"]);
+  assert.deepEqual((await service.refreshMissing(storage, await service.getCase(caseId))).labels, ["Relevé UBS", "Attestation 3a"]);
 
   await assert.rejects(staff.staffAction(caseId, "officeDocs", { taxYear: YEAR, officeDocs: "x" }, meta("office-0002"), deps), /invalid_office_docs/);
   await staff.staffAction(caseId, "officeDocs", { taxYear: YEAR, officeDocs: [ubs.key, ubs.key] }, meta("office-0003"), deps);
   service.forgetCase(caseId);
   one = await staff.staffReturn(caseId, String(YEAR), deps);
   assert.equal(one.documents.find((d) => d.key === ubs.key)?.status, "office", "still listed for Cadence, held by the office");
-  assert.deepEqual(await service.missingDocuments(rows(caseId)[0], "fr"), ["Attestation 3a"], "the reminder stops asking");
+  assert.deepEqual((await service.refreshMissing(storage, await service.getCase(caseId))).labels, ["Attestation 3a"], "the reminder stops asking");
   const info = await service.getCase(caseId);
   assert.deepEqual(service.officeKeys(await service.officeDocs(storage, info)), [ubs.key], "the client's form leaves it out");
 
@@ -389,6 +391,48 @@ test("officeDocs: a document the office holds leaves the missing list and the re
   assert.equal(rows(caseId)[0].missingDocs, "Relevé UBS\nAttestation 3a");
 });
 
+test("received is one rule: an office-held line leaves the list, the Relancer preview and the counts, with no cron run, and is counted once", async () => {
+  const created = await staff.createReturn({ ...person(), sendInvitation: false }, { idempotencyKey: "create-key-received" }, deps);
+  const caseId = created.summary.caseId;
+  const row = rows(caseId)[0];
+  const answers = { "start.arkDocs": [{ _id: "ark0001", label: "Relevé UBS" }, { _id: "ark0002", label: "Attestation 3a" }] };
+  await writeSystemFile(storage, row, service.DRAFT_FILE, new TextEncoder().encode(JSON.stringify({ version: 1, savedAt: "", stepId: "start", answers, docStatus: {}, locale: "fr" })), "application/json");
+  await mem.ports.tracker.upsert({ ...row, state: "submitted", submittedAt: new Date(clock - 10 * DAY).toISOString() });
+  service.forgetCase(caseId);
+  const keys = (await staff.staffReturn(caseId, String(YEAR), deps)).documents.map((d) => d.key);
+  const [ubs, att] = [keys.find((k) => k.endsWith(":ark0001"))!, keys.find((k) => k.endsWith(":ark0002"))!];
+  const counts = () => ({ received: rows(caseId)[0].docsReceived, missing: rows(caseId)[0].missingDocs });
+
+  await staff.staffAction(caseId, "officeDocs", { taxYear: YEAR, officeDocs: [ubs] }, meta("recv-0001"), deps);
+  assert.deepEqual(counts(), { received: 1, missing: "Attestation 3a" }, "recounted by the action itself");
+
+  // A client file with the line's code AND the office key on the same line: counted once.
+  const info = await service.getCase(caseId);
+  const folder = await storage.ensureSubfolder(info.main.driveId, info.main.folderId, "04 Comptes et placements");
+  const bytes = new TextEncoder().encode("%PDF-1.4\n%%EOF");
+  await storage.putFile(info.main.driveId, folder, `[${docCode(ubs)}] Relevé UBS - ubs.pdf`, bytes, "application/pdf");
+  await staff.staffAction(caseId, "officeDocs", { taxYear: YEAR, officeDocs: [ubs] }, meta("recv-0002"), deps);
+  assert.equal(counts().received, 1, "file + office key = one received line");
+
+  // The Relancer preview reads the same calculation: the last line held by the office -> nothing missing.
+  await mem.ports.tracker.setStatus(rows(caseId)[0].trackerId!, "En cours"); // a staff choice: the app never overrides it
+  await staff.staffAction(caseId, "officeDocs", { taxYear: YEAR, officeDocs: [ubs, att] }, meta("recv-0003"), deps);
+  assert.deepEqual(counts(), { received: 2, missing: "" });
+  const before = mails.length;
+  const remind = await staff.staffAction(caseId, "remind", { taxYear: YEAR }, meta("recv-0004"), deps);
+  assert.equal(remind.extra?.reason, "nothing_missing");
+  assert.equal(mails.length, before, "no mail");
+
+  // staffDocs recounts a submitted return too: a new required line is missing at once.
+  await staff.staffAction(caseId, "staffDocs", { taxYear: YEAR, staffDocs: ["Décompte du notaire"] }, meta("recv-0005"), deps);
+  assert.match(rows(caseId)[0].missingDocs || "", /Décompte du notaire/);
+  assert.equal(rows(caseId)[0].docsExpected, 3);
+});
+
+test("missingDocuments is gone: one calculation (currentDocs) feeds the list, the counts and the mails", () => {
+  assert.equal("missingDocuments" in service, false);
+});
+
 // ---- office pre-fill (questions + prefill) ------------------------------------------------------------
 
 async function withDraft(key: string, answers: Record<string, unknown>, filledBy?: Record<string, string>) {
@@ -396,7 +440,7 @@ async function withDraft(key: string, answers: Record<string, unknown>, filledBy
   const caseId = created.summary.caseId;
   const row = rows(caseId)[0];
   const draft = { version: 1, savedAt: "2020-01-01T00:00:00.000Z", stepId: "regime", answers: { ...answers, "start.email": row.email }, docStatus: { x1: "later" }, locale: "fr", ...(filledBy ? { filledBy } : {}) };
-  await storage.putFile(row.driveId, row.folderId, service.DRAFT_FILE, new TextEncoder().encode(JSON.stringify(draft)), "application/json");
+  await writeSystemFile(storage, row, service.DRAFT_FILE, new TextEncoder().encode(JSON.stringify(draft)), "application/json");
   service.forgetCase(caseId);
   return caseId;
 }

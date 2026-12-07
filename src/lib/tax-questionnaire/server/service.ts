@@ -3,8 +3,10 @@
  * against MockStorage + memoryPorts).
  *
  * A case = one taxpayer or married couple; one folder and one tracker row per tax year (arrears
- * years get their own). The latest year's folder holds draft.json, _events/ and the "Envoi …"
- * sub-folders (immutable submitted versions: questionnaire.json, consent.json, Excel, PDF).
+ * years get their own). The latest year's folder holds the documents (category sub-folders), the
+ * "Envoi …" sub-folders (immutable submitted versions: Excel, PDF) and `_system/` (draft.json,
+ * documents-bureau.json, the Ark notes, _events/, and per submission questionnaire.json,
+ * consent.json, etat.json). See system-files.ts for the read order (legacy places still read).
  */
 import { createHash, randomBytes } from "node:crypto";
 import { attentionPoints } from "../attention";
@@ -13,7 +15,7 @@ import { personName, splitPersonName } from "../format";
 import { ALLOWED_TYPES, checkUpload, codeFromFileName, extensionOf, safeName, sniffMismatch, uploadFileName, UPLOAD_LIMITS } from "../files";
 import { checklistFor, getField, getGroup, newRowId, pruneHidden, sanitizeAnswers, validateAll } from "../logic";
 import { has, isCouple, sourceTaxed, sourceTaxedResident, STEPS } from "../schema";
-import { QF_LOCALES, type Answers, type DocStatus, type QfLocale, type Row } from "../types";
+import { QF_LOCALES, type Answers, type DocItem, type DocStatus, type QfLocale, type Row } from "../types";
 import { PRIVACY_VERSION, UI } from "../ui";
 import { emailHash, INVITATION_LINK_TTL_MS, issueLink, RESUME_LINK_TTL_MS } from "./access";
 import { clientMail, internalMail, isInternalCase } from "./email";
@@ -22,11 +24,12 @@ import { linkMail, regularisationClientMail, staffAlert } from "./mails";
 import { buildPdf, pdfFileName } from "./pdf";
 import type { ReturnRecord } from "./ports";
 import { normalise, sharePointPorts } from "./sharepoint-registry";
-import type { StoredFile, TaxStorage } from "./storage";
+import { SYSTEM_FOLDER, type StoredFile, type TaxStorage } from "./storage";
+import { readSystemFile, readVersionFile, versionSystemFolder, writeSystemFile } from "./system-files";
 
 export const DRAFT_FILE = "draft.json";
 export const FLAGGED_FOLDER = "_A verifier";
-const SYSTEM_FOLDERS = new Set(["_events", FLAGGED_FOLDER]);
+const SYSTEM_FOLDERS = new Set(["_system", "_events", FLAGGED_FOLDER]);
 const MAX_ATTACHMENT_BYTES = 3 * 1024 * 1024;
 
 export class ServiceError extends Error {
@@ -176,11 +179,11 @@ export function cleanDocStatus(raw: unknown): Record<string, "later" | "na"> {
 }
 
 async function writeDraft(storage: TaxStorage, info: CaseInfo, draft: Draft) {
-  await storage.putFile(info.main.driveId, info.main.folderId, DRAFT_FILE, new TextEncoder().encode(JSON.stringify(draft)), "application/json");
+  await writeSystemFile(storage, info.main, DRAFT_FILE, new TextEncoder().encode(JSON.stringify(draft)), "application/json");
 }
 
 export async function readDraft(storage: TaxStorage, info: CaseInfo): Promise<Draft | null> {
-  const raw = await storage.readFile(info.main.driveId, info.main.folderId, DRAFT_FILE);
+  const raw = await readSystemFile(storage, info.main, DRAFT_FILE);
   if (!raw) return null;
   try {
     const parsed = JSON.parse(new TextDecoder().decode(raw)) as Draft;
@@ -584,7 +587,7 @@ async function finalizeLocked(storage: TaxStorage, info: CaseInfo, input: Finali
   info = await ensureYears(storage, info, answers);
 
   // Prepared by Ark: the staff notes join the preparer's attention points (Excel, PDF, staff mail).
-  const arkNotes = await storage.readFile(info.main.driveId, info.main.folderId, ARK_NOTES_FILE).catch(() => null);
+  const arkNotes = await readSystemFile(storage, info.main, ARK_NOTES_FILE).catch(() => null);
   if (arkNotes) answers["_arkNotes"] = new TextDecoder().decode(arkNotes).split("\n").map((l) => l.replace(/^-\s*/, "").trim()).filter(Boolean).slice(0, 60);
 
   const checklist = checklistFor(answers);
@@ -598,14 +601,8 @@ async function finalizeLocked(storage: TaxStorage, info: CaseInfo, input: Finali
     if (code) byCode.set(code, [...(byCode.get(code) || []), file]);
   }
   const used = new Set<string>();
-  const office = await officeDocs(storage, info);
-  const docs: DocResult[] = checklist.map((item) => {
-    const files = byCode.get(item.code) || [];
-    files.forEach((f) => used.add(f.id));
-    const claimed = statusInput[item.key];
-    const status: DocStatus = files.length ? "uploaded" : officeHeld(office, item, info) ? "office" : claimed === "later" ? "later" : claimed === "na" ? "na" : "missing";
-    return { item, status, files };
-  });
+  const docs = classifyDocs(checklist, byCode, await officeDocs(storage, info), statusInput, info);
+  for (const d of docs) d.files.forEach((f) => used.add(f.id));
   const extras = accepted.filter((f) => !used.has(f.id));
   // Every document needs a file or a status ("later" / "not applicable"); a file set aside for
   // checking counts as given (the client did send one).
@@ -638,11 +635,14 @@ async function finalizeLocked(storage: TaxStorage, info: CaseInfo, input: Finali
   // Immutable version folder per submission attempt: a retry with the same key reuses it.
   const keyDate = /^(\d{4})(\d{2})(\d{2})/.exec(submitKey);
   const versionName = `Envoi ${keyDate ? `${keyDate[1]}-${keyDate[2]}-${keyDate[3]}` : versionStamp(now).slice(0, 10)} ${submitKey}`;
+  // « Envoi … » keeps the Excel and the PDF; the json files of the submission go to _system/Envoi ….
   const versionFolder = await storage.ensureSubfolder(info.main.driveId, info.main.folderId, versionName);
-  const stateRaw = await storage.readFile(info.main.driveId, versionFolder, "etat.json");
+  const systemVersion = (await versionSystemFolder(storage, info.main, versionName, true)) as string;
+  const stateRaw = await readVersionFile(storage, info.main, versionName, versionFolder, "etat.json");
   const sent: { internal?: boolean; client?: boolean } = stateRaw ? JSON.parse(new TextDecoder().decode(stateRaw)) : {};
-  const saveSent = () => storage.putFile(info.main.driveId, versionFolder, "etat.json", new TextEncoder().encode(JSON.stringify(sent)), "application/json");
+  const saveSent = () => storage.putFile(info.main.driveId, systemVersion, "etat.json", new TextEncoder().encode(JSON.stringify(sent)), "application/json");
   const put = (name: string, bytes: Uint8Array, type: string) => storage.putFile(info.main.driveId, versionFolder, name, bytes, type);
+  const putSystem = (name: string, bytes: Uint8Array, type: string) => storage.putFile(info.main.driveId, systemVersion, name, bytes, type);
 
   const excel = await buildWorkbook(record);
   const excelName = `${safeName(excelFileName(answers), 120)}.xlsx`;
@@ -665,7 +665,7 @@ async function finalizeLocked(storage: TaxStorage, info: CaseInfo, input: Finali
     // Office session: Ark staff ticked the confirmations for the client.
     ...(staffBy ? { submittedBy: staffBy } : {}),
   };
-  await put("consent.json", new TextEncoder().encode(JSON.stringify(consent, null, 2)), "application/json");
+  await putSystem("consent.json", new TextEncoder().encode(JSON.stringify(consent, null, 2)), "application/json");
   const questionnaire = {
     schemaVersion: 3,
     caseId: info.caseId,
@@ -683,16 +683,17 @@ async function finalizeLocked(storage: TaxStorage, info: CaseInfo, input: Finali
     ...(Object.keys(filledBy).length ? { filledBy } : {}),
     ...(staffBy ? { submittedBy: staffBy } : {}),
   };
-  const jsonItem = await put("questionnaire.json", new TextEncoder().encode(JSON.stringify(questionnaire, null, 2)), "application/json");
+  const jsonItem = await putSystem("questionnaire.json", new TextEncoder().encode(JSON.stringify(questionnaire, null, 2)), "application/json");
   // Arrears years: each year folder gets its own copy of the submitted version.
   const yearCopies = new Map<number, { excel: string; pdf: string; json: string }>();
   for (const rec of info.records.filter((r) => r.folderId !== info.main.folderId)) {
     const copy = await storage.ensureSubfolder(rec.driveId, rec.folderId, versionName);
     const x = await storage.putFile(rec.driveId, copy, excelName, excel, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     const pd = await storage.putFile(rec.driveId, copy, pdfName, pdf, "application/pdf");
-    const js = await storage.putFile(rec.driveId, copy, "questionnaire.json", new TextEncoder().encode(JSON.stringify(questionnaire, null, 2)), "application/json");
+    const copySystem = (await versionSystemFolder(storage, rec, versionName, true)) as string;
+    const js = await storage.putFile(rec.driveId, copySystem, "questionnaire.json", new TextEncoder().encode(JSON.stringify(questionnaire, null, 2)), "application/json");
     yearCopies.set(rec.taxYear, { excel: x.webUrl, pdf: pd.webUrl, json: js.webUrl });
-    await storage.putFile(rec.driveId, copy, "consent.json", new TextEncoder().encode(JSON.stringify(consent, null, 2)), "application/json");
+    await storage.putFile(rec.driveId, copySystem, "consent.json", new TextEncoder().encode(JSON.stringify(consent, null, 2)), "application/json");
   }
 
   const regularisation = has("regularisation")(answers);
@@ -742,7 +743,7 @@ async function finalizeLocked(storage: TaxStorage, info: CaseInfo, input: Finali
     console.error("[tax-qf] CRM update failed", info.caseId, error instanceof Error ? error.message : "");
   }
 
-  const received = docs.filter((d) => d.status === "uploaded").length;
+  const received = docs.filter(isReceived).length;
   // The main year is marked submitted last, so a partial failure leaves the case retryable.
   const ordered = [...info.records.filter((r) => r.folderId !== info.main.folderId), info.main];
   for (const rec of ordered) {
@@ -792,7 +793,7 @@ async function finalizeLocked(storage: TaxStorage, info: CaseInfo, input: Finali
   await event(storage, info, "submitted", { docs: docs.length, received, flagged: flagged.length, clientNotified, crmMatch, ...(staffBy ? { submittedBy: staffBy } : {}) });
 
   return {
-    received: docs.filter((d) => d.status === "uploaded").map((d) => d.item.key),
+    received: docs.filter(isReceived).map((d) => d.item.key),
     pending: docs.filter(outstanding).map((d) => d.item.key),
     clientNotified,
   };
@@ -800,6 +801,22 @@ async function finalizeLocked(storage: TaxStorage, info: CaseInfo, input: Finali
 
 /** Still to come: « plus tard », or not received (an optional document Ark asked for is never missing). */
 const outstanding = (d: DocResult) => d.status === "later" || (d.status === "missing" && !d.item.optional);
+
+/** Received: a file of the client, or held by the office (never in the missing list, counted once). */
+const isReceived = (d: DocResult) => d.status === "uploaded" || d.status === "office";
+
+/**
+ * THE rule for one document, used by the submission, the counts, the reminders and the staff view:
+ * a file carrying the line's code, else the office holds it, else the client's « later » / « not
+ * applicable », else missing. A file filed under another line does not tick this one: the office does.
+ */
+function classifyDocs(checklist: DocItem[], byCode: Map<string, StoredFile[]>, office: OfficeDocs, claimed: Record<string, "later" | "na">, info: CaseInfo): DocResult[] {
+  return checklist.map((item) => {
+    const files = byCode.get(item.code) || [];
+    const status: DocStatus = files.length ? "uploaded" : officeHeld(office, item, info) ? "office" : claimed[item.key] === "later" ? "later" : claimed[item.key] === "na" ? "na" : "missing";
+    return { item, status, files };
+  });
+}
 
 export interface StaffDocItem {
   label: string;
@@ -874,7 +891,7 @@ export type OfficeDocs = Map<number, Set<string>>;
 export async function officeDocs(storage: TaxStorage, info: CaseInfo): Promise<OfficeDocs> {
   const out: OfficeDocs = new Map();
   for (const record of info.records) {
-    const raw = await storage.readFile(record.driveId, record.folderId, OFFICE_DOCS_FILE).catch(() => null);
+    const raw = await readSystemFile(storage, record, OFFICE_DOCS_FILE).catch(() => null);
     if (!raw) continue;
     try {
       const parsed = JSON.parse(new TextDecoder().decode(raw)) as { keys?: unknown };
@@ -898,19 +915,17 @@ export const officeKeys = (office: OfficeDocs) => [...new Set([...office.values(
 export async function setOfficeDocs(storage: TaxStorage, info: CaseInfo, taxYear: number, keys: string[]) {
   const record = info.records.find((r) => r.taxYear === taxYear);
   if (!record) throw new ServiceError("not_found", 404);
-  await storage.putFile(record.driveId, record.folderId, OFFICE_DOCS_FILE, new TextEncoder().encode(JSON.stringify({ keys })), "application/json");
+  await writeSystemFile(storage, record, OFFICE_DOCS_FILE, new TextEncoder().encode(JSON.stringify({ keys })), "application/json");
 }
 
 /** Documents of the case now: files in SharePoint first, then the office's, then the client's statuses. */
 async function currentDocs(storage: TaxStorage, info: CaseInfo, draft: Draft): Promise<DocResult[]> {
-  const files = await allClientFiles(storage, info);
-  const office = await officeDocs(storage, info);
-  return checklistFor(draft.answers).map((item) => {
-    const own = files.filter((f) => codeFromFileName(f.name) === item.code);
-    const claimed = draft.docStatus[item.key];
-    const status: DocStatus = own.length ? "uploaded" : officeHeld(office, item, info) ? "office" : claimed === "later" ? "later" : claimed === "na" ? "na" : "missing";
-    return { item, status, files: own };
-  });
+  const byCode = new Map<string, StoredFile[]>();
+  for (const file of await allClientFiles(storage, info)) {
+    const code = codeFromFileName(file.name);
+    if (code) byCode.set(code, [...(byCode.get(code) || []), file]);
+  }
+  return classifyDocs(checklistFor(draft.answers), byCode, await officeDocs(storage, info), draft.docStatus, info);
 }
 
 /**
@@ -933,7 +948,7 @@ export function nextStaffStatus(current: string | undefined, missing: number): s
 }
 
 /**
- * After submission: recounts the documents (files, client statuses, staff items), writes the
+ * After submission: recounts the documents (files, office receipts, client statuses, staff items), writes the
  * missing list and the counts to the tracker and moves the status. Returns the missing labels.
  */
 export async function refreshMissing(storage: TaxStorage, info: CaseInfo): Promise<{ labels: string[]; docs: DocResult[] }> {
@@ -942,7 +957,7 @@ export async function refreshMissing(storage: TaxStorage, info: CaseInfo): Promi
   const docs = await currentDocs(storage, info, draft);
   const labels = docs.filter(outstanding).map((d) => d.item.label[info.language] || d.item.label.fr);
   const labelsFr = docs.filter(outstanding).map((d) => d.item.label.fr);
-  await sharePointPorts().tracker.upsert({ ...info.main, missingDocs: labelsFr.join("\n"), docsReceived: docs.filter((d) => d.status === "uploaded").length, docsExpected: docs.length });
+  await sharePointPorts().tracker.upsert({ ...info.main, missingDocs: labelsFr.join("\n"), docsReceived: docs.filter(isReceived).length, docsExpected: docs.length });
   await autoStatus(info.main, labels.length);
   forget(info.caseId);
   return { labels, docs };
@@ -1043,8 +1058,13 @@ const ONE_OFF_PREFIXES = ["review.", "regularisation.", "start.avis", "start.pre
 
 /** Last year's submitted answers, prepared as this year's pre-fill (the client confirms everything). */
 export async function previousAnswers(storage: TaxStorage, record: ReturnRecord, taxYear: number): Promise<Answers | null> {
-  const files = await storage.listFiles(record.driveId, record.folderId);
-  const latest = files.filter((f) => f.folder.startsWith("Envoi ") && f.name === "questionnaire.json").sort((x, y) => y.folder.localeCompare(x.folder))[0];
+  // _system/Envoi …/questionnaire.json first; submissions never migrated are still in « Envoi … ».
+  const systemId = await storage.findSubfolder(record.driveId, record.folderId, SYSTEM_FOLDER);
+  const inSystem = systemId ? await storage.listFiles(record.driveId, systemId) : [];
+  const legacy = await storage.listFiles(record.driveId, record.folderId);
+  const submitted = [...inSystem, ...legacy].filter((f) => f.folder.startsWith("Envoi ") && f.name === "questionnaire.json");
+  // Newest submission first; at equal name the _system copy (listed first) wins.
+  const latest = submitted.sort((x, y) => y.folder.localeCompare(x.folder))[0];
   if (!latest) return null;
   try {
     const parsed = JSON.parse(new TextDecoder().decode(await storage.readHead(record.driveId, latest.id, Math.max(latest.size, 1)))) as { answers?: unknown };
@@ -1131,27 +1151,12 @@ export async function createInvitedReturn(input: {
     cadence: { clientRef, spouseRef: input.spouseRef || input.prefillFrom?.spouseRef || input.planned?.spouseRef, createKey: input.createKey },
   });
   const notes = (input.notes || []).map((n) => n.trim()).filter(Boolean).slice(0, 60);
-  if (notes.length) await storage.putFile(info.main.driveId, info.main.folderId, ARK_NOTES_FILE, new TextEncoder().encode(notes.map((n) => `- ${n}`).join("\n") + "\n"), "text/plain");
+  if (notes.length) await writeSystemFile(storage, info.main, ARK_NOTES_FILE, new TextEncoder().encode(notes.map((n) => `- ${n}`).join("\n") + "\n"), "text/plain");
   // invitedAt is written by the campaign only once the invitation e-mail has gone out.
   const invited = { ...info.main, state: "invited" as const, remindersSent: 0 };
   invited.trackerId = await sharePointPorts().tracker.upsert(invited);
   forget(info.caseId);
   return invited;
-}
-
-/** Reminder e-mail: labels of the checklist items with neither a file nor "not applicable". */
-export async function missingDocuments(record: ReturnRecord, language: QfLocale): Promise<string[]> {
-  const { getStorage } = await import("./storage");
-  const storage = getStorage();
-  const info = await getCase(record.caseId);
-  const draft = await readDraft(storage, info);
-  if (!draft) return [];
-  const files = await allClientFiles(storage, info);
-  const codes = new Set(files.map((f) => codeFromFileName(f.name)).filter(Boolean));
-  const office = await officeDocs(storage, info);
-  return checklistFor(pruneHidden(draft.answers))
-    .filter((item) => !codes.has(item.code) && draft.docStatus[item.key] !== "na" && !officeHeld(office, item, info) && !(item.optional && !draft.docStatus[item.key]))
-    .map((item) => item.label[language]);
 }
 
 /** Deletes drafts never submitted and untouched for 90 days (enabled by TAX_QF_CLEANUP_ENABLED). */

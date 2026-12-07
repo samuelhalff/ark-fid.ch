@@ -49,6 +49,8 @@ export interface TaxStorage {
   createSubmissionFolder(year: number, name: string): Promise<FolderRef>;
   getFolder(driveId: string, folderId: string): Promise<FolderRef | null>;
   ensureSubfolder(driveId: string, parentId: string, name: string): Promise<string>;
+  /** Id of a direct sub-folder, or null when it does not exist (nothing is created). */
+  findSubfolder(driveId: string, parentId: string, name: string): Promise<string | null>;
   createUploadSession(driveId: string, parentId: string, fileName: string, size: number): Promise<{ uploadUrl: string }>;
   /** Files of the submission folder and of its direct sub-folders. */
   listFiles(driveId: string, folderId: string): Promise<StoredFile[]>;
@@ -57,7 +59,7 @@ export interface TaxStorage {
   readFile(driveId: string, parentId: string, name: string): Promise<Uint8Array | null>;
   moveFile(driveId: string, itemId: string, newParentId: string): Promise<void>;
   deleteFile(driveId: string, itemId: string): Promise<void>;
-  /** Appends one immutable event file under `_events/` of a folder. */
+  /** Appends one immutable event file under `_system/_events/` of a folder. */
   appendEvent(driveId: string, folderId: string, event: Record<string, unknown>): Promise<void>;
   sendMail(message: MailMessage): Promise<void>;
 }
@@ -68,6 +70,8 @@ const env = (name: string) => (process.env[name] || "").trim();
 export const DEFAULT_DRIVE_ID = "b!5lshxwRqwUWzR-kUlUUYaZSdQ9ceAZVHldT2SsQ2PxvBKzTHRvKXR4qntxFnXi4O";
 export const DEFAULT_ROOT_FOLDER = "Questionnaires";
 export const EVENTS_FOLDER = "_events";
+/** Per-case folder of the application's own files (draft, office receipts, notes, events, versions' json). */
+export const SYSTEM_FOLDER = "_system";
 export const DEFAULT_SITE_ID = "arkfiduciaire.sharepoint.com,c7215be6-6a04-45c1-b347-e91495451869,d7439d94-011e-4795-95d4-f64ac4363f1b";
 
 export class StorageError extends Error {
@@ -185,6 +189,16 @@ export class GraphStorage implements TaxStorage {
     return String((await this.childFolder(driveId, parentId, name)).id);
   }
 
+  async findSubfolder(driveId: string, parentId: string, name: string): Promise<string | null> {
+    try {
+      const item = await this.json(`/drives/${driveId}/items/${parentId}:/${encodeURIComponent(name)}?$select=id,folder`);
+      return item.folder ? String(item.id) : null;
+    } catch (error) {
+      if (error instanceof StorageError && error.status === 404) return null;
+      throw error;
+    }
+  }
+
   async createUploadSession(driveId: string, parentId: string, fileName: string, _size: number) {
     const session = await this.json(`/drives/${driveId}/items/${parentId}:/${encodeURIComponent(fileName)}:/createUploadSession`, {
       method: "POST",
@@ -267,7 +281,7 @@ export class GraphStorage implements TaxStorage {
   }
 
   async appendEvent(driveId: string, folderId: string, event: Record<string, unknown>) {
-    const folder = await this.ensureSubfolder(driveId, folderId, EVENTS_FOLDER);
+    const folder = await this.ensureSubfolder(driveId, await this.ensureSubfolder(driveId, folderId, SYSTEM_FOLDER), EVENTS_FOLDER);
     const name = `${new Date().toISOString().replace(/[:.]/g, "-")}-${Math.random().toString(36).slice(2, 8)}-${String(event.type || "event").replace(/[^a-z0-9-]/gi, "")}.json`;
     await this.putFile(driveId, folder, name, new TextEncoder().encode(JSON.stringify(event)), "application/json");
   }
@@ -343,6 +357,14 @@ export class MockStorage implements TaxStorage {
     await fs.mkdir(full, { recursive: true });
     return this.idOf(this.rel(full));
   }
+  async findSubfolder(_driveId: string, parentId: string, name: string) {
+    const full = path.join(this.pathOf(parentId), name);
+    try {
+      return (await fs.stat(full)).isDirectory() ? this.idOf(this.rel(full)) : null;
+    } catch {
+      return null;
+    }
+  }
   async createUploadSession(_driveId: string, parentId: string, fileName: string) {
     let full = path.join(this.pathOf(parentId), fileName);
     // conflictBehavior=rename
@@ -403,7 +425,7 @@ export class MockStorage implements TaxStorage {
   readonly events: Record<string, unknown>[] = [];
   async appendEvent(driveId: string, folderId: string, event: Record<string, unknown>) {
     this.events.push(event);
-    const folder = await this.ensureSubfolder(driveId, folderId, EVENTS_FOLDER);
+    const folder = await this.ensureSubfolder(driveId, await this.ensureSubfolder(driveId, folderId, SYSTEM_FOLDER), EVENTS_FOLDER);
     await this.putFile(driveId, folder, `${Date.now()}-${this.events.length}-${String(event.type || "event")}.json`, new TextEncoder().encode(JSON.stringify(event)));
   }
   async sendMail(message: MailMessage) {

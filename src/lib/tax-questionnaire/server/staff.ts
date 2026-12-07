@@ -603,6 +603,12 @@ export async function staffAction(caseId: string, action: StaffAction, body: Act
       await tracker.setStaffFields(row.trackerId, { extendedTo });
     } else if (action === "staffDocs") {
       await tracker.setStaffFields(row.trackerId, { staffDocs: staffDocsText(body.staffDocs) });
+      // A submitted return: the missing list, counts and status follow at once (not at the next cron run).
+      if (row.state === "submitted") {
+        forgetCase(caseId);
+        await refreshMissing(deps.storage, await getCase(caseId));
+        forgetCase(caseId);
+      }
     } else if (action === "officeDocs") {
       const raw = body.officeDocs;
       if (!Array.isArray(raw) || raw.length > 100 || raw.some((k) => typeof k !== "string" || !k.trim() || k.length > 120)) throw new ServiceError("invalid_office_docs", 400);

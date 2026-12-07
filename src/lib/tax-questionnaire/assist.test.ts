@@ -188,9 +188,10 @@ test("office submission: submittedBy recorded, no client confirmation, outputs a
   assert.equal(got.submittedBy, "Sam");
   assert.equal(got.emailVerified, false, "a submission by Ark proves nothing about the client's address");
   assert.equal(got.filledBy["start.commune"], "Sam");
-  const files = await storage.listFiles(info.main.driveId, info.main.folderId);
+  const systemId = (await storage.findSubfolder(info.main.driveId, info.main.folderId, "_system"))!;
+  const files = await storage.listFiles(info.main.driveId, systemId);
   const json = files.find((f) => f.folder.startsWith("Envoi ") && f.name === "questionnaire.json")!;
-  const versionId = await storage.ensureSubfolder(info.main.driveId, info.main.folderId, json.folder);
+  const versionId = await storage.ensureSubfolder(info.main.driveId, systemId, json.folder);
   const questionnaire = JSON.parse(new TextDecoder().decode((await storage.readFile(info.main.driveId, versionId, "questionnaire.json"))!));
   assert.equal(questionnaire.submittedBy, "Sam");
   assert.equal(questionnaire.filledBy["work.employers"], "Sam");

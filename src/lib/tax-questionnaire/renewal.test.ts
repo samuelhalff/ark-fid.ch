@@ -42,6 +42,7 @@ async function renewal(): Promise<Answers> {
   const storage = {
     listFiles: async () => [{ id: "f1", name: "questionnaire.json", folder: "Envoi 2025-03-01", size: bytes.length, webUrl: "" }],
     readHead: async () => bytes,
+    findSubfolder: async () => null,
   };
   const a = await previousAnswers(storage as never, { driveId: "d", folderId: "f", taxYear: 2024 } as never, 2025);
   assert.ok(a);

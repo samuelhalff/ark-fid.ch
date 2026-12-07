@@ -391,7 +391,7 @@ function trackerFields(r: ReturnRecord): Json {
   return fields;
 }
 
-function trackerRecord(id: string, f: Json): ReturnRecord {
+export function trackerRecord(id: string, f: Json): ReturnRecord {
   return {
     trackerId: id,
     caseId: str(f.CaseId),
