@@ -130,7 +130,7 @@ const localBusinessJsonLd = buildLocalBusiness({
   telephone: "+41227007020",
   email: "info@ark-fid.ch",
   address: {
-    streetAddress: "26 Boulevard Georges Favon",
+    streetAddress: "26 Boulevard Georges-Favon",
     postalCode: "1204",
     addressLocality: "Genève",
     addressCountry: "CH",
@@ -173,7 +173,7 @@ const faqJsonLd = buildFAQPage(faqEntries, 8);
 **Footer content:**
 
 - Company: Ark Fiduciaire SA
-- Address: 26 Boulevard Georges Favon, 1204 Genève, CH
+- Address: 26 Boulevard Georges-Favon, 1204 Genève, CH
 - Phone: +41 22 700 70 20 (clickable tel: link)
 - Email: info@ark-fid.ch (clickable mailto: link)
 - Google Maps: Link with CID
@@ -247,7 +247,7 @@ async rewrites() {
 Current situation:
 
 - Some metadata mentions "Geneva & Lausanne"
-- Footer only shows Geneva address (26 Boulevard Georges Favon)
+- Footer only shows Geneva address (26 Boulevard Georges-Favon)
 - LocalBusiness schema only has Geneva coordinates
 - No Lausanne address anywhere in the codebase
 

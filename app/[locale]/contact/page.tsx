@@ -101,7 +101,7 @@ export default async function ContactPage(
     ],
     address: {
       "@type": "PostalAddress",
-      streetAddress: "26 Boulevard Georges Favon",
+      streetAddress: "26 Boulevard Georges-Favon",
       addressLocality: "Genève",
       postalCode: "1204",
       addressCountry: "CH",

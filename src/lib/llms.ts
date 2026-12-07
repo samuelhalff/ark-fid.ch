@@ -26,7 +26,7 @@ The firm is digital-first and works with structured workflows, secure document e
 
 Head office:
 
-26 Boulevard Georges Favon
+26 Boulevard Georges-Favon
 1204 Geneva
 Switzerland
 

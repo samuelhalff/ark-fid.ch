@@ -123,7 +123,7 @@ export const arkOrganization = {
   taxID: "CHE-193.650.350",
   uidUrl: "https://www.uid.admin.ch/Detail.aspx?lang=fr&uid_id=CHE-193.650.350",
   address: {
-    streetAddress: "26 Boulevard Georges Favon",
+    streetAddress: "26 Boulevard Georges-Favon",
     postalCode: "1204",
     addressLocality: "Genève",
     addressRegion: "GE",

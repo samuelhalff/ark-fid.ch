@@ -131,7 +131,7 @@ const Footer = async ({ locale }: { locale?: string }) => {
         >
           <p className="font-semibold">Ark Fiduciaire SA</p>
           <p>
-            <span itemProp="streetAddress">26 Boulevard Georges Favon</span>
+            <span itemProp="streetAddress">26 Boulevard Georges-Favon</span>
             <br />
             <span itemProp="postalCode">1204</span>{" "}
             <span itemProp="addressLocality">Genève</span>,{" "}

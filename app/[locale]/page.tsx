@@ -166,7 +166,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
   const entityFacts =
     activeLocale === "fr"
       ? [
-          { title: "Genève", description: "26 Boulevard Georges Favon, 1204 Genève" },
+          { title: "Genève", description: "26 Boulevard Georges-Favon, 1204 Genève" },
           { title: "SO-FIT", description: "Membre d’un organisme d’autorégulation reconnu pour les activités soumises à la LBA" },
           { title: "Odoo", description: "Intégration et automatisation des processus comptables et administratifs" },
           { title: "Expertises", description: "Comptabilité, fiscalité, salaires, corporate, domiciliation et pilotage financier" },
@@ -174,7 +174,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
           { title: "Équipe", description: "Des profils comptables, fiscaux, juridiques et digitaux réunis autour de vos dossiers" },
         ]
       : [
-          { title: "Geneva", description: "26 Boulevard Georges Favon, 1204 Geneva" },
+          { title: "Geneva", description: "26 Boulevard Georges-Favon, 1204 Geneva" },
           { title: "SO-FIT", description: "Member of a recognized self-regulatory organization for activities subject to AML rules" },
           { title: "Odoo", description: "Implementation and automation for accounting and administrative workflows" },
           { title: "Expertise", description: "Accounting, tax, payroll, corporate administration, domiciliation and financial steering" },

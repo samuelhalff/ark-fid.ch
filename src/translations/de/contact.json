@@ -55,7 +55,7 @@
         "CompanyName": "Ark Fiduciaire SA",
         "Email": "Email: info@ark-fid.ch",
         "Phone": "Telefon: +41 XX XXX XX XX",
-        "Address": "Address: 26 Boulevard Georges Favon, 1204 Geneva",
+        "Address": "Address: 26 Boulevard Georges-Favon, 1204 Geneva",
         "Commitment": "Wir verpflichten uns, die höchsten Standards für professionellen Service und Kundenzufriedenheit einzuhalten."
     },
     "MapTitle": "Unser Standort in Genf",
@@ -84,7 +84,7 @@
             },
             {
                 "Question": "Wo befindet sich Ihr Büro?",
-                "Answer": "Unser Büro befindet sich am Boulevard Georges Favon 26, 1204 Genf, Schweiz."
+                "Answer": "Unser Büro befindet sich am Boulevard Georges-Favon 26, 1204 Genf, Schweiz."
             },
             {
                 "Question": "In welchen Sprachen können Sie mir antworten?",

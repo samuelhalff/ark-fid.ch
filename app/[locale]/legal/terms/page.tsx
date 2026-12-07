@@ -408,7 +408,7 @@ export default async function TermsPage(
               <p>
                 {r(
                   "Terms.Contact.Address",
-                  "Address: 26 Boulevard Georges Favon, 1204 Geneva"
+                  "Address: 26 Boulevard Georges-Favon, 1204 Geneva"
                 )}
               </p>
             </div>

@@ -768,7 +768,7 @@ export default async function CookiesPage(
               <p>
                 {r(
                   "Cookies.Contact.Address",
-                  "26 Boulevard Georges Favon, 1204 Geneva"
+                  "26 Boulevard Georges-Favon, 1204 Geneva"
                 )}
               </p>
               <p className="font-semibold">

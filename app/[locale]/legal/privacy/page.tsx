@@ -689,7 +689,7 @@ export default async function PrivacyPage(
               <p>
                 {r(
                   "Privacy.Contact.Address",
-                  "26 Boulevard Georges Favon, 1204 Geneva"
+                  "26 Boulevard Georges-Favon, 1204 Geneva"
                 )}
               </p>
               <p>{r("Privacy.Contact.Email", "Email: info@ark-fid.ch")}</p>

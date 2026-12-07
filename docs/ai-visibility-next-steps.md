@@ -2,7 +2,7 @@
 
 ## Off-Site Consistency Checklist
 
-- Verify Google Business Profile name, address and phone exactly match the website: Ark Fiduciaire SA, 26 Boulevard Georges Favon, 1204 Genève, +41 22 512 50 50.
+- Verify Google Business Profile name, address and phone exactly match the website: Ark Fiduciaire SA, 26 Boulevard Georges-Favon, 1204 Genève, +41 22 512 50 50.
 - Verify the Odoo partner directory name, address, phone, country, categories and website link match the website.
 - Verify Trustpilot company description, categories, website link and address if a profile is active.
 - Verify the LinkedIn company page description, website link and contact details.

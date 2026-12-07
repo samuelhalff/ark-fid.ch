@@ -13,7 +13,7 @@
     {
       "Title": "Adresse et contact",
       "Items": [
-        "Adresse: 26 Boulevard Georges Favon, 1204 Genève, Suisse",
+        "Adresse: 26 Boulevard Georges-Favon, 1204 Genève, Suisse",
         "Email: info@ark-fid.ch",
         "Téléphone: +41 22 512 50 50"
       ]
@@ -135,7 +135,7 @@
       },
       {
         "Question": "Où se trouve Ark Fiduciaire et comment la joindre ?",
-        "Answer": "Ark Fiduciaire SA est au 26 Boulevard Georges Favon, 1204 Genève. Vous pouvez écrire à info@ark-fid.ch ou appeler le +41 22 512 50 50."
+        "Answer": "Ark Fiduciaire SA est au 26 Boulevard Georges-Favon, 1204 Genève. Vous pouvez écrire à info@ark-fid.ch ou appeler le +41 22 512 50 50."
       },
       {
         "Question": "Quels services propose Ark Fiduciaire SA ?",

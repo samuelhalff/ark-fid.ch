@@ -42,7 +42,7 @@ export default function ArticleStructuredData({
     sameAs: ["https://www.linkedin.com/company/ark-fiduciaire/"],
     address: {
       "@type": "PostalAddress",
-      streetAddress: "26 Boulevard Georges Favon",
+      streetAddress: "26 Boulevard Georges-Favon",
       addressLocality: "Genève",
       postalCode: "1204",
       addressCountry: "CH",

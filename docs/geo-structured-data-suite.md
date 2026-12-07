@@ -18,7 +18,7 @@ All graph nodes use stable `@id` values in the `https://ark-fid.ch/#...` format.
 - Legal name: `Ark Fiduciaire SA`
 - Alternate name: `AX-Fiduciaire`
 - UID / tax ID: `CHE-193.650.350`
-- Address: `26 Boulevard Georges Favon, 1204 Genève, CH`
+- Address: `26 Boulevard Georges-Favon, 1204 Genève, CH`
 - Geo: `46.2021556, 6.1399595`
 - Hours used in schema: Monday to Friday, `09:00-17:30`
 - External profiles:

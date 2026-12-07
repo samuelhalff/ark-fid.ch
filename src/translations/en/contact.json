@@ -49,7 +49,7 @@
         "CompanyName": "Ark Fiduciaire SA",
         "Email": "Email: info@ark-fid.ch",
         "Phone": "Phone: +41 XX XXX XX XX",
-        "Address": "Address: 26 Boulevard Georges Favon, 1204 Geneva",
+        "Address": "Address: 26 Boulevard Georges-Favon, 1204 Geneva",
         "Commitment": "We are committed to maintaining the highest standards of professional service and client satisfaction."
     },
     "Errors": {
@@ -84,7 +84,7 @@
             },
             {
                 "Question": "Where is your office?",
-                "Answer": "Our office is at 26 Boulevard Georges Favon, 1204 Geneva, Switzerland."
+                "Answer": "Our office is at 26 Boulevard Georges-Favon, 1204 Geneva, Switzerland."
             },
             {
                 "Question": "Which languages can you answer in?",
