@@ -191,7 +191,7 @@ test("internal test / demo cases notify the main recipient only", () => {
   const saved = process.env.TAX_QF_MAIL_CC;
   delete process.env.TAX_QF_MAIL_CC;
   try {
-    assert.deepEqual(staffRecipients(false).cc, ["sebastien.gallie@ark-fid.ch", "lassana.dioum@pbm.law"]);
+    assert.deepEqual(staffRecipients(false).cc, ["sebastien.gallie@ark-fid.ch"]);
     assert.deepEqual(staffRecipients(true).cc, []);
   } finally {
     if (saved !== undefined) process.env.TAX_QF_MAIL_CC = saved;

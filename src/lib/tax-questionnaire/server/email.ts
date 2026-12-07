@@ -15,7 +15,7 @@ const list = (value: string, fallback: string[]) => (value === "none" ? [] : val
 export const mailConfig = () => ({
   from: env("TAX_QF_MAIL_SENDER") || "frontdesk@ark-fid.ch",
   to: list(env("TAX_QF_MAIL_TO"), ["samuel.halff@ark-fid.ch"]),
-  cc: list(env("TAX_QF_MAIL_CC"), ["sebastien.gallie@ark-fid.ch", "lassana.dioum@pbm.law"]),
+  cc: list(env("TAX_QF_MAIL_CC"), ["sebastien.gallie@ark-fid.ch"]),
   // Client mails are signed by Samuel: replies go to him.
   replyTo: env("TAX_QF_MAIL_REPLY_TO") || "samuel.halff@ark-fid.ch",
 });
