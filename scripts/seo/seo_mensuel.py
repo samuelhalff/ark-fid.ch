@@ -232,6 +232,10 @@ def nettoyer(s: str, locale: str) -> str:
     s = re.sub(r"\s+", " ", str(s or "")).strip().strip('"')
     for mot in CASSE:
         s = re.sub(rf"(?<![\w-]){re.escape(mot)}(?![\w-])", mot, s, flags=re.I)
+    if locale == "fr":  # « Suisse » nom de pays, « suisse » adjectif
+        s = re.sub(r"\b(en|la|de la|à la|pour la|toute la) suisse\b", r"\1 Suisse", s, flags=re.I)
+        s = re.sub(r"\b(PME|sociétés?|entreprises?|droit|fiduciaires?|marché|économie|TVA|comptabilité|fiscalité|"
+                   r"législation|loi|banques?|employeurs?) Suisse(s?)\b", r"\1 suisse\2", s)
     return typo_fr(s) if locale == "fr" else typo_autres(s)
 
 
@@ -242,8 +246,24 @@ if os.environ.get("FORBIDDEN_PATTERNS"):
     INTERDITS.append((re.compile(os.environ["FORBIDDEN_PATTERNS"], re.I), "mention interdite (secret)"))
 
 
-def defauts_communs(texte: str, page_texte: str) -> list[str]:
+SIGLE = re.compile(r"\b[A-ZÀ-Ý]{2,7}\b")
+PROMESSE = re.compile(r"\b(tarifs?|prix|coûts?|frais|costs?|prices?|pricing|fees|kosten|preise?|gebühren|precios?|"
+                      r"costes?|costos?|tarifas?|preços?|custos?|modèles?|templates?|vorlagen?|calculateur|calculator|"
+                      r"rechner|checklist|liste de contrôle)\b", re.I)
+
+
+def defauts_communs(texte: str, page_texte: str, strict: bool = True) -> list[str]:
     e = []
+    # strict=False : traduction d'une FAQ déjà contrôlée dans sa langue d'origine
+    connus = set(SIGLE.findall(page_texte)) | {w for c in CASSE for w in SIGLE.findall(c)}
+    inconnus = sorted(set(SIGLE.findall(texte)) - connus) if strict else []
+    if inconnus:  # loi, sigle ou forme juridique inventés (« LGDE », « LLC »)
+        e.append("sigles absents du texte de la page : " + ", ".join(inconnus))
+    bas = page_texte.lower()
+    promis = sorted({w for w in (m.group(0).lower() for m in PROMESSE.finditer(texte))
+                     if strict and w[:max(4, len(w) - 2)] not in bas})
+    if promis:
+        e.append("promesse que la page ne tient pas : " + ", ".join(promis))
     m = STYLE.search(texte)
     if m:
         e.append(f"style interdit : « {m.group(0)} » (pas de tiret long ou demi-cadratin, pas de point "
@@ -303,6 +323,12 @@ concret, pas de style télégraphique « Étiquette : valeur », pas de tiret lo
 « pas X mais Y », pas de triplets décoratifs, pas de point d'exclamation, pas d'emoji, pas de majuscule à chaque mot,
 pas de mots creux (découvrez, plongez, incontournable, ultime, essentiel, tout savoir, guide complet)."""
 
+STRICT = """Sigles, noms de lois, numéros d'articles et formes juridiques : seulement ceux du texte de la page, avec les
+termes suisses (Sàrl, SA, GmbH, AG), jamais LLC, Inc. ou Ltd. Ne promets rien que la page ne donne pas (tarifs, coûts,
+modèle, calculateur, liste). Sur un point juridique ou fiscal, reprends la règle comme la page l'énonce, avec ses
+conditions et exceptions ; ne généralise pas, ne donne pas de conseil personnel (« vous devez ») et ne tranche pas un
+point que la page laisse ouvert. En cas de doute, ne propose rien (une page laissée intacte vaut mieux qu'une erreur)."""
+
 SYS_META = """Tu réécris le titre (balise title) et la meta description d'une page du site {site} pour améliorer son taux de
 clic dans Google. La page est déjà bien placée mais trop peu cliquée.
 Règles impératives (contrôlées automatiquement, une réponse fautive est jetée) :
@@ -318,6 +344,8 @@ Règles impératives (contrôlées automatiquement, une réponse fautive est jet
   tirée du texte de la page.
 - N'utilise QUE des faits présents dans le TEXTE DE LA PAGE. Aucun chiffre, prix, montant, délai, taux ou promesse
   qui n'y figure pas tel quel.
+- Si la requête n'a qu'un mot ou n'est qu'un nom de lieu (« suiça », « genève »), prends la suivante.
+- {strict}
 - {humain}
 - Règles du site : {regles}
 Les longueurs sont contrôlées au caractère près : propose 4 titres de plus en plus courts (du plus long, proche de
@@ -335,6 +363,7 @@ Règles impératives (contrôlées automatiquement, une réponse fautive est jet
 - Si une question existante de la FAQ répond déjà à cette intention, mets "deja_couverte": true. Si le texte de la
   page ne contient pas les faits pour répondre, ou si la requête nomme une autre entreprise, une marque ou une
   personne, mets "faits_suffisants": false.
+- {strict}
 - {humain}
 - Règles du site : {regles}
 Réponds uniquement par un objet JSON : {{"deja_couverte": false, "faits_suffisants": true, "q": "...", "a": "..."}}"""
@@ -361,6 +390,8 @@ def meta_valide(prop: dict, page, kw: str, texte: str) -> tuple[str, str, list[s
     if gardee and gardee in getattr(page, "_requetes", set()):
         kw = gardee
     kj = jetons(kw)
+    if len(re.findall(r"\w+", kw)) == 1:
+        return "", "", [f"requête « {kw} » trop vague (un seul mot)"]
     besoin = 2 if len(kj) > 4 else math.ceil(len(kj) / 2)
     et, t_ok = [], None
     for t in titres:
@@ -398,7 +429,7 @@ def meta_valide(prop: dict, page, kw: str, texte: str) -> tuple[str, str, list[s
 
 def proposer_meta(page, kw: str, requetes: list[tuple[str, dict]]) -> tuple[str, str] | None:
     texte = page.texte()[:14000]
-    sysm = SYS_META.format(site=A.NOM, langue=LANGUES.get(page.locale, page.locale), kw=kw, humain=HUMAIN,
+    sysm = SYS_META.format(site=A.NOM, langue=LANGUES.get(page.locale, page.locale), kw=kw, humain=HUMAIN, strict=STRICT,
                            regles=A.REGLES_SITE).replace("60 caractères au plus, espaces compris (vise 45 à 58)",
                                                          f"{max_titre(page)} caractères au plus, espaces compris (vise "
                                                          f"{max_titre(page) - 14} à {max_titre(page) - 2})")
@@ -446,7 +477,7 @@ def faq_valide(prop: dict, page, texte: str) -> tuple[str, str, list[str]]:
 
 def proposer_faq(page, req: str) -> tuple[str, str] | None:
     texte = page.texte()[:16000]
-    sysm = SYS_FAQ.format(site=A.NOM, langue=LANGUES.get(page.locale, page.locale), req=req, humain=HUMAIN,
+    sysm = SYS_FAQ.format(site=A.NOM, langue=LANGUES.get(page.locale, page.locale), req=req, humain=HUMAIN, strict=STRICT,
                           regles=A.REGLES_SITE)
     usr = (f"URL : {A.BASE_URL}{page.url}\nRequête : « {req} »\n\nFAQ existante :\n"
            + ("\n".join(f"- {f['q']}" for f in page.faq) or "(vide)") + f"\n\nTEXTE DE LA PAGE :\n{texte}")
@@ -493,7 +524,7 @@ def traduire_faq(page, q: str, a: str) -> dict | None:
         e = []
         if not tq.endswith("?") or not ta:
             e.append("question ou réponse vide")
-        e += defauts_communs(tq + " \n " + ta, q + " " + a)
+        e += defauts_communs(tq + " \n " + ta, q + " " + a, strict=False)
         if e:
             log(f"  version {l} rejetée : {' | '.join(e)} ; question laissée de côté (toutes les langues ou aucune)")
             return None
