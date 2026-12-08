@@ -586,6 +586,8 @@ export default function TaxQuestionnaire({ locale }: { locale: QfLocale }) {
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
+          // « Il manque N réponses » is never a grey button: pressed, it goes to the first missing answer (Sam, 08.12).
+          if (special === "review" && missingList.length && !uploading) return openIssue(missingList[0].stepId, missingList[0]);
           void (special === "review" ? submit() : next());
         }}
       >
@@ -717,7 +719,7 @@ export default function TaxQuestionnaire({ locale }: { locale: QfLocale }) {
                     {UI2.skip[locale]}
                   </Button>
                 ) : null}
-                <Button type="submit" disabled={busy || (special === "review" && (uploading || missingList.length > 0))}>
+                <Button type="submit" disabled={busy || (special === "review" && uploading)}>
                   {busy ? <CircleNotch className="size-4 animate-spin" /> : null}
                   {special === "review" ? (missingList.length ? missingText : UI.submit[locale]) : phase === "start" ? UI2.sendCode[locale] : UI.next[locale]}
                   {special !== "review" ? <ArrowRight className="size-4" /> : null}

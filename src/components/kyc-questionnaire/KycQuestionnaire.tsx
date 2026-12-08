@@ -852,6 +852,8 @@ export default function KycQuestionnaire({ locale: initialLocale }: { locale: Ky
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
+          // « Il manque N réponses » is never a grey button: pressed, it goes to the first missing answer (Sam, 08.12).
+          if (special === "review" && missingList.length && !uploading) return missingList[0].onGo();
           void (special === "review" ? submit() : next());
         }}
       >
@@ -915,7 +917,7 @@ export default function KycQuestionnaire({ locale: initialLocale }: { locale: Ky
                 <ArrowLeft className="size-4" />
                 {UI.back[locale]}
               </Button>
-              <Button type="submit" disabled={busy || (special === "review" && (uploading || missingList.length > 0))}>
+              <Button type="submit" disabled={busy || (special === "review" && uploading)}>
                 {busy ? <CircleNotch className="size-4 animate-spin" /> : null}
                 {special === "review" ? (busy ? UI.submitting[locale] : missingList.length ? missingText : mismatch ? UI.submitForReview[locale] : UI.submit[locale]) : UI.next[locale]}
                 {special !== "review" ? <ArrowRight className="size-4" /> : null}
