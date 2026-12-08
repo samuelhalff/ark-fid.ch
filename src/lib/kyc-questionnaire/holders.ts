@@ -160,6 +160,8 @@ const SEP = " · ";
 const WORDS = {
   behind: t("Derrière", "Behind it"),
   behindNote: t("Ce que le client sait de qui est derrière", "What the client knows about who is behind it"),
+  // A form sent before 08.12.2026 with « Je ne sais pas qui est derrière » on a company holder.
+  toIdentify: t("Qui est derrière : à identifier", "Who is behind: to identify"),
   owners: t("Détenteurs", "Holders"),
 };
 
@@ -183,6 +185,7 @@ export function holderLines(a: Answers): { depth: number; text: L }[] {
         ),
       });
       if (str(row.behind)) out.push({ depth: depth + 1, text: both((locale) => `${WORDS.behind[locale]}${locale === "fr" ? " : " : ": "}${str(row.behind)}`) });
+      if (row.kind === "company" && row.unknown === "yes") out.push({ depth: depth + 1, text: WORDS.toIdentify });
       if (str(row.behindNote)) out.push({ depth: depth + 1, text: both((locale) => `${WORDS.behindNote[locale]}${locale === "fr" ? " : " : ": "}${str(row.behindNote)}`) });
       if (str(row.owners)) out.push({ depth: depth + 1, text: both((locale) => `${WORDS.owners[locale]}${locale === "fr" ? " : " : ": "}${str(row.owners)}`) });
       walk(childrenOf(row), depth + 1);

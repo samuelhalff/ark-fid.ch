@@ -167,10 +167,11 @@ test("a draft's old 25 % list becomes persons and « Personne » holders, once (
   assert.equal("b.qOther" in unknown, false);
 });
 
-test("an old « unknown » on a company is ignored: its holders count (08.12.2026)", () => {
+test("an old « unknown » on a company is ignored: its holders count; a sent form reads « à identifier » (08.12.2026)", () => {
   const a: Answers = { ...westBay, "b.holders": [company("hldx00001", "Holding X SA", "100", [person("hldy00001", "pery00001", "60")], { unknown: "yes" })] };
   assert.equal(stakes(a).length, 1);
   assert.ok(referencedPersonIds(a).has("pery00001"));
+  assert.ok(holderLines(a).some((l) => l.depth === 2 && l.text.fr === "Qui est derrière : à identifier" && l.text.en === "Who is behind: to identify"));
 });
 
 test("a share is accepted only as the 25 % computation reads it", () => {

@@ -247,7 +247,6 @@ const B_SHAREHOLDERS_RETIRED: GroupDef = {
   ],
 };
 
-const UNKNOWN = t("Je ne sais pas qui est derrière", "I don't know who is behind it");
 const rowKind = (...kinds: string[]) => (_a: Answers, row?: Row) => kinds.includes(String(row?.kind || ""));
 
 /** What is asked of one holder; a company at the last level gets a free text for its own holders. */
@@ -571,8 +570,9 @@ export const STEPS: StepDef[] = [
       B_OP_GROUP_OTHER,
       B_OP_GROUP_MANAGER,
       B_NONOP_GROUP,
-      // Retired 2026-12-08 (Sam): LBA needs the beneficial owner identified; kept so earlier answers still read.
-      retired("b.holdersUnknown", "boolean", UNKNOWN),
+      // Retired 2026-12-08 (Sam): « Je ne sais pas qui est derrière » — LBA needs the beneficial owner
+      // identified. An earlier « yes » reads « Qui est derrière : à identifier » for Ark.
+      retired("b.holdersUnknown", "radio", t("Qui est derrière", "Who is behind"), { options: [{ value: "yes", label: t("À identifier", "To identify") }] }),
       retired("b.unidentifiedReason", "textarea", t("Pourquoi ne sait-on pas qui c’est ?", "Why does nobody know who it is?")),
       retired("b.structure", "yesno", t("La société est-elle détenue à travers une autre société, un trust, une fondation ou un prête-nom ?", "Is the company owned through another company, a trust, a foundation or a nominee?")),
       retired("b.structureKinds", "checkboxes", t("Lesquels ?", "Which?"), {
