@@ -15,7 +15,7 @@ const {
 
 const NOW = new Date("2026-10-24T00:00:00Z");
 const log = () => {};
-const OK_STEPS = Object.fromEntries(["refresh", "links", "sources", "facts", "validate"].map((k) => [k, { outcome: "success" }]));
+const OK_STEPS = Object.fromEntries(["refresh", "links", "sources", "facts", "validate", "gate"].map((k) => [k, { outcome: "success" }]));
 
 function env(queue) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rq-"));

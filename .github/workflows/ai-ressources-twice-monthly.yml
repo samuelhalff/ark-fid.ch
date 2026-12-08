@@ -2,8 +2,9 @@ name: AI Resources Update (twice a month)
 
 on:
   schedule:
-    # ~2 new articles per month (2nd and 16th, 05:00 UTC). New articles are FR + EN/DE only.
-    - cron: "0 5 2,16 * *"
+    # One new article a month (2nd, 05:00 UTC) since 2026-12-08, published only if the
+    # publication gate passes. New articles are FR + EN/DE only.
+    - cron: "0 5 2 * *"
   workflow_dispatch:
     inputs:
       force_topic:
@@ -120,6 +121,15 @@ jobs:
       - name: Validate latest article guardrails
         timeout-minutes: 3
         run: timeout -k 30s 3m node scripts/validate-latest-article-guardrails.js
+
+      # A model from another provider (Claude) checks the new article for duplicates and
+      # checks laws, dates, thresholds and figures against official sources. Any doubt
+      # fails the job here, before the commit: nothing is published, nothing is posted.
+      - name: Publication gate (duplicates + fact check by Claude)
+        timeout-minutes: 15
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: timeout -k 30s 14m node scripts/article-gate.js --new=/tmp/existing-slugs.txt
 
       - name: Detect new article for LinkedIn notification
         id: detect-article

@@ -39,7 +39,7 @@ const LOG_TAIL_CHARS = 500;
 // "[skip ci]" keeps bookkeeping commits from triggering push workflows (IndexNow, ...).
 // The success commit carries translations and must NOT have it so the deploy runs.
 const SKIP_CI = "[skip ci]";
-const STEP_ORDER = ["refresh", "links", "sources", "facts", "validate"];
+const STEP_ORDER = ["refresh", "links", "sources", "facts", "validate", "gate"];
 const AUTHOR = "samuelhalff <660062+samuelhalff@users.noreply.github.com>";
 
 function isoDay(d) {

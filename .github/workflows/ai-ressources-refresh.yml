@@ -2,7 +2,8 @@ name: AI Resources Refresh (existing articles)
 
 on:
   schedule:
-    - cron: "0 7 10,25 * *"
+    # Monthly since 2026-12-08: one refresh, checked by the publication gate below.
+    - cron: "0 7 16 * *"
   workflow_dispatch:
 
 # Same group as the article workflow so they never run together.
@@ -128,6 +129,19 @@ jobs:
         run: |
           mkdir -p .refresh-logs
           timeout -k 30s 3m node scripts/validate-refreshed-article.js --slug="${{ steps.claim.outputs.slug }}" 2>&1 | tee .refresh-logs/validate.log
+
+      # A model from another provider (Claude) checks laws, dates, thresholds and figures
+      # against official sources. Any doubt fails this step, and finalize restores the files.
+      - name: Publication gate (fact check by Claude)
+        id: gate
+        if: steps.claim.outputs.status == 'claimed'
+        timeout-minutes: 15
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        shell: bash
+        run: |
+          mkdir -p .refresh-logs
+          timeout -k 30s 14m node scripts/article-gate.js --slug="${{ steps.claim.outputs.slug }}" 2>&1 | tee .refresh-logs/gate.log
 
       # Always runs: done (keep translations) when every step above succeeded, otherwise
       # restore the touched files and mark the slug failed. Commits and pushes (bounded retries).
