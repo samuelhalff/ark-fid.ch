@@ -238,7 +238,7 @@ export async function buildKycPdf(record: SubmissionRecord, declarationId: strin
         if (block.section) w.heading(`${block.section}.  ${label(block.label, L).toLocaleUpperCase(L === "fr" ? "fr-CH" : "en-GB")}`);
         else if (!block.prefill?.onlyWhenPrefilled) w.text(label(block.label, L), { bold: true, size: 10, color: NAVY, gap: 2 });
       } else if (block.kind === "field") {
-        // « Je ne sais pas qui est derrière » is a line of the holders tree.
+        // « Je ne sais pas qui est derrière » (retired 08.12.2026) was never part of the declaration text.
         if (block.id === "i.accept" || block.id === "b.holdersUnknown") continue;
         w.pair(label(fieldText(block, a).label, L), displayValue(block, a[block.id], L, a));
       } else if (block.kind === "group" && block.ui === "holders") {

@@ -151,13 +151,10 @@ test("operating cascade: 25 % computed → other control → most senior manager
   assert.equal(validateAll(other)["b.controlPersons"], "required");
   assert.equal(validateAll(other)["b.managers"], undefined, "someone controls otherwise: no managers");
   assert.deepEqual(validateAll(pruneHidden({ ...small, "b.qOther": "yes", "b.controlPersons": ["per000a"] })), {});
-  // « Je ne sais pas qui est derrière » with nobody found: the managers, picked among the directors.
-  const unknown = pruneHidden({ ...pmOp, "b.holders": [], "b.holdersUnknown": "yes" });
-  assert.equal(validateAll(unknown)["b.holders"], undefined, "an empty list is fine once unknown is said");
-  assert.equal(validateAll(unknown)["b.managers"], "required", "art. 2a al. 3: not identifiable → senior managers");
-  const managed = pruneHidden({ ...unknown, "b.persons": [row("dir0001p", person)], "b.managers": ["dir0001p"] });
-  assert.deepEqual(validateAll(managed), {});
-  assert.equal((managed["b.persons"] as unknown[]).length, 1, "a manager's person is kept");
+  // « Je ne sais pas qui est derrière » is gone (Sam, 08.12.2026): an old answer no longer excuses an empty list.
+  const legacy = pruneHidden({ ...pmOp, "b.holders": [], "b.holdersUnknown": "yes" });
+  assert.equal(validateAll(legacy)["b.holders"], "min_rows", "the holders are always asked");
+  assert.equal(legacy["b.holdersUnknown"], "yes", "the old answer stays, retired, for Ark");
 });
 
 test("currency \"Autre\" asks which currency, and only then", () => {

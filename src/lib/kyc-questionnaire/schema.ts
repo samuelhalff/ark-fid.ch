@@ -34,10 +34,10 @@ const cascade = (a: Answers) => isOp(a) && !isListed(a);
 export const holdersAsked = (a: Answers) => isNonOp(a) || cascade(a);
 /**
  * Art. 2a al. 3 LBA: once the holders and other control are answered, nobody reaches 25 % or
- * controls otherwise (or nobody knows who): the most senior managers are named instead.
+ * controls otherwise: the most senior managers are named instead.
  */
 export const needsManager = (a: Answers) =>
-  cascade(a) && (holdersOf(a).length > 0 || a["b.holdersUnknown"] === "yes") && a["b.qOther"] === "no" && controllers25(a).length === 0;
+  cascade(a) && holdersOf(a).length > 0 && a["b.qOther"] === "no" && controllers25(a).length === 0;
 /** Services that concern a company of the person: only then are its companies and licence asked. */
 const PP_COMPANY_SERVICES = ["formation", "domiciliation", "directorship"];
 export const ppCompanyConcerned = (a: Answers) =>
@@ -268,9 +268,21 @@ const holderFields = (depth: number): FieldDef[] => [
     maxLength: 1500,
     showIf: rowKind("trust", "foundation", "nominee"),
   },
-  { kind: "field", id: "unknown", type: "boolean", label: UNKNOWN, showIf: rowKind("company") },
-  ...(depth === HOLDER_DEPTH
+  // « Je ne sais pas qui est derrière » removed (Sam, 08.12.2026: LBA needs the people identified):
+  // the client says what they know of who is behind a holding company, Ark follows up.
+  ...(depth < HOLDER_DEPTH
     ? [
+        {
+          kind: "field",
+          id: "behindNote",
+          type: "textarea",
+          label: t("Ce que vous savez de qui est derrière", "What you know about who is behind it"),
+          help: t("Si vous ne connaissez pas tous les détenteurs, dites ce que vous savez : nous ferons le suivi avec vous.", "If you don't know all the holders, say what you know: we will follow up with you."),
+          maxLength: 1500,
+          showIf: rowKind("company"),
+        } as FieldDef,
+      ]
+    : [
         {
           kind: "field",
           id: "owners",
@@ -279,10 +291,9 @@ const holderFields = (depth: number): FieldDef[] => [
           help: t("Noms, pays et parts, étape par étape jusqu’aux personnes.", "Names, countries and shares, step by step down to the people."),
           required: true,
           maxLength: 2000,
-          showIf: (_a: Answers, row?: Row) => row?.kind === "company" && row.unknown !== "yes",
+          showIf: rowKind("company"),
         } as FieldDef,
-      ]
-    : []),
+      ]),
 ];
 
 /** The holders of the client (level 1) or of a company holder (levels 2 and 3), each level the same questions. */
@@ -297,8 +308,8 @@ function holderGroup(depth: number): GroupDef {
     maxRows: 20,
     fields: holderFields(depth),
     ...(depth === 1
-      ? { showIf: holdersAsked, optionalIf: (a: Answers) => a["b.holdersUnknown"] === "yes", ui: "holders" as const }
-      : { showIf: (_a: Answers, row?: Row) => row?.kind === "company" && row.unknown !== "yes" }),
+      ? { showIf: holdersAsked, ui: "holders" as const }
+      : { showIf: rowKind("company") }),
     ...(depth < HOLDER_DEPTH ? { nested: holderGroup(depth + 1) } : {}),
   };
 }
@@ -508,7 +519,6 @@ export const STEPS: StepDef[] = [
     blocks: [
       { kind: "note", id: "b.listedNote", showIf: isListed, text: t("Société cotée : nous verrons si cette page est nécessaire.", "Listed company: we will check whether this page is needed.") },
       holderGroup(1),
-      { kind: "field", id: "b.holdersUnknown", type: "boolean", label: UNKNOWN, showIf: holdersAsked, ui: "hidden" },
       // Operating company: control by other means (art. 2a al. 3 LBA), asked once.
       yesNo("b.qOther", t("Quelqu’un contrôle-t-il la société autrement ?", "Does anyone control the company in another way?"), {
         help: t("Ce qui compte : un accord entre actionnaires, un droit de veto, le pouvoir de nommer le conseil.", "What counts: a shareholders' agreement, a veto right, the power to appoint the board."),
@@ -561,6 +571,8 @@ export const STEPS: StepDef[] = [
       B_OP_GROUP_OTHER,
       B_OP_GROUP_MANAGER,
       B_NONOP_GROUP,
+      // Retired 2026-12-08 (Sam): LBA needs the beneficial owner identified; kept so earlier answers still read.
+      retired("b.holdersUnknown", "boolean", UNKNOWN),
       retired("b.unidentifiedReason", "textarea", t("Pourquoi ne sait-on pas qui c’est ?", "Why does nobody know who it is?")),
       retired("b.structure", "yesno", t("La société est-elle détenue à travers une autre société, un trust, une fondation ou un prête-nom ?", "Is the company owned through another company, a trust, a foundation or a nominee?")),
       retired("b.structureKinds", "checkboxes", t("Lesquels ?", "Which?"), {

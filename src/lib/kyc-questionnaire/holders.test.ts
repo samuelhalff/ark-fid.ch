@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { missingAnswers, nestedKeyLabel, pruneHidden, sanitizeAnswers, validateAll } from "./engine";
-import { anyUnknown, computedText, controllers25, formatPercent, holderLines, holdersAt, parsePercent, prunePeople, referencedPersonIds, showsComputedLine, stakes, withHoldersAt } from "./holders";
+import { computedText, controllers25, formatPercent, holderLines, holdersAt, parsePercent, prunePeople, referencedPersonIds, showsComputedLine, stakes, withHoldersAt } from "./holders";
 import { needsManager, sectionBPersons } from "./schema";
 import { controlFromOldLists, holdersFromOldLists, parseOperations, paymentsFromOldText, upgradeAnswers } from "./upgrade";
 import type { Answers, Row } from "./types";
@@ -78,19 +78,22 @@ test("the computed line shows only when it adds someone held through a company",
   assert.equal(showsComputedLine(direct, true), false, "Samuel at 100 % is already the list's own line");
 });
 
-test("unknown at any level; nested list asked unless unknown", () => {
-  assert.equal(anyUnknown(westBay), false);
-  const unknownHolding: Answers = { ...westBay, "b.holders": [company("hldx00001", "Holding X SA", "100", [], { unknown: "yes" })] };
-  assert.equal(anyUnknown(unknownHolding), true);
-  assert.equal(validateAll(pruneHidden(unknownHolding))["b.holders[hldx00001].holders"], undefined);
+test("a company holder's own holders are always asked; an old « unknown » excuses nothing (08.12.2026)", () => {
+  const legacyUnknown: Answers = { ...westBay, "b.holders": [company("hldx00001", "Holding X SA", "100", [], { unknown: "yes" })] };
+  assert.equal(validateAll(pruneHidden(legacyUnknown))["b.holders[hldx00001].holders"], "min_rows");
+  assert.equal((pruneHidden(legacyUnknown)["b.holders"] as Row[])[0].unknown, undefined, "the retired row answer is dropped on save");
   const empty: Answers = { ...westBay, "b.holders": [company("hldx00001", "Holding X SA", "100", [])] };
   assert.equal(validateAll(pruneHidden(empty))["b.holders[hldx00001].holders"], "min_rows");
   assert.equal(nestedKeyLabel("b.holders[hldx00001].holders", empty, "fr"), "Qui détient cette société ? (Holding X SA)");
 });
 
-test("an unknown holding with nobody at 25 %: the most senior managers, never a block", () => {
-  const a: Answers = { ...westBay, "b.holders": [company("hldx00001", "Holding X SA", "100", [], { unknown: "yes" })] };
-  assert.equal(needsManager(a), true);
+test("what the client knows of who is behind a holding: optional, on a company above the last level, in the lines", () => {
+  const a: Answers = { ...westBay, "b.holders": [company("hldx00001", "Holding X SA", "100", [person("hldy00001", "pery00001", "60")], { behindNote: "Un family office à Jersey" })] };
+  assert.equal(validateAll(pruneHidden(a))["b.holders[hldx00001].behindNote"], undefined);
+  assert.equal((pruneHidden(a)["b.holders"] as Row[])[0].behindNote, "Un family office à Jersey");
+  assert.ok(holderLines(a).some((l) => l.depth === 2 && l.text.fr === "Ce que le client sait de qui est derrière : Un family office à Jersey"));
+  const asPerson: Answers = { ...westBay, "b.holders": [{ ...person("hlds00001", "pers00001", "100"), behindNote: "x" }] };
+  assert.equal((pruneHidden(asPerson)["b.holders"] as Row[])[0].behindNote, undefined, "only on a company");
   assert.equal(needsManager(westBay), false);
 });
 
@@ -160,15 +163,14 @@ test("a draft's old 25 % list becomes persons and « Personne » holders, once (
   assert.deepEqual(ubos["b.holders"], [{ _id: "ubo0001h", kind: "person", person: "ubo0001p", percent: "50" }]);
   assert.equal((ubos["b.persons"] as Row[])[0].wealth, "Héritage");
   const unknown = upgradeAnswers({ route: "pm-op", "b.q25": "no", "b.qOther": "unidentified" }, { infer: true });
-  assert.equal(unknown["b.holdersUnknown"], "yes");
+  assert.equal(unknown["b.holdersUnknown"], undefined, "« unidentified » no longer becomes « je ne sais pas » (08.12.2026)");
   assert.equal("b.qOther" in unknown, false);
 });
 
-test("a company said unknown: its old holders count for nothing, so the managers are asked (review 2026-11-15)", () => {
+test("an old « unknown » on a company is ignored: its holders count (08.12.2026)", () => {
   const a: Answers = { ...westBay, "b.holders": [company("hldx00001", "Holding X SA", "100", [person("hldy00001", "pery00001", "60")], { unknown: "yes" })] };
-  assert.deepEqual(stakes(a), []);
-  assert.equal(needsManager(a), true, "the same answer as the server, which prunes those holders");
-  assert.ok(!referencedPersonIds(a).has("pery00001"));
+  assert.equal(stakes(a).length, 1);
+  assert.ok(referencedPersonIds(a).has("pery00001"));
 });
 
 test("a share is accepted only as the 25 % computation reads it", () => {

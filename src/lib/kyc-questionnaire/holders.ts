@@ -81,7 +81,7 @@ export function stakes(a: Answers): Stake[] {
         known.percent += share * 100;
         known.indirect ||= depth > 1;
         found.set(row.person, known);
-      } else if (row.kind === "company" && row.unknown !== "yes" && depth < HOLDER_DEPTH) walk(childrenOf(row), share, depth + 1);
+      } else if (row.kind === "company" && depth < HOLDER_DEPTH) walk(childrenOf(row), share, depth + 1);
     }
   };
   walk(holdersOf(a), 1, 1);
@@ -111,24 +111,16 @@ export function holderKinds(a: Answers): string[] {
   return out;
 }
 
-/** Someone said « Je ne sais pas qui est derrière », for the company or one of its holders. */
-export function anyUnknown(a: Answers): boolean {
-  if (a["b.holdersUnknown"] === "yes") return true;
-  const walk = (rows: Row[]): boolean => rows.some((row) => (row.kind === "company" && row.unknown === "yes") || walk(childrenOf(row)));
-  return walk(holdersOf(a));
-}
-
 /** A controlling person is identified: 25 % or more, or control by other means (art. 2a al. 3 LBA). */
 export const controllerFound = (a: Answers) => controllers25(a).length > 0 || (a["b.qOther"] === "yes" && idList(a["b.controlPersons"]).length > 0);
 
 /** Every `b.persons` id something points to (holders at every level, other control, managers). */
 export function referencedPersonIds(a: Answers): Set<string> {
   const ids = new Set<string>([...idList(a["b.controlPersons"]), ...idList(a["b.managers"])]);
-  // The holders of a company said unknown are not asked any more (and pruned on save).
   const walk = (rows: Row[]) => {
     for (const row of rows) {
       if (row.kind === "person" && typeof row.person === "string" && row.person) ids.add(row.person);
-      if (row.unknown !== "yes") walk(childrenOf(row));
+      walk(childrenOf(row));
     }
   };
   walk(holdersOf(a));
@@ -166,8 +158,8 @@ export function prunePeople(input: Answers): Answers {
 
 const SEP = " · ";
 const WORDS = {
-  unknown: t("Je ne sais pas qui est derrière", "I don't know who is behind it"),
   behind: t("Derrière", "Behind it"),
+  behindNote: t("Ce que le client sait de qui est derrière", "What the client knows about who is behind it"),
   owners: t("Détenteurs", "Holders"),
 };
 
@@ -190,14 +182,13 @@ export function holderLines(a: Answers): { depth: number; text: L }[] {
             .join(SEP),
         ),
       });
-      if (row.kind === "company" && row.unknown === "yes") out.push({ depth: depth + 1, text: WORDS.unknown });
       if (str(row.behind)) out.push({ depth: depth + 1, text: both((locale) => `${WORDS.behind[locale]}${locale === "fr" ? " : " : ": "}${str(row.behind)}`) });
+      if (str(row.behindNote)) out.push({ depth: depth + 1, text: both((locale) => `${WORDS.behindNote[locale]}${locale === "fr" ? " : " : ": "}${str(row.behindNote)}`) });
       if (str(row.owners)) out.push({ depth: depth + 1, text: both((locale) => `${WORDS.owners[locale]}${locale === "fr" ? " : " : ": "}${str(row.owners)}`) });
       walk(childrenOf(row), depth + 1);
     }
   };
   walk(holdersOf(a), 1);
-  if (a["b.holdersUnknown"] === "yes") out.push({ depth: 1, text: WORDS.unknown });
   return out;
 }
 

@@ -985,7 +985,7 @@ function ReviewSummary({
     if (step.special) continue;
     for (const block of step.blocks) {
       if (!isBlockAsked(block, answers)) continue;
-      if (block.kind === "field" && block.id !== "b.holdersUnknown") {
+      if (block.kind === "field") {
         const value = displayValue(block, answers[block.id], locale, answers);
         if (value) rows.push({ label: L(fieldText(block, answers).label), value, stepId: step.id });
       }

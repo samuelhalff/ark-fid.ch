@@ -126,7 +126,6 @@ export function holdersFromOldLists(a: Answers): Answers {
   if (Array.isArray(a["b.holders"])) return {};
   const old = [...rows(a["b.controllers25"]).map((row) => ({ row, percent: str(row.percent) })), ...rows(a["b.ubos"]).map((row) => ({ row, percent: /^\d{1,3}([.,]\d+)?\s*%?$/.test(str(row.share)) ? str(row.share).replace(/\s*%$/, "") : "" }))];
   const out: Answers = {};
-  if (a["b.q25"] === "unidentified" || a["b.qOther"] === "unidentified") out["b.holdersUnknown"] = "yes";
   if (a["b.qOther"] === "unidentified") out["b.qOther"] = undefined;
   if (!old.length) return out;
   const persons: Row[] = rows(a["b.persons"]).map((p) => ({ ...p }));

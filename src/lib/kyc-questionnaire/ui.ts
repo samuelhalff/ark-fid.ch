@@ -239,8 +239,6 @@ export const UI = {
   holdersAdd: t("Ajouter un détenteur", "Add a holder"),
   holdersComputedOp: t("Personnes à 25 % ou plus", "Persons with 25% or more"),
   holdersComputedNonOp: t("Personnes au bout de la chaîne", "People at the end of the chain"),
-  holdersUnknown: t("Je ne sais pas qui est derrière", "I don't know who is behind it"),
-  holdersUnknownSet: t("Indiqué : vous ne savez pas qui est derrière. Toucher pour annuler.", "Noted: you don't know who is behind it. Tap to undo."),
   holdersCountOne: t("1 détenteur", "1 holder"),
   holdersCountMany: t("{n} détenteurs", "{n} holders"),
   holdersToComplete: t("À compléter", "To complete"),

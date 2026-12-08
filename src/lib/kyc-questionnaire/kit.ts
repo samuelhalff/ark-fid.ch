@@ -63,7 +63,7 @@ export function kycKit(locale: KycLocale): KitBase {
 }
 
 /** Answers edited by the holders component of section B: their issues point to it. */
-const HOLDER_BLOCKS = new Set(["b.holders", "b.persons", "b.holdersUnknown", "b.qOther", "b.controlPersons", "b.controlHow", "b.managers"]);
+const HOLDER_BLOCKS = new Set(["b.holders", "b.persons", "b.qOther", "b.controlPersons", "b.controlHow", "b.managers"]);
 
 export function kycIssueAdapter(locale: KycLocale): IssueAdapter {
   return {

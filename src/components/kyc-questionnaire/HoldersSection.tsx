@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretLeft, CaretRight, Check, Plus, Trash, X } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, Plus, Trash, X } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { Badge } from "@/src/components/ui/badge";
@@ -64,7 +64,7 @@ function levelGroup(top: GroupDef, depth: number): GroupDef {
 /**
  * Section B of a company: who holds it (persons, companies, trusts, foundations, nominees, three
  * levels deep), the people the shares lead to (computed, shown only when it adds someone held
- * through a company), « Je ne sais pas qui est derrière » at each level, control by other means
+ * through a company), what the client knows of who is behind a holding company, control by other means
  * asked once and, failing anyone, the senior managers picked among the directors.
  */
 export function HoldersSection({ group, locale, answers }: { group: GroupDef; locale: KycLocale; answers: Answers }) {
@@ -178,19 +178,6 @@ export function HoldersSection({ group, locale, answers }: { group: GroupDef; lo
     );
   };
 
-  /** « Je ne sais pas qui est derrière »: a quiet toggle, at every level. */
-  const unknownToggle = (on: boolean, toggle: () => void) => (
-    <button
-      type="button"
-      aria-pressed={on}
-      className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-sm text-left text-sm text-brand-hover underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      onClick={toggle}
-    >
-      {on ? <Check className="size-4 shrink-0" /> : null}
-      {on ? UI.holdersUnknownSet[locale] : UI.holdersUnknown[locale]}
-    </button>
-  );
-
   const errorOf = (name: string) => getFieldState(name, formState).error?.message;
 
   const personsPick = (purpose: "control" | "managers") => {
@@ -242,7 +229,6 @@ export function HoldersSection({ group, locale, answers }: { group: GroupDef; lo
     const def = (id: string) => fields.find((f) => f.id === id)!;
     const base = `${listName}.${index}`;
     const crumbs = [clientName(answers) || UI.holdersNoName[locale], ...parent.map((_, i) => holderTitle(answers, rowAt(answers, parent.slice(0, i + 1))!) || UI.holdersNoName[locale])];
-    const unknown = row.unknown === "yes";
     const swiss = !String(row.country || "").trim() || SWISS.test(String(row.country).trim());
     return (
       <div className="flex min-w-0 flex-col gap-5">
@@ -297,13 +283,13 @@ export function HoldersSection({ group, locale, answers }: { group: GroupDef; lo
         {depth < HOLDER_DEPTH ? (
           <div className="flex min-w-0 flex-col gap-3">
             <h3 className="text-base font-semibold">{L(levelGroup(group, depth + 1).label)}</h3>
-            {unknown ? null : list(p)}
-            {!unknown && missing.includes(`${keyOf(parent)}[${row._id}].${NESTED}`) ? <p className="text-sm text-muted-foreground">{FIELD_ERRORS.min_rows[locale]}</p> : null}
+            {list(p)}
+            {missing.includes(`${keyOf(parent)}[${row._id}].${NESTED}`) ? <p className="text-sm text-muted-foreground">{FIELD_ERRORS.min_rows[locale]}</p> : null}
+            <FieldControl field={def("behindNote")} name={`${base}.behindNote`} answers={answers} />
           </div>
-        ) : unknown ? null : (
+        ) : (
           <FieldControl field={def("owners")} name={`${base}.owners`} answers={answers} />
         )}
-        {unknownToggle(unknown, () => setValue(`${base}.unknown`, unknown ? undefined : "yes", { shouldDirty: true }))}
         <div className="flex flex-col gap-2 pt-2">
           <Button type="button" className="h-12" onClick={() => setPath(parent)}>
             {UI.holdersDone[locale]}
@@ -467,7 +453,6 @@ export function HoldersSection({ group, locale, answers }: { group: GroupDef; lo
   // ---- the client's own holders ------------------------------------------------------------------------
 
   const groupError = errorOf(toName(group.id));
-  const unknownTop = answers["b.holdersUnknown"] === "yes";
   const computed = computedPeople(answers, operating);
   return (
     <div ref={top} data-field={toName(group.id)} tabIndex={-1} className="flex min-w-0 scroll-mt-32 flex-col gap-4 outline-none" aria-label={L(group.label)}>
@@ -488,7 +473,6 @@ export function HoldersSection({ group, locale, answers }: { group: GroupDef; lo
               <span className="font-medium text-foreground">{stakesText(answers, computed, locale)}</span>
             </p>
           ) : null}
-          {unknownToggle(unknownTop, () => setValue(toName("b.holdersUnknown"), unknownTop ? undefined : "yes", { shouldDirty: true }))}
           {operating && getField("b.qOther") && (!getField("b.qOther")!.showIf || getField("b.qOther")!.showIf!(answers)) ? (
             <div className="flex min-w-0 flex-col gap-4 rounded-xl bg-surface-warm p-4 dark:bg-card">
               <FieldControl field={getField("b.qOther")!} name={toName("b.qOther")} answers={answers} />
