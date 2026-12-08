@@ -527,7 +527,7 @@ export const STEPS: StepDef[] = [
         ui: "hidden",
       }),
       { kind: "field", id: "b.controlPersons", type: "persons", label: t("Qui ?", "Who?"), required: true, showIf: (a) => cascade(a) && a["b.qOther"] === "yes", ui: "hidden" },
-      { kind: "field", id: "b.controlHow", type: "text", label: t("Comment ?", "How?"), maxLength: 300, showIf: (a) => cascade(a) && a["b.qOther"] === "yes", ui: "hidden" },
+      { kind: "field", id: "b.controlHow", type: "textarea", label: t("Comment ?", "How?"), maxLength: 1000, showIf: (a) => cascade(a) && a["b.qOther"] === "yes", ui: "hidden" },
       {
         kind: "field",
         id: "b.managers",
@@ -683,7 +683,7 @@ export const STEPS: StepDef[] = [
       },
       { kind: "field", id: "d.group", type: "text", label: t("Autres sociétés du même groupe", "Other companies of the same group"), help: t("Même société mère ou mêmes propriétaires.", "Same parent company or same owners."), maxLength: 400, showIf: isPM },
       yesNo("d.licence", t("L’activité demande-t-elle une autorisation officielle en Suisse ?", "Does the business need an official licence in Switzerland?"), { help: t("Ce qui compte : une activité qui demande l’accord de la FINMA, du canton ou d’une autre autorité (banque, assurance, gestion de fortune, restaurant, santé…).", "What counts: a business that needs approval from FINMA, the canton or another authority (banking, insurance, asset management, restaurant, healthcare…)."), showIf: (a) => isPM(a) || ppCompanyConcerned(a) }),
-      { kind: "field", id: "d.licenceDetails", type: "text", label: t("Laquelle, quelle autorité, où en est la demande ?", "Which one, which authority, where does the application stand?"), required: true, maxLength: 400, showIf: (a) => a["d.licence"] === "yes" && (isPM(a) || ppCompanyConcerned(a)) },
+      { kind: "field", id: "d.licenceDetails", type: "textarea", label: t("Laquelle, quelle autorité, où en est la demande ?", "Which one, which authority, where does the application stand?"), required: true, maxLength: 1000, showIf: (a) => a["d.licence"] === "yes" && (isPM(a) || ppCompanyConcerned(a)) },
       // Retired 2026-11-13: both are in the financial statements asked in H.
       retired("d.turnover", "money", t("Chiffre d’affaires du dernier exercice (CHF)", "Turnover of the last financial year (CHF)")),
       retired("d.balance", "money", t("Total du bilan (CHF)", "Balance sheet total (CHF)")),
