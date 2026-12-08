@@ -65,7 +65,7 @@ export default async function AppPrivacyPage(
         </p>
         <p className="text-xs dark:text-white mb-2">
           {r("AppPrivacy.LastUpdated", "Last updated")}:{" "}
-          {formatDate("2026-11-20", locale)}
+          {formatDate("2026-12-09", locale)}
         </p>
         <Separator className="mt-6" />
       </div>

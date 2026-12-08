@@ -472,13 +472,13 @@
         "Processing": {
             "Title": "What the app processes",
             "Items": [
-                "Sign-in identity: name, email address and identifier of your work Microsoft (Entra) account, to sign you in and give you your rights. The session token stays in your iPhone's Keychain.",
+                "Sign-in identity: name, email address and identifier of your work Microsoft (Entra) account, to sign you in and give you your rights. The session token stays on your phone, in the iPhone Keychain or the Android Keystore; it is not backed up off the device.",
                 "Client data of the firm entered or received as part of the work (invoices, bank statements, emails attached to a file, hours, documents, engagement letters). Stored in the firm's Odoo database and on the firm's infrastructure; Cadence does not sell it or use it for advertising.",
                 "Photos and documents you choose to upload (camera or files).",
                 "Voice dictation: if you use the microphone, the recording is sent to Azure OpenAI (Microsoft) for transcription. Cadence does not store the recording: it is processed in memory and discarded by Cadence once transcribed. Microsoft's processing is governed by its Azure OpenAI terms.",
-                "Push notification token (APNs) linked to your account, to deliver notifications. Notification content carries no client data.",
+                "Notification token linked to your account (Apple Push Notification service on iPhone, Google's Firebase Cloud Messaging on Android), to deliver notifications. Notification content carries no client data. The token is deleted when you sign out.",
                 "Error reports (Sentry): technical crash information, no identity, no screen recording; email addresses and IBANs are masked before sending.",
-                "Face ID / Touch ID: optional app lock, processed on the device only; no biometric data leaves the iPhone."
+                "Optional app lock (Face ID / Touch ID on iPhone; fingerprint, face or screen lock on Android), processed on the device only; no biometric data leaves the phone."
             ]
         },
         "NotDone": {
@@ -487,7 +487,7 @@
         },
         "Processors": {
             "Title": "Processors",
-            "Content": "Microsoft (sign-in, Azure, SharePoint, Graph), Odoo SA (accounting), Apple (notifications), Sentry (error reports), depending on the modules your organisation enables."
+            "Content": "Microsoft (sign-in, Azure, SharePoint, Graph), Odoo SA (accounting), Apple and Google (notifications), Sentry (error reports), depending on the modules your organisation enables."
         },
         "Retention": {
             "Title": "Retention",

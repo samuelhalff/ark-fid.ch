@@ -472,13 +472,13 @@
         "Processing": {
             "Title": "Ce que l'application traite",
             "Items": [
-                "Identité de connexion : nom, adresse e-mail et identifiant de votre compte Microsoft professionnel (Entra), pour vous connecter et vous attribuer vos droits. Le jeton de session reste dans le Trousseau (Keychain) de votre iPhone.",
+                "Identité de connexion : nom, adresse e-mail et identifiant de votre compte Microsoft professionnel (Entra), pour vous connecter et vous attribuer vos droits. Le jeton de session reste sur votre téléphone, dans le Trousseau (Keychain) de l'iPhone ou le magasin de clés (Keystore) d'Android ; il n'est pas sauvegardé hors de l'appareil.",
                 "Données des clients du cabinet saisies ou reçues dans le cadre du travail (factures, relevés bancaires, e-mails rattachés à un dossier, heures, documents, lettres de mission). Elles sont stockées dans la base Odoo du cabinet et sur l'infrastructure du cabinet ; Cadence ne les vend pas et ne les utilise pas pour de la publicité.",
                 "Photos et documents que vous choisissez d'envoyer (appareil photo ou fichiers).",
                 "Dictée vocale : si vous utilisez le micro, l'enregistrement est envoyé à Azure OpenAI (Microsoft) pour être transcrit. Cadence ne conserve pas l'enregistrement : il est traité en mémoire, puis effacé par Cadence une fois transcrit. Le traitement par Microsoft est régi par ses conditions Azure OpenAI.",
-                "Jeton de notification (APNs) lié à votre compte, pour vous envoyer les notifications. Le contenu des notifications ne contient pas de données de client.",
+                "Jeton de notification lié à votre compte (Apple Push Notification service sur iPhone, Firebase Cloud Messaging de Google sur Android), pour vous envoyer les notifications. Le contenu des notifications ne contient pas de données de client. Le jeton est supprimé à la déconnexion.",
                 "Rapports d'erreurs (Sentry) : informations techniques sur un plantage, sans identité, sans enregistrement d'écran ; adresses e-mail et IBAN sont masqués avant envoi.",
-                "Face ID / Touch ID : verrouillage facultatif de l'application, traité uniquement sur l'appareil ; aucune donnée biométrique ne quitte l'iPhone."
+                "Verrouillage facultatif de l'application (Face ID / Touch ID sur iPhone ; empreinte, visage ou code de l'écran sur Android), traité uniquement sur l'appareil ; aucune donnée biométrique ne quitte le téléphone."
             ]
         },
         "NotDone": {
@@ -487,7 +487,7 @@
         },
         "Processors": {
             "Title": "Sous-traitants",
-            "Content": "Microsoft (connexion, Azure, SharePoint, Graph), Odoo SA (comptabilité), Apple (notifications), Sentry (rapports d'erreurs), selon les modules activés par votre organisation."
+            "Content": "Microsoft (connexion, Azure, SharePoint, Graph), Odoo SA (comptabilité), Apple et Google (notifications), Sentry (rapports d'erreurs), selon les modules activés par votre organisation."
         },
         "Retention": {
             "Title": "Durée",
