@@ -878,6 +878,25 @@ test("a client description contradicting Ark's form goes back to Ark, nothing to
   assert.equal(reopened.summary.route, "pm-nonop");
 });
 
+test("a form still with the client changes form: draft answers and uploads go with it", async () => {
+  const f = await fixture();
+  const created = await createCase(createInput(f.clientFolder, "pm-op"), { keyId: "cadence", idempotencyKey: "create-0102", payloadHash: "h" });
+  const caseId = created.summary.caseId;
+  await uploadAll(f, caseId, pmOp);
+  await saveDraft({ caseId, revision: 1, emailHash: JEAN }, { answers: pmOp, stepId: "d" });
+  // Same form while open: still refused (a reopen is for a returned or signed form).
+  await assert.rejects(staffAction(caseId, "reopen", { expectedRevision: 1 }, { idempotencyKey: "reopen-0102", payloadHash: "x" }), (e: unknown) => e instanceof KycError && e.code === "invalid_state");
+  const changed = await staffAction(caseId, "reopen", { expectedRevision: 1, route: "pm-nonop" }, { idempotencyKey: "reopen-0103", payloadHash: "y" });
+  assert.equal(changed.summary.route, "pm-nonop");
+  assert.deepEqual(changed.summary.revisions.map((r) => r.state), ["superseded", "open"]);
+  assert.ok(changed.link, "a new link for the new form");
+  const view = await clientCase({ caseId, revision: 2, emailHash: JEAN });
+  assert.equal(view.answers["a.name"], pmOp["a.name"], "the client's answers are kept");
+  assert.equal(view.answers.route, "pm-nonop");
+  const next = (await loadCase(caseId)).revisions[1];
+  assert.ok(Object.keys(next.carried || {}).length > 0, "documents already sent count as provided");
+});
+
 test("client folder outside LBA - OAR or missing is refused", async () => {
   const f = await fixture();
   await assert.rejects(createCase({ ...createInput(f.clientFolder), clientFolder: { driveId: "mock-drive", itemId: f.storage.idOf("nope") } }, { keyId: "c", idempotencyKey: "create-0003", payloadHash: "h" }), (e: unknown) => e instanceof KycError && e.code === "client_folder_not_found");

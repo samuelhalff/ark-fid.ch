@@ -731,9 +731,12 @@ export async function staffAction(
     }
 
     // reopen: a new revision pre-filled with the last answers (plus Ark's corrections).
-    if (rev.state === "open" || rev.state === "superseded" || rev.state === "closed") throw new KycError("invalid_state", 409, { state: rev.state });
     const route = body.route === undefined ? record.route : String(body.route);
     if (!(KYC_ROUTES as readonly string[]).includes(route)) throw new KycError("invalid_request", 400, { field: "route" });
+    // A form still open with the client may change form (a company changes status, or Ark chose the
+    // wrong one; Sam, 08.12): its draft answers and the documents already sent go with it.
+    const formChange = rev.state === "open" && route !== record.route;
+    if ((rev.state === "open" && !formChange) || rev.state === "superseded" || rev.state === "closed") throw new KycError("invalid_state", 409, { state: rev.state });
     const { storage } = getPorts();
     const previous = await readSubmission(record, rev);
     const previousDraft = previous?.answers ? null : await readDraft(record, rev);
@@ -754,6 +757,17 @@ export async function staffAction(
     for (const doc of rev.documents || []) {
       const own = doc.files.filter((f) => f.revision === rev.n);
       if (own.length) carried[doc.key] = [...(carried[doc.key] || []), ...own];
+    }
+    if (formChange) {
+      // An open revision has no manifest yet: its uploads are the files in its folder, matched by code.
+      const files = await docFiles(record, rev);
+      const items = documentsFor(pruneHidden({ ...sanitizeAnswers(earlier), route: record.route }), record.skippedDocuments, record.officeDocuments, record.extraDocuments);
+      for (const item of items) {
+        for (const file of files.filter((f) => holdsFile(item, f.code))) {
+          const bytes = await storage.readFile(record.driveId, rev.docsFolderId, file.name);
+          if (bytes) carried[item.key] = [...(carried[item.key] || []), { itemId: file.id, name: file.name, size: bytes.byteLength, sha256: sha256(bytes), revision: rev.n }];
+        }
+      }
     }
     rev.state = "superseded";
     record.route = route as KycRoute;
