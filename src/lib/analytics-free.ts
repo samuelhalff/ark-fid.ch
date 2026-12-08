@@ -26,7 +26,11 @@ export function isAnalyticsFree(hostname: string, pathname: string): boolean {
 /** Turnstile (anti-bot check of the tax questionnaire) is the only third party allowed. */
 const TURNSTILE = "https://challenges.cloudflare.com";
 
-/** CSP of the analytics-free pages: same origin only, plus Turnstile. */
+/** Where the browser sends a client's files: the SharePoint upload session the server opened
+ *  (src/lib/questionnaire/api-client.ts uploadInChunks). Without it every upload fails (08.12). */
+const SHAREPOINT_UPLOAD = "https://arkfiduciaire.sharepoint.com";
+
+/** CSP of the analytics-free pages: same origin only, plus Turnstile and the SharePoint uploads. */
 export function analyticsFreeCsp(nonce: string, isProd: boolean): string {
   const directives = isProd
     ? [
@@ -35,7 +39,7 @@ export function analyticsFreeCsp(nonce: string, isProd: boolean): string {
         `script-src-attr 'none'`,
         `style-src 'self' 'unsafe-inline'`,
         `font-src 'self' data:`,
-        `connect-src 'self' ${TURNSTILE}`,
+        `connect-src 'self' ${TURNSTILE} ${SHAREPOINT_UPLOAD}`,
         `img-src 'self' data: blob:`,
         `frame-src 'self' ${TURNSTILE}`,
         `frame-ancestors 'self'`,
@@ -49,7 +53,7 @@ export function analyticsFreeCsp(nonce: string, isProd: boolean): string {
         `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${TURNSTILE}`,
         `style-src 'self' 'unsafe-inline'`,
         `font-src 'self' data:`,
-        `connect-src 'self' ws: wss: ${TURNSTILE}`,
+        `connect-src 'self' ws: wss: ${TURNSTILE} ${SHAREPOINT_UPLOAD}`,
         `img-src 'self' data: blob:`,
         `frame-src 'self' ${TURNSTILE}`,
         `frame-ancestors 'self'`,

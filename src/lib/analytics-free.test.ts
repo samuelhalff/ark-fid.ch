@@ -37,6 +37,13 @@ test("the analytics-free CSP allows no tracker host", () => {
   assert.match(analyticsFreeCsp("abc123", true), /'nonce-abc123'/);
 });
 
+test("the client can send files to SharePoint (uploads go browser → upload session)", () => {
+  for (const isProd of [true, false]) {
+    const connect = analyticsFreeCsp("abc123", isProd).split("; ").find((d) => d.startsWith("connect-src")) || "";
+    assert.match(connect, /\shttps:\/\/arkfiduciaire\.sharepoint\.com(\s|$)/);
+  }
+});
+
 test("middleware and root layout are wired to the analytics-free rule", () => {
   const middleware = readFileSync(new URL("../../middleware.ts", import.meta.url), "utf8");
   // kyc. branch, tax. branch and the main-host branch all use the header and the strict CSP.
