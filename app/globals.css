@@ -428,22 +428,24 @@
     --tw-prose-captions: oklch(0.70 0 0);
   }
 
-  /* Links in article prose must read as links: brand colour (same pair as
+  /* `:not(.not-prose *)` keeps these off embedded components (the mid-article
+     CTA banner's buttons turned peach-on-peach, 09.12.2026).
+     Links in article prose must read as links: brand colour (same pair as
      the footer links, AA on both themes), visible underline, thicker on hover. */
-  .prose a {
+  .prose a:not(.not-prose *) {
     @apply font-medium text-[#b6542b] underline decoration-[#b6542b]/50 decoration-1 underline-offset-4 transition-colors hover:decoration-2 hover:decoration-[#b6542b] dark:text-[#f2b294] dark:decoration-[#f2b294]/60 dark:hover:decoration-[#f2b294];
   }
 
-  .prose h2 {
+  .prose h2:not(.not-prose *) {
     @apply mb-4 mt-12 text-2xl font-semibold tracking-tight sm:text-3xl;
   }
 
-  .prose h2::before {
+  .prose h2:not(.not-prose *)::before {
     content: "";
     @apply mr-3 inline-block h-1 w-6 rounded-full bg-brand align-middle;
   }
 
-  .prose h3 {
+  .prose h3:not(.not-prose *) {
     @apply mb-3 mt-8 text-xl font-semibold tracking-tight;
   }
 
@@ -459,7 +461,7 @@
     @apply font-semibold text-foreground;
   }
 
-  .prose strong {
+  .prose strong:not(.not-prose *) {
     @apply text-foreground;
   }
 }
