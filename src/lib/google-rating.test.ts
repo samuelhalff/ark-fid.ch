@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveGoogleRating, formatRating, pluralCategory } from "./google-rating.ts";
+import { resolveGoogleRating, formatRating } from "./google-rating.ts";
 
 const now = Date.parse("2026-11-23T12:00:00Z");
 const ok = { rating: 5, count: 5, fetchedAt: "2026-11-23T10:00:00Z", url: "https://maps.google.com/?cid=1" };
@@ -20,9 +20,7 @@ test("malformed values are hidden", () => {
 test("non-https url falls back to the profile", () => {
   assert.match(resolveGoogleRating({ ...ok, url: "javascript:alert(1)" }, now)!.url, /^https:\/\/maps\.google\.com/);
 });
-test("locale formatting and plurals", () => {
+test("locale formatting", () => {
   assert.equal(formatRating(5, "fr"), "5,0");
   assert.equal(formatRating(4.7, "en"), "4.7");
-  assert.equal(pluralCategory(1, "en"), "One");
-  assert.equal(pluralCategory(5, "en"), "Other");
 });

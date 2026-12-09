@@ -60,8 +60,7 @@
     "TrustLine": ""
   },
   "GoogleReviews": {
-    "One": "{count} avaliação no Google",
-    "Other": "{count} avaliações no Google",
-    "AriaLabel": "Classificação de {rating} em 5 no Google ({reviews}). Abre o nosso perfil Google num novo separador."
+    "Label": "avaliações no Google",
+    "AriaLabel": "Classificação de {rating} em 5 no Google. Abre o nosso perfil Google num novo separador."
   }
 }

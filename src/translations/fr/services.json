@@ -60,8 +60,7 @@
     "TrustLine": ""
   },
   "GoogleReviews": {
-    "One": "{count} avis Google",
-    "Other": "{count} avis Google",
-    "AriaLabel": "Noté {rating} sur 5 sur Google ({reviews}). Ouvre notre fiche Google dans un nouvel onglet."
+    "Label": "avis Google",
+    "AriaLabel": "Noté {rating} sur 5 sur Google. Ouvre notre fiche Google dans un nouvel onglet."
   }
 }

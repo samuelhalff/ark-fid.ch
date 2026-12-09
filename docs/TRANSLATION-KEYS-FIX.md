@@ -396,10 +396,10 @@ Added in all locales (`fr`, `en`, `de`, `es`, `pt`):
 
 In all locales (`fr`, `en`, `de`, `es`, `pt`):
 
-- `services:GoogleReviews.One` / `.Other` — review count phrase, `{count}` placeholder, chosen with `Intl.PluralRules`.
-- `services:GoogleReviews.AriaLabel` — link label, `{rating}` and `{reviews}` placeholders.
+- `services:GoogleReviews.Label` — visible link text ("Google reviews"); the review count is no longer shown (Sam, 09.12.2026).
+- `services:GoogleReviews.AriaLabel` — link label, `{rating}` placeholder.
 
-Removed: `services:GoogleReviews.Rating`, `.Count`, `.Label`, `.CTA` (the hardcoded "30+" was never shown and is gone).
+Removed: `services:GoogleReviews.Rating`, `.Count`, `.Label`, `.CTA` (the hardcoded "30+" was never shown and is gone); `.One` / `.Other` removed 09.12.2026 with the count.
 
 ## Google reviews in the testimonials carousel (Nov 2026)
 

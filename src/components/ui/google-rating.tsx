@@ -1,17 +1,16 @@
 import { ArrowUpRight, Star } from "@phosphor-icons/react/dist/ssr";
 import { getTranslations, isValidLocale } from "@/src/lib/i18n";
-import { formatRating, pluralCategory, resolveGoogleRating } from "@/src/lib/google-rating";
+import { formatRating, resolveGoogleRating } from "@/src/lib/google-rating";
 import { cn } from "@/src/lib/utils";
 import ratingData from "@/src/data/google-rating.json";
 
 const FALLBACK = {
-  One: "{count} Google review",
-  Other: "{count} Google reviews",
-  AriaLabel: "Rated {rating} out of 5 on Google ({reviews}). Opens our Google profile in a new tab.",
+  Label: "Google reviews",
+  AriaLabel: "Rated {rating} out of 5 on Google. Opens our Google profile in a new tab.",
 };
 
 /**
- * Real Google rating (stars, score, review count) linking to the firm's Google profile.
+ * Real Google rating (stars, score; count left out on purpose, Sam 09.12.2026) linking to the firm's Google profile.
  * Figures come from src/data/google-rating.json, refreshed weekly from the Places API;
  * renders nothing when that value is missing or older than 60 days.
  * No AggregateRating markup on purpose: Google treats reviews of a business shown on
@@ -38,9 +37,10 @@ export default async function GoogleRating({
   };
 
   const score = formatRating(data.rating, activeLocale);
-  const reviews = tr(pluralCategory(data.count, activeLocale)).replace("{count}", String(data.count));
-  const label = tr("AriaLabel").replace("{rating}", score).replace("{reviews}", reviews);
-  const fill = `${Math.max(0, Math.min(100, (data.rating / 5) * 100))}%`;
+  const label = tr("AriaLabel").replace("{rating}", score);
+  // Snap to half stars: a raw 4.9 shaved a 2px sliver off the 5th star, which read as a glitch.
+  const stars = Math.max(0, Math.min(5, Math.round(data.rating * 2) / 2));
+  const fill = `${(stars / 5) * 100}%`;
 
   return (
     <a
@@ -78,9 +78,9 @@ export default async function GoogleRating({
       <span aria-hidden="true" className="h-3 w-px bg-border" />
       <span
         aria-hidden="true"
-        className="truncate underline decoration-border underline-offset-4 transition-colors group-hover:decoration-current"
+        className="truncate py-0.5 leading-normal underline decoration-border underline-offset-4 transition-colors group-hover:decoration-current"
       >
-        {reviews}
+        {tr("Label")}
       </span>
       <ArrowUpRight
         aria-hidden="true"

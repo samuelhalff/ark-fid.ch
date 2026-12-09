@@ -44,7 +44,3 @@ export function formatRating(rating: number, locale: string): string {
     maximumFractionDigits: 1,
   }).format(rating);
 }
-
-export function pluralCategory(count: number, locale: string): "One" | "Other" {
-  return new Intl.PluralRules(NUMBER_LOCALES[locale] ?? "fr-CH").select(count) === "one" ? "One" : "Other";
-}
