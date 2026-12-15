@@ -666,10 +666,6 @@
         {
           "labelKey": "Commercial Register - Canton of Geneva",
           "url": "https://www.ge.ch/organisation/ocirt-registre-du-commerce-rc"
-        },
-        {
-          "labelKey": "Registre du commerce - Canton de Genève",
-          "url": "https://www.ge.ch/organisation/registre-du-commerce"
         }
       ],
       "category": "corporate",
@@ -1279,10 +1275,6 @@
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
         },
         {
-          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
-          "url": "https://www.ch.ch/fr/impots/"
-        },
-        {
           "labelKey": "Federal Act on Value Added Tax (VAT Act, SR 641.20)",
           "url": "https://www.fedlex.admin.ch/eli/cc/2009/615/en"
         }
@@ -1713,14 +1705,6 @@
         {
           "labelKey": "Obligationenrecht (CO) - Public Limited Company",
           "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr"
-        },
-        {
-          "labelKey": "Commercial Register Ordinance (ORC), art. 117",
-          "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/en#art_117"
-        },
-        {
-          "labelKey": "Federal Act on the Transparency of Legal Entities (LTPM, SR 955.3)",
-          "url": "https://www.fedlex.admin.ch/eli/cc/2026/323/en"
         }
       ],
       "category": "domiciliation",
@@ -2229,11 +2213,7 @@
         },
         {
           "labelKey": "Swiss Code of Obligations, art. 727a (Fedlex)",
-          "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_727a"
-        },
-        {
-          "labelKey": "Commercial Register Ordinance (CRO), art. 62 (Fedlex)",
-          "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/en#art_62"
+          "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en"
         }
       ],
       "category": "audit",
@@ -2336,7 +2316,7 @@
         },
         {
           "labelKey": "SME Tax Day 2026, HE-Arc",
-          "url": "https://www.he-arc.ch/agenda/journee-de-la-fiscalite-des-pme-2026/"
+          "url": "https://www.he-arc.ch/agenda/journee-de-la-fiscalite-des-pme-2027/"
         },
         {
           "labelKey": "Digitalization, reporting and dashboard trends for SMEs (2026)",
@@ -2345,10 +2325,6 @@
         {
           "labelKey": "Key financial metrics for banks and securities firms (Swiss banks and securities)",
           "url": "https://www.finma.ch/en/documentation/finma-publications/kennzahlen-und-statistiken/kennzahlen/kennzahlen-banken/"
-        },
-        {
-          "labelKey": "Code of Obligations, art. 725 (monitoring solvency)",
-          "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_725"
         }
       ],
       "category": "finance",
@@ -2502,6 +2478,10 @@
         {
           "labelKey": "Minute-taking obligations for AG in Switzerland (Ark Fiduciaire guide, updated 2025)",
           "url": "https://ark-fid.ch/fr/ressources/articles/proces-verbal-assemblee-generale-obligations-redaction-suisse-2025/"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ]
     },
@@ -2540,10 +2520,6 @@
         {
           "labelKey": "Code of Obligations: Accounting Requirements for SMEs — admin.ch",
           "url": "https://www.fedlex.admin.ch/fr/cc/internal-law/19110010"
-        },
-        {
-          "labelKey": "Ordinance on the keeping and retention of accounting records (Olico, SR 221.431)",
-          "url": "https://www.fedlex.admin.ch/eli/cc/2002/216/fr"
         }
       ]
     },
@@ -2627,11 +2603,7 @@
         },
         {
           "labelKey": "Federal Act on Direct Federal Taxation (DFTA), art. 129",
-          "url": "https://www.fedlex.admin.ch/eli/cc/1991/1184_1184_1184/fr#art_129"
-        },
-        {
-          "labelKey": "Taxation of telework by cross-border workers (canton of Geneva, 2026)",
-          "url": "https://www.ge.ch/imposition-du-teletravail-personnes-frontalieres/40-activite-teletravail"
+          "url": "https://www.fedlex.admin.ch/eli/cc/1991/1184_1184_1184/fr"
         }
       ]
     },
@@ -2670,10 +2642,6 @@
         {
           "labelKey": "Swiss Code of Obligations (art. 727a ff.)",
           "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr"
-        },
-        {
-          "labelKey": "Commercial Register Ordinance (CRO), art. 62 (Fedlex)",
-          "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/en#art_62"
         }
       ]
     },
@@ -2865,10 +2833,6 @@
         {
           "labelKey": "Communiqué de l’OFJ du 25 novembre 2026 sur le message relatif à la LGDE",
           "url": "https://www.bj.admin.ch/fr/newnsb/Prvb4ekrdHsH"
-        },
-        {
-          "labelKey": "Questions-réponses officielles sur le registre de transparence (TranspaReg)",
-          "url": "https://www.transpareg.admin.ch/fr/questions-reponses"
         }
       ]
     },

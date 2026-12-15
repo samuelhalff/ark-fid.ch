@@ -1426,10 +1426,6 @@
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
         },
         {
-          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
-          "url": "https://www.ch.ch/fr/impots/"
-        },
-        {
           "labelKey": "Loi fédérale régissant la taxe sur la valeur ajoutée (LTVA, RS 641.20)",
           "url": "https://www.fedlex.admin.ch/eli/cc/2009/615/fr"
         }
@@ -1706,14 +1702,6 @@
         {
           "labelKey": "Code des obligations (CO) - Société anonyme",
           "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr"
-        },
-        {
-          "labelKey": "Ordonnance sur le registre du commerce (ORC), art. 117",
-          "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/fr#art_117"
-        },
-        {
-          "labelKey": "Loi sur la transparence des personnes morales (LTPM, RS 955.3)",
-          "url": "https://www.fedlex.admin.ch/eli/cc/2026/323/fr"
         }
       ],
       "category": "domiciliation",
@@ -2222,11 +2210,7 @@
         },
         {
           "labelKey": "Code des obligations, art. 727a (Fedlex)",
-          "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_727a"
-        },
-        {
-          "labelKey": "Ordonnance sur le registre du commerce (ORC), art. 62 (Fedlex)",
-          "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/fr#art_62"
+          "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr"
         }
       ],
       "category": "audit",
@@ -2329,7 +2313,7 @@
         },
         {
           "labelKey": "Journée de la fiscalité des PME 2026, HE-Arc",
-          "url": "https://www.he-arc.ch/agenda/journee-de-la-fiscalite-des-pme-2026/"
+          "url": "https://www.he-arc.ch/agenda/journee-de-la-fiscalite-des-pme-2027/"
         },
         {
           "labelKey": "Digitalisation, reporting et tendances tableau de bord PME (2026)",
@@ -2338,10 +2322,6 @@
         {
           "labelKey": "Key financial metrics for banks and securities firms (banques et valeurs suisses)",
           "url": "https://www.finma.ch/en/documentation/finma-publications/kennzahlen-und-statistiken/kennzahlen/kennzahlen-banken/"
-        },
-        {
-          "labelKey": "Code des obligations, art. 725 (surveillance de la solvabilité)",
-          "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_725"
         }
       ],
       "category": "finance",
@@ -2492,6 +2472,10 @@
         {
           "labelKey": "Obligations de rédaction du procès-verbal d'AG en Suisse (guide Ark Fiduciaire, actualisé 2025)",
           "url": "https://ark-fid.ch/fr/ressources/articles/proces-verbal-assemblee-generale-obligations-redaction-suisse-2025/"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ]
     },
@@ -2530,10 +2514,6 @@
         {
           "labelKey": "Code des obligations : obligations comptables PME — admin.ch",
           "url": "https://www.fedlex.admin.ch/fr/cc/internal-law/19110010"
-        },
-        {
-          "labelKey": "Ordonnance concernant la tenue et la conservation des livres de comptes (Olico, RS 221.431)",
-          "url": "https://www.fedlex.admin.ch/eli/cc/2002/216/fr"
         }
       ]
     },
@@ -2617,11 +2597,7 @@
         },
         {
           "labelKey": "Loi fédérale sur l'impôt fédéral direct (LIFD), art. 129",
-          "url": "https://www.fedlex.admin.ch/eli/cc/1991/1184_1184_1184/fr#art_129"
-        },
-        {
-          "labelKey": "Imposition du télétravail des personnes frontalières (canton de Genève, obligations, calculs, obligations employeur - 2026)",
-          "url": "https://www.ge.ch/imposition-du-teletravail-personnes-frontalieres/40-activite-teletravail"
+          "url": "https://www.fedlex.admin.ch/eli/cc/1991/1184_1184_1184/fr"
         }
       ]
     },
@@ -2660,10 +2636,6 @@
         {
           "labelKey": "Code des obligations suisse (art. 727a et ss.)",
           "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr"
-        },
-        {
-          "labelKey": "Ordonnance sur le registre du commerce (ORC), art. 62 (Fedlex)",
-          "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/fr#art_62"
         }
       ]
     },
@@ -2855,10 +2827,6 @@
         {
           "labelKey": "Communiqué de l’OFJ du 25 novembre 2026 sur le message relatif à la LGDE",
           "url": "https://www.bj.admin.ch/fr/newnsb/Prvb4ekrdHsH"
-        },
-        {
-          "labelKey": "Questions-réponses officielles sur le registre de transparence (TranspaReg)",
-          "url": "https://www.transpareg.admin.ch/fr/questions-reponses"
         }
       ]
     },
