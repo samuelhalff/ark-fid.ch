@@ -1,6 +1,5 @@
 {
   "queue": [
-    "lba-aml-obligations-kyc-risques-fiduciaire-suisse",
     "guide-cotisations-sociales-employeurs-suisse-2026",
     "anobag-suisse-permis-travail",
     "certificat-salaire-erreurs-controles",
@@ -26,9 +25,11 @@
       "slug": "risques-faillite-administrateurs",
       "date": "2026-11-25",
       "reason": "step refresh: failure - ...duplicate domain references | [refs] Validation results: 7 valid, 0 invalid | [refs] Final reference count: 6 (trusted: 6) | [refresh] risques-faillite-administrateurs: draft | [openai] refresh draft model=gpt-5.2-2025-12-11 finish_reason=stop prompt_tokens=3767 completion_tokens=2245 total_tokens=6012 requested_max_tokens=8192 | PostHog AI Observability is not configured; skipping generation capture. | refresh: risques-faillite-administrateurs: refreshed article too short (1192 < 1200 words) (refresh: risques-faillite-administrateurs: refreshed article too short (1192 < 1200 words))"
+    },
+    {
+      "slug": "lba-aml-obligations-kyc-risques-fiduciaire-suisse",
+      "date": "2026-12-16",
+      "reason": "step gate: failure - ### Bloqué : lba-aml-obligations-kyc-risques-fiduciaire-suisse | Contrôle impossible : Connection error."
     }
-  ],
-  "attempts": {
-    "lba-aml-obligations-kyc-risques-fiduciaire-suisse": 1
-  }
+  ]
 }
