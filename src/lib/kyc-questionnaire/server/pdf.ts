@@ -56,10 +56,6 @@ const TEXT = {
     fr: "Merci de vérifier et de signer ce document, puis d'en déposer sur kyc.ark-fid.ch une copie numérisée ou une photo lisible de toutes les pages.",
     en: "Please check and sign this document, then upload a legible scanned copy or photograph of every page to kyc.ark-fid.ch.",
   },
-  instructionsOnline: {
-    fr: "Merci de vérifier ce document, puis de le signer en ligne sur kyc.ark-fid.ch, ou de le signer sur papier et d'y déposer une copie numérisée ou une photo lisible de toutes les pages.",
-    en: "Please check this document, then sign it online at kyc.ark-fid.ch, or sign it on paper and upload a legible scanned copy or photograph of every page there.",
-  },
   online: {
     title: { fr: "Signature en ligne : trace de signature", en: "Online signature: signature trace" },
     intro: {
@@ -216,7 +212,9 @@ export async function buildKycPdf(record: SubmissionRecord, declarationId: strin
     w.text(TEXT.draftNote[L], { size: 8.5, color: GREY, gap: 6 });
   } else {
     w.text(`${record.clientName} · ${TEXT.ref[L]} ${declarationId} · ${TEXT.sent[L]} ${swissDate(record.submittedAt)}`, { size: 8.5, color: GREY, gap: 4 });
-    w.text((options.online ? TEXT.instructionsOnline : TEXT.instructions)[L], { size: 8.5, color: GREY, gap: 6 });
+    // Online: the form is checked and signed on the site, and this page becomes the signed form itself,
+    // so it carries no « please sign » line (Sam, 2026-12-17). Paper keeps the instruction it is printed with.
+    if (!options.online) w.text(TEXT.instructions[L], { size: 8.5, color: GREY, gap: 6 });
   }
 
   for (const step of visibleSteps(a)) {
