@@ -4,11 +4,11 @@ import sharp from "sharp";
 import { EMAIL_RE } from "../../tax-questionnaire/format";
 import { checkUpload, extensionOf, safeName, sniffMismatch, UPLOAD_LIMITS } from "../../tax-questionnaire/files";
 import { DOCS_FOLDER, docCode, documentList, documentsFor, declaredFor, holdsFile, itemKeys, KYC_UPLOAD_TYPES, retiredDocument, type Withheld } from "../documents";
-import { fieldText, getField, stepText, isBlockAsked, isBlockVisible, isRetiredId, isStepVisible, pruneHidden, rowsOf, sanitizeAnswers, validateAll, validateField, validateStep, visibleSteps } from "../engine";
+import { cappedLists, fieldText, getField, stepText, isBlockAsked, isBlockVisible, isRetiredId, isStepVisible, pruneHidden, rowsOf, sanitizeAnswers, validateAll, validateField, validateStep, visibleSteps } from "../engine";
 import { FLAG_LABELS, flagsOf, type Flag } from "../flags";
 import { computedText, holderLines, personOptions } from "../holders";
 import { clientName, declarations, isOp, isPM, routeDefaults, STEPS } from "../schema";
-import { FORM_VERSION, upgradeAnswers, upgradeIds, upgradeMarks } from "../upgrade";
+import { controlFromOldLists, FORM_VERSION, holdersFromOldLists, upgradeAnswers, upgradeIds, upgradeMarks } from "../upgrade";
 import { KYC_LOCALES, KYC_ROUTES, type Answers, type Block, type DocDeclared, type ExtraDocument, type KycLocale, type KycRoute } from "../types";
 import { ASSIST_DEFAULT_MINUTES, ASSIST_MAX_MINUTES, emailHash, issueAssist, issueLink, STAFF_HASH } from "./access";
 import { KYC_DRIVE_ID, mailSender, mockStorageEnabled, onlineSignatureEnabled, tokenSecret } from "./config";
@@ -1895,11 +1895,13 @@ async function removeSuspicious(record: CaseRecord, rev: RevisionRecord): Promis
  */
 export async function previewPdf(route: string, answers: Record<string, unknown> | null, clientName: string, language: string): Promise<Uint8Array> {
   if (!(KYC_ROUTES as readonly string[]).includes(route)) throw new KycError("invalid_request", 400, { field: "route" });
-  // Answers to questions the form no longer asks print read-only, as the mirror shows them:
-  // sanitising drops them, so they are taken back from the upgraded answers.
-  const upgraded = upgradeAnswers((answers || {}) as Answers);
-  const retired = Object.fromEntries(Object.entries(upgraded).filter(([id]) => isRetiredId(id)));
-  const current = pruneHidden({ ...sanitizeAnswers(answers || {}), ...retired, route });
+  // The PDF prints only the questions asked today. A form handed in before the holders tree
+  // (2026-11-15) names its owners in the old lists only: they print as holders, by the same mapping
+  // as a draft's, so the print never leaves out who they are. Nothing is stored.
+  const upgraded = upgradeAnswers(cappedLists((answers || {}) as Answers));
+  Object.assign(upgraded, holdersFromOldLists(upgraded));
+  Object.assign(upgraded, controlFromOldLists(upgraded));
+  const current = pruneHidden({ ...sanitizeAnswers(upgraded), route });
   const L: KycLocale = language === "en" ? "en" : "fr";
   const printedAt = now();
   const record = {

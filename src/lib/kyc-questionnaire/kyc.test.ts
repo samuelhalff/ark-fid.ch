@@ -1796,7 +1796,7 @@ test("bank access on a form signed before it existed: the old revision stays com
   assert.deepEqual(order, ["f.funds", "f.bankAccess", "f.accounts", "g.amount"], "in the form's order, on Ark's money page");
   assert.equal(e.parts.find((part) => part.id === "f.accounts")?.label?.fr, "Quels comptes ?");
   const pdf = await pdfPages((await f.storage.readFile(after.driveId, rev2.folderId, rev2.pdf!.name))!);
-  for (const text of ["Aurons-nous", "Quels comptes ?", "Compte 1 ", "UBS", "Anne Martin", "Consultation uniquement, Autorisation ou", "Montant qui passera en un an"]) {
+  for (const text of ["Aurons-nous", "Quels comptes ?", "UBS", "Anne Martin", "Consultation uniquement, Autorisation ou", "Montant qui passera en un an"]) {
     assert.ok(pdf.has(text), `PDF shows « ${text} »`);
   }
   // Revision 1's PDF is the one that was signed: never rebuilt.

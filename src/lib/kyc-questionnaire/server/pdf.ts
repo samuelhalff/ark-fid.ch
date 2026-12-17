@@ -2,10 +2,10 @@ import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } 
 import { localizeCountries } from "../../questionnaire/countries";
 import { parseDate } from "../../tax-questionnaire/format";
 import { toWinAnsi } from "../../tax-questionnaire/server/pdf";
-import { displayValue, fieldText, isBlockVisible, isRowFieldVisible, label, rowsOf, rowTitle, visibleSteps } from "../engine";
+import { displayValue, fieldText, isBlockAsked, isRowFieldVisible, label, rowsOf, rowTitle, visibleSteps } from "../engine";
 import { computedText, holderLines } from "../holders";
 import { declarations, isOp, isPM, isPP } from "../schema";
-import type { Answers, Block, FieldDef, KycLocale } from "../types";
+import type { Answers, Block, FieldDef, KycLocale, StepDef } from "../types";
 import { ARK_LOGO_PNG_BASE64 } from "./ark-logo";
 import { signatureId, type SignatureMethod } from "./signature-proof";
 import type { SubmissionRecord } from "./service";
@@ -62,6 +62,7 @@ const TEXT = {
   place: { fr: "Lieu et date", en: "Place and date" },
   name: { fr: "Nom, prénom et fonction", en: "Name, first name and position" },
   namePp: { fr: "Nom et prénom", en: "Name and first name" },
+  signerEmail: { fr: "E-mail", en: "Email" },
   signature: { fr: "Signature", en: "Signature" },
   // Online, nothing is filled in by hand: the date is the signature's, on the final page (Sam, 2026-12-17).
   onlineSignature: { fr: "Date et signature : en ligne, voir la dernière page", en: "Date and signature: online, see the final page" },
@@ -228,6 +229,8 @@ class Writer {
     const keyLines = this.wrap(key, this.font, size, KEY_WIDTH - 8 - indent);
     const valueLines = this.wrap(value || "–", this.bold, size, A4[0] - 2 * MARGIN - KEY_WIDTH);
     const rows = Math.max(keyLines.length, valueLines.length);
+    // A question and its answer stay on one page (a long answer still flows onto the next).
+    this.ensure(Math.min(rows, 6) * (size + 3));
     for (let i = 0; i < rows; i++) {
       this.ensure(size + 3);
       if (keyLines[i]) this.page.drawText(keyLines[i], { x: MARGIN + indent, y: this.y - size, size, font: this.font, color: GREY });
@@ -295,29 +298,39 @@ export async function buildKycPdf(record: SubmissionRecord, declarationId: strin
 
   const sectionTitle = (section: string, title: string) => `${section}.  ${title}`;
   const renderBlock = (block: Block) => {
-    if (!isBlockVisible(block, a)) return;
+    // Only what the form asks today: an old draft's answers to retired questions stay stored, and Ark
+    // reads them in the file; the PDF does not print them (Sam, 2026-12-17).
+    if (!isBlockAsked(block, a)) return;
     if (block.kind === "heading") {
       // A section starting inside a screen (F and G on the money screen) is a section here too.
       if (block.section) w.heading(sectionTitle(block.section, label(block.label, L)));
       else if (!block.prefill?.onlyWhenPrefilled) w.text(label(block.label, L), { bold: true, size: 10, color: NEAR, gap: 2 });
     } else if (block.kind === "field") {
-      // « Je ne sais pas qui est derrière » (retired 08.12.2026) was never part of the declaration text.
-      if (block.id === "i.accept" || block.id === "b.holdersUnknown") return;
+      if (block.id === "i.accept") return;
+      // On paper, the place is on the « Lieu et date » line above the signature.
+      if (block.id === "i.place" && !options.draft && !options.online) return;
       w.pair(label(fieldText(block, a).label, L), pdfValue(block, a[block.id], L, a));
     } else if (block.kind === "group" && block.ui === "holders") {
       // The holders, indented by level, then the people the shares lead to (computed).
-      w.text(label(block.label, L), { bold: true, size: 10, color: NEAR, gap: 1 });
-      for (const line of holderLines(a)) w.text(line.text[L], { size: 9.5, x: MARGIN + 8 * line.depth, gap: 1 });
+      // The section's title already asks « Qui détient la société ? ».
+      const lines = holderLines(a);
+      if (!lines.length) w.pair(label(block.label, L), "");
+      for (const line of lines) w.text(line.text[L], { size: 9.5, x: MARGIN + 8 * line.depth, gap: 1 });
       const computed = computedText(a, isOp(a));
       if (computed) w.pair(TEXT[isOp(a) ? "controllers" : "owners"][L], computed[L]);
     } else if (block.kind === "group") {
+      // The signatories are named once, at their signature.
+      if (block.id === "i.signers" && !options.draft) return;
       w.text(label(block.label, L), { bold: true, size: 10, color: NEAR, gap: 1 });
       const rows = rowsOf(a, block.id);
       rows.forEach((row, index) => {
-        w.text(`${label(block.itemLabel, L)} ${index + 1}${rowTitle(block, row) ? ` – ${rowTitle(block, row)}` : ""}`, { bold: true, size: 9.5, x: MARGIN + 8, gap: 1 });
+        const title = rowTitle(block, row);
+        w.text(title || `${label(block.itemLabel, L)} ${index + 1}`, { bold: true, size: 9.5, x: MARGIN + 8, gap: 1 });
         for (const field of block.fields) {
           if (!isRowFieldVisible(field, a, row)) continue;
           const value = pdfValue(field, row[field.id], L, a);
+          // The name (or the bank) is the line's title: not printed a second time below it.
+          if (value && block.titleFields?.includes(field.id)) continue;
           // A signatory without an e-mail signs on paper: no « – » line for an address nobody gave.
           if (block.id === "i.signers" && field.id === "email" && !value) continue;
           w.pair(label(field.label, L), value, 8);
@@ -333,61 +346,59 @@ export async function buildKycPdf(record: SubmissionRecord, declarationId: strin
   };
 
   // Signature blocks: one per signatory (company), or the client.
-  const signers = isPM(a)
-    ? rowsOf(a, "i.signers").map((r) => `${String(r.lastName || "").toLocaleUpperCase("fr-CH")} ${r.firstName || ""}, ${r.function || ""}`.trim())
-    : [record.clientName];
+  const signers: { name: string; email?: string }[] = isPM(a)
+    ? rowsOf(a, "i.signers").map((r) => ({ name: `${String(r.lastName || "").toLocaleUpperCase("fr-CH")} ${r.firstName || ""}, ${r.function || ""}`.trim(), email: String(r.email || "") }))
+    : [{ name: record.clientName }];
+  const colon = L === "fr" ? " : " : ": ";
+  const signerLines = (signer: { name: string; email?: string }, gap: number) => {
+    w.text(`${isPM(a) ? TEXT.name[L] : TEXT.namePp[L]}${colon}${signer.name}`, { gap: signer.email ? 2 : gap });
+    if (signer.email) w.text(`${TEXT.signerEmail[L]}${colon}${signer.email}`, { gap });
+  };
   const signatureBlocks = () => {
     if (options.online) {
       // Signed online: the place is the « Lieu » answered just above; the date and the signature are on the final page.
       w.y -= 10;
       for (const signer of signers) {
-        // A signatory's two lines stay together.
-        w.ensure(34);
-        w.text(`${isPM(a) ? TEXT.name[L] : TEXT.namePp[L]} : ${signer}`, { gap: 2 });
+        signerLines(signer, 2);
         w.text(TEXT.onlineSignature[L], { size: 8.5, color: GREY, gap: 12 });
       }
       return;
     }
-    w.ensure(60 + signers.length * 70);
     w.y -= 10;
-    w.text(`${TEXT.place[L]} : ${String(a["i.place"] || "")}, ____________________`, { gap: 18 });
+    w.text(`${TEXT.place[L]}${colon}${String(a["i.place"] || "")}, ____________________`, { gap: 18 });
     for (const signer of signers) {
-      w.ensure(70);
-      w.text(`${isPM(a) ? TEXT.name[L] : TEXT.namePp[L]} : ${signer}`, { gap: 30 });
+      signerLines(signer, 30);
       w.rule(MARGIN, MARGIN + 240);
       w.y -= 4;
       w.text(TEXT.signature[L], { size: 8.5, color: GREY, gap: 16 });
     }
   };
-  // The signature block never stands alone on a page: from « Qui signe pour la société ? » (or the
-  // place, for a person) to the end goes onto a new page together when it does not fit here.
-  const keepFrom = isPM(a) ? "i.signers" : "i.place";
+  const renderStep = (step: StepDef) => {
+    w.heading(sectionTitle(step.section!, label(step.title, L)));
+    if (step.special === "documents") for (const d of record.documents) w.pair(d.label, documentStatus(d.status, d.files.length, L));
+    else step.blocks.forEach(renderBlock);
+  };
 
   for (const step of visibleSteps(a)) {
     if (!step.section) continue;
     // The documents are the file's « Pièces », not something a draft can state.
     if (options.draft && step.special === "documents") continue;
-    w.heading(sectionTitle(step.section, label(step.title, L)));
-    if (step.special === "documents") {
-      for (const d of record.documents) w.pair(d.label, documentStatus(d.status, d.files.length, L));
+    if (step.id !== "i" || options.draft) {
+      renderStep(step);
       continue;
     }
-    step.blocks.forEach((block, index) => {
-      if (!options.draft && block.id === keepFrom) {
-        const tail = step.blocks.slice(index);
-        const height = w.measure(() => {
-          tail.forEach(renderBlock);
-          signatureBlocks();
-        });
-        if (w.y - height < MARGIN + FOOTER && height <= A4[1] - 2 * MARGIN - FOOTER) w.newPage();
-      }
-      renderBlock(block);
-    });
+    // The signature never stands alone on a page: the declarations it confirms go with it, onto a
+    // new page together when they do not fit here.
+    const draw = () => {
+      renderStep(step);
+      signatureBlocks();
+    };
+    const height = w.measure(draw);
+    if (w.y - height < MARGIN + FOOTER && height <= A4[1] - 2 * MARGIN - FOOTER) w.newPage();
+    draw();
   }
 
   if (options.draft) return finishDraft(doc, w, L);
-
-  signatureBlocks();
 
   // Footer with the reference on every page.
   const total = w.pages.length;
