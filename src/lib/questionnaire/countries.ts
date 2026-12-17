@@ -111,3 +111,22 @@ export function chooseCountry(value: string, name: string, several: boolean, loc
 
 /** The answer once the field is left: only a trailing comma left by the last pick goes; never emptied. */
 export const tidyCountries = (raw: string) => raw.replace(/[\s,;]+$/, "");
+
+const byName = new Map<string, string>();
+
+/** The code of a country named in any of the forms' languages (« Switzerland », « Suisse », « Schweiz »), else null. */
+function countryCode(name: string): string | null {
+  if (!byName.size) for (const locale of ["fr", "en", "de"] as const) for (const c of countries(locale)) byName.set(fold(c.name), c.code);
+  return byName.get(fold(name.trim())) || null;
+}
+
+/**
+ * The country names of an answer in the given language, for display (the PDF): « Switzerland » in a
+ * French form reads « Suisse ». Several names keep their order; a name no list knows stays as typed.
+ */
+export function localizeCountries(value: string, locale: CountryLocale): string {
+  const parts = splitCountries(value);
+  const codes = parts.map(countryCode);
+  if (!codes.some(Boolean)) return value;
+  return parts.map((part, i) => (codes[i] ? countries(locale).find((c) => c.code === codes[i])!.name : part)).join(", ");
+}

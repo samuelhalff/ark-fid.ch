@@ -1,29 +1,40 @@
 import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { localizeCountries } from "../../questionnaire/countries";
+import { parseDate } from "../../tax-questionnaire/format";
 import { toWinAnsi } from "../../tax-questionnaire/server/pdf";
 import { displayValue, fieldText, isBlockVisible, isRowFieldVisible, label, rowsOf, rowTitle, visibleSteps } from "../engine";
 import { computedText, holderLines } from "../holders";
 import { declarations, isOp, isPM, isPP } from "../schema";
-import type { Answers, KycLocale } from "../types";
+import type { Answers, Block, FieldDef, KycLocale } from "../types";
+import { ARK_LOGO_PNG_BASE64 } from "./ark-logo";
 import { signatureId, type SignatureMethod } from "./signature-proof";
 import type { SubmissionRecord } from "./service";
 
 /**
  * The KYC form to sign (A4, client's language), laid out like Dima's Word form: Ark letterhead,
- * sections A–I, declarations and signature blocks. Every page carries the declaration reference
+ * sections A–I, declarations and signature blocks. Its look is the firm's offers' (Sam, 2026-12-17:
+ * « ça devrait ressembler à nos courriers ou offres »): the logo top left, Helvetica, near-black text,
+ * the « fid » orange for the short rule under each heading, a ruled footer with the page number. Every page carries the declaration reference
  * (case, revision, start of the SHA-256 of the submitted JSON) so a signed scan can be matched to
  * the exact version. Plain text only (no links, forms or scripts): client input cannot inject
  * anything into the document.
  */
 
 const A4: [number, number] = [595.28, 841.89];
-const MARGIN = 50;
-const FOOTER = 34;
+const MARGIN = 57;
+const FOOTER = 35;
 const KEY_WIDTH = 190;
-const NAVY = rgb(0.12, 0.165, 0.267);
-const GREY = rgb(0.42, 0.45, 0.5);
-const BLACK = rgb(0.1, 0.1, 0.12);
-const LINE = rgb(0.75, 0.77, 0.8);
+const hex = (h: string) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
+// The offers' colours (ark-offer-pdf): « fid » orange, near-black titles, body text, grey notes and rules.
+const ORANGE = hex("#D79171");
+const NEAR = hex("#141414");
+const BLACK = hex("#2B2B2B");
+const GREY = hex("#8A8A8A");
+const RULE = hex("#DDDDDD");
+const LINE = hex("#BFBFBF");
 const DRAFT = rgb(0.7, 0.16, 0.12);
+/** The logo on the letterhead: 120 pt wide, about 29 pt high. */
+const LOGO_WIDTH = 120;
 
 const TEXT = {
   controllers: { fr: "Personnes à 25 % ou plus (calculé)", en: "Persons with 25% or more (computed)" },
@@ -45,13 +56,15 @@ const TEXT = {
   confidential: { fr: "Confidentiel", en: "Confidential" },
   documents: { fr: "Documents", en: "Documents" },
   uploaded: { fr: "joint", en: "attached" },
+  files: { fr: ["fichier", "fichiers"], en: ["file", "files"] },
   later: { fr: "transmis séparément", en: "sent separately" },
   na: { fr: "sans objet", en: "not applicable" },
   place: { fr: "Lieu et date", en: "Place and date" },
   name: { fr: "Nom, prénom et fonction", en: "Name, first name and position" },
   namePp: { fr: "Nom et prénom", en: "Name and first name" },
   signature: { fr: "Signature", en: "Signature" },
-  onlineSignature: { fr: "Signature en ligne : voir la dernière page", en: "Online signature: see the final page" },
+  // Online, nothing is filled in by hand: the date is the signature's, on the final page (Sam, 2026-12-17).
+  onlineSignature: { fr: "Date et signature : en ligne, voir la dernière page", en: "Date and signature: online, see the final page" },
   instructions: {
     fr: "Merci de vérifier et de signer ce document, puis d'en déposer sur kyc.ark-fid.ch une copie numérisée ou une photo lisible de toutes les pages.",
     en: "Please check and sign this document, then upload a legible scanned copy or photograph of every page to kyc.ark-fid.ch.",
@@ -100,6 +113,44 @@ const swissDate = (iso: string) => {
   return `${get("day")}.${get("month")}.${get("year")} ${get("hour")}:${get("minute")}`;
 };
 
+/**
+ * French typography for the printed text: a non-breaking space before « ? : ; ! % » and after « « »,
+ * so a question mark is never carried alone onto the next line.
+ */
+export const keepPunctuation = (text: string) => text.replace(/[ \t]+([?:;!%»])/g, "\u00a0$1").replace(/«[ \t]+/g, "«\u00a0");
+
+/** A Swiss number as it is usually written (« +41 78 602 08 79 », « 078 602 08 79 »); any other as typed. */
+export function formatPhone(raw: string): string {
+  const compact = raw.replace(/\(0\)/g, "").replace(/[\s().\/-]/g, "");
+  const international = compact.match(/^(?:\+41|0041)(\d{9})$/);
+  const national = compact.match(/^0(\d{9})$/);
+  const d = international?.[1] || national?.[1];
+  if (!d) return raw;
+  return `${international ? "+41 " : "0"}${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5, 7)} ${d.slice(7)}`;
+}
+
+/** An answer as the PDF prints it: dates as dd.mm.yyyy, countries in the form's language, Swiss phone numbers spaced. */
+export function pdfValue(field: FieldDef, value: unknown, L: KycLocale, a?: Answers): string {
+  const text = displayValue(field, value, L, a);
+  if (!text) return text;
+  if (field.type === "date") {
+    const d = parseDate(text);
+    return d ? `${String(d.day).padStart(2, "0")}.${String(d.month).padStart(2, "0")}.${d.year}` : text;
+  }
+  if (field.type === "tel") return formatPhone(text);
+  if (field.suggest) return localizeCountries(text, L);
+  return text;
+}
+
+/** « joint (2 fichiers) »: what the form holds for a document, never the stored files' names. */
+export function documentStatus(status: "uploaded" | "later" | "na", files: number, L: KycLocale): string {
+  const word = TEXT[status][L];
+  return files ? `${word} (${files} ${TEXT.files[L][files > 1 ? 1 : 0]})` : word;
+}
+
+/** Stands in for a page while a block is measured: nothing is drawn. */
+const NO_PAGE = { drawText() {}, drawLine() {}, drawImage() {}, drawRectangle() {} } as unknown as PDFPage;
+
 class Writer {
   page!: PDFPage;
   y = 0;
@@ -121,11 +172,25 @@ class Writer {
   ensure(height: number) {
     if (this.y - height < MARGIN + FOOTER) this.newPage();
   }
+  /** The height `draw` takes, drawing nothing. */
+  measure(draw: () => void): number {
+    const saved = { page: this.page, y: this.y, pages: this.pages };
+    this.page = NO_PAGE;
+    this.y = 1e6;
+    this.pages = [];
+    try {
+      draw();
+      return 1e6 - this.y;
+    } finally {
+      Object.assign(this, saved);
+    }
+  }
   wrap(text: string, font: PDFFont, size: number, width: number): string[] {
     const out: string[] = [];
-    for (const paragraph of toWinAnsi(text).split("\n")) {
+    for (const paragraph of keepPunctuation(text).split("\n")) {
       let line = "";
-      for (const word of paragraph.split(/\s+/).filter(Boolean)) {
+      // Ordinary spaces only: a non-breaking space keeps its two words together (WinAnsi prints it as a space).
+      for (const word of paragraph.split(/[ \t\r\f\v]+/).map(toWinAnsi).filter(Boolean)) {
         const candidate = line ? `${line} ${word}` : word;
         if (font.widthOfTextAtSize(candidate, size) <= width) {
           line = candidate;
@@ -166,18 +231,24 @@ class Writer {
     for (let i = 0; i < rows; i++) {
       this.ensure(size + 3);
       if (keyLines[i]) this.page.drawText(keyLines[i], { x: MARGIN + indent, y: this.y - size, size, font: this.font, color: GREY });
-      if (valueLines[i]) this.page.drawText(valueLines[i], { x: MARGIN + KEY_WIDTH, y: this.y - size, size, font: this.bold, color: BLACK });
+      if (valueLines[i]) this.page.drawText(valueLines[i], { x: MARGIN + KEY_WIDTH, y: this.y - size, size, font: this.bold, color: NEAR });
       this.y -= size + 3;
     }
     this.y -= 2;
   }
   heading(text: string) {
-    this.ensure(40);
-    this.y -= 8;
-    this.page.drawText(toWinAnsi(text), { x: MARGIN, y: this.y - 11, size: 11, font: this.bold, color: NAVY });
-    this.y -= 15;
-    this.page.drawLine({ start: { x: MARGIN, y: this.y }, end: { x: A4[0] - MARGIN, y: this.y }, thickness: 0.6, color: NAVY });
-    this.y -= 6;
+    this.ensure(44);
+    this.y -= 10;
+    this.page.drawText(toWinAnsi(text), { x: MARGIN, y: this.y - 11.5, size: 11.5, font: this.bold, color: NEAR });
+    this.y -= 18;
+    this.page.drawLine({ start: { x: MARGIN, y: this.y }, end: { x: MARGIN + 36, y: this.y }, thickness: 1.2, color: ORANGE });
+    this.y -= 9;
+  }
+  /** The offers' ruled footer: text on the left, the page number on the right. */
+  footer(page: PDFPage, left: string, right = "") {
+    page.drawLine({ start: { x: MARGIN, y: 64 }, end: { x: A4[0] - MARGIN, y: 64 }, thickness: 0.6, color: RULE });
+    page.drawText(toWinAnsi(left), { x: MARGIN, y: 52, size: 7.6, font: this.font, color: GREY });
+    if (right) page.drawText(right, { x: A4[0] - MARGIN - this.font.widthOfTextAtSize(right, 7.6), y: 52, size: 7.6, font: this.font, color: GREY });
   }
   rule(x1: number, x2: number) {
     this.page.drawLine({ start: { x: x1, y: this.y }, end: { x: x2, y: this.y }, thickness: 0.5, color: LINE });
@@ -201,11 +272,16 @@ export async function buildKycPdf(record: SubmissionRecord, declarationId: strin
   if (entered.length) doc.setKeywords([`ark-assisted: ${entered.length} answer(s) entered by Ark (${[...new Set(entered.map(([, by]) => by))].join(", ")})`, `ark-entered-ids: ${entered.map(([id]) => id).join(" ")}`]);
   const w = new Writer(doc, await doc.embedFont(StandardFonts.Helvetica), await doc.embedFont(StandardFonts.HelveticaBold));
 
-  // Letterhead and title.
-  w.text("Ark Fiduciaire SA", { bold: true, size: 11, color: NAVY, gap: 0 });
-  w.text("26, boulevard Georges-Favon · 1204 Genève · T. +41 22 512 50 50 · info@ark-fid.ch · ark-fid.ch", { size: 8.5, color: GREY, gap: 14 });
-  w.text(TEXT.title[L], { bold: true, size: 15, color: NAVY, gap: 2 });
-  w.text(isPP(a) ? TEXT.pp[L] : a.route === "pm-nonop" ? TEXT.pmNonOp[L] : TEXT.pmOp[L], { size: 11, color: NAVY, gap: 6 });
+  // Letterhead (the logo, as on the offers), then the title with the offers' short orange rule.
+  const logo = await doc.embedPng(Buffer.from(ARK_LOGO_PNG_BASE64, "base64"));
+  const logoHeight = (LOGO_WIDTH * logo.height) / logo.width;
+  w.page.drawImage(logo, { x: MARGIN, y: w.y - logoHeight, width: LOGO_WIDTH, height: logoHeight });
+  w.y -= logoHeight + 10;
+  w.text("Ark Fiduciaire SA · 26, boulevard Georges-Favon · 1204 Genève · T. +41 22 512 50 50 · info@ark-fid.ch · ark-fid.ch", { size: 8, color: GREY, gap: 22 });
+  w.text(TEXT.title[L], { bold: true, size: 15, color: NEAR, gap: 4 });
+  w.page.drawLine({ start: { x: MARGIN, y: w.y }, end: { x: MARGIN + 44, y: w.y }, thickness: 1.3, color: ORANGE });
+  w.y -= 12;
+  w.text(isPP(a) ? TEXT.pp[L] : a.route === "pm-nonop" ? TEXT.pmNonOp[L] : TEXT.pmOp[L], { size: 11, color: NEAR, gap: 6 });
   if (options.draft) {
     w.text(`${record.clientName} · ${TEXT.printed[L]} ${swissDate(options.draft.printedAt)}`, { size: 8.5, color: GREY, gap: 4 });
     w.text(TEXT.draft[L], { bold: true, size: 10, color: DRAFT, gap: 2 });
@@ -217,81 +293,105 @@ export async function buildKycPdf(record: SubmissionRecord, declarationId: strin
     if (!options.online) w.text(TEXT.instructions[L], { size: 8.5, color: GREY, gap: 6 });
   }
 
-  for (const step of visibleSteps(a)) {
-    if (!step.section) continue;
-    // The documents are the file's « Pièces », not something a draft can state.
-    if (options.draft && step.special === "documents") continue;
-    w.heading(`${step.section}.  ${label(step.title, L).toLocaleUpperCase(L === "fr" ? "fr-CH" : "en-GB")}`);
-    if (step.special === "documents") {
-      for (const d of record.documents) {
-        const status = TEXT[d.status][L];
-        w.pair(d.label, d.files.length ? `${status} : ${d.files.join(", ")}` : status);
-      }
-      continue;
+  const sectionTitle = (section: string, title: string) => `${section}.  ${title}`;
+  const renderBlock = (block: Block) => {
+    if (!isBlockVisible(block, a)) return;
+    if (block.kind === "heading") {
+      // A section starting inside a screen (F and G on the money screen) is a section here too.
+      if (block.section) w.heading(sectionTitle(block.section, label(block.label, L)));
+      else if (!block.prefill?.onlyWhenPrefilled) w.text(label(block.label, L), { bold: true, size: 10, color: NEAR, gap: 2 });
+    } else if (block.kind === "field") {
+      // « Je ne sais pas qui est derrière » (retired 08.12.2026) was never part of the declaration text.
+      if (block.id === "i.accept" || block.id === "b.holdersUnknown") return;
+      w.pair(label(fieldText(block, a).label, L), pdfValue(block, a[block.id], L, a));
+    } else if (block.kind === "group" && block.ui === "holders") {
+      // The holders, indented by level, then the people the shares lead to (computed).
+      w.text(label(block.label, L), { bold: true, size: 10, color: NEAR, gap: 1 });
+      for (const line of holderLines(a)) w.text(line.text[L], { size: 9.5, x: MARGIN + 8 * line.depth, gap: 1 });
+      const computed = computedText(a, isOp(a));
+      if (computed) w.pair(TEXT[isOp(a) ? "controllers" : "owners"][L], computed[L]);
+    } else if (block.kind === "group") {
+      w.text(label(block.label, L), { bold: true, size: 10, color: NEAR, gap: 1 });
+      const rows = rowsOf(a, block.id);
+      rows.forEach((row, index) => {
+        w.text(`${label(block.itemLabel, L)} ${index + 1}${rowTitle(block, row) ? ` – ${rowTitle(block, row)}` : ""}`, { bold: true, size: 9.5, x: MARGIN + 8, gap: 1 });
+        for (const field of block.fields) {
+          if (!isRowFieldVisible(field, a, row)) continue;
+          const value = pdfValue(field, row[field.id], L, a);
+          // A signatory without an e-mail signs on paper: no « – » line for an address nobody gave.
+          if (block.id === "i.signers" && field.id === "email" && !value) continue;
+          w.pair(label(field.label, L), value, 8);
+        }
+      });
+    } else if (block.kind === "note" && block.id === "i.declarations" && !options.draft) {
+      const text = declarations(a);
+      w.text(label(text.intro, L), { gap: 2 });
+      for (const item of text.items) w.text(`–  ${label(item, L)}`, { x: MARGIN + 10, gap: 1 });
+      w.y -= 4;
+      w.text(label(text.closing, L), { size: 8.5, color: GREY, gap: 6 });
     }
-    for (const block of step.blocks) {
-      if (!isBlockVisible(block, a)) continue;
-      if (block.kind === "heading") {
-        // A section starting inside a screen (F and G on the money screen) is a section here too.
-        if (block.section) w.heading(`${block.section}.  ${label(block.label, L).toLocaleUpperCase(L === "fr" ? "fr-CH" : "en-GB")}`);
-        else if (!block.prefill?.onlyWhenPrefilled) w.text(label(block.label, L), { bold: true, size: 10, color: NAVY, gap: 2 });
-      } else if (block.kind === "field") {
-        // « Je ne sais pas qui est derrière » (retired 08.12.2026) was never part of the declaration text.
-        if (block.id === "i.accept" || block.id === "b.holdersUnknown") continue;
-        w.pair(label(fieldText(block, a).label, L), displayValue(block, a[block.id], L, a));
-      } else if (block.kind === "group" && block.ui === "holders") {
-        // The holders, indented by level, then the people the shares lead to (computed).
-        w.text(label(block.label, L), { bold: true, size: 10, color: NAVY, gap: 1 });
-        for (const line of holderLines(a)) w.text(line.text[L], { size: 9.5, x: MARGIN + 8 * line.depth, gap: 1 });
-        const computed = computedText(a, isOp(a));
-        if (computed) w.pair(TEXT[isOp(a) ? "controllers" : "owners"][L], computed[L]);
-      } else if (block.kind === "group") {
-        w.text(label(block.label, L), { bold: true, size: 10, color: NAVY, gap: 1 });
-        const rows = rowsOf(a, block.id);
-        rows.forEach((row, index) => {
-          w.text(`${label(block.itemLabel, L)} ${index + 1}${rowTitle(block, row) ? ` – ${rowTitle(block, row)}` : ""}`, { bold: true, size: 9.5, x: MARGIN + 8, gap: 1 });
-          for (const field of block.fields) {
-            if (!isRowFieldVisible(field, a, row)) continue;
-            w.pair(label(field.label, L), displayValue(field, row[field.id], L), 8);
-          }
-        });
-      } else if (block.kind === "note" && block.id === "i.declarations" && !options.draft) {
-        const text = declarations(a);
-        w.text(label(text.intro, L), { gap: 2 });
-        for (const item of text.items) w.text(`–  ${label(item, L)}`, { x: MARGIN + 10, gap: 1 });
-        w.y -= 4;
-        w.text(label(text.closing, L), { size: 8.5, color: GREY, gap: 6 });
-      }
-    }
-  }
-
-  if (options.draft) return finishDraft(doc, w, L);
+  };
 
   // Signature blocks: one per signatory (company), or the client.
   const signers = isPM(a)
     ? rowsOf(a, "i.signers").map((r) => `${String(r.lastName || "").toLocaleUpperCase("fr-CH")} ${r.firstName || ""}, ${r.function || ""}`.trim())
     : [record.clientName];
-  w.ensure(60 + signers.length * 70);
-  w.y -= 10;
-  w.text(`${TEXT.place[L]} : ${String(a["i.place"] || "")}, ____________________`, { gap: 18 });
-  for (const signer of signers) {
-    w.ensure(70);
-    w.text(`${isPM(a) ? TEXT.name[L] : TEXT.namePp[L]} : ${signer}`, { gap: options.online ? 4 : 30 });
+  const signatureBlocks = () => {
     if (options.online) {
-      w.text(TEXT.onlineSignature[L], { size: 8.5, color: GREY, gap: 35 });
-    } else {
+      // Signed online: the place is the « Lieu » answered just above; the date and the signature are on the final page.
+      w.y -= 10;
+      for (const signer of signers) {
+        // A signatory's two lines stay together.
+        w.ensure(34);
+        w.text(`${isPM(a) ? TEXT.name[L] : TEXT.namePp[L]} : ${signer}`, { gap: 2 });
+        w.text(TEXT.onlineSignature[L], { size: 8.5, color: GREY, gap: 12 });
+      }
+      return;
+    }
+    w.ensure(60 + signers.length * 70);
+    w.y -= 10;
+    w.text(`${TEXT.place[L]} : ${String(a["i.place"] || "")}, ____________________`, { gap: 18 });
+    for (const signer of signers) {
+      w.ensure(70);
+      w.text(`${isPM(a) ? TEXT.name[L] : TEXT.namePp[L]} : ${signer}`, { gap: 30 });
       w.rule(MARGIN, MARGIN + 240);
       w.y -= 4;
       w.text(TEXT.signature[L], { size: 8.5, color: GREY, gap: 16 });
     }
+  };
+  // The signature block never stands alone on a page: from « Qui signe pour la société ? » (or the
+  // place, for a person) to the end goes onto a new page together when it does not fit here.
+  const keepFrom = isPM(a) ? "i.signers" : "i.place";
+
+  for (const step of visibleSteps(a)) {
+    if (!step.section) continue;
+    // The documents are the file's « Pièces », not something a draft can state.
+    if (options.draft && step.special === "documents") continue;
+    w.heading(sectionTitle(step.section, label(step.title, L)));
+    if (step.special === "documents") {
+      for (const d of record.documents) w.pair(d.label, documentStatus(d.status, d.files.length, L));
+      continue;
+    }
+    step.blocks.forEach((block, index) => {
+      if (!options.draft && block.id === keepFrom) {
+        const tail = step.blocks.slice(index);
+        const height = w.measure(() => {
+          tail.forEach(renderBlock);
+          signatureBlocks();
+        });
+        if (w.y - height < MARGIN + FOOTER && height <= A4[1] - 2 * MARGIN - FOOTER) w.newPage();
+      }
+      renderBlock(block);
+    });
   }
+
+  if (options.draft) return finishDraft(doc, w, L);
+
+  signatureBlocks();
 
   // Footer with the reference on every page.
   const total = w.pages.length;
-  w.pages.forEach((page, index) => {
-    const footer = toWinAnsi(`${TEXT.title[L]} · ${TEXT.ref[L]} ${declarationId} · ${TEXT.confidential[L]} · ${TEXT.page[L]} ${index + 1}/${total}`);
-    page.drawText(footer, { x: MARGIN, y: MARGIN - 18, size: 7.5, font: w.font, color: GREY });
-  });
+  w.pages.forEach((page, index) => w.footer(page, `${TEXT.title[L]} · ${TEXT.ref[L]} ${declarationId} · ${TEXT.confidential[L]}`, `${index + 1} / ${total}`));
   return doc.save();
 }
 
@@ -306,8 +406,7 @@ async function finishDraft(doc: PDFDocument, w: Writer, L: KycLocale): Promise<U
   w.pages.forEach((page, index) => {
     // At 45°, the text's middle on the page's middle.
     page.drawText(mark, { x: pw / 2 - (width / 2) * r + (size / 3) * r, y: ph / 2 - (width / 2) * r - (size / 3) * r, size, font: w.bold, color: DRAFT, opacity: 0.13, rotate: degrees(45) });
-    const footer = toWinAnsi(`${TEXT.title[L]} · ${TEXT.draft[L]} · ${TEXT.confidential[L]} · ${TEXT.page[L]} ${index + 1}/${total}`);
-    page.drawText(footer, { x: MARGIN, y: MARGIN - 18, size: 7.5, font: w.font, color: GREY });
+    w.footer(page, `${TEXT.title[L]} · ${TEXT.draft[L]} · ${TEXT.confidential[L]}`, `${index + 1} / ${total}`);
   });
   return doc.save();
 }
@@ -365,8 +464,6 @@ export async function appendOnlineSignatures(
   w.pair(TEXT.ref[L], info.declarationId);
   w.pair(T.pdf[L], info.pdfSha256);
   w.pair(T.json[L], info.jsonSha256);
-  for (const page of w.pages) {
-    page.drawText(toWinAnsi(`${TEXT.title[L]} · ${TEXT.ref[L]} ${info.declarationId} · ${TEXT.confidential[L]} · ${T.title[L]}`), { x: MARGIN, y: MARGIN - 18, size: 7.5, font, color: GREY });
-  }
+  for (const page of w.pages) w.footer(page, `${TEXT.title[L]} · ${TEXT.ref[L]} ${info.declarationId} · ${TEXT.confidential[L]} · ${T.title[L]}`);
   return doc.save();
 }

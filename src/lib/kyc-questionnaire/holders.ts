@@ -8,6 +8,7 @@
  * asked: the shares are multiplied along the chain and summed per person. It is information for
  * the client and for Ark, never a reason to refuse an answer. Pure module (browser, server, tests).
  */
+import { localizeCountries } from "../questionnaire/countries";
 import { t, type Answers, type KycLocale, type L, type Row } from "./types";
 
 export const HOLDERS = "b.holders";
@@ -179,7 +180,7 @@ export function holderLines(a: Answers): { depth: number; text: L }[] {
       out.push({
         depth,
         text: both((locale) =>
-          [holderTitle(a, row) || "…", kind ? KIND_LABEL[kind][locale] : "", str(row.country), str(row.uid), percent === null ? str(row.percent) : formatPercent(percent, locale)]
+          [holderTitle(a, row) || "…", kind ? KIND_LABEL[kind][locale] : "", localizeCountries(str(row.country), locale), str(row.uid), percent === null ? str(row.percent) : formatPercent(percent, locale)]
             .filter(Boolean)
             .join(SEP),
         ),
