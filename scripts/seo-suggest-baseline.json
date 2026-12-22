@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T06:18:32.048Z",
+  "generatedAt": "2026-12-22T06:13:14.400Z",
   "config": {
     "maxSuggestions": 10,
     "driftRatio": 0.4,
@@ -211,6 +211,7 @@
             "fiscalité genève",
             "finance genève",
             "fiscal genève",
+            "taxes genève",
             "formation fiscalité genève"
           ],
           "bing": []
@@ -237,13 +238,13 @@
           "google": [
             "domiciliation genève",
             "domiciliation geneve pas cher",
+            "domiciliation geneve prix",
             "domicile genève",
             "domiciliation entreprise genève",
             "domiciliation particulier genève",
             "domiciliation entreprise genève prix",
             "domiciliation fiscale genève",
-            "domiciliation indépendant genève",
-            "attestation de domiciliation genève"
+            "domiciliation indépendant genève"
           ],
           "bing": []
         }
@@ -277,8 +278,8 @@
         "odoo genève": {
           "google": [
             "odoo genève",
-            "fiduciaire odoo genève",
-            "formation odoo genève"
+            "intégrateur odoo genève",
+            "fiduciaire odoo genève"
           ],
           "bing": []
         }
@@ -307,10 +308,10 @@
             "immigration suisse 2026",
             "immigration suisse 2026 inscription",
             "immigration suisse site officiel",
-            "immigration suisse travail",
             "immigration suisse 2027",
-            "immigration suisse pourcentage",
+            "immigration suisse travail",
             "immigration suisse pour algériens",
+            "immigration suisse en argentine",
             "immigration suisse par nationalité",
             "immigration suisse statistique"
           ],
@@ -330,8 +331,8 @@
             "geneva accounting system training pdf",
             "geneva accounting jobs",
             "accountant geneva ny",
-            "accountant geneva al",
-            "accountant geneva il"
+            "accountant geneva il",
+            "accountant geneva al"
           ],
           "bing": []
         }
@@ -353,6 +354,7 @@
             "switzerland payroll taxes",
             "switzerland payroll company",
             "payroll plus switzerland",
+            "abacus payroll switzerland",
             "switzerland payroll services",
             "switzerland payroll jobs",
             "sps switzerland payroll services sa",
@@ -378,11 +380,7 @@
       },
       "/services/incorporation": {
         "company incorporation geneva": {
-          "google": [
-            "company registration geneva",
-            "companies in geneva",
-            "what is company incorporation date"
-          ],
+          "google": [],
           "bing": []
         }
       },
@@ -399,10 +397,10 @@
             "m&a switzerland jobs",
             "m&a internship switzerland",
             "chambers m&a switzerland",
+            "m&a boutique switzerland",
             "m&a advisory switzerland",
             "m&a salary switzerland",
             "deloitte m&a switzerland",
-            "m&a deals switzerland",
             "ubs m&a switzerland",
             "kpmg switzerland m&a"
           ],
@@ -424,10 +422,10 @@
             "family foundation switzerland",
             "single family office switzerland",
             "freemont family office switzerland",
-            "tomlinson family office switzerland",
             "multi family office switzerland",
-            "jacobs family office switzerland",
-            "decisive family office switzerland"
+            "tomlinson family office switzerland",
+            "marcuard family office switzerland",
+            "jacobs family office switzerland"
           ],
           "bing": []
         }
@@ -442,9 +440,9 @@
             "swiss immigration to america 1800s",
             "swiss immigration laws",
             "swiss immigration process",
-            "swiss immigration problems",
-            "swiss immigration tax",
-            "swiss immigration referendum"
+            "swiss immigration referendum",
+            "swiss immigration surrey",
+            "swiss immigration canada"
           ],
           "bing": []
         }
@@ -467,15 +465,15 @@
         "lohnbuchhaltung schweiz": {
           "google": [
             "lohnbuchhaltung schweiz",
+            "lohnbuchhaltung schweiz software",
             "lohnbuchhaltung schweiz einfach erklärt",
             "lohnbuchhaltung schweiz excel",
-            "lohnbuchhaltung schweiz software",
             "lohnbuchhaltung schweiz kostenlos",
             "lohnbuchhaltung schweiz buch",
             "lohnbuchhaltung schweiz lernen",
             "lohnbuchhaltung schweiz jahresende informationen 2026",
-            "lohnbuchhaltung schweiz buchungssätze",
-            "lohnbuchhaltung schweiz kurs"
+            "odoo lohnbuchhaltung schweiz",
+            "kurs lohnbuchhaltung schweiz"
           ],
           "bing": []
         }
@@ -509,8 +507,8 @@
           "google": [
             "m&a schweiz",
             "m&a schweiz jobs",
-            "m&a schweiz gehalt",
             "m&a schweiz wiwi treff",
+            "m&a schweiz gehalt",
             "m&a praktikum schweiz",
             "m&a boutique schweiz",
             "m&a internship schweiz",
@@ -538,8 +536,8 @@
             "single family office schweiz",
             "lindita family office schweiz",
             "multi family office schweiz",
-            "family office bremer schweiz gmbh",
-            "family office gründen schweiz"
+            "family office gründen schweiz",
+            "family office bremer schweiz gmbh"
           ],
           "bing": []
         }
@@ -554,7 +552,6 @@
             "immigration schweiz zahlen",
             "migration schweiz pro jahr",
             "schweiz referendum immigration",
-            "schweiz abstimmung migration",
             "thailand immigration schweiz",
             "eu immigration schweiz sem ch"
           ],
@@ -634,13 +631,13 @@
             "inmigración suiza",
             "inmigración suiza en argentina",
             "inmigración suiza en chile",
-            "inmigración suiza en uruguay",
             "inmigración suiza en colombia",
+            "inmigración suiza en uruguay",
             "inmigración suiza en brasil",
-            "inmigración suiza 2025",
             "inmigración suiza en paraguay",
             "inmigracion suiza en peru",
-            "suiza inmigración musulmana"
+            "suiza inmigración musulmana",
+            "suiza inmigracion ilegal"
           ],
           "bing": []
         }
@@ -711,10 +708,10 @@
         "imigração suíça": {
           "google": [
             "imigração suiça",
-            "imigração suíça no brasil",
+            "imigração suiça no brasil",
             "imigração suíça no rio de janeiro",
             "imigração suíça no espírito santo",
-            "imigração suíça aeroporto",
+            "imigração suiça aeroporto",
             "imigração para suíça",
             "programa de imigração suíça"
           ],
