@@ -17,7 +17,7 @@ export default function StructuredCopy({
 
   return (
     <div className="space-y-8">
-      <div className="max-w-4xl space-y-5 text-lg leading-8 text-foreground/85">
+      <div className="max-w-4xl space-y-5 text-lg leading-8 text-foreground/90">
         {lead.map((paragraph, index) => (
           <ContextualLinksServer
             key={`lead-${index}`}
@@ -29,12 +29,12 @@ export default function StructuredCopy({
         ))}
       </div>
       {supporting.length > 0 ? (
-        <div className="grid gap-x-10 gap-y-5 rounded-[24px] bg-surface-warm/45 p-6 shadow-sm md:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-5 rounded-[24px] bg-surface-warm/45 p-6 sm:p-8 shadow-sm md:grid-cols-2">
           {supporting.map((paragraph, index) => (
             <ContextualLinksServer
               key={`supporting-${index}`}
               locale={locale}
-              className="text-sm leading-7 text-foreground/80"
+              className="text-[15px] leading-7 text-foreground sm:text-base"
               maxLinksPerParagraph={1}
             >
               {paragraph}
