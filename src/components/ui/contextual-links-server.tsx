@@ -56,7 +56,7 @@ export default function ContextualLinksServer({ children, className = "", maxLin
 
       const localizedPath = withTrailingSlash(localizePath(match.path, locale));
       parts.push(
-        <Link key={`link-${idx}-${match.index}`} href={`${localePrefix}${localizedPath}`} className="text-primary hover:underline font-medium" prefetch={false}>
+        <Link key={`link-${idx}-${match.index}`} href={`${localePrefix}${localizedPath}`} className="font-medium text-foreground underline decoration-accent decoration-2 underline-offset-[5px] transition-colors hover:text-accent" prefetch={false}>
           {match.keyword}
         </Link>
       );
