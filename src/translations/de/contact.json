@@ -29,6 +29,8 @@
         "Sending": "Senden",
         "Success": "Nachricht erfolgreich gesendet!",
         "Error": "Fehler beim Senden der Nachricht. Bitte versuchen Sie es erneut.",
+        "VerificationError": "Überprüfung nicht möglich. Bitte versuchen Sie es erneut oder schreiben Sie an info@ark-fid.ch.",
+        "RateLimited": "Zu viele Nachrichten von Ihrem Anschluss. Bitte versuchen Sie es später erneut oder schreiben Sie an info@ark-fid.ch.",
         "AttributionNotice": "Mit Ihrer Nachricht übermitteln wir auch, wie Sie auf unsere Website gekommen sind (verweisende Website, Kampagne, während dieses Besuchs angesehene Seiten). Details in unserer Datenschutzerklärung.",
         "FoundVia": {
             "Label": "Wie haben Sie uns gefunden? (optional)",

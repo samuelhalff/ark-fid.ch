@@ -25,10 +25,16 @@ import { Input } from "@/src/components/ui/input";
 import { Button } from "@/src/components/ui/button";
 import { Checkbox } from "@/src/components/ui/checkbox";
 import { Textarea } from "@/src/components/ui/textarea";
+import { Turnstile } from "@/src/components/tax-questionnaire/Turnstile";
+import { isImpossibleEmailDomain } from "@/src/lib/form-guard";
 import { toast, Toaster } from "sonner";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { CaretDown as ChevronDownIcon, CircleNotch } from "@phosphor-icons/react";
+
+// Anti-abuse check of /api/contact (src/lib/form-guard.ts). Empty in local development: no widget.
+const TURNSTILE_SITE_KEY = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "").trim();
+const TURNSTILE_WAIT_MS = 15_000;
 
 // We keep the types and defaults outside the component
 type FormValues = z.infer<ReturnType<typeof createFormSchema>>;
@@ -54,7 +60,13 @@ const createFormSchema = (errors: {
 }) =>
   z.object({
     firstName: z.string().min(1, { message: errors.required }),
-    email: z.string().email({ message: errors.invalidEmail }),
+    email: z
+      .string()
+      .email({ message: errors.invalidEmail })
+      // Reserved domains (example.com, .test, .invalid…): the server refuses them too.
+      .refine((value) => !isImpossibleEmailDomain(value), {
+        message: errors.invalidEmail,
+      }),
     companyName: z.string().optional(),
     phone: z.string().optional(),
     subject: z.string().optional(),
@@ -106,6 +118,10 @@ interface ContactFormProps {
     toasts: {
       success: string;
       error: string;
+      /** The anti-robot check could not be completed. */
+      verification: string;
+      /** Too many submissions from this address. */
+      rateLimited: string;
     };
     subjects?: Array<{ label: string; value: string }>;
     /** Optional « Comment nous avez-vous trouvés ? » select (src/lib/found-via.ts). */
@@ -148,16 +164,36 @@ const ContactForm: FC<ContactFormProps> = ({
 
   const foundViaValue = form.watch("foundVia");
 
+  // Turnstile loads on the first interaction with the form (not with the page), and its token is
+  // single-use: the widget is rendered again after every request that carried one.
+  const [checkStarted, setCheckStarted] = React.useState(false);
+  const [checkKey, setCheckKey] = React.useState(0);
+  const tokenRef = React.useRef("");
+  const honeypotRef = React.useRef<HTMLInputElement>(null);
+  const handleToken = React.useCallback((token: string) => {
+    tokenRef.current = token;
+  }, []);
+  const waitForToken = async () => {
+    const deadline = Date.now() + TURNSTILE_WAIT_MS;
+    while (!tokenRef.current && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    return tokenRef.current;
+  };
+
   const formStartTracked = React.useRef(false);
   const handleFormFocus = () => {
     if (formStartTracked.current) return;
     formStartTracked.current = true;
+    setCheckStarted(true);
     trackEvent("contact_form_start", { form_id: "contact" });
   };
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     setSending(true);
     let errorType = "network";
+    let failure: "error" | "verification" | "rateLimited" = "error";
+    let tokenSent = false;
     const goHome = () => {
       router.push(redirectPath);
     };
@@ -165,6 +201,19 @@ const ContactForm: FC<ContactFormProps> = ({
       const attribution = getAttributionPayload();
       const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...fields } = data;
       const found = normalizeFoundVia(rawFoundVia, rawDetail);
+      let turnstileToken = "";
+      if (TURNSTILE_SITE_KEY) {
+        setCheckStarted(true);
+        turnstileToken = await waitForToken();
+        if (!turnstileToken) {
+          errorType = "turnstile";
+          failure = "verification";
+          // Render the widget again, so a retry does not wait on one that never loaded.
+          setCheckKey((current) => current + 1);
+          throw new Error("Turnstile token missing");
+        }
+        tokenSent = true;
+      }
       const res = await fetch("/api/contact/", {
         method: "POST",
         headers: {
@@ -178,10 +227,23 @@ const ContactForm: FC<ContactFormProps> = ({
           referrer: attribution.referrer,
           gaClientId: getGaClientId() || "",
           attribution,
+          turnstileToken,
+          contactRef: honeypotRef.current?.value || "",
         }),
       });
       if (!res.ok) {
         errorType = res.status >= 500 ? "http_5xx" : "http_4xx";
+        const code = await res
+          .json()
+          .then((body: { error?: string }) => body?.error || "")
+          .catch(() => "");
+        if (code === "turnstile_required" || code === "turnstile_failed") {
+          errorType = "turnstile";
+          failure = "verification";
+        } else if (res.status === 429) {
+          errorType = "rate_limited";
+          failure = "rateLimited";
+        }
         throw new Error("Network response was not ok");
       }
       // Select value only: the free-text detail never goes to analytics.
@@ -199,8 +261,18 @@ const ContactForm: FC<ContactFormProps> = ({
       });
     } catch (e) {
       trackEvent("form_submit_error", { form_id: "contact", error_type: errorType });
-      toast.error(strings.toasts.error || "Something went wrong.");
+      toast.error(
+        (failure === "verification"
+          ? strings.toasts.verification
+          : failure === "rateLimited"
+            ? strings.toasts.rateLimited
+            : strings.toasts.error) || "Something went wrong.",
+      );
     } finally {
+      if (tokenSent) {
+        tokenRef.current = "";
+        setCheckKey((current) => current + 1);
+      }
       setSending(false);
     }
   };
@@ -238,6 +310,20 @@ const ContactForm: FC<ContactFormProps> = ({
                 onFocusCapture={handleFormFocus}
                 aria-busy={sending}
               >
+                {/* Honeypot: invisible to people and to screen readers; a value means a robot filled it. */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+                >
+                  <input
+                    ref={honeypotRef}
+                    type="text"
+                    name="contact_ref"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    defaultValue=""
+                  />
+                </div>
                 <div className="flex flex-col md:flex-row justify-between gap-4">
                   <FormField
                     control={form.control}
@@ -515,6 +601,13 @@ const ContactForm: FC<ContactFormProps> = ({
                   <p className="text-xs text-muted-foreground">
                     {strings.labels.attributionNotice}
                   </p>
+                ) : null}
+                {TURNSTILE_SITE_KEY && checkStarted ? (
+                  <Turnstile
+                    key={checkKey}
+                    siteKey={TURNSTILE_SITE_KEY}
+                    onToken={handleToken}
+                  />
                 ) : null}
                 <Button
                   type="submit"

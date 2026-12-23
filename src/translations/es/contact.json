@@ -29,6 +29,8 @@
         "Sending": "Enviando",
         "Success": "¡Mensaje enviado exitosamente!",
         "Error": "Error al enviar el mensaje. Por favor intente de nuevo.",
+        "VerificationError": "No se pudo completar la verificación. Inténtelo de nuevo o escríbanos a info@ark-fid.ch.",
+        "RateLimited": "Demasiados envíos desde su conexión. Inténtelo más tarde o escríbanos a info@ark-fid.ch.",
         "AttributionNotice": "Junto con su mensaje enviamos también cómo llegó a nuestro sitio (sitio de origen, campaña, páginas vistas durante esta visita). Más detalles en nuestra política de privacidad.",
         "FoundVia": {
             "Label": "¿Cómo nos encontró? (opcional)",

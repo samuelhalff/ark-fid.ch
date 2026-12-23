@@ -414,3 +414,10 @@ Added to the `contact` namespace in all locales (`fr`, `en`, `de`, `es`, `pt`):
 - `contact:Form.FoundVia.DetailLabel`, `.DetailPlaceholderAi`, `.DetailPlaceholderOther` — optional « Précisez » input shown for `ai_assistant` and `other`.
 
 The value reaches the Odoo lead description (`Found via:` line, detail in brackets) and the Formspark email (`foundVia`, `foundViaDetail`). Only the select value goes to analytics, as `found_via` on `generate_lead`; the free text never does.
+
+### Contact form anti-abuse messages (Dec 2026)
+
+Added to the `contact` namespace across all locales for the contact form's refusals (Turnstile check not completed, too many submissions from one address; see `src/lib/form-guard.ts`):
+
+- `contact:Form.VerificationError`
+- `contact:Form.RateLimited`

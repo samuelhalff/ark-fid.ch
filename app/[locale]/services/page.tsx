@@ -118,6 +118,12 @@ export default async function ServicesPage(
       success:
         (t("Form.Success") as string) || "Thanks! We'll get back to you soon.",
       error: (t("Form.Error") as string) || "Something went wrong.",
+      verification:
+        (t("Form.VerificationError") as string) ||
+        "We could not verify your request. Please try again.",
+      rateLimited:
+        (t("Form.RateLimited") as string) ||
+        "Too many messages. Please try again later.",
     },
     foundVia: buildFoundViaStrings(t),
   } as const;

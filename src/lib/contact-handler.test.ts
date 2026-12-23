@@ -1,0 +1,137 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { createContactHandler } from "./contact-handler.ts";
+import { createFormGuard, type TurnstileResult } from "./form-guard.ts";
+
+const quiet = () => {};
+const valid = { firstName: "Jeanne Martin", email: "jeanne@bluewin.ch", message: "Bonjour, je cherche une fiduciaire.", consent: true, turnstileToken: "good", contactRef: "" };
+
+function setup(options: { turnstile?: (token: string) => TurnstileResult; leadId?: number | null } = {}) {
+  const calls = { odoo: [] as unknown[], formspark: [] as unknown[] };
+  const turnstile = options.turnstile || ((token: string) => (token === "good" ? "ok" : "failed"));
+  const handler = createContactHandler({
+    guard: createFormGuard({ name: "contact", turnstile: async (token) => turnstile(token), log: quiet }),
+    createLead: async (input) => { calls.odoo.push(input); return options.leadId === undefined ? 4242 : options.leadId; },
+    sendFormspark: async (payload) => { calls.formspark.push(payload); },
+  });
+  const post = (body: unknown, ip = "203.0.113.7") =>
+    handler(new Request("https://ark-fid.ch/api/contact/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-forwarded-for": ip },
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    }));
+  return { calls, post };
+}
+
+const nothingCreated = (calls: { odoo: unknown[]; formspark: unknown[] }) => {
+  assert.equal(calls.odoo.length, 0, "no Odoo lead");
+  assert.equal(calls.formspark.length, 0, "no Formspark mail");
+};
+
+test("a real submission creates the lead and the notification, without the anti-abuse fields", async () => {
+  const { calls, post } = setup();
+  const res = await post({ ...valid, gaClientId: "123.456" });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true });
+  assert.equal(calls.odoo.length, 1);
+  assert.equal(calls.formspark.length, 1);
+  const lead = calls.odoo[0] as Record<string, unknown>;
+  assert.equal(lead.email, "jeanne@bluewin.ch");
+  assert.equal(lead.sourceDetail, "contact_form");
+  const mail = calls.formspark[0] as Record<string, unknown>;
+  assert.equal(mail.firstName, "Jeanne Martin");
+  for (const key of ["turnstileToken", "contactRef", "gaClientId", "attribution"]) assert.equal(key in mail, false, key);
+  assert.equal("turnstileToken" in lead || "contactRef" in lead, false);
+});
+
+test("no Turnstile token: refused, nothing created", async () => {
+  const { calls, post } = setup();
+  const { turnstileToken: _omit, ...withoutToken } = valid;
+  const res = await post(withoutToken);
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), { error: "turnstile_required" });
+  nothingCreated(calls);
+});
+
+test("rejected Turnstile token: refused, nothing created", async () => {
+  const { calls, post } = setup();
+  const res = await post({ ...valid, turnstileToken: "forged" });
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), { error: "turnstile_failed" });
+  nothingCreated(calls);
+});
+
+test("honeypot filled by a robot (no confirmed token): answers like a success, nothing created", async () => {
+  const { calls, post } = setup();
+  for (const turnstileToken of [undefined, "forged"]) {
+    const res = await post({ ...valid, turnstileToken, contactRef: "ZQ5888MARKERZX" });
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { ok: true });
+  }
+  nothingCreated(calls);
+});
+
+test("honeypot filled for a visitor Cloudflare confirmed: the lead is kept", async () => {
+  const { calls, post } = setup();
+  assert.equal((await post({ ...valid, contactRef: "autofill" })).status, 200);
+  assert.equal(calls.odoo.length, 1);
+});
+
+test("reserved e-mail domain: refused like any invalid request, nothing created", async () => {
+  const { calls, post } = setup();
+  for (const email of ["x@evil.invalid", "a@b.test", "a@example.com"]) {
+    const res = await post({ ...valid, email }, `203.0.113.${email.length}`);
+    assert.equal(res.status, 400);
+    assert.deepEqual(await res.json(), { error: "invalid_request" });
+  }
+  nothingCreated(calls);
+});
+
+test("malformed or oversized body: refused, nothing created", async () => {
+  const { calls, post } = setup();
+  assert.equal((await post("not json")).status, 400);
+  assert.equal((await post({ ...valid, consent: false })).status, 400);
+  assert.equal((await post({ ...valid, message: "x".repeat(30_000) })).status, 400);
+  assert.equal((await post({ ...valid, companyName: "é".repeat(150), pageUrl: "/", referrer: "é".repeat(9_900) })).status, 400);
+  nothingCreated(calls);
+});
+
+test("sixth request from one address in ten minutes: 429 with Retry-After, nothing more created", async () => {
+  const { calls, post } = setup();
+  for (let i = 0; i < 5; i += 1) assert.equal((await post(valid)).status, 200);
+  const res = await post(valid);
+  assert.equal(res.status, 429);
+  assert.deepEqual(await res.json(), { error: "rate_limited" });
+  assert.ok(Number(res.headers.get("Retry-After")) > 0);
+  assert.equal(calls.odoo.length, 5);
+  // Junk from that address does not close the form for another visitor.
+  assert.equal((await post(valid, "198.51.100.20")).status, 200);
+});
+
+test("Turnstile unreachable: the submission is accepted (a lost lead costs more than a junk one)", async () => {
+  const error = console.error;
+  console.error = quiet;
+  try {
+    const { calls, post } = setup({ turnstile: () => "unavailable" });
+    assert.equal((await post(valid)).status, 200);
+    assert.equal(calls.odoo.length, 1);
+    assert.equal(calls.formspark.length, 1);
+  } finally {
+    console.error = error;
+  }
+});
+
+test("internal address: no Formspark mail, and a skipped Odoo lead is still a success", async () => {
+  const { calls, post } = setup({ leadId: null });
+  const res = await post({ ...valid, email: "test@ark-fid.ch" });
+  assert.equal(res.status, 200);
+  assert.equal(calls.formspark.length, 0);
+});
+
+test("Odoo down for a real visitor: 502 so the form shows its error, no Formspark mail", async () => {
+  const { calls, post } = setup({ leadId: null });
+  const res = await post(valid);
+  assert.equal(res.status, 502);
+  assert.equal(calls.formspark.length, 0);
+});

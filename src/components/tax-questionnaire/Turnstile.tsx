@@ -25,6 +25,8 @@ export function Turnstile({ siteKey, onToken }: { siteKey: string; onToken: (tok
       const existing = document.querySelector<HTMLScriptElement>('script[src^="https://challenges.cloudflare.com/turnstile/"]');
       const script = existing || document.createElement("script");
       script.addEventListener("load", render, { once: true });
+      // A failed download must not stay in the page: the next mount starts a new one.
+      script.addEventListener("error", () => script.remove(), { once: true });
       if (!existing) {
         script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
         script.async = true;

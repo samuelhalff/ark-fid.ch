@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { readCookie, readSession, type SessionInfo } from "./access";
 import { ServiceError } from "./service";
 import { StorageError } from "./storage";
+import { checkTurnstile, clientIp, hit, type Counter } from "../../form-guard";
+
+// Address, limiter and Turnstile check: one implementation for every public route (src/lib/form-guard.ts).
+export { clientIp, hit, type Counter };
 
 /** Shared HTTP plumbing of the /api/tax-questionnaire/* routes. No request content is logged. */
 
@@ -10,16 +14,6 @@ export const isProd = () => process.env.NODE_ENV === "production";
 
 export const json = (body: Record<string, unknown>, status = 200, headers: Record<string, string> = {}) =>
   NextResponse.json(body, { status, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex", ...headers } });
-
-export const clientIp = (request: Request) => {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    // Rightmost entry is appended by our own front proxy (same as the LBA and agent routes).
-    const parts = forwarded.split(",");
-    return parts[parts.length - 1]?.trim() || "unknown";
-  }
-  return request.headers.get("x-real-ip") || "unknown";
-};
 
 export const ALLOWED_ORIGINS = ["https://ark-fid.ch", "https://tax.ark-fid.ch"];
 
@@ -31,21 +25,6 @@ export function originAllowed(request: Request): boolean {
   if (!origin) return request.method === "GET" || request.method === "HEAD";
   const extra = env("TAX_QF_ALLOWED_ORIGINS").split(",").map((v) => v.trim()).filter(Boolean);
   return [...ALLOWED_ORIGINS, ...extra].includes(origin);
-}
-
-export type Counter = { count: number; resetAt: number };
-
-/** Fixed-window counter (per process; the site runs as a single Node instance). */
-export function hit(store: Map<string, Counter>, key: string, max: number, windowMs: number, now = Date.now()) {
-  if (store.size > 5000) for (const [k, entry] of store) if (entry.resetAt <= now) store.delete(k);
-  const entry = store.get(key);
-  if (!entry || entry.resetAt <= now) {
-    store.set(key, { count: 1, resetAt: now + windowMs });
-    return { allowed: true, retryAfterMs: windowMs };
-  }
-  if (entry.count >= max) return { allowed: false, retryAfterMs: entry.resetAt - now };
-  entry.count += 1;
-  return { allowed: true, retryAfterMs: entry.resetAt - now };
 }
 
 export function rateLimited(store: Map<string, Counter>, key: string, max: number, windowMs: number) {
@@ -115,21 +94,7 @@ export async function requireSession(request: Request, scope: "edit" | "status" 
 
 export const skipTurnstile =() => !isProd() && env("TAX_QF_SKIP_TURNSTILE") === "1";
 
+/** Fails closed: a token Cloudflare did not confirm (refused or service unreachable) is not accepted. */
 export async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
-  const secret = env("TURNSTILE_SECRET_KEY");
-  if (!secret || !token) return false;
-  const body = new URLSearchParams({ secret, response: token });
-  if (ip !== "unknown") body.append("remoteip", ip);
-  try {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body,
-      signal: AbortSignal.timeout(6_500),
-    });
-    if (!res.ok) return false;
-    return ((await res.json()) as { success?: boolean }).success === true;
-  } catch {
-    return false;
-  }
+  return (await checkTurnstile(env("TURNSTILE_SECRET_KEY"), token, ip)) === "ok";
 }
