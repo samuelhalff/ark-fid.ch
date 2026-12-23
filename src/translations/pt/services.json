@@ -60,7 +60,16 @@
     "TrustLine": ""
   },
   "GoogleReviews": {
-    "Label": "avaliações no Google",
-    "AriaLabel": "Classificação de {rating} em 5 no Google. Abre o nosso perfil Google num novo separador."
+    "One": "{count} avaliação no Google",
+    "Other": "{count} avaliações no Google",
+    "AriaLabel": "Classificação de {rating} em 5 no Google ({reviews}). Abre o nosso perfil Google num novo separador.",
+    "Eyebrow": "Avaliações Google",
+    "Title": "O que os nossos clientes escrevem no Google",
+    "Description": "Uma seleção de avaliações do nosso perfil Google, escolhida e ordenada pelo Google, tal como foram escritas, na língua original.",
+    "Stars": "{rating} em 5",
+    "ReadOnGoogle": "Ver a avaliação no Google",
+    "AllReviews": "Todas as nossas avaliações no Google",
+    "Attribution": "Avaliações e classificações: {source}",
+    "NewTab": "novo separador"
   }
 }

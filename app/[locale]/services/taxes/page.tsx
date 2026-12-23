@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import Hero from "./components/hero";
 import { headers } from "next/headers";
 import Presentation from "./components/presentation";
+import GoogleReviews from "@/src/components/ui/google-reviews";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import StructuredData from "@/src/components/seo/StructuredData";
@@ -109,6 +110,7 @@ const Taxes = async (props: { params: Promise<{ locale: string }> }) => {
         </ol>
       </nav>
       <Presentation />
+      <GoogleReviews locale={params.locale} />
     </div>
   );
 };

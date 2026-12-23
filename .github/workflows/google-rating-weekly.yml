@@ -1,9 +1,9 @@
 name: Google rating weekly refresh
 
-# Pulls the firm's real Google rating and review count (Places API, New) into
-# src/data/google-rating.json. Commits only when the file changes; the push (PAT)
+# Pulls the firm's real Google rating, review count and the (up to 5) reviews the
+# Places API (New) returns into src/data/google-rating.json. Commits only when the file changes; the push (PAT)
 # triggers Build and Deploy. A failed fetch leaves the last good value in place,
-# and the site hides the banner once that value is older than 60 days.
+# and the site hides the rating and the reviews once that value is older than 60 days.
 on:
   schedule:
     - cron: "17 5 * * 1"
@@ -44,6 +44,6 @@ jobs:
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add src/data/google-rating.json
-          summary=$(node -e 'const d=require("./src/data/google-rating.json");console.log(`${d.rating} / ${d.count} avis`)')
+          summary=$(node -e 'const d=require("./src/data/google-rating.json");console.log(`${d.rating} / ${d.count} avis, ${(d.reviews||[]).length} textes`)')
           git commit -m "chore(avis): note Google mise à jour (${summary})"
           git push origin HEAD:main

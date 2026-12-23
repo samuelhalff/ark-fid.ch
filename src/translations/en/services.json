@@ -60,7 +60,16 @@
     "TrustLine": ""
   },
   "GoogleReviews": {
-    "Label": "Google reviews",
-    "AriaLabel": "Rated {rating} out of 5 on Google. Opens our Google profile in a new tab."
+    "One": "{count} Google review",
+    "Other": "{count} Google reviews",
+    "AriaLabel": "Rated {rating} out of 5 on Google ({reviews}). Opens our Google profile in a new tab.",
+    "Eyebrow": "Google reviews",
+    "Title": "What our clients write on Google",
+    "Description": "A selection of reviews from our Google profile, chosen and ordered by Google, shown as written in their original language.",
+    "Stars": "{rating} out of 5",
+    "ReadOnGoogle": "View the review on Google",
+    "AllReviews": "All our reviews on Google",
+    "Attribution": "Reviews and ratings: {source}",
+    "NewTab": "new tab"
   }
 }

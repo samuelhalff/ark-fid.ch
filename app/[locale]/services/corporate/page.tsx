@@ -1,4 +1,5 @@
 import PageFaq from "@/src/components/site/page-faq";
+import GoogleReviews from "@/src/components/ui/google-reviews";
 import { Metadata } from "next";
 import Hero from "./components/hero";
 import { headers } from "next/headers";
@@ -104,6 +105,7 @@ const Corporate = async (props: { params: Promise<{ locale: string }> }) => {
         </ol>
       </nav>
       <Presentation />
+      <GoogleReviews locale={params.locale} />
       <PageFaq locale={params.locale as Locale} ns="corporate" />
     </div>
   );

@@ -396,10 +396,21 @@ Added in all locales (`fr`, `en`, `de`, `es`, `pt`):
 
 In all locales (`fr`, `en`, `de`, `es`, `pt`):
 
-- `services:GoogleReviews.Label` — visible link text ("Google reviews"); the review count is no longer shown (Sam, 09.12.2026).
-- `services:GoogleReviews.AriaLabel` — link label, `{rating}` placeholder.
+- `services:GoogleReviews.One` / `.Other` — review count phrase, `{count}` placeholder, chosen with `Intl.PluralRules` (removed 09.12.2026, restored 23.12.2026 at Sam's request).
+- `services:GoogleReviews.AriaLabel` — link label, `{rating}` and `{reviews}` placeholders.
 
-Removed: `services:GoogleReviews.Rating`, `.Count`, `.Label`, `.CTA` (the hardcoded "30+" was never shown and is gone); `.One` / `.Other` removed 09.12.2026 with the count.
+Removed: `services:GoogleReviews.Rating`, `.Count`, `.CTA` (the hardcoded "30+" was never shown and is gone); `.Label` ("Google reviews" without the count) removed 23.12.2026.
+
+## Google reviews section (Dec 2026)
+
+Verbatim reviews from the Places API (`reviews` in `src/data/google-rating.json`), rendered by `src/components/ui/google-reviews.tsx` below the home testimonials carousel and on the 11 service pages. Added in all locales (`fr`, `en`, `de`, `es`, `pt`):
+
+- `services:GoogleReviews.Eyebrow`, `.Title`, `.Description` — section heading.
+- `services:GoogleReviews.Stars` — accessible star label, `{rating}` placeholder.
+- `services:GoogleReviews.ReadOnGoogle` — link to each review on Google.
+- `services:GoogleReviews.AllReviews` — link to the Google profile.
+- `services:GoogleReviews.Attribution` — attribution line, `{source}` is replaced by the untranslated "Google Maps".
+- `services:GoogleReviews.NewTab` — screen-reader hint for links opening a new tab.
 
 ## Google reviews in the testimonials carousel (Nov 2026)
 

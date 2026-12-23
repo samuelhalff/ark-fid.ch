@@ -1,4 +1,5 @@
 import PageFaq from "@/src/components/site/page-faq";
+import GoogleReviews from "@/src/components/ui/google-reviews";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import StructuredData from "@/src/components/seo/StructuredData";
@@ -111,6 +112,7 @@ const ImmigrationPage = async (props: { params: Promise<{ locale: string }> }) =
         </ol>
       </nav>
       <Presentation />
+      <GoogleReviews locale={params.locale} />
       <PageFaq locale={params.locale as Locale} ns="immigration" />
     </div>
   );
