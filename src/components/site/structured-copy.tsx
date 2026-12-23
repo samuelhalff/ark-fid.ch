@@ -29,7 +29,7 @@ export default function StructuredCopy({
         ))}
       </div>
       {supporting.length > 0 ? (
-        <div className="grid gap-x-10 gap-y-5 rounded-[24px] bg-surface-warm/45 p-6 sm:p-8 shadow-sm md:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-5 rounded-[24px] border border-border bg-background p-6 sm:p-8 md:grid-cols-2">
           {supporting.map((paragraph, index) => (
             <ContextualLinksServer
               key={`supporting-${index}`}
