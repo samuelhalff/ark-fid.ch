@@ -132,7 +132,7 @@
                     "Données d'utilisation (pages visitées, temps passé, sources de référence)",
                     "Cookies et technologies de suivi similaires",
                     "Soumissions de formulaires de contact et communications",
-                    "Contenu du chat IA et informations de contact (email, nom, société, téléphone) enregistrés dans notre système de suivi (Microsoft 365/SharePoint) pour répondre à votre demande",
+                    "Demandes envoyées par le formulaire de contact ou l'assistant IA : vos coordonnées (nom, e-mail, société, téléphone), votre message et, pour l'assistant, le contenu de l'échange, enregistrés comme prospect dans notre logiciel de gestion Odoo pour répondre à votre demande",
                     "La façon dont vous avez trouvé notre site (première page visitée et domaine d'origine ; si vous n'avez pas refusé les cookies, aussi les paramètres de campagne et les pages consultées pendant la visite), transmise uniquement avec votre demande"
                 ]
             }
@@ -187,8 +187,12 @@
                 "Autorités fiscales suisses et organismes de réglementation (légalement requis)",
                 "Banques et institutions financières (pour le traitement des paiements)",
                 "Prestataires de services professionnels (auditeurs, conseil juridique, support IT)",
-                "Odoo SA et partenaires certifiés (pour les services ERP)",
-                "Fournisseurs de services cloud avec garanties appropriées, dont Microsoft 365/SharePoint pour le suivi des leads"
+                "Odoo, notre logiciel de gestion : chaque demande envoyée par le formulaire de contact ou l'assistant y est enregistrée comme prospect, et les échanges avec l'assistant sont ajoutés à cette fiche",
+                "Formspark, qui nous envoie par e-mail une copie de votre demande (les champs que vous avez remplis, sans données de provenance ni identifiants)",
+                "Microsoft (Azure AI Foundry), qui génère les réponses de l'assistant à partir de vos messages, et Microsoft 365 (SharePoint), où la session de l'assistant (nom, e-mail, messages) est conservée pour poursuivre la conversation",
+                "Cloudflare (Turnstile), qui vérifie qu'un envoi du formulaire ou de l'assistant ne vient pas d'un robot",
+                "PostHog, qui ne reçoit de l'assistant que des mesures techniques (durée de réponse, volume traité), jamais le contenu des messages",
+                "Odoo SA et ses partenaires, pour les services ERP que nous fournissons à nos clients"
             ],
             "NoSelling": "Nous ne vendons pas de données personnelles à des tiers. Tout partage est effectué avec des accords de confidentialité appropriés et des mesures de protection des données en place."
         },

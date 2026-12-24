@@ -132,7 +132,7 @@
                     "Usage data (pages visited, time spent, referral sources)",
                     "Cookies and similar tracking technologies",
                     "Contact form submissions and communications",
-                    "AI assistant chat content and lead details (email, name, optional company and phone) saved in our lead management system (Microsoft 365/SharePoint) to follow up on your request",
+                    "Requests sent through the contact form or the AI assistant: your contact details (name, e-mail, company, phone), your message and, for the assistant, the content of the conversation, saved as a lead in our Odoo management software to answer your request",
                     "How you found our website (first page visited and referring domain; unless you have refused cookies, also campaign parameters and pages viewed during the visit), sent only with your request"
                 ]
             }
@@ -187,8 +187,12 @@
                 "Swiss tax authorities and regulatory bodies (as legally required)",
                 "Banks and financial institutions (for payment processing)",
                 "Professional service providers (auditors, legal counsel, IT support)",
-                "Odoo SA and certified partners (for ERP services)",
-                "Cloud service providers with appropriate safeguards, including Microsoft 365/SharePoint for lead management"
+                "Odoo, our management software: every request sent through the contact form or the assistant is saved there as a lead, and the assistant conversation is added to that record",
+                "Formspark, which e-mails us a copy of your request (the fields you filled in, without referral data or identifiers)",
+                "Microsoft (Azure AI Foundry), which generates the assistant's answers from your messages, and Microsoft 365 (SharePoint), where the assistant session (name, e-mail, messages) is kept to continue the conversation",
+                "Cloudflare (Turnstile), which checks that a form or assistant submission does not come from a bot",
+                "PostHog, which receives only technical measurements from the assistant (response time, volume processed), never the content of the messages",
+                "Odoo SA and its partners, for the ERP services we provide to our clients"
             ],
             "NoSelling": "We do not sell personal data to third parties. All sharing is conducted with appropriate confidentiality agreements and data protection measures in place."
         },

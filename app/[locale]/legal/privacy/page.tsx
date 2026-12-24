@@ -38,6 +38,10 @@ export default async function PrivacyPage(
   const locale = params.locale as Locale;
   const t = await getTranslations(locale, "legal");
   const r = (key: string, fallback: string) => (t(key) as string) || fallback;
+  const rawRecipients = t("Privacy.DataSharing.Recipients") as unknown;
+  const recipients = Array.isArray(rawRecipients)
+    ? rawRecipients.filter((x): x is string => typeof x === "string" && x.length > 0)
+    : [];
 
   return (
     <div className="mx-auto px-5 py-16 sm:px-8 max-w-[var(--breakpoint-xl)]">
@@ -371,36 +375,10 @@ export default async function PrivacyPage(
               )}
             </p>
             <ul className="list-disc pl-6 space-y-2">
-              <li>
-                {r(
-                  "Privacy.DataSharing.Recipients.0",
-                  "Swiss tax authorities and regulatory bodies (as legally required)"
-                )}
-              </li>
-              <li>
-                {r(
-                  "Privacy.DataSharing.Recipients.1",
-                  "Banks and financial institutions (for payment processing)"
-                )}
-              </li>
-              <li>
-                {r(
-                  "Privacy.DataSharing.Recipients.2",
-                  "Professional service providers (auditors, legal counsel, IT support)"
-                )}
-              </li>
-              <li>
-                {r(
-                  "Privacy.DataSharing.Recipients.3",
-                  "Odoo SA and certified partners (for ERP services)"
-                )}
-              </li>
-              <li>
-                {r(
-                  "Privacy.DataSharing.Recipients.4",
-                  "Cloud service providers with appropriate safeguards"
-                )}
-              </li>
+              {/* One item per recipient (legal.json Privacy.DataSharing.Recipients). */}
+              {recipients.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
             </ul>
             <p>
               {r(
