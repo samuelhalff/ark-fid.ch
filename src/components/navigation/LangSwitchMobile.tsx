@@ -2,6 +2,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { withTrailingSlash } from "@/src/lib/paths";
+import { alternatePath } from "@/src/lib/alternate-href";
 
 const LANGS = [
   { code: "en", label: "EN" },
@@ -26,11 +27,13 @@ export default function LangSwitchMobile({
   const searchParams = useSearchParams();
 
   function buildHref(targetLocale: string) {
+    const qs = searchParams?.toString();
+    const alternate = alternatePath(targetLocale);
+    if (alternate) return `${alternate}${qs ? `?${qs}` : ""}`;
     const parts = pathname.replace(/^\/+|\/+$/g, "").split("/");
     const valid = ["en", "fr", "de", "es", "pt"];
     if (valid.includes(parts[0])) parts[0] = targetLocale;
     else parts.unshift(targetLocale);
-    const qs = searchParams?.toString();
     const path = withTrailingSlash(`/${parts.join("/")}`);
     return `${path}${qs ? `?${qs}` : ""}`;
   }
