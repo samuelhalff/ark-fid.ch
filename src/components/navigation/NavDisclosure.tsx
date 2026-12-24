@@ -55,7 +55,7 @@ export default function NavDisclosure({
     <li
       className={cn("relative", className)}
       onMouseEnter={() => {
-        if (!open) hoverOpenedAt.current = Date.now();
+        hoverOpenedAt.current = Date.now();
         setOpen(true);
       }}
       onMouseLeave={close}
@@ -71,8 +71,8 @@ export default function NavDisclosure({
         data-state={open ? "open" : "closed"}
         className={cn(triggerClasses, triggerClassName)}
         onClick={() => {
-          if (open && Date.now() - hoverOpenedAt.current < 600) return;
-          setOpen((v) => !v);
+          if (Date.now() - hoverOpenedAt.current < 600) setOpen(true);
+          else setOpen((v) => !v);
         }}
       >
         {trigger}{" "}
