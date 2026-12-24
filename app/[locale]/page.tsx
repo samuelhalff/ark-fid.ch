@@ -15,7 +15,7 @@ import { getTranslations, isValidLocale, type Locale } from "@/src/lib/i18n";
 import type { FAQEntry } from "@/src/lib/structuredData";
 import { CtaBanner } from "@/src/components/ui/surface";
 import { Lightning } from "@phosphor-icons/react/dist/ssr";
-import { entitySummary } from "@/src/lib/entity-summary";
+import { homeDirectAnswer } from "@/src/lib/home-content";
 
 export async function generateMetadata(
   props: {
@@ -161,7 +161,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
   ];
   // Direct answer under the H1: the approved identity sentence
   // (src/lib/entity-summary.ts), followed by the two hero CTAs.
-  const directAnswer = entitySummary(activeLocale);
+  const directAnswer = homeDirectAnswer(activeLocale);
 
   return (
     <div className="mx-auto w-full pb-4">
