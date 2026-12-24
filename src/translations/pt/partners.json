@@ -4,7 +4,8 @@
     "Hero": {
         "Badge": "Parcerias Estratégicas",
         "CTA": "Fazer Parceria Conosco",
-        "SecondaryCTA": "Conhecer nossa equipe"
+        "SecondaryCTA": "Conhecer nossa equipe",
+        "ImageAlt": ""
     },
     "Presentation": {
         "Title": "Construindo Parcerias Fortes",

@@ -73,3 +73,15 @@ test("the audience line comes from an existing 'who it is for' section", () => {
   const fr = readLongFormSections(read("fr", "accounting").Presentation.LongFormSections);
   assert.ok(fr.some((s) => AUDIENCE_TITLE.test(s.title)));
 });
+
+test("hero landscapes are decorative: empty alt text, no translated alt that could describe another photo", () => {
+  for (const config of Object.values(SERVICE_PAGES)) {
+    assert.equal(config.hero.imageAlt, "", `${config.basePath}: decorative hero needs alt=""`);
+    for (const l of LOCALES) {
+      const hero = read(l, config.namespace).Hero ?? {};
+      assert.ok(!hero.ImageAlt, `${l}/${config.namespace}: Hero.ImageAlt would describe the landscape`);
+    }
+  }
+  // The partners hero shows the corporate landscape; a missing key would render "Hero.ImageAlt".
+  for (const l of LOCALES) assert.equal(read(l, "partners").Hero.ImageAlt, "", `${l}/partners: decorative hero needs alt=""`);
+});
