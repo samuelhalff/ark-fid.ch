@@ -62,7 +62,7 @@
       {
         "Title": "¿Cuánto cuesta la domiciliación de una empresa en Ginebra?",
         "Body": [
-          "Con Ark Fiduciaire, la domiciliación de la sede en Ginebra cuesta [[offer.domiciliation.price]] por año natural ([[offer.domiciliation.vat]]). El presupuesto indica qué está incluido y qué se factura según el uso, por ejemplo el reenvío del correo o una sala de reuniones.",
+          "Con Ark Fiduciaire, la domiciliación de la sede en Ginebra cuesta [[offer.domiciliation.price]] por año natural ([[offer.domiciliation.vat]]). El presupuesto indica qué está incluido y qué se factura según el uso, por ejemplo una sala de reuniones.",
           "Utilice nuestro presupuesto instantáneo en línea en la página /agent o contáctenos para recibir una oferta detallada en un día laborable."
         ]
       },
@@ -84,7 +84,7 @@
         "Title": "Límites",
         "Body": [
           "La domiciliación no sustituye una presencia operativa cuando la situación exige sustancia económica real, por ejemplo para ciertas actividades reguladas o determinadas exigencias fiscales.",
-          "Además del precio anual de la domiciliación, lo que se factura según el uso, como el reenvío del correo o una sala de reuniones, y los servicios asociados se detallan en el presupuesto antes de cualquier compromiso."
+          "Además del precio anual de la domiciliación, lo que se factura según el uso, como una sala de reuniones, y los servicios asociados se detallan en el presupuesto antes de cualquier compromiso."
         ]
       },
       {
@@ -120,7 +120,7 @@
       },
       {
         "Question": "¿Cuánto cuesta la domiciliación de una empresa en Ginebra?",
-        "Answer": "Con Ark Fiduciaire, la domiciliación de la sede en Ginebra cuesta [[offer.domiciliation.price]] por año natural ([[offer.domiciliation.vat]]). El presupuesto indica qué está incluido y qué se factura según el uso, por ejemplo el reenvío del correo o una sala de reuniones. Le enviamos una oferta detallada en un plazo de 24 horas laborables."
+        "Answer": "Con Ark Fiduciaire, la domiciliación de la sede en Ginebra cuesta [[offer.domiciliation.price]] por año natural ([[offer.domiciliation.vat]]). El presupuesto indica qué está incluido y qué se factura según el uso, por ejemplo una sala de reuniones. Le enviamos una oferta detallada en un plazo de 24 horas laborables."
       },
       {
         "Question": "¿Cuál es la dirección de domiciliación y cómo se gestiona el correo?",

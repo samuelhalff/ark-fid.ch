@@ -62,7 +62,7 @@
       {
         "Title": "Was kostet ein Firmendomizil in Genf?",
         "Body": [
-          "Bei Ark Fiduciaire kostet die Domizilierung des Sitzes in Genf [[offer.domiciliation.price]] pro Kalenderjahr ([[offer.domiciliation.vat]]). Das Angebot hält fest, was inbegriffen ist und was nach Nutzung verrechnet wird, etwa die Postweiterleitung oder ein Sitzungsraum.",
+          "Bei Ark Fiduciaire kostet die Domizilierung des Sitzes in Genf [[offer.domiciliation.price]] pro Kalenderjahr ([[offer.domiciliation.vat]]). Das Angebot hält fest, was inbegriffen ist und was nach Nutzung verrechnet wird, etwa ein Sitzungsraum.",
           "Nutzen Sie unsere Sofortofferte auf der Seite /agent oder kontaktieren Sie uns, um innerhalb eines Arbeitstages ein detailliertes Angebot zu erhalten."
         ]
       },
@@ -84,7 +84,7 @@
         "Title": "Grenzen",
         "Body": [
           "Die Domizilierung ersetzt keine operative Präsenz, wenn die Situation echte wirtschaftliche Substanz verlangt, etwa bei bestimmten regulierten Tätigkeiten oder besonderen steuerlichen Anforderungen.",
-          "Zusätzlich zum Jahrespreis der Domizilierung weist die Offerte vor jeder Verpflichtung aus, was nach Nutzung verrechnet wird, etwa die Postweiterleitung oder ein Sitzungsraum, sowie die verbundenen Dienstleistungen."
+          "Zusätzlich zum Jahrespreis der Domizilierung weist die Offerte vor jeder Verpflichtung aus, was nach Nutzung verrechnet wird, etwa ein Sitzungsraum, sowie die verbundenen Dienstleistungen."
         ]
       },
       {
@@ -120,7 +120,7 @@
       },
       {
         "Question": "Was kostet eine Firmendomizilierung in Genf?",
-        "Answer": "Bei Ark Fiduciaire kostet die Domizilierung des Sitzes in Genf [[offer.domiciliation.price]] pro Kalenderjahr ([[offer.domiciliation.vat]]). Das Angebot hält fest, was inbegriffen ist und was nach Nutzung verrechnet wird, etwa die Postweiterleitung oder ein Sitzungsraum. Wir senden Ihnen innerhalb von 24 Arbeitsstunden ein detailliertes Angebot."
+        "Answer": "Bei Ark Fiduciaire kostet die Domizilierung des Sitzes in Genf [[offer.domiciliation.price]] pro Kalenderjahr ([[offer.domiciliation.vat]]). Das Angebot hält fest, was inbegriffen ist und was nach Nutzung verrechnet wird, etwa ein Sitzungsraum. Wir senden Ihnen innerhalb von 24 Arbeitsstunden ein detailliertes Angebot."
       },
       {
         "Question": "Wie lautet die Domiziladresse und wie wird die Post behandelt?",

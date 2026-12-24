@@ -278,5 +278,11 @@ test("domiciliation page: body and FAQ state the registry's yearly price, no 'no
     const body = JSON.stringify(filled.Presentation);
     assert.ok(body.includes(offerPrice("domiciliation", l)), `${l}: domiciliation body does not state the registry price`);
     assert.doesNotMatch(JSON.stringify(filled), NO_FIXED_PRICE, `${l}: domiciliation page denies the fixed price`);
+    // Mail forwarding is described as included on this page: never also as billed by use.
+    assert.doesNotMatch(
+      JSON.stringify(filled),
+      /(selon l'usage|according to use|nach Nutzung|según el uso|consoante o uso)[^"]{0,40}(réexpédition|forwarding|weiterleitung|reenvío|reenvio)/i,
+      `${l}: mail forwarding both included and billed by use`,
+    );
   }
 });

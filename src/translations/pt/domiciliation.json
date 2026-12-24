@@ -62,7 +62,7 @@
       {
         "Title": "Quanto custa a domiciliação de empresa em Genebra?",
         "Body": [
-          "Com a Ark Fiduciaire, a domiciliação da sede em Genebra custa [[offer.domiciliation.price]] por ano civil ([[offer.domiciliation.vat]]). O orçamento indica o que está incluído e o que é faturado consoante o uso, por exemplo o reenvio do correio ou uma sala de reuniões.",
+          "Com a Ark Fiduciaire, a domiciliação da sede em Genebra custa [[offer.domiciliation.price]] por ano civil ([[offer.domiciliation.vat]]). O orçamento indica o que está incluído e o que é faturado consoante o uso, por exemplo uma sala de reuniões.",
           "Use nosso orçamento instantâneo online na página /agent ou entre em contato para receber uma oferta detalhada em um dia útil."
         ]
       },
@@ -84,7 +84,7 @@
         "Title": "Limites",
         "Body": [
           "A domiciliação não substitui uma presença operacional quando a situação exige substância econômica real, por exemplo para certas atividades regulamentadas ou determinadas exigências fiscais.",
-          "Além do preço anual da domiciliação, o que é faturado consoante o uso, como o reenvio do correio ou uma sala de reuniões, e os serviços associados são detalhados no orçamento antes de qualquer compromisso."
+          "Além do preço anual da domiciliação, o que é faturado consoante o uso, como uma sala de reuniões, e os serviços associados são detalhados no orçamento antes de qualquer compromisso."
         ]
       },
       {
@@ -120,7 +120,7 @@
       },
       {
         "Question": "Quanto custa a domiciliação de uma empresa em Genebra?",
-        "Answer": "Com a Ark Fiduciaire, a domiciliação da sede em Genebra custa [[offer.domiciliation.price]] por ano civil ([[offer.domiciliation.vat]]). O orçamento indica o que está incluído e o que é faturado consoante o uso, por exemplo o reenvio do correio ou uma sala de reuniões. Enviamos-lhe uma oferta detalhada no prazo de 24 horas úteis."
+        "Answer": "Com a Ark Fiduciaire, a domiciliação da sede em Genebra custa [[offer.domiciliation.price]] por ano civil ([[offer.domiciliation.vat]]). O orçamento indica o que está incluído e o que é faturado consoante o uso, por exemplo uma sala de reuniões. Enviamos-lhe uma oferta detalhada no prazo de 24 horas úteis."
       },
       {
         "Question": "Qual é a morada de domiciliação e como é gerido o correio?",
