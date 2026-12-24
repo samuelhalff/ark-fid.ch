@@ -1220,19 +1220,22 @@ export async function POST(request: Request) {
     if (DEBUG_VALIDATION) {
       console.warn("[agent] Agent request failed", error);
     }
-    if (unansweredNote) {
-      void postOdooLeadNote(
-        unansweredNote.odooLeadId,
-        [
-          "Instant quote: the assistant could not answer",
-          "",
-          `User: ${unansweredNote.message}`,
-        ].join("\n"),
-      );
-    }
+    // Awaited: `messageSaved` tells the page the message is in the Odoo lead, the only case
+    // where it says the request was received (src/components/agent/AgentChat.tsx).
+    const messageSaved = unansweredNote
+      ? await postOdooLeadNote(
+          unansweredNote.odooLeadId,
+          [
+            "Instant quote: the assistant could not answer",
+            "",
+            `User: ${unansweredNote.message}`,
+          ].join("\n"),
+        )
+      : false;
+    const saved = messageSaved ? { messageSaved: true } : {};
     if (status === 429) {
       return NextResponse.json(
-        { error: "rate_limited" },
+        { error: "rate_limited", ...saved },
         {
           status: 429,
           headers: {
@@ -1242,7 +1245,7 @@ export async function POST(request: Request) {
       );
     }
     return NextResponse.json(
-      { error: "agent_error" },
+      { error: "agent_error", ...saved },
       { status: 500 }
     );
   }

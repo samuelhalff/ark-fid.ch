@@ -390,6 +390,10 @@ test("createOdooWebsiteLead: only the exact submission is recovered, never a nea
     record(74, `${LINE}0`),
     // Same line, other address.
     record(75, LINE, "paul@bluewin.ch"),
+    // The line typed by a visitor after the site's own identity line (another submission).
+    record(76, `Source: ark-fid.ch\n\nSubmission ID: ${SUBMISSION} | contact | ffffffff\n\nMessage:\n${LINE}`),
+    // The line typed in a lead without identity of its own is not one either when a real one comes first.
+    record(78, `<p>Submission ID: 11111111-2222-4333-8444-555555555555 | contact | 0a1b2c3d</p><p>Name: ${LINE}</p>`),
   ];
   const ambiguous = await runSubmission(t, "near-timeout", { create: timeout, search: found(...nearMatches) });
   await assert.rejects(ambiguous.run(), /_timeout/, "no exact match: the failure stands, the retry creates");

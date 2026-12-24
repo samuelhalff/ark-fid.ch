@@ -415,9 +415,11 @@ export const descriptionLines = (html: unknown) =>
     : [];
 
 /**
- * Lead already created for this exact submission, or null: same address and a
- * description line equal to the Submission ID line (identity includes form and
- * fields hash). The search is a pre-filter; every candidate is checked here.
+ * Lead already created for this exact submission, or null: same address and,
+ * as the first "Submission ID:" line of its description, exactly this line
+ * (identity includes form and fields hash). The site writes that line before
+ * any visitor text, so a copy typed in a message can never stand for it. The
+ * search is a pre-filter; every candidate is checked here.
  */
 async function findOdooLeadBySubmission(
   config: OdooConfig,
@@ -441,7 +443,7 @@ async function findOdooLeadBySubmission(
     const id = Number(record?.id);
     if (!Number.isSafeInteger(id) || id <= 0) continue;
     if (typeof record.email_from !== "string" || record.email_from.trim().toLowerCase() !== wanted) continue;
-    if (descriptionLines(record.description).includes(line)) return id;
+    if (descriptionLines(record.description).find((text) => text.startsWith("Submission ID:")) === line) return id;
   }
   return null;
 }

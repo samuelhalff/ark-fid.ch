@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { AGENT_LEAD_MESSAGE_MAX_LENGTH, agentChatRequestSchema } from "./agent/request-validation.ts";
-import { createAgentLeadConfirmer } from "./agent/lead-confirmation.ts";
+import { agentSubmissionKey, createAgentLeadConfirmer } from "./agent/lead-confirmation.ts";
 import { agentHref, contactHref } from "./contact-service.ts";
 import { findOrCreateOdooWebsiteLead } from "./odoo/leads.ts";
 import { createContactHandler } from "./contact-handler.ts";
@@ -500,4 +500,15 @@ test("service links: contact and assistant carry only an allowlisted ?service=",
   assert.equal(agentHref("/en", "nope"), "/en/agent/");
   assert.equal(agentHref("/de"), "/de/agent/");
   assert.equal(contactHref("/fr", "payroll"), "/fr/contact/?service=payroll");
+});
+
+test("assistant identity: without a service it is the one of earlier versions (a retry across a deployment)", () => {
+  const payload = agentPayload({});
+  assert.equal(
+    agentSubmissionKey(payload, ""),
+    submissionKey("agent_lead", ID, { email: payload.email, name: payload.name, companyName: undefined, phone: undefined, leadMessage: "", sessionId: "session-1" }),
+  );
+  assert.notEqual(agentSubmissionKey(agentPayload({ service: "payroll" }), ""), agentSubmissionKey(payload, ""));
+  // Browser side, the same rule for the stored id's fingerprint.
+  assert.equal(leadFingerprint({ email: "a@b.ch", name: "A" }), leadFingerprint({ email: "a@b.ch", name: "A", ...({} as { service?: string }) }));
 });

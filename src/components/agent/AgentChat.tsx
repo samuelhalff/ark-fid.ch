@@ -228,6 +228,8 @@ export default function AgentChat({
   const turnstileRef = useRef<HTMLDivElement | null>(null);
   const lastSavedRef = useRef<string | null>(null);
   const sendingRef = useRef(false);
+  // Bumped by a new conversation: an answer to a request of the previous one is dropped.
+  const conversationRef = useRef(0);
   // Message typed before the lead form was completed; auto-sent once ready.
   const pendingAutoSendRef = useRef<string | null>(null);
 
@@ -468,7 +470,7 @@ export default function AgentChat({
     endRef.current.scrollIntoView({
       block: "end",
     });
-  }, [messages, sending]);
+  }, [messages, sending, composerHeight]);
 
   // The messages reserve the composer's real height (suggestions, notices, errors and the
   // keyboard offset included), so its fixed panel never covers the last lines above it.
@@ -479,7 +481,8 @@ export default function AgentChat({
     update();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(update);
-    observer.observe(el);
+    // Border box: the keyboard offset is a padding of this panel.
+    observer.observe(el, { box: "border-box" });
     return () => observer.disconnect();
   }, []);
 
@@ -702,7 +705,7 @@ export default function AgentChat({
       // retry after a reload carries it too.
       const submissionId = getSubmissionId(
         "agent_lead",
-        leadFingerprint({ email: normalizedEmail, name: normalizedName, service: service ?? "" }),
+        leadFingerprint({ email: normalizedEmail, name: normalizedName, ...(service ? { service } : {}) }),
       );
       requestUsedTurnstile = Boolean(turnstileToken);
       const res = await fetchWithTimeout(
@@ -805,6 +808,8 @@ export default function AgentChat({
   // Everything of this enquiry on this device: history, identity, submission id and chat
   // session. The next confirmation is a new submission, hence a new CRM lead.
   const resetConversation = () => {
+    conversationRef.current += 1;
+    sendingRef.current = false;
     pendingAutoSendRef.current = null;
     setLeadCreated(false);
     setRequestReceived(false);
@@ -994,6 +999,9 @@ export default function AgentChat({
       return;
     }
     sendingRef.current = true;
+    const conversation = conversationRef.current;
+    const current = () => conversationRef.current === conversation;
+    let messageSaved = false;
     const resolvedSessionId = ensureSessionId();
 
     setChatError(null);
@@ -1007,6 +1015,7 @@ export default function AgentChat({
     };
     const nextMessages = [...messages, nextMessage].slice(-MAX_MESSAGES);
     const restoreDraft = () => {
+      if (!current()) return;
       setMessages((prev) =>
         prev.filter((message) => message.id !== nextMessage.id),
       );
@@ -1048,14 +1057,19 @@ export default function AgentChat({
         CHAT_REQUEST_TIMEOUT_MS,
       );
 
+      if (!current()) return;
       if (res.status === 429) {
+        const limited = (await res.json().catch(() => ({}))) as { messageSaved?: unknown };
         restoreDraft();
         setRateLimited(true);
         setChatError(strings.chat.rateLimit);
+        if (leadCreated && limited.messageSaved === true) setRequestReceived(true);
         return;
       }
 
-      const payload = (await res.json()) as { reply?: string; error?: string };
+      const payload = (await res.json()) as { reply?: string; error?: string; messageSaved?: unknown };
+      if (!current()) return;
+      messageSaved = payload.messageSaved === true;
       if (payload.error === "invalid_email_domain") {
         restoreDraft();
         setDomainInvalid(true);
@@ -1101,15 +1115,18 @@ export default function AgentChat({
         { id: createId(), role: "assistant", content: reply },
       ]);
     } catch {
+      if (!current()) return;
       restoreDraft();
       setReconnectAvailable(true);
       setChatError(strings.chat.error);
-      // The lead is in Odoo (and this message in its notes, app/api/agent/chat/route.ts):
-      // say so apart from the assistant's error.
-      if (leadCreated) setRequestReceived(true);
+      // Only when the server confirms the lead now holds this message (an Odoo note,
+      // app/api/agent/chat/route.ts): said apart from the assistant's error.
+      if (leadCreated && messageSaved) setRequestReceived(true);
     } finally {
-      sendingRef.current = false;
-      setSending(false);
+      if (current()) {
+        sendingRef.current = false;
+        setSending(false);
+      }
     }
   };
 
@@ -1176,6 +1193,7 @@ export default function AgentChat({
                   type="button"
                   size="sm"
                   onClick={confirmNewConversation}
+                  disabled={sending || leadSubmitting}
                   className="rounded-full"
                 >
                   {strings.chat.newConversationConfirmButton}

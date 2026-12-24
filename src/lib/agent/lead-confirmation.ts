@@ -66,7 +66,8 @@ export function agentSubmissionKey(payload: AgentChatRequest, leadMessage: strin
     companyName: payload.companyName,
     phone: payload.phone,
     leadMessage,
-    service: payload.service,
+    // Only when given: without a service the identity stays the one of earlier versions.
+    ...(payload.service ? { service: payload.service } : {}),
     sessionId: payload.sessionId,
   });
 }
