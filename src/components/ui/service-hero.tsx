@@ -4,6 +4,7 @@ import TrackedLink from "@/src/components/ui/tracked-link";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { tidyTitle, splitTitle } from "@/src/lib/typography";
 import GoogleRating from "@/src/components/ui/google-rating";
+import { contactHref } from "@/src/lib/contact-service";
 
 interface ServiceHeroProps {
   namespace: string;
@@ -68,7 +69,7 @@ const ServiceHero = async ({
             const { title, subtitle } = splitTitle(raw);
             return (
               <>
-                <h1 className="mt-7 max-w-[14ch] text-balance text-[clamp(2.25rem,10.5vw,3rem)] hyphens-auto font-bold leading-[0.98] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
+                <h1 className="mt-7 text-balance text-[clamp(2rem,9vw,3rem)] hyphens-manual [overflow-wrap:break-word] sm:max-w-[14ch] font-bold leading-[0.98] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
                   {tidyTitle(title)}
                 </h1>
                 {subtitle ? (
@@ -90,7 +91,7 @@ const ServiceHero = async ({
             >
               <TrackedLink
                 cta="service_hero_primary"
-                href={`${localePrefix}/contact/`}
+                href={contactHref(localePrefix, namespace)}
                 locale={locale}
                 prefetch={false}
               >
