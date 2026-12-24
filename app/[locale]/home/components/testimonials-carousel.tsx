@@ -229,10 +229,10 @@ export default function TestimonialsCarousel({
   return (
     // Under 640px and with reduced motion, globals.css stops the animation and
     // turns the strip into a native horizontal scroll (snap, whole cards,
-    // second copy hidden); the region is focusable for keyboard scrolling.
+    // second copy hidden); the group is focusable (not a second landmark: the section already is one, under the same name) for keyboard scrolling.
     <div
       className="testimonials-carousel relative mx-auto w-full max-w-[1240px] overflow-hidden"
-      role="region"
+      role="group"
       aria-label={label}
       tabIndex={0}
     >
