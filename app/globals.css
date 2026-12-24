@@ -485,9 +485,9 @@ html[data-consent-stored] .cookie-banner-prehydration {
 }
 
 /* Target German pages only: apply safe breaks and hyphenation to headings and paragraphs */
-[data-locale="de"] h1,
-[data-locale="de"] h2,
-[data-locale="de"] h3,
+[data-locale="de"] h1:not(.hyphens-manual),
+[data-locale="de"] h2:not(.hyphens-manual),
+[data-locale="de"] h3:not(.hyphens-manual),
 [data-locale="de"] p,
 [data-locale="de"] .break-anywhere {
   overflow-wrap: anywhere;

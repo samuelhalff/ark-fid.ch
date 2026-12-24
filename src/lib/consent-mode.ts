@@ -117,6 +117,29 @@ export function detectAiSource(referrer: string | null | undefined, utmSource: s
 
 export const AI_SOURCE_KEY = "ai_source";
 
+/**
+ * Refusal during the visit: the AI source set by the bootstrap is dropped from
+ * the page, the session copy and the analytics globals (GA4 and GTM).
+ */
+export function clearAiSource(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const w = window as unknown as {
+      __aiSource?: string;
+      gtag?: (...args: unknown[]) => void;
+      dataLayer?: unknown[];
+    };
+    delete w.__aiSource;
+    try {
+      window.sessionStorage.removeItem(AI_SOURCE_KEY);
+    } catch {}
+    if (typeof w.gtag === "function") {
+      w.gtag("set", "user_properties", { ai_source: null });
+      w.gtag("set", { ai_source: null });
+    }
+  } catch {}
+}
+
 export function consentStateFor(granted: boolean): ConsentModeState {
   const value = granted ? "granted" : "denied";
   return {
@@ -415,7 +438,10 @@ export function buildConsentBootstrap(measurementId: string, gtmId?: string): st
     "if(!ai){var rh='';try{rh=new URL(document.referrer).hostname;}catch(e){}ai=mh(rh);",
     "if(!ai){var us='';try{us=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase();}catch(e){}ai=mh(us);if(!ai){for(var j=0;j<A.length;j++){if(A[j][1]===us){ai=us;break;}}}}",
     `if(ai&&okc){try{window.sessionStorage.setItem(${JSON.stringify(AI_SOURCE_KEY)},ai);}catch(e){}}}`,
-    "if(ai){window.__aiSource=ai;gtag('set','user_properties',{ai_source:ai});gtag('set',{ai_source:ai});g.push({ai_source:ai});}",
+    // After a refusal the AI source is neither kept nor sent (no global
+    // parameter, no user property), and a copy from earlier is wiped.
+    `if(!okc){try{window.sessionStorage.removeItem(${JSON.stringify(AI_SOURCE_KEY)});}catch(e){}}`,
+    "if(ai&&okc){window.__aiSource=ai;gtag('set','user_properties',{ai_source:ai});gtag('set',{ai_source:ai});g.push({ai_source:ai});}",
     "gtag('js',new Date());",
     `gtag('config',${id});`,
     // gtag.js and gtm.js wait for the load event, the first gesture (8 s at
