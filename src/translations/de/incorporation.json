@@ -55,7 +55,7 @@
                 },
                 {
                     "Question": "Was sind die Mindestkapitalanforderungen und Kosten für die Gründung eines Unternehmens in der Schweiz im Jahr 2026?",
-                    "Answer": "Die Mindestkapitalanforderungen im Jahr 2026 bleiben CHF 20'000 für GmbH (vollständig bei Gründung eingezahlt) und CHF 100'000 für AG (mindestens CHF 50'000 eingezahlt). Für eine GmbH beträgt unser Gründungspreis [[offer.sarlFormation.price]], Notariatskosten inbegriffen. Zusätzliche Kosten umfassen Dienstleistungen für registrierte Adressen falls nötig, Unterstützung bei Kontoer öffnung und Gesellschaftsbücher. Für ausländische Gründer kann die Legalisierung von Identitätsdokumenten CHF 200-400 hinzufügen. Wir bieten detaillierte Kostenschätzungen im Voraus ohne versteckte Gebühren und helfen Ihnen, genau für Ihre Schweizer Unternehmensgründung zu budgetieren."
+                    "Answer": "Die Mindestkapitalanforderungen im Jahr 2026 bleiben CHF 20'000 für GmbH (vollständig bei Gründung eingezahlt) und CHF 100'000 für AG (mindestens CHF 50'000 eingezahlt). Für eine GmbH beträgt unser Gründungspreis [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]), Notariatskosten inbegriffen; für eine AG [[offer.saFormation.price]] ([[offer.saFormation.vat]]), auf derselben Grundlage. [[scope.incorporation.excluded]] Domizilierung und Gesellschaftsbücher werden bei Bedarf separat verrechnet. Wir bieten detaillierte Kostenschätzungen im Voraus ohne versteckte Gebühren und helfen Ihnen, genau für Ihre Schweizer Unternehmensgründung zu budgetieren."
                 },
                 {
                     "Question": "Was ist der vollständige Zeitplan für die Unternehmensgründung in Genf von Anfang bis Ende?",
@@ -67,7 +67,7 @@
                 },
                 {
                     "Question": "Was ist in Notargebühren enthalten und was passiert während der notariellen Beglaubigung?",
-                    "Answer": "Für eine GmbH sind die Notariatskosten in unserem Gründungspreis von [[offer.sarlFormation.price]] inbegriffen. Die Arbeit des Notars umfasst Beglaubigung von Gründungsdokumenten, Überprüfung der Gründeridentitäten, Bestätigung von Kapitalbeiträgen und offizielle Registrierung der Unternehmensexistenz. Während des Notartermins müssen Gründer persönlich erscheinen (oder via beglaubigter Vollmacht), Original-Identitätsdokumente vorlegen, die Statuten bestätigen, erste Direktoren/Administratoren ernennen und Gründungsurkunden unterzeichnen. Der Notar überprüft rechtliche Compliance, erklärt Gründerverpflichtungen und stellt sicher, dass alle Parteien ihre Verpflichtungen verstehen. Für ausländische Gründer können Dokumente beglaubigte Übersetzungen erfordern. Der Notar reicht dann beglaubigte Dokumente beim Handelsregister ein. Wir koordinieren Notartermine, bereiten alle erforderlichen Dokumente im Voraus vor, arrangieren beglaubigte Übersetzungen, bieten Vollmachtsdienste bei Bedarf und begleiten Sie, um reibungslose Beglaubigung sicherzustellen."
+                    "Answer": "Für eine GmbH sind die Notariatskosten in unserem Gründungspreis von [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]) inbegriffen; die Handelsregistergebühren kommen hinzu. Die Arbeit des Notars umfasst Beglaubigung von Gründungsdokumenten, Überprüfung der Gründeridentitäten, Bestätigung von Kapitalbeiträgen und offizielle Registrierung der Unternehmensexistenz. Während des Notartermins müssen Gründer persönlich erscheinen (oder via beglaubigter Vollmacht), Original-Identitätsdokumente vorlegen, die Statuten bestätigen, erste Direktoren/Administratoren ernennen und Gründungsurkunden unterzeichnen. Der Notar überprüft rechtliche Compliance, erklärt Gründerverpflichtungen und stellt sicher, dass alle Parteien ihre Verpflichtungen verstehen. Für ausländische Gründer können Dokumente beglaubigte Übersetzungen erfordern. Der Notar reicht dann beglaubigte Dokumente beim Handelsregister ein. Wir koordinieren Notartermine, bereiten alle erforderlichen Dokumente im Voraus vor, arrangieren beglaubigte Übersetzungen, bieten Vollmachtsdienste bei Bedarf und begleiten Sie, um reibungslose Beglaubigung sicherzustellen."
                 },
                 {
                     "Question": "Welche Registrierungen nach der Gründung sind erforderlich (MWST, Sozialversicherung, Steuern)?",
@@ -221,7 +221,7 @@
                 "WhatWeDo": "Wahl der Struktur, Sitz der Gesellschaft, Kapitaleinzahlungskonto, öffentliche Urkunde und Handelsregistereintrag, danach Buchhaltung und Corporate-Secretarial-Leistungen nach der Eintragung."
             }
         ],
-        "PriceNote": "[[offer.sarlFormation.summary]]"
+        "PriceNote": "[[offer.sarlFormation.summary]] [[offer.saFormation.summary]]"
     },
     "Faq": {
         "Title": "Häufige Fragen",
@@ -236,7 +236,7 @@
             },
             {
                 "Question": "Was kostet eine Gesellschaftsgründung und wie lange dauert sie?",
-                "Answer": "Kosten und Dauer hängen von der gewählten Form, der Zahl der Gründer, der Bank, dem Notar, den Bewilligungen und dem Domizilbedarf ab. Wir setzen auf eine kurze, überprüfbare Liste der Unterlagen, um Verzögerungen beim Handelsregister zu vermeiden."
+                "Answer": "Unser Gründungspreis beträgt [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]) für eine GmbH und [[offer.saFormation.price]] ([[offer.saFormation.vat]]) für eine AG, Notariatskosten inbegriffen. [[scope.incorporation.excluded]] Die Dauer hängt von der Zahl der Gründer, der Bank, den Bewilligungen und dem Domizilbedarf ab. Wir setzen auf eine kurze, überprüfbare Liste der Unterlagen, um Verzögerungen beim Handelsregister zu vermeiden."
             },
             {
                 "Question": "Können Sie mir bei der Eröffnung eines Bankkontos für meine Gesellschaft helfen?",

@@ -17,6 +17,7 @@ import {
 } from "@/src/lib/service-pages";
 import ServiceHero, { type HeroFacts } from "./service-hero";
 import ServiceScope from "./service-scope";
+import OfferScope from "./offer-scope";
 import ServiceLongForm from "./service-longform";
 import ServiceMidCta from "./service-mid-cta";
 import { text } from "./text";
@@ -36,6 +37,7 @@ type Props = {
 /**
  * One template for the 11 service pages, blocks in a fixed order:
  * hero (direct answer, actions, decision facts) → scope and deliverables →
+ * published price and what it includes (offer pages) →
  * typical situations (and anonymised cases) → compact mid-page prompt
  * (same wording and actions as the closing block) → approach and process → proof
  * (Google rating) → FAQ (visible and FAQPage from the same entries) → one
@@ -105,6 +107,7 @@ export default async function ServicePageTemplate({
       <div data-service-content className="w-full px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto w-full max-w-[1240px] space-y-16">
           <ServiceScope config={config} locale={locale} t={t} />
+          {config.offer ? <OfferScope ns={config.namespace} locale={locale} /> : null}
           <ServiceTypicalSituations locale={locale} ns={config.namespace} />
           {caseStudies ? (
             <CaseStudiesSection

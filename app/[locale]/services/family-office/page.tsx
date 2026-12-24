@@ -71,7 +71,7 @@ const FamilyOffice = async (props: { params: Promise<{ locale: string }> }) => {
       "/services/family-office",
       params.locale as Locale
     )}/`,
-    areaServed: ["Geneva", "Lausanne", "Romandy", "Switzerland"],
+    areaServed: ["Geneva", "Romandy", "Switzerland"],
     provider: {
       name: "Ark Fiduciaire",
       url: baseUrl,

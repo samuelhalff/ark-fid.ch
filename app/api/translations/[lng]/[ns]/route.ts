@@ -27,8 +27,9 @@ export async function GET(_request: Request, props: { params: Promise<{ lng: str
 
   try {
     const raw = await fs.readFile(filePath, "utf8");
-    // Prices come from src/lib/offers.ts ([[offer.*]] tokens).
-    const file = raw.includes("[[offer.") ? JSON.stringify(fillOfferTokens(JSON.parse(raw), lng)) : raw;
+    // Prices come from src/lib/offers.ts ([[offer.*]] and [[scope.*]] tokens).
+    const hasTokens = raw.includes("[[offer.") || raw.includes("[[scope.");
+    const file = hasTokens ? JSON.stringify(fillOfferTokens(JSON.parse(raw), lng)) : raw;
     return new NextResponse(file, {
       status: 200,
       headers: {

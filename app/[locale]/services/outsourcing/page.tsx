@@ -69,7 +69,7 @@ const Outsourcing = async (props: { params: Promise<{ locale: string }> }) => {
       "/services/outsourcing",
       params.locale as Locale
     )}/`,
-    areaServed: ["Geneva", "Lausanne", "Romandy", "Switzerland"],
+    areaServed: ["Geneva", "Romandy", "Switzerland"],
     provider: {
       name: "Ark Fiduciaire",
       url: baseUrl,

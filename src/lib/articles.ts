@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { cache } from "react";
 import { locales, type Locale } from "./i18n-locales";
+import { fillOfferTokens } from "./offers";
 import articleLocaleNoindex from "../data/article-locale-noindex.json";
 
 export const ARTICLE_CACHE_TTL_MS = 15 * 60 * 1000;
@@ -58,9 +59,11 @@ function readArticles(locale: Locale): ResourceArticle[] {
 
   try {
     if (!fs.existsSync(file)) return [];
-    const json = JSON.parse(fs.readFileSync(file, "utf8")) as {
-      Articles?: unknown;
-    };
+    // Prices come from src/lib/offers.ts ([[offer.*]] / [[scope.*]] tokens).
+    const json = fillOfferTokens(
+      JSON.parse(fs.readFileSync(file, "utf8")) as { Articles?: unknown },
+      locale,
+    );
     if (!Array.isArray(json.Articles)) return [];
     return json.Articles.filter((article): article is ResourceArticle => {
       if (!article || typeof article !== "object") return false;

@@ -63,7 +63,7 @@ const Corporate = async (props: { params: Promise<{ locale: string }> }) => {
       "/services/corporate",
       params.locale as Locale
     )}/`,
-    areaServed: ["Geneva", "Lausanne", "Romandy", "Switzerland"],
+    areaServed: ["Geneva", "Romandy", "Switzerland"],
     provider: {
       name: "Ark Fiduciaire",
       url: baseUrl,

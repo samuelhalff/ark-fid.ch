@@ -258,10 +258,15 @@ test("submission id reaches Odoo; a retry after a failed attempt asks Odoo to lo
   const { calls, post } = setup([null, 4242]);
   await post({ submissionId: ID });
   await post({ submissionId: ID });
-  assert.deepEqual(
-    calls.odooInputs.map((input) => [input.submissionId, input.recoverExisting]),
-    [[ID, false], [ID, true]],
-  );
+  const identities = calls.odooInputs.map((input) => input.submission);
+  assert.deepEqual(calls.odooInputs.map((input) => input.recoverExisting), [false, true]);
+  assert.match(String(identities[0]), new RegExp(`^${ID} \\| contact \\| [0-9a-f]{8}$`));
+  assert.equal(identities[1], identities[0], "the retry looks for exactly the first attempt");
+  // A revised message under the same id has another identity: it can never be acknowledged
+  // against the first lead (src/lib/odoo/leads.ts matches the identity line exactly).
+  await post({ submissionId: ID, message: "Bonjour, question corrigée." });
+  assert.notEqual(calls.odooInputs[2].submission, identities[0]);
+  assert.equal(calls.odooInputs[2].recoverExisting, false);
 });
 
 test("Formspark gets the visitor's fields only: no page, referrer, attribution nor ids, whatever the consent", async () => {

@@ -72,7 +72,7 @@ const MAServicesPage = async (props: { params: Promise<{ locale: string }> }) =>
       "/services/mergers-acquisitions",
       locale
     )}/`,
-    areaServed: ["Geneva", "Lausanne", "Romandy", "Zurich", "Switzerland"],
+    areaServed: ["Geneva", "Romandy", "Zurich", "Switzerland"],
     provider: {
       name: "Ark Fiduciaire",
       url: baseUrl,

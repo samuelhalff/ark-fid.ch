@@ -1,14 +1,14 @@
 {
     "Meta": {
         "Title": "Home | Ark Fiduciaire",
-        "Description": "Expert fiduciary support in Geneva and Lausanne. Accounting, tax, payroll, domiciliation and ERP advisory that help Swiss and international companies stay compliant and grow confidently."
+        "Description": "Expert fiduciary support in Geneva and French-speaking Switzerland. Accounting, tax, payroll, domiciliation and ERP advisory that help Swiss and international companies stay compliant and grow confidently."
     },
     "Hero": {
         "Title": "Fiduciary services in Geneva – trusted partner for SMEs",
         "Description": "Expert fiduciary support that blends Swiss precision with digital efficiency, covering accounting, tax, payroll and corporate governance from launch to expansion.",
         "CTA": "Get in touch",
         "SecondaryCTA": "Get an instant quote",
-        "Badge": "Genève · Lausanne",
+        "Badge": "Genève",
         "BadgeTwo": "AI powered",
         "OdooBadge": "Digital & ERP solutions",
         "OdooPartnerBadge": "Official Odoo partner",
@@ -17,7 +17,7 @@
         "Facts": {
             "Implantation": {
                 "Label": "// Location",
-                "Value": "Geneva · Lausanne",
+                "Value": "Geneva",
                 "Sub": "Based in French-speaking Switzerland, serving Swiss SMEs and international companies."
             },
             "Expertises": {
@@ -61,7 +61,7 @@
             "Each mandate begins with an analysis phase during which we map your objectives, internal processes, and risk appetite. We then design an evolving service plan, from company formation and accounting maintenance to consolidated reporting, VAT strategy, or HR outsourcing.",
             "The Swiss regulatory framework evolves rapidly. We track updates from Swiss authorities, AVS, and cantons, implement required adjustments, and document all controls so you remain audit-ready. Our clients rely on us to anticipate deadlines, avoid penalties, and maintain impeccable documentation.",
             "Technology is at the heart of our model. By combining AI-assisted document processing and Odoo ERP integrations, we shorten closing times, automate repetitive reconciliations, and produce dashboards to drive your decisions in real time, without compromising data security.",
-            "Anchored in Geneva and Lausanne, we regularly coordinate with lawyers, auditors, and tax advisors in Switzerland, Europe, and the Americas. Multilingual support in French, English, German, Spanish, and Portuguese ensures smooth communication for distributed teams.",
+            "Anchored in Geneva, we regularly coordinate with lawyers, auditors, and tax advisors in Switzerland, Europe, and the Americas. Multilingual support in French, English, German, Spanish, and Portuguese ensures smooth communication for distributed teams.",
             "Our clients appreciate our transparent pricing, dedicated contacts, and clarity of deliverables. You always know the person responsible for each task, the status of ongoing processes, and upcoming compliance deadlines on the calendar.",
             "Choosing Ark Fiduciaire means partnering with a fiduciary firm that combines Swiss precision, innovative tools, and human support. We handle accounting, taxation, payroll, and corporate administration so you can focus on strategy, your clients, and sustainable growth."
         ],

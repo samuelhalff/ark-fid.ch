@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   // src/translations/<locale>/metadata.json, so a template would double the brand.
   title: "Ark Fiduciaire SA - Swiss Fiduciary Services",
   description:
-    "Expert fiduciary, accounting, and tax services in Switzerland. Corporate services, payroll management, domiciliation, and comprehensive business solutions for SMEs and international companies in Geneva and Lausanne.",
+    "Expert fiduciary, accounting, and tax services in Switzerland. Corporate services, payroll management, domiciliation, and comprehensive business solutions for SMEs and international companies in Geneva and French-speaking Switzerland.",
   keywords:
     "fiduciary services, accounting, tax services, Switzerland, corporate services, payroll, domiciliation",
   authors: [{ name: "Ark Fiduciaire SA" }],

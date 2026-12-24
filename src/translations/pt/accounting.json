@@ -1,7 +1,7 @@
 {
     "ImageAlt": "Cidade antiga de Zurique e lago ao amanhecer, Suíça",
     "Hero": {
-        "Badge": "Genève · Lausanne",
+        "Badge": "Genève",
         "BadgeTwo": "Assistido por IA",
         "ReadMore": "Ler mais",
         "Title": "Contabilidade em genebra e lausana para PMEs",
@@ -175,7 +175,7 @@
         "Questions": [
             {
                 "Question": "Quanto custa externalizar a contabilidade em Genebra?",
-                "Answer": "O nosso Pack Compta Starter começa em [[offer.accountingStarter.price]] por mês, para um número limitado de lançamentos contabilísticos, com preço fixo quando o mandato está bem definido. Para além disso, o custo depende do volume de lançamentos, do número de entidades, do nível de reporting, das ferramentas utilizadas e da coordenação externa necessária."
+                "Answer": "O nosso Pack Compta Starter começa em [[offer.accountingStarter.price]] por mês ([[offer.accountingStarter.vat]]), [[offer.accountingStarter.terms]]. [[scope.accounting.excluded]] [[scope.accounting.note]] Para um mandato mais amplo, o preço depende do número de entidades, do nível de reporting, das ferramentas utilizadas e da coordenação externa necessária."
             },
             {
                 "Question": "O que inclui um serviço de contabilidade para PME?",

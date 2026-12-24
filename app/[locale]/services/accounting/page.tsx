@@ -67,7 +67,7 @@ const Accounting = async (props: { params: Promise<{ locale: string }> }) => {
       "Accounting",
     description:
       (tService("Hero.Description") as string) ||
-      "Accounting and reporting services for SMEs in Geneva and Lausanne.",
+      "Accounting and reporting services for SMEs in Geneva and French-speaking Switzerland.",
     serviceType: "Accounting",
     url: `${baseUrl}/${params.locale}${localizePath(
       "/services/accounting",
@@ -81,7 +81,7 @@ const Accounting = async (props: { params: Promise<{ locale: string }> }) => {
     provider: {
       "@id": arkEntityIds.organization,
     },
-    // Price shown on this page (hero and typical situations): src/lib/offers.ts.
+    // Price shown on this page (hero, price scope block): src/lib/offers.ts.
     offers: buildOfferNode("accountingStarter", params.locale as Locale),
   });
 

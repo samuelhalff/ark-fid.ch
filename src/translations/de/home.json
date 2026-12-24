@@ -1,14 +1,14 @@
 {
     "Meta": {
         "Title": "Startseite | Ark Fiduciaire",
-        "Description": "Fiduziarische Betreuung in Genf und Lausanne. Buchhaltung, Steuern, Lohnadministration, Domizilierung und ERP-Beratung für Schweizer und internationale Unternehmen."
+        "Description": "Fiduziarische Betreuung in Genf und der Romandie. Buchhaltung, Steuern, Lohnadministration, Domizilierung und ERP-Beratung für Schweizer und internationale Unternehmen."
     },
     "Hero": {
         "Title": "Treuhanddienste in Genf – Vertrauenspartner für KMU",
         "Description": "Fiduziarische Unterstützung mit schweizerischer Präzision und digitaler Effizienz für Buchhaltung, Steuern, Lohnwesen und Unternehmensführung von der Gründung bis zur Expansion.",
         "CTA": "Kontakt aufnehmen",
         "SecondaryCTA": "Sofortangebot erhalten",
-        "Badge": "Genève · Lausanne",
+        "Badge": "Genève",
         "BadgeTwo": "KI-gestützt",
         "OdooBadge": "Digitale & ERP-Lösungen",
         "OdooPartnerBadge": "Offizieller Odoo-Partner",
@@ -17,7 +17,7 @@
         "Facts": {
             "Implantation": {
                 "Label": "// Standort",
-                "Value": "Genf · Lausanne",
+                "Value": "Genf",
                 "Sub": "In der Romandie verankert — für Schweizer KMU und internationale Unternehmen."
             },
             "Expertises": {
@@ -61,7 +61,7 @@
             "Jedes Mandat beginnt mit einer Analysephase, in der wir Ihre Ziele, internen Prozesse und Risikobereitschaft kartieren. Anschliessend entwerfen wir einen evolvierenden Serviceplan, von der Unternehmensgründung und Buchhaltung bis zum konsolidierten Reporting, zur Mehrwertsteuerstrategie oder zur HR-Auslagerung.",
             "Der Schweizer Regulierungsrahmen entwickelt sich schnell. Wir verfolgen Aktualisierungen der SRO / OAR, der AHV und der Kantone, setzen erforderliche Anpassungen um und dokumentieren die notwendigen Kontrollen, damit Sie auditbereit bleiben. Unsere Kunden verlassen sich darauf, dass wir Fristen antizipieren, Strafen vermeiden und eine einwandfreie Dokumentation aufrechterhalten.",
             "Technologie steht im Herzen unseres Modells. Durch die Kombination von KI-gestützter Dokumentenverarbeitung und Odoo-ERP-Integrationen verkürzen wir Abschlusszeiten, automatisieren wiederkehrende Abstimmungen und erstellen Dashboards, die Ihre Entscheidungen in Echtzeit steuern, ohne die Datensicherheit zu beeinträchtigen.",
-            "Verankert in Genf und Lausanne koordinieren wir regelmässig mit Anwälten, Auditoren und Steuerberatern in der Schweiz, Europa und Amerika. Mehrsprachige Unterstützung in Französisch, Englisch, Deutsch, Spanisch und Portugiesisch gewährleistet eine reibungslose Kommunikation für verteilte Teams.",
+            "In Genf verankert, koordinieren wir regelmässig mit Anwälten, Auditoren und Steuerberatern in der Schweiz, Europa und Amerika. Mehrsprachige Unterstützung in Französisch, Englisch, Deutsch, Spanisch und Portugiesisch gewährleistet eine reibungslose Kommunikation für verteilte Teams.",
             "Unsere Kunden schätzen unsere transparente Preisgestaltung, dedizierten Ansprechpartner und Klarheit der Lieferungen. Sie wissen immer, wer für jede Aufgabe verantwortlich ist, den Status laufender Prozesse und bevorstehende Compliance-Fristen im Kalender.",
             "Ark Fiduciaire wählen bedeutet, sich mit einer Treuhandfirma zusammenzuschliessen, die Schweizer Präzision, innovative Werkzeuge und menschliche Unterstützung verbindet. Wir übernehmen Buchhaltung, Steuern, Lohnwesen und Unternehmensadministration, damit Sie sich auf Strategie, Ihre Kunden und nachhaltiges Wachstum konzentrieren können."
         ],

@@ -62,7 +62,7 @@ export default function ServiceHero({
             <Button
               asChild
               size="lg"
-              className="btn-main-cta w-full rounded-full bg-foreground px-6 text-base text-background transition-colors hover:text-white sm:w-auto"
+              className="btn-main-cta w-full rounded-full bg-foreground px-6 text-base text-background transition-colors sm:w-auto"
             >
               <TrackedLink
                 cta="service_hero_primary"

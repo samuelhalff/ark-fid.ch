@@ -707,7 +707,7 @@ const verifyTurnstile = async (token: string, ip?: string) => {
 const createOdooLeadSafe = async (
   payload: AgentChatRequest,
   message: string,
-  recoverExisting = false,
+  recovery: { submission?: string; recoverExisting?: boolean } = {},
 ) => {
   try {
     return await createOdooWebsiteLead({
@@ -717,8 +717,8 @@ const createOdooLeadSafe = async (
       phone: payload.phone,
       message,
       sourceDetail: "instant_quote",
-      submissionId: payload.submissionId,
-      recoverExisting,
+      submission: recovery.submission,
+      recoverExisting: recovery.recoverExisting,
       pageUrl: payload.pageUrl,
       referrer: payload.referrer,
       gaClientId: payload.gaClientId,
@@ -791,7 +791,7 @@ const confirmLead = async (
   payload: AgentChatRequest,
   leadMessage: string,
   sharePointSession: boolean,
-  retry = false,
+  recovery: { submission?: string; recoverExisting?: boolean } = {},
 ): Promise<LeadConfirmation> => {
   // Internal company domains (ark-fid.ch, pbm.law) use the chat but must
   // NOT create prospect records; return a synthetic signed session.
@@ -803,7 +803,7 @@ const confirmLead = async (
     };
   }
 
-  const odooLeadId = await createOdooLeadSafe(payload, leadMessage, retry);
+  const odooLeadId = await createOdooLeadSafe(payload, leadMessage, recovery);
   if (!odooLeadId) {
     console.error("[agent] Lead lost: CRM unavailable during lead-only confirmation");
     return { status: 502, body: { error: "crm_unavailable" } };
@@ -988,17 +988,23 @@ export async function POST(request: Request) {
       // A retry of the same confirmation (same submission id, fields and chat session, after a
       // lost answer) gets the first result back: one Odoo lead, one notification
       // (src/lib/lead-contract.ts). Only a success is kept.
+      // The same identity goes into the Odoo lead: a recovery after an ambiguous failure
+      // returns only the lead of exactly this submission and session.
+      const submission = submissionKey("agent_lead", payload.submissionId, {
+        email: payload.email,
+        name: payload.name,
+        companyName: payload.companyName,
+        phone: payload.phone,
+        leadMessage,
+        sessionId: payload.sessionId,
+      });
       const { value: leadResult } = await leadDedupe.run(
-        submissionKey("agent_lead", payload.submissionId, {
-          email: payload.email,
-          name: payload.name,
-          companyName: payload.companyName,
-          phone: payload.phone,
-          leadMessage,
-          sessionId: payload.sessionId,
-        }),
+        submission,
         ({ retry }) =>
-          confirmLead(payload, leadMessage, sharePointEnabled && !missingLeadTokenField, retry),
+          confirmLead(payload, leadMessage, sharePointEnabled && !missingLeadTokenField, {
+            submission: submission ?? undefined,
+            recoverExisting: retry,
+          }),
         (result) => result.status === 200,
       );
       return NextResponse.json(leadResult.body, {

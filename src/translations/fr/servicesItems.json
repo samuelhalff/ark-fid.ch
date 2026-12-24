@@ -1,7 +1,7 @@
 {
     "Accounting": {
         "Title": "Comptabilité",
-        "Description": "Services comptables complets à Genève et Lausanne, incluant la tenue de livres, les états financiers et les rapports de gestion. Nous appliquons les normes Swiss GAAP FER et IFRS, utilisons des outils IA personnalisés pour automatiser les rapprochements et garantir la précision. Idéal pour PME suisses et entreprises internationales."
+        "Description": "Services comptables complets à Genève et en Suisse romande, incluant la tenue de livres, les états financiers et les rapports de gestion. Nous appliquons les normes Swiss GAAP FER et IFRS, utilisons des outils IA personnalisés pour automatiser les rapprochements et garantir la précision. Idéal pour PME suisses et entreprises internationales."
     },
     "TaxesCompanyPersonal": {
         "Title": "Fiscalité",
@@ -35,7 +35,7 @@
     },
     "DomiciliationServices": {
         "Title": "Services de domiciliation",
-        "Description": "Adresse commerciale prestigieuse à Genève ou Lausanne pour votre entreprise suisse. Gestion du courrier, réception d'appels téléphoniques, services administratifs complets. Solution économique pour PME et start-ups qui n'ont pas besoin de bureaux physiques tout en maintenant une présence professionnelle."
+        "Description": "Adresse commerciale prestigieuse à Genève pour votre entreprise suisse. Gestion du courrier, réception d'appels téléphoniques, services administratifs complets. Solution économique pour PME et start-ups qui n'ont pas besoin de bureaux physiques tout en maintenant une présence professionnelle."
     },
     "OdooImplementation": {
         "Title": "Implémentation Odoo",

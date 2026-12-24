@@ -183,7 +183,7 @@ export default async function TeamPage(
           title={subtitle}
           description={
             locale === "fr"
-              ? "Une équipe expérimentée à Genève et à Lausanne au service des entreprises en Suisse romande et à l'international."
+              ? "Une équipe expérimentée à Genève au service des entreprises en Suisse romande et à l'international."
               : undefined
           }
         />

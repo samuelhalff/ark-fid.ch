@@ -1,4 +1,4 @@
-import { isSubmissionId } from "../lead-contract";
+import { isSubmissionIdentity } from "../lead-contract";
 
 export type LeadTranscriptMessage = {
   role: "user" | "assistant";
@@ -34,11 +34,12 @@ export type WebsiteLeadInput = {
   foundViaDetail?: string;
   transcript?: LeadTranscriptMessage[];
   /**
-   * Idempotency key of the website submission (src/lib/lead-contract.ts),
-   * written in the description so a lead committed by Odoo after a timeout can
-   * be found again instead of created twice.
+   * Identity of the website submission (submissionKey in src/lib/lead-contract.ts:
+   * id | form | fields hash), written in the description so a lead committed by
+   * Odoo before a timeout or gateway error can be found again, exactly, instead
+   * of created twice.
    */
-  submissionId?: string;
+  submission?: string;
   /** An earlier attempt of this submission failed: look the lead up before creating it. */
   recoverExisting?: boolean;
   assignedUserId?: number;
@@ -109,13 +110,13 @@ function formatUtmLine(utm?: LeadUtmParams) {
 const escapeText = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-const submissionLine = (submissionId: string) => `Submission ID: ${submissionId}`;
+const submissionLine = (identity: string) => `Submission ID: ${identity}`;
 
 export function formatLeadDescription(input: WebsiteLeadInput) {
   const lines = [
     `Source: ${WEBSITE_SOURCE}`,
     `Source detail: ${escapeText(input.sourceDetail)}`,
-    isSubmissionId(input.submissionId) ? submissionLine(input.submissionId) : null,
+    isSubmissionIdentity(input.submission) ? submissionLine(input.submission) : null,
     input.name ? `Name: ${escapeText(input.name)}` : null,
     `Email: ${escapeText(input.email)}`,
     input.companyName ? `Company: ${escapeText(input.companyName)}` : null,
@@ -386,40 +387,72 @@ const getWebsiteTagId = async (config: OdooConfig) => {
   }
 };
 
+// A gateway in front of Odoo can answer one of these after Odoo committed.
+const GATEWAY_STATUSES = new Set([502, 503, 504]);
+
 /**
- * True when the request may have reached Odoo and been committed: a timeout or
- * a network failure. An answer from Odoo with an error status rolled back.
+ * True when the request may have reached Odoo and been committed: a timeout, a
+ * network failure or a gateway error (502, 503, 504). Any other error status is
+ * Odoo's own answer: the transaction rolled back.
  */
 export const isAmbiguousOdooFailure = (error: unknown) => {
   const message = error instanceof Error ? error.message : String(error);
-  return !/^Odoo \S+ failed \(\d{3}\)/.test(message);
+  const status = /^Odoo \S+ failed \((\d{3})\)/.exec(message)?.[1];
+  return status === undefined || GATEWAY_STATUSES.has(Number(status));
 };
 
-/** Lead already created for this submission (same address and Submission ID line), or null. */
+/** Text lines of an Odoo HTML description (tags as line breaks, basic entities decoded). */
+export const descriptionLines = (html: unknown) =>
+  typeof html === "string"
+    ? html
+        .replace(/<[^>]*>/g, "\n")
+        .replace(/&nbsp;/g, " ")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&amp;/g, "&")
+        .split("\n")
+        .map((line) => line.trim())
+    : [];
+
+/**
+ * Lead already created for this exact submission, or null: same address and a
+ * description line equal to the Submission ID line (identity includes form and
+ * fields hash). The search is a pre-filter; every candidate is checked here.
+ */
 async function findOdooLeadBySubmission(
   config: OdooConfig,
   email: string,
-  submissionId: string,
+  identity: string,
 ): Promise<number | null> {
+  const line = submissionLine(identity);
   const payload = await odooJson2(config, "crm.lead", "search_read", {
     domain: [
       ["email_from", "=ilike", trim(email)],
-      ["description", "ilike", submissionLine(submissionId)],
+      ["description", "ilike", line],
     ],
-    fields: ["id"],
-    limit: 1,
+    fields: ["id", "email_from", "description"],
+    limit: 5,
     context: { active_test: false },
   });
   const result = unwrapOdooResult(payload);
-  const id = Array.isArray(result) ? Number((result[0] as { id?: unknown } | undefined)?.id) : NaN;
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
+  if (!Array.isArray(result)) return null;
+  const wanted = trim(email).toLowerCase();
+  for (const record of result as Array<{ id?: unknown; email_from?: unknown; description?: unknown }>) {
+    const id = Number(record?.id);
+    if (!Number.isSafeInteger(id) || id <= 0) continue;
+    if (typeof record.email_from !== "string" || record.email_from.trim().toLowerCase() !== wanted) continue;
+    if (descriptionLines(record.description).includes(line)) return id;
+  }
+  return null;
 }
 
 export async function createOdooWebsiteLead(input: WebsiteLeadInput) {
   const config = getOdooConfig();
   if (!config || shouldSkipInternalLead(input.email, config)) return null;
 
-  const submissionId = isSubmissionId(input.submissionId) ? input.submissionId : null;
+  const submissionId = isSubmissionIdentity(input.submission) ? input.submission : null;
   // A retry after a failed attempt: the first create may have been committed
   // before its timeout. A failed lookup never blocks the lead (create below).
   if (submissionId && input.recoverExisting) {
@@ -450,8 +483,8 @@ export async function createOdooWebsiteLead(input: WebsiteLeadInput) {
       vals_list: [values],
     });
   } catch (error) {
-    // Timeout or network failure after sending: Odoo may have created the
-    // lead. Look for it once before reporting a failure.
+    // Timeout, network or gateway failure after sending: Odoo may have created
+    // the lead. Look for this exact submission once before reporting a failure.
     if (submissionId && isAmbiguousOdooFailure(error)) {
       const existing = await findOdooLeadBySubmission(config, input.email, submissionId).catch(() => null);
       if (existing) return existing;
