@@ -111,7 +111,12 @@ class FakeEl {
   }
   setAttribute(k: string, v: string) { this.attrs[k] = v; }
   dispatchEvent(ev: { type: string }) { this.dispatched.push(ev.type); return true; }
-  click() { this.clicked++; }
+  onClick?: () => void;
+  click() {
+    this.clicked++;
+    this.onClick?.();
+  }
+  hasAttribute(k: string) { return k in this.attrs; }
   requestSubmit() { this.submitted++; }
 }
 
@@ -120,6 +125,7 @@ function loaderSandbox() {
   let now = 0;
   const appended: Record<string, unknown>[] = [];
   const listeners: Record<string, Listener[]> = {};
+  const winListeners: Record<string, Listener[]> = {};
   const body = new FakeEl("BODY");
   const html = new FakeEl("HTML");
   const document = {
@@ -131,7 +137,9 @@ function loaderSandbox() {
     addEventListener: (t: string, fn: Listener) => { (listeners[t] ??= []).push(fn); },
   };
   const ctx = {
-    self: {} as Record<string, unknown>,
+    self: {
+      addEventListener: (t: string, fn: Listener) => { (winListeners[t] ??= []).push(fn); },
+    } as Record<string, unknown>,
     document,
     Event: class {
       type: string;
@@ -156,9 +164,12 @@ function loaderSandbox() {
     }
     now = end;
   };
-  const fire = (type: string, target: FakeEl) => {
+  /** Capture sur document, puis `react` (gestionnaire de la racine React), puis bulle sur window. */
+  const fire = (type: string, target: FakeEl, react?: (ev: FakeEvent) => void) => {
     const ev = new FakeEvent(type, target);
-    for (const fn of listeners[type] ?? []) fn(ev);
+    for (const fn of listeners[type] ?? []) if (!ev.stopped) fn(ev);
+    if (!ev.stopped) react?.(ev);
+    for (const fn of winListeners[type] ?? []) if (!ev.stopped) fn(ev);
     return ev;
   };
   const arkJs = ctx.self.__arkJs as { push: (...x: unknown[]) => void };
@@ -257,7 +268,7 @@ test("chargeur : une action directe sur un élément hydraté annule l'attente (
   hydrate(toggle);
   field.value = "nouveau";
   assert.ok(!s.fire("input", field).defaultPrevented);
-  assert.ok(!s.fire("submit", form).defaultPrevented, "envoi direct laissé à React");
+  assert.ok(!s.fire("submit", form, (ev) => ev.preventDefault()).stopped, "envoi direct laissé à React");
   assert.ok(!s.fire("click", toggle).defaultPrevented);
   hydrate(s.body);
   s.advance(300);
@@ -278,6 +289,63 @@ test("chargeur : formulaire jamais hydraté : aucun envoi natif, abandon après 
   hydrate(form);
   s.advance(1000);
   assert.equal(form.submitted, 0, "envoi abandonné, pas relancé tardivement");
+});
+
+test("chargeur : clics répétés tous rejoués, même quand le rejeu repasse par l'écouteur", () => {
+  const s = loaderSandbox();
+  s.arkJs.push(["/_next/static/chunks/a.js", "", "", ""]);
+  const more = button();
+  more.onClick = () => s.fire("click", more); // un vrai .click() redéclenche les écouteurs du document
+  for (let i = 0; i < 3; i++) s.fire("click", more);
+  hydrate(s.body);
+  hydrate(more);
+  s.advance(200);
+  assert.equal(more.clicked, 3);
+});
+
+test("chargeur : touche, pointeur ou toucher sur un champ n'effacent pas la saisie en attente", () => {
+  const s = loaderSandbox();
+  s.arkJs.push(["/_next/static/chunks/a.js", "", "", ""]);
+  const field = new FakeEl("INPUT");
+  field.type = "text";
+  field.value = "Jeanne";
+  s.fire("input", field);
+  for (const t of ["keydown", "pointerdown", "touchstart"]) s.fire(t, field);
+  field.value = "";
+  hydrate(s.body);
+  hydrate(field);
+  s.advance(200);
+  assert.equal(field.value, "Jeanne");
+  assert.deepEqual(field.dispatched, ["input"]);
+});
+
+test("chargeur : formulaire hydraté mais non pris en charge par React : envoi natif bloqué puis relancé", () => {
+  const s = loaderSandbox();
+  s.arkJs.push(["/_next/static/chunks/a.js", "", "", ""]);
+  hydrate(s.body);
+  s.advance(200);
+  const form = new FakeEl("FORM");
+  hydrate(form); // clé de props posée, gestionnaire React pas encore actif
+  assert.ok(s.fire("submit", form).defaultPrevented, "pas d'envoi GET avec les champs dans l'URL");
+  s.advance(100);
+  assert.equal(form.submitted, 1, "relancé (requestSubmit) pour React");
+  const handled = s.fire("submit", form, (ev) => ev.preventDefault());
+  assert.ok(handled.defaultPrevented);
+  s.advance(100);
+  assert.equal(form.submitted, 1, "envoi pris en charge par React : rien de plus");
+  const native = new FakeEl("FORM");
+  native.attrs.action = "/recherche/";
+  hydrate(native);
+  assert.ok(!s.fire("submit", native).defaultPrevented, "formulaire avec action : laissé au navigateur");
+});
+
+test("chargeur : après l'hydratation du body, un bouton hors React n'est jamais bloqué", () => {
+  const s = loaderSandbox();
+  s.arkJs.push(["/_next/static/chunks/a.js", "", "", ""]);
+  s.advance(3100); // premier rendu manqué : chargement à 3 s
+  hydrate(s.body);
+  s.advance(200);
+  assert.ok(!s.fire("click", button()).defaultPrevented);
 });
 
 test("chargeur : un bouton déjà hydraté et un bouton d'envoi ne sont pas retenus", () => {

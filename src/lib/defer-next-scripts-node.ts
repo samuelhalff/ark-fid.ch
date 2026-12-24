@@ -21,6 +21,7 @@ import { StringDecoder } from "node:string_decoder";
 import { NextScriptDeferrer } from "./defer-next-scripts";
 
 const INSTALLED = Symbol.for("ark.deferNextScripts.installed");
+const RAW_WRITE = http.ServerResponse.prototype.write as unknown as WriteFn;
 
 type WriteFn = (chunk?: unknown, encoding?: unknown, cb?: unknown) => boolean;
 type EndFn = (chunk?: unknown, encoding?: unknown, cb?: unknown) => http.ServerResponse;
@@ -77,8 +78,11 @@ export function wrapResponse(req: http.IncomingMessage, res: http.ServerResponse
       if (typeof callback === "function") process.nextTick(callback as () => void);
       return true;
     }
-    // La compression de Next ne prend que (chunk, encoding) : le rappel est appelé ici, après l'écriture.
-    const ok = below.write.call(res, Buffer.from(out, "utf8"));
+    const buf = Buffer.from(out, "utf8");
+    // Sans compression, le rappel suit l'écriture sur le socket. La compression de Next ne prend que
+    // (chunk, encoding) : le rappel est alors appelé après la remise au compresseur (Next n'en passe pas).
+    if (below.write === RAW_WRITE) return below.write.call(res, buf, undefined, callback);
+    const ok = below.write.call(res, buf);
     if (typeof callback === "function") process.nextTick(callback as () => void);
     return ok;
   };
