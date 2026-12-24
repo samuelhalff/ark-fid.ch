@@ -120,17 +120,20 @@ export function createContactHandler(deps: ContactDeps) {
 
     // A retry of the same submission (same id and same fields) gets the first result back: one lead,
     // one notification. Only a success is kept, so a retry after a failure tries again.
+    // The same identity is written in the Odoo lead, so a recovery after an ambiguous failure
+    // returns only a lead with exactly these fields.
+    const submission = submissionKey("contact", submissionId, {
+      name: payload.firstName,
+      email: payload.email,
+      companyName: payload.companyName,
+      phone: payload.phone,
+      subject: payload.subject,
+      message: payload.message,
+      foundVia,
+      foundViaDetail,
+    });
     const { value } = await dedupe.run(
-      submissionKey("contact", submissionId, {
-        name: payload.firstName,
-        email: payload.email,
-        companyName: payload.companyName,
-        phone: payload.phone,
-        subject: payload.subject,
-        message: payload.message,
-        foundVia,
-        foundViaDetail,
-      }),
+      submission,
       ({ retry }) => createLead(retry),
       (result) => result.status === 200,
     );
@@ -147,7 +150,7 @@ export function createContactHandler(deps: ContactDeps) {
           subject: payload.subject || "Contact form",
           message: payload.message,
           sourceDetail: "contact_form",
-          submissionId,
+          submission: submission ?? undefined,
           recoverExisting: retry,
           pageUrl: payload.pageUrl,
           referrer: payload.referrer,

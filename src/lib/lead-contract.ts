@@ -222,14 +222,22 @@ export function clearSubmissionId(form: LeadForm, store: KeyValueStore = browser
 }
 
 /**
- * Server key: form + id + fingerprint of the submitted fields (e-mail
- * included), so an id replays only the identical submission: changed content
- * is a new lead, never a success that silently drops it. Null without a valid id.
+ * Identity of a submission on the server: id | form | fingerprint of the
+ * submitted fields (e-mail included; for the assistant also its chat session).
+ * It is the dedupe key and, written in the Odoo description, what a recovery
+ * after an ambiguous failure must match exactly: changed content is a new
+ * lead, never a success that silently drops it. Null without a valid id.
+ * ASCII only, so it reads back unchanged from Odoo's HTML description.
  */
 export function submissionKey(form: LeadForm, submissionId: unknown, fields: Record<string, unknown>): string | null {
   if (!isSubmissionId(submissionId)) return null;
-  return JSON.stringify([form, submissionId, leadFingerprint(fields)]);
+  return `${submissionId} | ${form} | ${leadFingerprint(fields)}`;
 }
+
+export const SUBMISSION_IDENTITY_PATTERN = /^[A-Za-z0-9-]{16,64} \| (?:contact|agent_lead) \| [0-9a-f]{8}$/;
+
+export const isSubmissionIdentity = (value: unknown): value is string =>
+  typeof value === "string" && SUBMISSION_IDENTITY_PATTERN.test(value);
 
 /**
  * Server-side dedupe by submission key (per process; the site runs as a single
