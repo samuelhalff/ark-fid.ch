@@ -320,7 +320,16 @@ export default async function RessourcesPage(
           }
         >
           <ProgressiveResourceGrid
-            articles={articlesCanonical}
+            // Champs de la carte seulement : le corps des articles (`content`, références) ne part pas
+            // dans les données RSC de la page (1,3 Mo, LCP mobile).
+            articles={articlesCanonical.map(({ slug, title, description, author, date, category }) => ({
+              slug,
+              title,
+              description,
+              author,
+              date,
+              category,
+            }))}
             locale={locale}
             labels={labels}
             categoryLabels={categoryLabels}
