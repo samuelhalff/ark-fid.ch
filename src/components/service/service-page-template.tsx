@@ -18,6 +18,7 @@ import {
 import ServiceHero, { type HeroFacts } from "./service-hero";
 import ServiceScope from "./service-scope";
 import ServiceLongForm from "./service-longform";
+import ServiceMidCta from "./service-mid-cta";
 import { text } from "./text";
 
 type Props = {
@@ -35,7 +36,8 @@ type Props = {
 /**
  * One template for the 11 service pages, blocks in a fixed order:
  * hero (direct answer, actions, decision facts) → scope and deliverables →
- * typical situations (and anonymised cases) → approach and process → proof
+ * typical situations (and anonymised cases) → compact mid-page prompt
+ * (same wording and actions as the closing block) → approach and process → proof
  * (Google rating) → FAQ (visible and FAQPage from the same entries) → one
  * closing call to action → related reading. Everything is server-rendered.
  */
@@ -112,6 +114,7 @@ export default async function ServicePageTemplate({
               cases={caseStudies.cases}
             />
           ) : null}
+          <ServiceMidCta locale={locale} service={config.id} />
           <ServiceLongForm title={text(t, "Presentation.LongFormTitle")} sections={approach} />
           <div className="flex justify-center">
             <GoogleReviewsBadge locale={locale} />
