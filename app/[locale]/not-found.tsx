@@ -111,7 +111,7 @@ export default async function NotFoundPage() {
               className="group rounded-lg bg-card p-4 shadow-sm transition-colors hover:bg-surface-warm"
               prefetch={false}
             >
-              <h3 className="font-semibold group-hover:underline">{a.title}</h3>
+              <h2 className="font-semibold group-hover:underline">{a.title}</h2>
               <p className="text-sm text-muted-foreground mt-2 line-clamp-3">
                 {a.description}
               </p>

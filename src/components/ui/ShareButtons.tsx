@@ -100,7 +100,6 @@ export default function ShareButtons({ url, title, className, labels }: Props) {
         className={baseBtn}
         onClick={copyLink}
         aria-live="polite"
-        aria-label={text.copyLink}
       >
         <LinkSimple className="h-4 w-4" aria-hidden="true" />
         {copied ? text.copied : text.copyLink}
