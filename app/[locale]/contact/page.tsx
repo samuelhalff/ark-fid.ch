@@ -4,7 +4,6 @@ import { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import GoogleMap from "@/src/components/ui/GoogleMap";
-import Defer from "@/src/components/Defer";
 import { CalendarIcon } from "@/src/components/icons/CalendarIcon";
 import { PhoneIcon } from "@/src/components/icons/PhoneIcon";
 import { WhatsAppIcon } from "@/src/components/icons/WhatsAppIcon";
@@ -329,23 +328,15 @@ export default async function ContactPage(
               }
             />
           </div>
-          <Defer
-            rootMargin="200px"
-            idle={200}
-            placeholder={
-              <div className="h-[280px] w-full rounded-[22px] bg-muted/40" />
-            }
-          >
-            <GoogleMap
-              className="w-full rounded-[22px]"
-              privacyMode={false}
-              labels={{
-                loadMap: t("MapLoadButton") as string,
-                openInGoogle: t("MapOpenExternal") as string,
-                placeholderNotice: t("MapPrivacyPlaceholder") as string,
-              }}
-            />
-          </Defer>
+          <GoogleMap
+            className="w-full rounded-[22px]"
+            privacyMode={false}
+            labels={{
+              loadMap: t("MapLoadButton") as string,
+              openInGoogle: t("MapOpenExternal") as string,
+              placeholderNotice: t("MapPrivacyPlaceholder") as string,
+            }}
+          />
         </Reveal>
       </section>
       <PageFaq locale={params.locale as Locale} ns="contact" />
