@@ -1,7 +1,7 @@
 {
   "default": {
-    "title": "Ark Fiduciaire | Fiduciária em Genebra e Lausana",
-    "description": "Fiduciária em Genebra e Lausana: contabilidade, fiscalidade, folha salarial, administração corporate e domiciliação para PMEs e grupos internacionais.",
+    "title": "Ark Fiduciaire | Fiduciária em Genebra e na Suíça Romanda",
+    "description": "Fiduciária em Genebra: contabilidade, fiscalidade, folha salarial, administração corporate e domiciliação para PMEs e grupos internacionais.",
     "keywords": "fiduciária genebra, fiduciária lausana, suíça romanda, contabilidade, impostos, folha salarial, corporate, domiciliação",
     "author": "Ark Fiduciaire",
     "siteName": "Ark Fiduciaire"
@@ -24,7 +24,7 @@
     },
     "/team": {
       "title": "A Nossa Equipa – Especialistas fiduciários | Ark Fiduciaire",
-      "description": "Uma equipa experiente em Genebra e Lausana ao serviço das empresas na Suíça Romanda e internacionalmente.",
+      "description": "Uma equipa experiente em Genebra ao serviço das empresas na Suíça Romanda e internacionalmente.",
       "keywords": "equipa fiduciária genebra, equipa fiduciária lausana, suíça romanda"
     },
     "/partners": {
@@ -68,8 +68,8 @@
       "keywords": "administração corporate suíça, secretaria societária suíça, governança corporativa suíça, administração societária genebra, registo comercial suíça"
     },
     "/services/domiciliation": {
-      "title": "Domiciliação de empresas Genebra e Lausana | Ark Fiduciaire",
-      "description": "Domiciliação em Genebra e Lausana. Endereço de escritório registrado, gestão de correspondência e suporte administrativo para a sua empresa.",
+      "title": "Domiciliação de empresas em Genebra | Ark Fiduciaire",
+      "description": "Domiciliação em Genebra. Endereço de escritório registrado, gestão de correspondência e suporte administrativo para a sua empresa.",
       "keywords": "domiciliação genebra, domiciliação lausana, endereço social genebra, domiciliação suíça, domiciliação empresa genebra"
     },
     "/services/odoo": {

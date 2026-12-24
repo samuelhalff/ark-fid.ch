@@ -1,7 +1,7 @@
 {
     "Meta": {
         "Title": "Início | Ark Fiduciaire",
-        "Description": "Aconselhamento fiduciário em Genebra e Lausana. Contabilidade, impostos, folha de pagamento, domiciliação e consultoria ERP para empresas suíças e internacionais."
+        "Description": "Aconselhamento fiduciário em Genebra e na Suíça francófona. Contabilidade, impostos, folha de pagamento, domiciliação e consultoria ERP para empresas suíças e internacionais."
     },
     "Hero": {
         "Title": "Serviços Fiduciários em Genebra – Parceiro de Confiança para PMEs",
@@ -17,7 +17,7 @@
         "Facts": {
             "Implantation": {
                 "Label": "// Localização",
-                "Value": "Genebra · Lausanne",
+                "Value": "Genebra",
                 "Sub": "Presença na Suíça romanda para PMEs suíças e empresas internacionais."
             },
             "Expertises": {
@@ -61,7 +61,7 @@
             "Cada mandato começa com uma fase de análise durante a qual mapeamos os seus objetivos, processos internos e apetite pelo risco. Depois concebemos um plano de serviços evolutivo, desde a formação e manutenção contabilística até ao reporte consolidado, estratégia de IVA ou externalização de RH.",
             "O quadro regulamentar suíço evolui rapidamente. Seguimos as atualizações dos OAR / SRO, do AVS e dos cantões, implementamos os ajustes necessários e documentamos os controlos necessários para que esteja preparado para uma auditoria. Os nossos clientes contam connosco para antecipar prazos, evitar penalizações e manter uma documentação impecável.",
             "A tecnologia está no coração do nosso modelo. Combinando processamento documental assistido por IA e integrações ERP Odoo, encurtamos os tempos de fecho, automatizamos reconciliações repetitivas e produzimos dashboards para impulsionar as suas decisões em tempo real, sem comprometer a segurança dos dados.",
-            "Ancorados em Genebra e Lausana, coordenamos regularmente com advogados, auditores e consultores fiscais na Suíça, Europa e América. O apoio multilingue em francês, inglês, alemão, espanhol e português assegura uma comunicação fluida para equipas distribuídas.",
+            "Ancorados em Genebra, coordenamos regularmente com advogados, auditores e consultores fiscais na Suíça, Europa e América. O apoio multilingue em francês, inglês, alemão, espanhol e português assegura uma comunicação fluida para equipas distribuídas.",
             "Os nossos clientes apreciam a nossa tarifação transparente, contactos dedicados e clareza dos entregáveis. Sabe sempre a pessoa responsável por cada tarefa, o estado dos processos em curso e as próximas datas limite de conformidade no calendário.",
             "Escolher a Ark Fiduciaire significa associar-se a uma firma fiduciária que combina precisão suíça, ferramentas inovadoras e apoio humano. Tratamos da contabilidade, fiscalidade, salários e administração empresarial para que possa concentrar-se na estratégia, nos seus clientes e num crescimento sustentável."
         ],

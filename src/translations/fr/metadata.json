@@ -1,7 +1,7 @@
 {
   "default": {
-    "title": "Ark Fiduciaire | Fiduciaire à Genève et Lausanne",
-    "description": "Fiduciaire à Genève et Lausanne : comptabilité, fiscalité, paie, administration corporate et domiciliation pour PME suisses et groupes internationaux.",
+    "title": "Ark Fiduciaire | Fiduciaire à Genève et en Suisse romande",
+    "description": "Fiduciaire à Genève : comptabilité, fiscalité, paie, administration corporate et domiciliation pour PME suisses et groupes internationaux.",
     "keywords": "fiduciaire genève, fiduciaire lausanne, suisse romande, fiduciaire, comptabilité, fiscalité, services d'entreprise, paie, domiciliation, suisse",
     "topics": [
       "fiduciaire genève",
@@ -26,12 +26,12 @@
     },
     "/contact": {
       "title": "Contact Ark Fiduciaire Genève | Fiduciaire Multilingue",
-      "description": "Contactez Ark Fiduciaire à Genève et Lausanne pour la comptabilité, fiscalité et domiciliation. Conseillers francophones, anglophones et germanophones.",
+      "description": "Contactez Ark Fiduciaire à Genève pour la comptabilité, fiscalité et domiciliation. Conseillers francophones, anglophones et germanophones.",
       "keywords": "contact fiduciaire genève, fiduciaire anglophone lausanne, services comptables genève, contact fiduciaire, comptables multilingues"
     },
     "/team": {
       "title": "Notre équipe – Experts fiduciaires | Ark Fiduciaire",
-      "description": "Une équipe expérimentée à Genève et Lausanne au service des entreprises en Suisse romande et à l’international.",
+      "description": "Une équipe expérimentée à Genève au service des entreprises en Suisse romande et à l’international.",
       "keywords": "équipe fiduciaire genève, équipe fiduciaire lausanne, suisse romande"
     },
     "/partners": {

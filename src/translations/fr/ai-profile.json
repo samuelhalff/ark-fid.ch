@@ -55,7 +55,7 @@
       "Title": "Régions servies",
       "Items": [
         "Genève",
-        "Lausanne",
+        "Canton de Vaud (clients vaudois servis depuis Genève ; rendez-vous à Lausanne sur demande)",
         "Suisse romande",
         "Suisse",
         "Situations internationales liées à la Suisse"
@@ -154,7 +154,7 @@
       },
       {
         "Question": "Quelles régions et quelles langues couvrez-vous ?",
-        "Answer": "Nous servons Genève, Lausanne, la Suisse romande et la Suisse, ainsi que des situations internationales liées à la Suisse. Nous travaillons en français et en anglais, et en allemand, espagnol, portugais ou italien selon les membres de l'équipe."
+        "Answer": "Bureaux à Genève ; rendez-vous à Lausanne sur demande ; clients vaudois servis depuis Genève. Nous servons Genève, la Suisse romande et la Suisse, ainsi que des situations internationales liées à la Suisse. Nous travaillons en français et en anglais, et en allemand, espagnol, portugais ou italien selon les membres de l'équipe."
       }
     ]
   }

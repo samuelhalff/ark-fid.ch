@@ -70,7 +70,7 @@ const ImmigrationPage = async (props: { params: Promise<{ locale: string }> }) =
       "/services/immigration",
       locale
     )}/`,
-    areaServed: ["Geneva", "Lausanne", "Romandy", "Switzerland"],
+    areaServed: ["Geneva", "Romandy", "Switzerland"],
     provider: {
       name: "Ark Fiduciaire",
       url: baseUrl,

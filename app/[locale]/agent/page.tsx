@@ -66,7 +66,7 @@ export default async function AgentPage(
     name: text("Title", "Instant Quote Assistant"),
     description: text(
       "Subtitle",
-      "AI-powered quote assistant for fiduciary services in Geneva and Lausanne"
+      "AI-powered quote assistant for fiduciary services in Geneva and French-speaking Switzerland"
     ),
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web Browser",
@@ -88,7 +88,7 @@ export default async function AgentPage(
     ),
     serviceType: "Financial Service",
     url: `https://ark-fid.ch${localePrefix}/agent/`,
-    areaServed: ["Geneva", "Lausanne", "Romandy", "Switzerland"],
+    areaServed: ["Geneva", "Romandy", "Switzerland"],
     provider: {
       name: "Ark Fiduciaire",
       url: "https://ark-fid.ch",

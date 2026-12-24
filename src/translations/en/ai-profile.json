@@ -55,7 +55,7 @@
       "Title": "Regions served",
       "Items": [
         "Geneva",
-        "Lausanne",
+        "Canton of Vaud (clients in Vaud served from Geneva; meetings in Lausanne on request)",
         "Romandy",
         "Switzerland",
         "International situations connected to Switzerland"
@@ -154,7 +154,7 @@
       },
       {
         "Question": "Which regions and languages do you cover?",
-        "Answer": "We serve Geneva, Lausanne, French-speaking Switzerland and Switzerland as a whole, as well as international situations linked to Switzerland. We work in French and English, and in German, Spanish, Portuguese or Italian depending on the team members."
+        "Answer": "Offices in Geneva; meetings in Lausanne on request; clients in Vaud served from Geneva. We serve Geneva, French-speaking Switzerland and Switzerland as a whole, as well as international situations linked to Switzerland. We work in French and English, and in German, Spanish, Portuguese or Italian depending on the team members."
       }
     ]
   }

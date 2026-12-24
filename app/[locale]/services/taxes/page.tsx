@@ -66,7 +66,7 @@ const Taxes = async (props: { params: Promise<{ locale: string }> }) => {
       "/services/taxes",
       params.locale as Locale
     )}/`,
-    areaServed: ["Geneva", "Lausanne", "Romandy", "Switzerland"],
+    areaServed: ["Geneva", "Romandy", "Switzerland"],
     provider: {
       name: "Ark Fiduciaire",
       url: baseUrl,
