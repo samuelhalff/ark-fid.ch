@@ -33,7 +33,7 @@ test("a real submission creates the lead and the notification, without the anti-
   const { calls, post } = setup();
   const res = await post({ ...valid, gaClientId: "123.456" });
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { ok: true });
+  assert.deepEqual(await res.json(), { ok: true, leadCreated: true });
   assert.equal(calls.odoo.length, 1);
   assert.equal(calls.formspark.length, 1);
   const lead = calls.odoo[0] as Record<string, unknown>;
@@ -74,7 +74,9 @@ test("honeypot filled by a robot (no confirmed token): answers like a success, n
 
 test("honeypot filled for a visitor Cloudflare confirmed: the lead is kept", async () => {
   const { calls, post } = setup();
-  assert.equal((await post({ ...valid, contactRef: "autofill" })).status, 200);
+  const res = await post({ ...valid, contactRef: "autofill" });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true, leadCreated: true });
   assert.equal(calls.odoo.length, 1);
 });
 
@@ -126,6 +128,7 @@ test("internal address: no Formspark mail, and a skipped Odoo lead is still a su
   const { calls, post } = setup({ leadId: null });
   const res = await post({ ...valid, email: "test@ark-fid.ch" });
   assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true }, "no leadCreated: an internal test is never a conversion");
   assert.equal(calls.formspark.length, 0);
 });
 
@@ -133,5 +136,50 @@ test("Odoo down for a real visitor: 502 so the form shows its error, no Formspar
   const { calls, post } = setup({ leadId: null });
   const res = await post(valid);
   assert.equal(res.status, 502);
+  assert.deepEqual(await res.json(), { error: "crm_unavailable" }, "no leadCreated: no conversion counted");
   assert.equal(calls.formspark.length, 0);
+});
+
+test("a retry of the same submission (lost answer, double click) creates one lead and gets the same answer", async () => {
+  const { calls, post } = setup();
+  const submissionId = "a".repeat(32);
+  const [first, second] = await Promise.all([post({ ...valid, submissionId }), post({ ...valid, submissionId })]);
+  const third = await post({ ...valid, submissionId });
+  for (const res of [first, second, third]) {
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { ok: true, leadCreated: true });
+  }
+  assert.equal(calls.odoo.length, 1, "one Odoo lead");
+  assert.equal(calls.formspark.length, 1, "one Formspark mail");
+  assert.equal("submissionId" in (calls.formspark[0] as Record<string, unknown>), false);
+  // Another submission is another lead.
+  await post({ ...valid, submissionId: "b".repeat(32) });
+  assert.equal(calls.odoo.length, 2);
+});
+
+test("a failed submission is not kept: the retry with the same id creates the lead", async () => {
+  let down = true;
+  const calls = { odoo: 0 };
+  const handler = createContactHandler({
+    guard: createFormGuard({ name: "contact", turnstile: async () => "ok", log: quiet }),
+    createLead: async () => { calls.odoo++; return down ? null : 99; },
+    sendFormspark: async () => {},
+  });
+  const post = () => handler(new Request("https://ark-fid.ch/api/contact/", {
+    method: "POST", headers: { "Content-Type": "application/json", "x-forwarded-for": "203.0.113.9" },
+    body: JSON.stringify({ ...valid, submissionId: "c".repeat(32) }),
+  }));
+  assert.equal((await post()).status, 502);
+  down = false;
+  const res = await post();
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true, leadCreated: true });
+  assert.equal(calls.odoo, 2);
+});
+
+test("a malformed submission id is ignored, never a refusal", async () => {
+  const { calls, post } = setup();
+  const res = await post({ ...valid, submissionId: "<script>" });
+  assert.equal(res.status, 200);
+  assert.equal(calls.odoo.length, 1);
 });

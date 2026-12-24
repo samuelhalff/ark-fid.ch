@@ -3,6 +3,8 @@
 import { FC, useMemo } from "react";
 import { cn } from "@/src/lib/utils";
 import { getGaClientId, trackEvent } from "@/src/lib/analytics";
+import { isCreatedContactLead } from "@/src/lib/lead-conversion";
+import { newSubmissionId } from "@/src/lib/idempotency";
 import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
 import {
   FOUND_VIA_DETAIL_MAX,
@@ -28,7 +30,6 @@ import { Textarea } from "@/src/components/ui/textarea";
 import { Turnstile } from "@/src/components/tax-questionnaire/Turnstile";
 import { isImpossibleEmailDomain } from "@/src/lib/form-guard";
 import { toast, Toaster } from "sonner";
-import { useRouter } from "next/navigation";
 import React from "react";
 import { CaretDown as ChevronDownIcon, CircleNotch } from "@phosphor-icons/react";
 
@@ -134,7 +135,6 @@ interface ContactFormProps {
       detailPlaceholderOther: string;
     };
   };
-  redirectPath?: string; // locale-aware redirect after success
   /** Additional classes merged into the inner Card element */
   cardClassName?: string;
 }
@@ -143,11 +143,17 @@ const ContactForm: FC<ContactFormProps> = ({
   showTitle = true,
   showSubtitle = true,
   strings,
-  redirectPath = "/",
   cardClassName,
 }) => {
-  const router = useRouter();
   const [sending, setSending] = React.useState(false);
+  // Confirmation that stays on the page after a successful send (no automatic return to home).
+  const [sent, setSent] = React.useState(false);
+  const sentRef = React.useRef<HTMLParagraphElement>(null);
+  // Blocks a second submission while one is in flight (double click, Enter pressed twice).
+  const submittingRef = React.useRef(false);
+  // Same id for every retry of one submission (the server then never creates a second lead);
+  // a new one after a success or as soon as the visitor changes what they send.
+  const submissionRef = React.useRef({ id: "", content: "" });
   const [subjectOpen, setSubjectOpen] = React.useState(false);
 
   // Memoize schema based on provided error strings
@@ -181,6 +187,10 @@ const ContactForm: FC<ContactFormProps> = ({
     return tokenRef.current;
   };
 
+  React.useEffect(() => {
+    if (sent) sentRef.current?.focus();
+  }, [sent]);
+
   const formStartTracked = React.useRef(false);
   const handleFormFocus = () => {
     if (formStartTracked.current) return;
@@ -190,17 +200,21 @@ const ContactForm: FC<ContactFormProps> = ({
   };
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setSending(true);
+    setSent(false);
     let errorType = "network";
     let failure: "error" | "verification" | "rateLimited" = "error";
     let tokenSent = false;
-    const goHome = () => {
-      router.push(redirectPath);
-    };
     try {
       const attribution = getAttributionPayload();
       const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...fields } = data;
       const found = normalizeFoundVia(rawFoundVia, rawDetail);
+      const content = JSON.stringify({ ...fields, ...found });
+      if (!submissionRef.current.id || submissionRef.current.content !== content) {
+        submissionRef.current = { id: newSubmissionId(), content };
+      }
       let turnstileToken = "";
       if (TURNSTILE_SITE_KEY) {
         setCheckStarted(true);
@@ -229,6 +243,7 @@ const ContactForm: FC<ContactFormProps> = ({
           attribution,
           turnstileToken,
           contactRef: honeypotRef.current?.value || "",
+          submissionId: submissionRef.current.id,
         }),
       });
       if (!res.ok) {
@@ -246,19 +261,25 @@ const ContactForm: FC<ContactFormProps> = ({
         }
         throw new Error("Network response was not ok");
       }
-      // Select value only: the free-text detail never goes to analytics.
-      trackEvent("generate_lead", {
-        method: "contact_form",
-        form_id: "contact",
-        ...(found.foundVia ? { found_via: found.foundVia } : {}),
-      });
+      const body = await res.json().catch(() => null);
+      if (!body || (body as { ok?: unknown }).ok !== true) {
+        errorType = "invalid_response";
+        throw new Error("Unexpected response");
+      }
+      submissionRef.current = { id: "", content: "" };
+      // A conversion only when Odoo created the lead: never for an internal address or a
+      // submission the anti-abuse guard dropped silently (src/lib/lead-conversion.ts).
+      if (isCreatedContactLead(body)) {
+        // Select value only: the free-text detail never goes to analytics.
+        trackEvent("generate_lead", {
+          method: "contact_form",
+          form_id: "contact",
+          ...(found.foundVia ? { found_via: found.foundVia } : {}),
+        });
+      }
       form.reset(defaultValues);
-      toast.success(strings.toasts.success, {
-        action: { label: "Close", onClick: () => toast.dismiss },
-        duration: 5000,
-        onAutoClose: goHome,
-        onDismiss: goHome,
-      });
+      // One confirmation, on the page (announced once by role="status", focus moved to it).
+      setSent(true);
     } catch (e) {
       trackEvent("form_submit_error", { form_id: "contact", error_type: errorType });
       toast.error(
@@ -273,6 +294,7 @@ const ContactForm: FC<ContactFormProps> = ({
         tokenRef.current = "";
         setCheckKey((current) => current + 1);
       }
+      submittingRef.current = false;
       setSending(false);
     }
   };
@@ -302,6 +324,16 @@ const ContactForm: FC<ContactFormProps> = ({
               expand={true}
               richColors
             />
+            {sent ? (
+              <p
+                ref={sentRef}
+                role="status"
+                tabIndex={-1}
+                className="mb-6 rounded-md border border-emerald-600/40 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 dark:bg-emerald-950/40 dark:text-emerald-100"
+              >
+                {strings.toasts.success}
+              </p>
+            ) : null}
             <Form {...form}>
               <form
                 className="ph-no-capture flex flex-col gap-6"

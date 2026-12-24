@@ -19,8 +19,10 @@ import {
 } from "@/src/lib/ai/foundryAgent";
 import { isFreshCacheEntry, runWithTimeout } from "@/src/lib/agent/resilience";
 import { turnstileForeignHostname } from "@/src/lib/form-guard";
+import { createIdempotencyCache } from "@/src/lib/idempotency";
 import {
   parseAgentChatRequest,
+  resolveLeadMessage,
   type AgentChatMessage,
   type AgentChatRequest,
 } from "@/src/lib/agent/request-validation";
@@ -53,6 +55,11 @@ const RATE_LIMIT_MAX = Number.parseInt(
 
 const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
 const agentReferenceCache = new Map<string, FoundryAgentReferenceCacheEntry>();
+// Lead-only answers by submission id: a retry never creates a second Odoo lead.
+const leadOnlySubmissions = createIdempotencyCache<{
+  status: number;
+  body: Record<string, unknown>;
+}>();
 
 const getEnv = (key: string, fallback?: string) =>
   process.env[key] || fallback || "";
@@ -889,7 +896,7 @@ export async function POST(request: Request) {
     const lastUserMessage = messages
       .filter((message) => message.role === "user")
       .at(-1)?.content;
-    const leadMessage = payload.leadMessage || lastUserMessage || "";
+    const leadMessage = resolveLeadMessage(payload);
     const sharePointEnabled = isSharePointConfigured();
     const missingLeadTokenField = !leadFieldMap.tokenHash;
     const missingTranscriptField =
@@ -925,46 +932,62 @@ export async function POST(request: Request) {
         );
       }
 
-      const odooLeadId = await createOdooLeadSafe(payload, leadMessage);
-      if (!odooLeadId) {
-        console.error(
-          "[agent] Lead lost: CRM unavailable during lead-only confirmation",
-        );
-        return NextResponse.json({ error: "crm_unavailable" }, { status: 502 });
-      }
-      let lead = buildSyntheticLeadSession(LEAD_TOKEN_SECRET);
-      if (sharePointEnabled && !missingLeadTokenField) {
-        try {
-          lead = await createSharePointLead(payload);
-        } catch (error) {
-          if (DEBUG_VALIDATION) {
-            console.warn("[agent] SharePoint lead creation failed", error);
+      // A retry of the same lead request (timeout, lost answer) returns the first answer
+      // instead of creating a second Odoo lead (src/lib/idempotency.ts).
+      const leadKey = payload.submissionId
+        ? `${payload.email.toLowerCase()}|${payload.submissionId}`
+        : undefined;
+      const answer = await leadOnlySubmissions.run(leadKey, async () => {
+        const odooLeadId = await createOdooLeadSafe(payload, leadMessage);
+        if (!odooLeadId) {
+          console.error(
+            "[agent] Lead lost: CRM unavailable during lead-only confirmation",
+          );
+          return { value: { status: 502, body: { error: "crm_unavailable" } }, keep: false };
+        }
+        let lead = buildSyntheticLeadSession(LEAD_TOKEN_SECRET);
+        if (sharePointEnabled && !missingLeadTokenField) {
+          try {
+            lead = await createSharePointLead(payload);
+          } catch (error) {
+            if (DEBUG_VALIDATION) {
+              console.warn("[agent] SharePoint lead creation failed", error);
+            }
           }
         }
-      }
-      if (FORMSPARK_ACTION_URL) {
-        try {
-          await submitLead(payload, leadMessage);
-        } catch (error) {
-          if (DEBUG_VALIDATION) {
-            console.warn("[agent] Formspark submission failed", error);
+        if (FORMSPARK_ACTION_URL) {
+          try {
+            // Formspark keeps its previous content: the visitor's question goes to Odoo
+            // only (no wider copy of free text to a third party without Sam's approval).
+            await submitLead(payload, payload.leadMessage);
+          } catch (error) {
+            if (DEBUG_VALIDATION) {
+              console.warn("[agent] Formspark submission failed", error);
+            }
           }
         }
-      }
-      return NextResponse.json(
-        {
-          ok: true,
-          leadId: lead.leadId,
-          leadToken: lead.leadToken,
-          odooLeadId,
-          odooLeadToken: signOdooLeadToken(
-            LEAD_TOKEN_SECRET,
-            lead.leadId,
-            odooLeadId,
-          ),
-        },
-        { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
-      );
+        return {
+          value: {
+            status: 200,
+            body: {
+              ok: true,
+              leadId: lead.leadId,
+              leadToken: lead.leadToken,
+              odooLeadId,
+              odooLeadToken: signOdooLeadToken(
+                LEAD_TOKEN_SECRET,
+                lead.leadId,
+                odooLeadId,
+              ),
+            } as Record<string, unknown>,
+          },
+          keep: true,
+        };
+      });
+      return NextResponse.json(answer.body, {
+        status: answer.status,
+        headers: { "Cache-Control": "no-store, no-cache, must-revalidate" },
+      });
     }
 
     // Synthetic sessions (SharePoint unavailable, or internal testers) skip

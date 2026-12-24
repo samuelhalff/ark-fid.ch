@@ -243,7 +243,6 @@ export default async function ContactPage(
               ...strings,
               title: locale === "fr" ? "Écrivez-nous" : strings.orContactUs,
             }}
-            redirectPath={`${localePrefix}/`}
             cardClassName="rounded-[24px] bg-card shadow-sm"
           />
         </div>

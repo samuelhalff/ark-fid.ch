@@ -200,7 +200,6 @@ export default async function ServicesPage(
       <Defer rootMargin="0px" idle={200} placeholder={null}>
         <ContactForm
           strings={contactStrings}
-          redirectPath={`${localePrefix}/`}
         />
       </Defer>
     </main>
