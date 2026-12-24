@@ -174,11 +174,16 @@ export default function TestimonialsCarousel({
       >
         {duplicatedTestimonials.map((testimonial, index) => {
           const duplicate = index >= orderedTestimonials.length;
+          // The second copy only fills the marquee loop: hidden from assistive
+          // tech and out of the tab order. React 18 drops `inert={true}` (unknown
+          // boolean attribute) but renders the empty string, hence the cast.
+          const hiddenCopy = duplicate ? { "aria-hidden": true, inert: "" as unknown as boolean } : {};
           return (
             <div
               key={index}
               className="testimonials-slide flex shrink-0"
               data-duplicate={duplicate ? "" : undefined}
+              {...hiddenCopy}
             >
               <TestimonialCard
                 testimonial={testimonial}
