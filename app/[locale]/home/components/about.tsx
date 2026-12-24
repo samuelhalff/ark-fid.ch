@@ -1,5 +1,6 @@
 import { getCurrentLocale, getTranslations, type Locale } from "@/src/lib/i18n";
 import { tidyTitle } from "@/src/lib/typography";
+import { homeAboutParagraphs } from "@/src/lib/home-content";
 import ContextualLinksServer from "@/src/components/ui/contextual-links-server";
 import SectionHeading from "@/src/components/site/section-heading";
 import StructuredCopy from "@/src/components/site/structured-copy";
@@ -9,9 +10,9 @@ export default async function About() {
   const locale: Locale = await getCurrentLocale();
   const t = await getTranslations(locale, "home");
 
-  // Only the opening paragraph: the others repeated the service cards above
-  // and the about page (/about/), and made the mobile home page very long.
-  const content = ((t("About.Content") as unknown) as string[]).slice(0, 1);
+  // Only the opening paragraph (shared with /llms-full.txt): the others
+  // repeated the service cards above and the about page (/about/).
+  const content = homeAboutParagraphs(t("About.Content"));
 
   return (
     <section className="mx-auto flex w-full flex-col items-center bg-background px-5 py-14 sm:px-8 xs:py-20">

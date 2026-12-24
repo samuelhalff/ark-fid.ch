@@ -13,6 +13,7 @@ import { localizePath } from "./paths";
 import { fillOfferTokens } from "./offers";
 import { teamMembers, getMemberSlug } from "./team";
 import { getArticles, getIndexableLocalesForSlug } from "./articles";
+import { homeDirectAnswer, homeRenderedData } from "./home-content";
 
 export const SITE_URL = "https://ark-fid.ch";
 export type PublicLocale = "fr" | "en";
@@ -121,7 +122,8 @@ function jsonToMarkdown(node: unknown, depth: number, out: string[]) {
 }
 
 function nsMarkdown(locale: PublicLocale, ns: string, pick?: string, only?: string[]) {
-  let data: unknown = readNs(locale, ns);
+  // home.json: only what the home page renders (src/lib/home-content.ts).
+  let data: unknown = ns === "home" ? homeRenderedData(readNs(locale, ns)) : readNs(locale, ns);
   if (pick) data = get(data, pick);
   if (only && data && typeof data === "object") {
     data = Object.fromEntries(Object.entries(data as Json).filter(([k]) => only.includes(k)));
@@ -147,7 +149,13 @@ function metaTitle(locale: PublicLocale, p: string): string {
 
 const nav = (locale: PublicLocale, key: string) => str(readNs(locale, "navbar")?.[key]);
 
-type Spec = { path: string; rubric: (l: PublicLocale) => string; sections: { ns: string; pick?: string; only?: string[] }[] };
+type Spec = {
+  path: string;
+  rubric: (l: PublicLocale) => string;
+  /** Text shown under the H1 before the sections (the home page's direct answer). */
+  lead?: (l: PublicLocale) => string;
+  sections: { ns: string; pick?: string; only?: string[] }[];
+};
 
 const SERVICES: [string, string][] = [
   ["/services/accounting", "accounting"],
@@ -164,7 +172,7 @@ const SERVICES: [string, string][] = [
 ];
 
 const SPECS: Spec[] = [
-  { path: "/", rubric: (l) => str(get(readNs(l, "home"), "Hero.Badge")), sections: [{ ns: "home", only: ["Hero", "Services", "Trust", "About"] }, { ns: "faq" }] },
+  { path: "/", rubric: (l) => str(get(readNs(l, "home"), "Hero.Badge")), lead: (l) => homeDirectAnswer(l), sections: [{ ns: "home", only: ["Hero", "Services", "Trust", "About"] }, { ns: "faq" }] },
   { path: "/about", rubric: (l) => nav(l, "About"), sections: [{ ns: "about-us" }] },
   { path: "/ai-profile", rubric: (l) => nav(l, "About"), sections: [{ ns: "ai-profile" }] },
   { path: "/services", rubric: (l) => nav(l, "Services"), sections: [{ ns: "servicesItems" }] },
@@ -258,7 +266,7 @@ export function publicPages(locale: PublicLocale): PublicPage[] {
       description: metaDescription(locale, s.path),
       rubric: s.rubric(locale),
       body: () =>
-        [metaDescription(locale, s.path), ...s.sections.map((x) => nsMarkdown(locale, x.ns, x.pick, x.only))]
+        [metaDescription(locale, s.path), s.lead?.(locale) ?? "", ...s.sections.map((x) => nsMarkdown(locale, x.ns, x.pick, x.only))]
           .filter(Boolean)
           .join("\n\n"),
     }),
