@@ -34,16 +34,25 @@
         "PayloadTooLarge": "Merci de raccourcir votre message avant l'envoi.",
         "ReadyHint": "Chat prêt. Vous pouvez commencer à écrire ci-dessous.",
         "ClearHistory": "Une erreur est survenue. Effacer l'historique.",
-        "Reconnect": "Reconnecter"
+        "Reconnect": "Reconnecter",
+        "NewConversation": "Nouvelle conversation",
+        "NewConversationConfirm": "Effacer cette conversation et vos coordonnées sur cet appareil pour commencer une nouvelle demande ?",
+        "NewConversationConfirmButton": "Effacer et recommencer",
+        "NewConversationCancel": "Garder la conversation"
     },
     "Suggestions": {
-        "Title": "Essayez l'une de ces questions",
+        "Title": "Exemples à compléter avant l'envoi",
         "Items": [
             "Estimez le coût d'une domiciliation à Genève",
-            "Quels documents sont nécessaires pour constituer une société en Suisse ?",
-            "Nous avons 12 employés en paie — quelle est la prochaine étape ?"
+            "Quels documents sont nécessaires pour constituer une société en Suisse ?",
+            "Nous avons 12 employés en paie — quelle est la prochaine étape ?"
+        ],
+        "ServiceContext": "Votre demande concerne : {service}",
+        "ServiceItems": [
+            "{service} : je souhaite une estimation pour ma situation",
+            "{service} : quelles informations faut-il pour une estimation ?"
         ]
     },
     "Disclaimer": "Les réponses sont indicatives et seront confirmées par un spécialiste.",
-    "AttributionNotice": "Avec votre demande, nous transmettons aussi la façon dont vous avez trouvé notre site : site d'origine et première page visitée, ainsi que la campagne et les pages consultées pendant cette visite, sauf si vous avez refusé les cookies. Détails dans notre politique de confidentialité."
+    "AttributionNotice": "Avec votre demande, nous transmettons aussi la façon dont vous avez trouvé notre site : site d'origine et première page visitée, ainsi que la campagne et les pages consultées pendant cette visite, sauf si vous avez refusé les cookies. Détails dans notre politique de confidentialité."
 }

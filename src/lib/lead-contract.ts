@@ -240,13 +240,29 @@ export const isSubmissionIdentity = (value: unknown): value is string =>
   typeof value === "string" && SUBMISSION_IDENTITY_PATTERN.test(value);
 
 /**
- * Server-side dedupe by submission key (per process; the site runs as a single
- * Node instance, as the form guard's counters). A retry while the first request
- * is still running waits for it; a retry after a kept result gets that result
- * back, and nothing is created twice. Failed results are not kept, so a retry
- * after a real failure tries again, told by `retry: true` that an earlier
- * attempt failed (the lead may exist anyway after a timeout: the caller looks
- * it up in the CRM by submission id before creating it again).
+ * Lead of a submission as the CRM answers it: `existing` when an earlier
+ * attempt of the same submission had already created it (found in Odoo by its
+ * identity line, src/lib/odoo/leads.ts), so no second notification goes out.
+ */
+export type LeadRef = { id: number; existing: boolean };
+
+/** A bare id (older callers, stubs) is a lead this call created. */
+export function toLeadRef(value: unknown): LeadRef | null {
+  if (typeof value === "number") return Number.isSafeInteger(value) && value > 0 ? { id: value, existing: false } : null;
+  if (!value || typeof value !== "object") return null;
+  const { id, existing } = value as { id?: unknown; existing?: unknown };
+  return typeof id === "number" && Number.isSafeInteger(id) && id > 0 ? { id, existing: existing === true } : null;
+}
+
+/**
+ * Server-side dedupe by submission key: the fast path, per process (the site
+ * runs as a single Node instance, as the form guard's counters). A retry while
+ * the first request is still running waits for it; a retry after a kept result
+ * gets that result back, and nothing is created twice. Failed results are not
+ * kept, so a retry after a real failure tries again (`retry: true` tells it an
+ * earlier attempt failed). The durable guarantee is in the CRM: every create
+ * first looks the lead up in Odoo by its submission identity, so a retry after
+ * a restart or after this store expired finds the first lead too.
  */
 export function createLeadDedupe<T>(options: { ttlMs?: number; max?: number; now?: () => number } = {}) {
   const ttlMs = options.ttlMs ?? 30 * 60_000;

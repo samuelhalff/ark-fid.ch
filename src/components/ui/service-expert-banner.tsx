@@ -1,7 +1,7 @@
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { tidyTitle } from "@/src/lib/typography";
 import { CtaBanner } from "@/src/components/ui/surface";
-import { contactHref } from "@/src/lib/contact-service";
+import { agentHref, contactHref } from "@/src/lib/contact-service";
 
 /**
  * The one closing call to action of a service page: contact (service
@@ -52,7 +52,7 @@ const ServiceExpertBanner = async ({
         cta: "service_expert_primary",
       }}
       secondary={{
-        href: `${localePrefix}/agent/`,
+        href: agentHref(localePrefix, service),
         label: secondary,
         locale: activeLocale,
         cta: "service_expert_secondary",

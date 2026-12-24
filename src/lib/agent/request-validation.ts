@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { LEAD_LIMITS } from "../lead-contract";
 import { leadFields, submissionIdField } from "../lead-schema";
+import { toContactServiceId } from "../contact-service";
 
 export const AGENT_CHAT_MAX_MESSAGES = 12;
 export const AGENT_CHAT_MESSAGE_MAX_LENGTH = 2000;
@@ -92,6 +93,9 @@ export const agentChatRequestSchema = z
     odooLeadId: z.number().int().positive().optional(),
     odooLeadToken: optionalTrimmedString(128),
     sessionId: optionalTrimmedString(160),
+    // Service page the visitor came from (?service=<id>), allowlisted as the contact form's
+    // preselect (src/lib/contact-service.ts); anything else is dropped, never a refused lead.
+    service: z.preprocess((value) => toContactServiceId(value) ?? undefined, z.string().optional()),
     pageUrl: optionalTrimmedString(600),
     referrer: optionalTrimmedString(600),
     utm: utmSchema,
