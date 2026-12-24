@@ -37,6 +37,8 @@ const ServiceLongForm = ({
     return null;
   }
 
+  const SectionHeading = title ? "h4" : "h3";
+
   return (
     <section className={`space-y-6 ${className}`.trim()}>
       {title ? (
@@ -50,9 +52,10 @@ const ServiceLongForm = ({
             <Fragment key={index}>
               <div className="space-y-4">
                 {section?.Title ? (
-                  <h4 className="text-lg font-bold text-foreground">
+                  // One level below the block title, or below the page's h2 when there is none.
+                  <SectionHeading className="text-lg font-bold text-foreground">
                     {tidyTitle(section.Title)}
-                  </h4>
+                  </SectionHeading>
                 ) : null}
                 {(Array.isArray(section?.Body) ? section.Body : []).map(
                   (paragraph, pIndex) => (

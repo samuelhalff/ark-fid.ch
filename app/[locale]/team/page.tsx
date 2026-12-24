@@ -229,9 +229,10 @@ export default async function TeamPage(
                   </CardHeader>
                   <CardContent className="space-y-3 px-4 pb-2">
                     <div>
-                      <h3 className="scroll-m-20 text-2xl font-semibold tracking-tight">
+                      {/* h2: the cards sit directly under the page h1. */}
+                      <h2 className="scroll-m-20 text-2xl font-semibold tracking-tight">
                         {member.name}
-                      </h3>
+                      </h2>
                       <p className="mt-1 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-brand-hover">
                         {(t(`Role.${member.role}`) as string) || member.role}
                       </p>

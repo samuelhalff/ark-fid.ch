@@ -129,9 +129,8 @@ export default async function ServicesPage(
   } as const;
 
   return (
-    <main
-      className="mx-auto w-full max-w-[1240px] px-5 pb-12 pt-10 sm:px-8 md:pt-14"
-      role="main"
+    <div
+      className="mx-auto w-full max-w-[1240px] px-5 pb-12 pt-10 sm:px-8 md:pt-14 relative z-0"
     >
       <StructuredData nonce={nonce} data={[breadcrumbJsonLd, faqJsonLd]} />
       <header>
@@ -203,6 +202,6 @@ export default async function ServicesPage(
           redirectPath={`${localePrefix}/`}
         />
       </Defer>
-    </main>
+    </div>
   );
 }

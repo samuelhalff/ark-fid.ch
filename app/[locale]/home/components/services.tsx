@@ -21,6 +21,9 @@ const Services = async ({
   const currentLocale = (locale || "fr") as Locale;
   const tHome = await getTranslations(currentLocale, "home");
   const tItems = await getTranslations(currentLocale, "servicesItems");
+  // Card titles sit under the section heading (h2), or directly under the page h1 when the
+  // section heading is hidden (/services/).
+  const CardHeading = showHeading ? "h3" : "h2";
   return (
     <section id="services" className="w-full px-5 py-16 sm:px-8 lg:py-20">
       <div className="mx-auto w-full max-w-[1240px]">
@@ -81,7 +84,6 @@ const Services = async ({
                   locale={locale}
                   data-service-card
                   className={`relative flex h-full min-h-[220px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-5 text-left shadow-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:p-6 ${surfaceClass} ${hoverClass}`}
-                  aria-labelledby={headingId}
                 >
                   <span className="flex items-start justify-between gap-4">
                     <span
@@ -106,7 +108,7 @@ const Services = async ({
                     </span>
                   </span>
                   <div className="mt-8 sm:mt-10">
-                    <h3
+                    <CardHeading
                       id={headingId}
                       className={`text-balance font-semibold leading-[1.08] tracking-tight ${
                         isHero
@@ -115,7 +117,7 @@ const Services = async ({
                       }`}
                     >
                       {tItems(service.titleKey)}
-                    </h3>
+                    </CardHeading>
                     <p
                       className={`mt-4 line-clamp-3 max-w-[42ch] text-sm leading-6 transition-colors duration-200 ${
                         isHero
