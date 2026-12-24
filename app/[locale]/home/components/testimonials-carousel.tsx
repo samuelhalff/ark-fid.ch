@@ -152,6 +152,11 @@ function TestimonialCard({
                   >
                     {testimonial.sourceLabel}
                   </a>
+                  {isNamed && testimonial.company ? (
+                    <span> · {testimonial.company}</span>
+                  ) : !isNamed && testimonial.service ? (
+                    <span> · {testimonial.service}</span>
+                  ) : null}
                   {testimonial.dateLabel ? <span> · {testimonial.dateLabel}</span> : null}
                 </p>
               ) : isNamed && testimonial.company ? (

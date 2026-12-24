@@ -13,7 +13,7 @@ const canonicalLocale: Locale = "fr";
 // French translation file, git history), never the build date. Update the
 // page's date in the same commit as a substantive content change.
 // Team member pages: src/translations/fr/team-bios.json and team-details.json.
-const TEAM_LASTMOD = "2026-10-24";
+const TEAM_LASTMOD = "2026-11-23"; // team-details.json, team-bios.json (member FAQs)
 
 function getPlaceholderLocales(): Set<string> {
   const raw = process.env.PLACEHOLDER_LOCALES || "";
@@ -35,12 +35,12 @@ const staticPaths: PathEntry[] = [
   { path: "/services", date: "2026-12-09" }, // servicesItems.json, services.json
   { path: "/ressources", date: "2026-12-22" }, // ressources.json
   { path: "/ressources/articles", date: "2026-12-22" }, // ressources.json (article index)
-  { path: "/contact", date: "2026-12-23" }, // contact.json
+  { path: "/contact", date: "2026-12-24" }, // contact.json
   { path: "/agent", date: "2026-12-24" }, // agent.json (contact details announced)
-  { path: "/team", date: "2026-11-23" }, // team.json
+  { path: "/team", date: "2026-12-24" }, // team.json, team-bios.json (French bios on the list)
   { path: "/partners", date: "2026-11-23" }, // partners.json
   { path: "/legal/terms", date: "2026-12-08" }, // legal.json
-  { path: "/legal/privacy", date: "2026-12-07" }, // privacy.json
+  { path: "/legal/privacy", date: "2026-12-24" }, // privacy.json, legal.json (attribution after Refuser)
   { path: "/legal/app-privacy", date: "2026-12-08" }, // legal.json
   { path: "/legal/cookies", date: "2026-11-23" }, // cookie.json
 ];
@@ -53,7 +53,7 @@ const servicePaths: PathEntry[] = [
   { path: "/services/incorporation", date: "2026-12-22" },
   { path: "/services/outsourcing", date: "2026-11-23" },
   { path: "/services/corporate", date: "2026-12-22" },
-  { path: "/services/domiciliation", date: "2026-12-22" },
+  { path: "/services/domiciliation", date: "2026-12-24" },
   { path: "/services/odoo", date: "2026-11-23" },
   { path: "/services/family-office", date: "2026-11-23" },
   { path: "/services/mergers-acquisitions", date: "2026-11-23" }, // mna.json

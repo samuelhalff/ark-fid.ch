@@ -133,7 +133,7 @@
                     "Cookies and similar tracking technologies",
                     "Contact form submissions and communications",
                     "AI assistant chat content and lead details (email, name, optional company and phone) saved in our lead management system (Microsoft 365/SharePoint) to follow up on your request",
-                    "How you found our website (first page visited, referring domain, campaign parameters and pages viewed during the visit), sent only with your request"
+                    "How you found our website (first page visited and referring domain; unless you have refused cookies, also campaign parameters and pages viewed during the visit), sent only with your request"
                 ]
             }
         },
@@ -141,7 +141,7 @@
             "Title": "Web analytics and how you found us",
             "Content": [
                 "We measure the use of our website and the effectiveness of our ads with Google Analytics 4, Google Tag Manager, PostHog and the ChatGPT ads measurement pixel (OpenAI). For every visitor, whatever the country, this measurement is active from the first page unless you click \"Refuse\" in the cookie banner, or later on the \"Cookies\" link at the bottom of the page. We never record what you type into a field, and PostHog session replay does not run on pages that carry client data. Our cookies policy sets out what is measured, how long it is kept and the transfers to the United States. The same rule applies to our subdomain lba.ark-fid.ch.",
-                "When you send a request through our contact form or our assistant, we add how you reached our site: the first page you visited, the referring website (domain only), campaign parameters (utm_source, utm_medium, utm_campaign, utm_term, utm_content), the Google Ads click identifier (gclid) if present, and up to 20 pages viewed during the visit. For this attribution we never keep full addresses or other URL parameters.",
+                "When you send a request through our contact form or our assistant, we add how you reached our site: the first page you visited, the referring website (domain only), campaign parameters (utm_source, utm_medium, utm_campaign, utm_term, utm_content), the Google Ads click identifier (gclid) if present, and up to 20 pages viewed during the visit. For this attribution we never keep full addresses or other URL parameters. If you clicked “Refuse” in the cookie banner, we send only the first page visited, the referring website and the page you send the request from: no campaign parameters, no gclid and no pages viewed.",
                 "This information stays in your browser's memory during the visit (and, unless you refused cookies, in session storage, which is cleared when you close the tab). It is only sent to us with your request and kept with it. We use it, on the basis of our legitimate interest, to understand which channels bring us enquiries.",
                 "Unless you refused analytics, we also add the Google Analytics identifier stored in your browser to a request you send us, to link it to our visit statistics. Refusing does not prevent you from contacting us."
             ]

@@ -4,7 +4,7 @@
     "Badge": "Domiciliation",
     "BadgeTwo": "Swiss address",
     "Title": "Business domiciliation in Geneva",
-    "Description": "Ark Fiduciaire offers domiciliation services for your company in Switzerland. Benefit from a prestigious address and comprehensive administrative support for your business. Our office is in Geneva; we also support companies active in Lausanne and the canton of Vaud.",
+    "Description": "Ark Fiduciaire offers domiciliation services for your company in Switzerland. Benefit from a prestigious address and comprehensive administrative support for your business. We have offices in Geneva and Lausanne and support companies active across the canton of Vaud.",
     "CTA": "Secure a Swiss address",
     "SecondaryCTA": "Meet the team"
   },
@@ -71,7 +71,7 @@
       {
         "Title": "Serving Lausanne and the canton of Vaud",
         "Body": [
-          "Our office is located in Geneva, and we also support companies active in Lausanne and across the canton of Vaud: Geneva domiciliation for directors based elsewhere in French-speaking Switzerland, transfers of registered office from one canton to another, or coordination with your local partners.",
+          "We have offices in Geneva and Lausanne and support companies active across the canton of Vaud: Geneva domiciliation for directors based elsewhere in French-speaking Switzerland, transfers of registered office from one canton to another, or coordination with your local partners.",
           "For many service companies, a registered office in Geneva combined with remote mail handling is an efficient alternative to renting offices. We help you choose the solution best suited to your activity and obligations."
         ]
       },
@@ -129,7 +129,7 @@
       },
       {
         "Question": "Do you offer domiciliation in Lausanne or the canton of Vaud?",
-        "Answer": "Our office is in Geneva, but we also support companies active in Lausanne and the canton of Vaud, for example with a Geneva seat and remote mail handling, or a transfer of the seat from one canton to another."
+        "Answer": "We have offices in Geneva and Lausanne and support companies active across the canton of Vaud, for example with a Geneva seat and remote mail handling, or a transfer of the seat from one canton to another."
       },
       {
         "Question": "Is domiciliation enough if my business needs substance?",

@@ -24,49 +24,58 @@
             "testimonial": "¡Un equipo que escucha, profesional y competente, que domina perfectamente su campo!"
         },
         {
+            "source": "google",
             "name": "Julien Roques",
             "company": "Florissant 1928 Sàrl",
             "service": "Odoo y ERP",
             "testimonial": "Ark fue muy receptivo y nos ayudó a configurar nuestra contabilidad en Odoo en pocos días."
         },
         {
+            "source": "google",
             "name": "Antoine Fortis",
             "company": "Pargo Sàrl",
             "service": "Contabilidad",
             "testimonial": "Quería ser autónomo mientras tenía soporte puntual para mi contabilidad y nóminas; en Ark pude contar con un equipo competente y dinámico."
         },
         {
+            "source": "google",
             "name": "Armands Bush",
             "company": "Austrenis Capital SA",
             "service": "Contabilidad",
             "testimonial": "Confiamos en Ark para toda nuestra contabilidad, nóminas y fiscalidad. El equipo de Ark siempre está disponible y es reactivo. Podemos concentrarnos plenamente en nuestra actividad y estar seguros de que estas tareas se gestionan perfectamente."
         },
         {
+            "source": "google",
             "service": "Contabilidad",
             "rating": 5,
             "testimonial": "Nuestra contabilidad ahora está perfectamente estructurada gracias a Ark. Los cierres mensuales se entregan a tiempo y la calidad de los informes nos permite tomar decisiones informadas."
         },
         {
+            "source": "google",
             "service": "Nóminas y RRHH",
             "rating": 5,
             "testimonial": "Gestionar nuestra nómina se ha vuelto muy sencillo. Nóminas precisas, declaraciones sociales conformes y un soporte siempre disponible para responder a nuestras preguntas."
         },
         {
+            "source": "google",
             "service": "Fiscalidad",
             "rating": 5,
             "testimonial": "Gracias a su experiencia fiscal, hemos optimizado nuestra situación mientras permanecemos totalmente conformes. Un apoyo profesional y tranquilizador."
         },
         {
+            "source": "google",
             "service": "M&A",
             "rating": 5,
             "testimonial": "El equipo nos acompañó durante toda nuestra adquisición. Due diligence rigurosa, valoración precisa y consejos estratégicos que marcaron la diferencia."
         },
         {
+            "source": "google",
             "service": "Family Office",
             "rating": 5,
             "testimonial": "Un enfoque personalizado para la gestión de nuestro patrimonio familiar. Discreción, experiencia y un seguimiento personalizado que cumple todas nuestras expectativas."
         },
         {
+            "source": "google",
             "service": "Odoo y ERP",
             "rating": 5,
             "testimonial": "La implementación de Odoo ha transformado nuestra forma de trabajar. Procesos automatizados, datos centralizados y visibilidad en tiempo real de nuestro negocio."

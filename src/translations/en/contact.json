@@ -31,7 +31,7 @@
         "Error": "Failed to send message. Please try again.",
         "VerificationError": "We could not verify your request. Please try again, or write to info@ark-fid.ch.",
         "RateLimited": "Too many messages from your connection. Please try again later, or write to info@ark-fid.ch.",
-        "AttributionNotice": "With your message we also send how you found our site (referring site, campaign, pages viewed during this visit). Details in our privacy policy.",
+        "AttributionNotice": "With your message we also send how you found our site: the referring site and first page visited, plus the campaign and pages viewed during this visit unless you have refused cookies. Details in our privacy policy.",
         "FoundVia": {
             "Label": "How did you find us? (optional)",
             "Placeholder": "Choose",

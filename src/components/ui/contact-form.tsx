@@ -180,7 +180,6 @@ const ContactForm: FC<ContactFormProps> = ({
     let failure: "error" | "verification" | "rateLimited" = "error";
     let tokenSent = false;
     try {
-      const attribution = getAttributionPayload(hasEffectiveConsent());
       const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...fields } = data;
       const found = normalizeFoundVia(rawFoundVia, rawDetail);
       const content = JSON.stringify({ ...fields, ...found });
@@ -200,6 +199,8 @@ const ContactForm: FC<ContactFormProps> = ({
         }
         tokenSent = true;
       }
+      // Read consent only now: a visitor may click Refuser while Turnstile runs.
+      const attribution = getAttributionPayload(hasEffectiveConsent());
       const res = await fetch("/api/contact/", {
         method: "POST",
         headers: {

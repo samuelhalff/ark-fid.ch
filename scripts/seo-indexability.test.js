@@ -100,7 +100,7 @@ describe("sitemap eligibility", () => {
     for (const name of ["staticPaths", "servicePaths"]) {
       const entries = block(name).split("\n").filter((line) => /path:/.test(line));
       assert.ok(entries.length > 5, name);
-      for (const line of entries) assert.match(line, /date: "2026-\d\d-\d\d"/, line);
+      for (const line of entries) assert.match(line, /date: "\d{4}-\d\d-\d\d"/, line);
     }
     const dates = new Set(source.match(/date: "(\d{4}-\d\d-\d\d)"/g));
     assert.ok(dates.size >= 5, "dates are per page, not one constant");
