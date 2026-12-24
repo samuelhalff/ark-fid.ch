@@ -120,24 +120,6 @@
         }
       ]
     },
-    "UseCases": {
-      "Title": "Real incorporation success stories from our Geneva practice",
-      "Description": "See how we've helped diverse clients successfully establish and structure their Swiss companies, navigating complexity with expertise and efficiency.",
-      "Cases": [
-        {
-          "Title": "French entrepreneur establishing Swiss consulting presence with cross-border optimization",
-          "Description": "An experienced French management consultant wanted to establish a Swiss entity to serve international clients while maintaining French residency. Challenge: The client needed to determine optimal structure (Sàrl vs SA), navigate foreign founder requirements without Swiss residency, understand tax implications in both France and Switzerland, and establish banking relationships as a foreign director. Our solution: We recommended a Sàrl structure for simplicity and cost-efficiency, leveraging the France-Switzerland tax treaty for optimal tax treatment. We provided registered office services in Geneva, coordinated with a Swiss-resident nominee director to meet regulatory requirements while maintaining client control, and facilitated banking relationships with French-speaking Geneva banks familiar with cross-border professionals. Outcome: The client successfully incorporated within 4 weeks, established compliant corporate governance, achieved optimal tax structuring benefiting from Swiss federal and cantonal rates while managing French tax obligations, and secured a solid foundation for serving high-value international consulting clients with Swiss credibility."
-        },
-        {
-          "Title": "Digital entrepreneur creating consulting Sàrl for location-independent business",
-          "Description": "A digital nomad providing online marketing services to international clients wanted to formalize their business with Swiss incorporation while maintaining flexibility for global travel. Challenge: The entrepreneur lacked fixed Swiss residency, needed minimum administration burden compatible with travel lifestyle, required multi-currency banking for international clients, and wanted legitimate tax residency for their business. Our solution: We structured a Sàrl with the entrepreneur as sole owner and director, established virtual registered office services with mail forwarding, set up online banking with strong international payment capabilities, and implemented cloud-based accounting systems accessible worldwide. We ensured compliance with Swiss substance requirements while maximizing operational flexibility. Outcome: The entrepreneur successfully established their Swiss Sàrl within 5 weeks, obtained Swiss business credentials enhancing credibility with international clients, maintained full compliance through our ongoing registered office and accounting support, and achieved 30% revenue increase within six months due to Swiss business reputation and professional structure."
-        },
-        {
-          "Title": "Family business transitioning from Sàrl to SA structure for growth and succession",
-          "Description": "A successful Geneva import-export business operated as a Sàrl for 15 years but needed restructuring to facilitate family succession planning and potentially attract external investors. Challenge: The family wanted to transition from Sàrl to SA without disrupting operations, clarify ownership and control among three siblings and next generation, create liquidity mechanisms for family members wanting to exit, and position the business for potential private equity partnership. Our solution: We executed a transformation from Sàrl to SA through commercial register processes, increased capital to CHF 500,000 reflecting company value, implemented shareholder agreements addressing family governance and transfer restrictions, established clear board structure separating ownership from management, and created classes of shares providing voting control to active family members while allowing passive financial participation. Outcome: The business successfully transformed to SA within 8 weeks, achieved clear succession framework satisfying all family members, established professional governance attracting preliminary interest from two private equity firms, maintained operational continuity throughout the transformation, and positioned the company for future growth with flexible capital and ownership structures meeting both family and investor needs."
-        }
-      ]
-    },
     "LongFormTitle": "Creating a Swiss SA or Sàrl with a clear framework",
     "LongFormSections": [
       {

@@ -13,7 +13,7 @@
     "Subtitle": "Your employees, our priority",
     "Intro": [
       "We take care of all payroll and HR administrative tasks, from salary calculations to social insurance declarations.",
-      "Our experts ensure compliance and provide advice for optimal HR management.",
+      "We calculate salaries under social insurance and employment law rules, and answer your day-to-day HR questions.",
       "We deliver swissdec-ready outputs and clear payslips, with a monthly checklist for HR."
     ],
     "ServicesTitle": "Our payroll & HR services",
@@ -28,7 +28,7 @@
     "Strengths": [
       {
         "Title": "Confidentiality and security",
-        "Desc": "We guarantee the confidentiality of your data and compliance with all legal requirements."
+        "Desc": "We handle your payroll data confidentially, in line with the Swiss Federal Act on Data Protection (FADP)."
       },
       {
         "Title": "Expertise in Swiss labor law",
@@ -106,24 +106,6 @@
         {
           "Title": "Reporting and compliance submissions (Ongoing)",
           "Description": "Beyond monthly salary processing, we handle all mandatory reporting: monthly withholding tax declarations for Geneva/Vaud authorities, quarterly social insurance reports via Swissdec to AVS/LPP/LAA institutions, annual salary certificate preparation by January 31st for all employees, and year-end reconciliations with social insurance providers. We maintain organized digital and physical archives meeting Swiss legal requirements for seven-year retention. Monthly HR checklists highlight upcoming regulatory deadlines, contract renewals, probation period endings, and benefit enrollment windows. We proactively inform you of legislative changes affecting payroll, social insurance rate updates, or withholding tax adjustments, implementing necessary modifications to maintain continuous compliance."
-        }
-      ]
-    },
-    "UseCases": {
-      "Title": "How we help businesses with payroll and HR administration",
-      "Description": "Real examples demonstrating how our payroll services have helped Geneva and Lausanne region companies efficiently manage their workforce administration.",
-      "Cases": [
-        {
-          "Title": "Tech startup scaling from 5 to 25 employees in 18 months",
-          "Description": "A software development startup in Geneva's tech hub began with five founders handling payroll manually using spreadsheets. As they secured Series A funding and began aggressive hiring, payroll complexity overwhelmed their resources. Challenge: Managing rapid growth with frequent new hires, diverse salary structures including equity compensation, international recruitment bringing cross-border workers, and ensuring compliance while scaling. Our solution: We implemented comprehensive payroll processing with streamlined onboarding workflows, configured equity and bonus calculations, established separate processes for Swiss and frontalier employees, and provided real-time reporting on total employment costs for investor reporting. Outcome: The startup scaled to 25 employees without hiring dedicated payroll staff, reduced administrative overhead by 15 hours per month, eliminated payroll errors causing employee dissatisfaction, and maintained perfect compliance through two years of rapid growth. Founders could focus on product development and fundraising rather than payroll administration."
-        },
-        {
-          "Title": "Retail business managing seasonal workforce fluctuations",
-          "Description": "A Geneva retail chain with four locations employed 20 permanent staff and up to 40 seasonal workers during peak shopping periods (holiday season, summer sales). Challenge: Fluctuating headcount made payroll costs unpredictable, high turnover required frequent onboarding and offboarding, hourly employees with varying schedules complicated calculations, and seasonal contracts required special handling for short-term social insurance. Our solution: We implemented flexible payroll processing accommodating headcount changes, created streamlined onboarding for seasonal employees with digital document collection, integrated timesheet systems for accurate hourly calculations, and established processes for short-term contract social insurance requirements. Outcome: The retailer reduced seasonal employee onboarding time from 3 days to 4 hours, achieved accurate variable payroll costs for budgeting, eliminated payslip errors from manual timesheet transcription, and ensured compliance with Swiss temporary employment regulations. Per-employee payroll costs decreased 35% compared to previous payroll provider."
-        },
-        {
-          "Title": "International company establishing Geneva subsidiary with mixed workforce",
-          "Description": "A UK-based professional services firm opened a Geneva office with a team of 12 employees: eight local Swiss residents, three cross-border workers from neighboring France, and one UK expatriate on assignment. Challenge: Different tax and social insurance treatments for each employee category, understanding Swiss employment law requirements coming from UK HR practices, coordinating with UK headquarters for group reporting, and ensuring compliance for the UK expatriate's split contracts and social security. Our solution: We configured segregated payroll streams for Swiss residents, frontaliers with withholding tax, and the UK expatriate with A1 social security certificate. We educated UK HR on Swiss labor law differences, established reporting formats compatible with their global systems, and coordinated with their UK payroll provider for the expatriate's home country obligations. Outcome: The Geneva subsidiary achieved full Swiss payroll compliance from day one, avoided costly misclassification penalties, provided clear reporting to UK headquarters, and established scalable processes supporting regional expansion into Zurich and Basel with 30 additional employees over two years."
         }
       ]
     },

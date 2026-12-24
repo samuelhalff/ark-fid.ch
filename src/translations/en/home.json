@@ -56,8 +56,8 @@
         "Eyebrow": "About us",
         "Title": "Why choose Ark Fiduciaire?",
         "Content": [
-            "Ark Fiduciaire leverages deep local expertise and cutting-edge technological tools to support entrepreneurs, family businesses, NGOs, and international groups in securing their Swiss accounting and compliance. We act as an integrated fiduciary team that understands the operational realities of Romandie while coordinating stakeholders abroad.",
-            "Our multidisciplinary specialists cover accounting, taxation, payroll, HR administration, governance, and corporate secretariat. You benefit from certified accountants, tax advisors, and consultants who transform complex rules into pragmatic action plans for your organization.",
+            "Ark Fiduciaire supports entrepreneurs, family businesses, NGOs and international groups with their accounting, tax and compliance obligations in Switzerland, using digital tools (Odoo, AI-assisted document processing). We act as an integrated fiduciary team that knows the realities of French-speaking Switzerland and coordinates the parties involved abroad.",
+            "Our multidisciplinary specialists cover accounting, taxation, payroll, HR administration, governance, and corporate secretariat. You work with accountants, tax advisors and consultants who transform complex rules into pragmatic action plans for your organization.",
             "Each mandate begins with an analysis phase during which we map your objectives, internal processes, and risk appetite. We then design an evolving service plan, from company formation and accounting maintenance to consolidated reporting, VAT strategy, or HR outsourcing.",
             "The Swiss regulatory framework evolves rapidly. We track updates from Swiss authorities, AVS, and cantons, implement required adjustments, and document all controls so you remain audit-ready. Our clients rely on us to anticipate deadlines, avoid penalties, and maintain impeccable documentation.",
             "Technology is at the heart of our model. By combining AI-assisted document processing and Odoo ERP integrations, we shorten closing times, automate repetitive reconciliations, and produce dashboards to drive your decisions in real time, without compromising data security.",
@@ -66,12 +66,12 @@
             "Choosing Ark Fiduciaire means partnering with a fiduciary firm that combines Swiss precision, innovative tools, and human support. We handle accounting, taxation, payroll, and corporate administration so you can focus on strategy, your clients, and sustainable growth."
         ],
         "Quality": {
-            "Title": "Swiss quality standards",
-            "Content": "We operate under Swiss GAAP FER accounting principles, maintain robust internal controls, and document every process so that auditors and regulators receive complete, timely information. Continuous training, cross-reviews, and ISO-inspired checklists guarantee the precision and reliability our clients expect."
+            "Title": "How we work",
+            "Content": "We keep the books under the Swiss Code of Obligations and, where your company applies them, under Swiss GAAP FER or IFRS. Every file is documented so that the auditor and the authorities receive the supporting documents on time. Work is reviewed by a second member of the team before it is delivered."
         },
         "Innovation": {
             "Title": "Technology-driven solutions",
-            "Content": "Our integration of AI tools and modern ERP systems allows us to provide faster, more accurate services while maintaining the personal touch that fiduciary relationships require. Secure portals, automated workflows, and advanced analytics deliver instant visibility into your finances without disrupting established governance."
+            "Content": "We use Odoo and AI tools for repetitive work: document entry, bank reconciliations, dashboards. Your file is still handled by a named person in the team."
         }
     },
     "FAQ": {
