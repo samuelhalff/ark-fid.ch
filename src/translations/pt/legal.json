@@ -133,7 +133,7 @@
                     "Cookies e tecnologias de rastreamento similares",
                     "Envios de formulários de contato e comunicações",
                     "Conteúdo do chat de IA e dados de contato (email, nome, empresa, telefone) registrados no nosso sistema de gestão de leads (Microsoft 365/SharePoint) para responder à sua solicitação",
-                    "Como você chegou ao nosso site (primeira página visitada, domínio de origem, parâmetros de campanha e páginas vistas durante a visita), enviado apenas junto com sua solicitação"
+                    "Como você chegou ao nosso site (primeira página visitada e domínio de origem; exceto se você recusou os cookies, também os parâmetros de campanha e as páginas vistas durante a visita), enviado apenas junto com sua solicitação"
                 ]
             }
         },
@@ -141,7 +141,7 @@
             "Title": "Análise do site e origem das solicitações",
             "Content": [
                 "Medimos o uso do nosso site e a eficácia dos nossos anúncios com o Google Analytics 4, o Google Tag Manager, o PostHog e o pixel de medição de anúncios do ChatGPT (OpenAI). Para todos os visitantes, seja qual for o país, essa medição fica ativa desde a primeira página, a menos que você clique em \"Recusar\" no aviso de cookies, ou mais tarde no link \"Cookies\" no rodapé da página. Nunca registramos o que você digita num campo, e a gravação de sessões do PostHog não funciona nas páginas que contêm dados de clientes. A nossa política de cookies detalha o que é medido, por quanto tempo é guardado e as transferências para os Estados Unidos. A mesma regra vale para o nosso subdomínio lba.ark-fid.ch.",
-                "Quando você envia uma solicitação pelo nosso formulário de contato ou pelo nosso assistente, acrescentamos como você chegou ao nosso site: a primeira página visitada, o site de origem (apenas o domínio), os parâmetros de campanha (utm_source, utm_medium, utm_campaign, utm_term, utm_content), o identificador de clique do Google Ads (gclid), se houver, e até 20 páginas vistas durante a visita. Nesta atribuição, nunca guardamos endereços completos nem outros parâmetros de URL.",
+                "Quando você envia uma solicitação pelo nosso formulário de contato ou pelo nosso assistente, acrescentamos como você chegou ao nosso site: a primeira página visitada, o site de origem (apenas o domínio), os parâmetros de campanha (utm_source, utm_medium, utm_campaign, utm_term, utm_content), o identificador de clique do Google Ads (gclid), se houver, e até 20 páginas vistas durante a visita. Nesta atribuição, nunca guardamos endereços completos nem outros parâmetros de URL. Se você clicou em «Recusar» no aviso de cookies, enviamos apenas a primeira página visitada e o site de origem: nem parâmetros de campanha, nem gclid, nem páginas vistas.",
                 "Essas informações ficam na memória do seu navegador durante a visita (e, a menos que você tenha recusado os cookies, no armazenamento de sessão, apagado ao fechar a aba). Elas só nos são enviadas com a sua solicitação e são guardadas junto com ela. Usamos essas informações, com base no nosso interesse legítimo, para entender quais canais nos trazem solicitações.",
                 "A menos que você tenha recusado a análise, acrescentamos também o identificador do Google Analytics guardado no seu navegador à solicitação que você nos envia, para relacioná-la às nossas estatísticas de visitas. Recusar não impede que você entre em contato conosco."
             ]

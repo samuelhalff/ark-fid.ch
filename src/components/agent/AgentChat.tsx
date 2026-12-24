@@ -553,6 +553,12 @@ export default function AgentChat({
     if (leadSubmitting) return;
     pendingAutoSendRef.current = null;
     setModalError(null);
+    // A rejected e-mail domain in this dialog must not lock the composer:
+    // the next send reopens the dialog so the visitor can correct it.
+    if (!leadReady) {
+      setDomainInvalid(false);
+      setChatError(null);
+    }
     setLeadModalOpen(false);
   };
   const cancelLeadModalRef = useRef(cancelLeadModal);
@@ -1115,13 +1121,13 @@ export default function AgentChat({
 
       {leadModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 py-10"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 px-4 py-10"
           role="dialog"
           aria-modal="true"
           aria-labelledby="lead-modal-title"
         >
           <div
-            className="w-full max-w-[420px] rounded-[26px] bg-white/8 p-[12px] shadow-xl backdrop-blur-sm"
+            className="my-auto w-full max-w-[420px] rounded-[26px] bg-white/8 p-[12px] shadow-xl backdrop-blur-sm"
             ref={modalRef}
           >
             <div className="rounded-[20px] bg-surface-warm p-5 shadow-sm dark:bg-card">

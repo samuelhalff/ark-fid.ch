@@ -31,7 +31,7 @@
         "Error": "Échec de l'envoi du message. Veuillez réessayer.",
         "VerificationError": "Vérification impossible. Veuillez réessayer, ou écrivez-nous à info@ark-fid.ch.",
         "RateLimited": "Trop d'envois depuis votre connexion. Réessayez plus tard, ou écrivez-nous à info@ark-fid.ch.",
-        "AttributionNotice": "Avec votre message, nous transmettons aussi la façon dont vous avez trouvé notre site (site d'origine, campagne, pages consultées pendant cette visite). Détails dans notre politique de confidentialité.",
+        "AttributionNotice": "Avec votre message, nous transmettons aussi la façon dont vous avez trouvé notre site : site d'origine et première page visitée, ainsi que la campagne et les pages consultées pendant cette visite, sauf si vous avez refusé les cookies. Détails dans notre politique de confidentialité.",
         "FoundVia": {
             "Label": "Comment nous avez-vous trouvés ? (facultatif)",
             "Placeholder": "Choisir",

@@ -170,7 +170,6 @@ const ContactForm: FC<ContactFormProps> = ({
       router.push(redirectPath);
     };
     try {
-      const attribution = getAttributionPayload(hasEffectiveConsent());
       const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...fields } = data;
       const found = normalizeFoundVia(rawFoundVia, rawDetail);
       let turnstileToken = "";
@@ -186,6 +185,8 @@ const ContactForm: FC<ContactFormProps> = ({
         }
         tokenSent = true;
       }
+      // Read consent only now: a visitor may click Refuser while Turnstile runs.
+      const attribution = getAttributionPayload(hasEffectiveConsent());
       const res = await fetch("/api/contact/", {
         method: "POST",
         headers: {

@@ -50,7 +50,7 @@ export default async function PrivacyPage(
         </p>
         <p className="text-xs dark:text-white mb-2">
           {r("Privacy.LastUpdated", "Last updated")}:{" "}
-          {formatDate("2026-11-23", locale)}
+          {formatDate("2026-12-24", locale)}
         </p>
         <p className="text-xs dark:text-white mb-2">
           {r("Privacy.AppLink.Before", "Cadence app: see its ")}
