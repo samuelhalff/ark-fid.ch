@@ -236,7 +236,7 @@
     "Questions": [
       {
         "Question": "Combien coûte une comptabilité externalisée à Genève ?",
-        "Answer": "Notre Pack Compta Starter démarre à [[offer.accountingStarter.price]] par mois, pour un nombre d'écritures limité, avec un prix fixe lorsque la mission est bien définie. Au-delà, le coût dépend du volume d'écritures, du nombre d'entités, du niveau de reporting, des outils utilisés et du besoin de coordination externe."
+        "Answer": "Notre Pack Compta Starter démarre à [[offer.accountingStarter.price]] par mois ([[offer.accountingStarter.vat]]), [[offer.accountingStarter.terms]], avec un prix fixe lorsque la mission est bien définie. Au-delà, le coût dépend du volume d'écritures, du nombre d'entités, du niveau de reporting, des outils utilisés et du besoin de coordination externe."
       },
       {
         "Question": "Que comprend un service de comptabilité pour PME ?",

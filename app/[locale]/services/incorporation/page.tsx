@@ -133,8 +133,11 @@ const Incorporation = async (props: { params: Promise<{ locale: string }> }) => 
     provider: {
       "@id": arkEntityIds.organization,
     },
-    // Price shown on this page (hero and typical situations): src/lib/offers.ts.
-    offers: buildOfferNode("sarlFormation", params.locale as Locale),
+    // Prices shown on this page (hero, price scope block): src/lib/offers.ts.
+    offers: [
+      buildOfferNode("sarlFormation", params.locale as Locale),
+      buildOfferNode("saFormation", params.locale as Locale),
+    ],
   });
 
   return (

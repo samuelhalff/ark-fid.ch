@@ -217,10 +217,19 @@ export function buildOfferNode(id: OfferId, locale: Locale) {
             "@type": "UnitPriceSpecification",
             minPrice: amount,
             priceCurrency: "CHF",
+            valueAddedTaxIncluded: false,
             ...(offer.period ? { unitText: offer.period } : {}),
           },
         }
-      : { price: amount }),
+      : {
+          price: amount,
+          priceSpecification: {
+            "@type": "PriceSpecification",
+            price: amount,
+            priceCurrency: "CHF",
+            valueAddedTaxIncluded: false,
+          },
+        }),
     seller: { "@id": arkEntityIds.organization },
     url: `${arkOrganization.url}/${locale}${localizePath(offer.page, locale)}/`,
   } as const;

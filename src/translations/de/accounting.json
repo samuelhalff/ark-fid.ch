@@ -263,7 +263,7 @@
         "Questions": [
             {
                 "Question": "Was kostet ausgelagerte Buchhaltung in Genf?",
-                "Answer": "Unser Pack Compta Starter beginnt bei [[offer.accountingStarter.price]] pro Monat, für eine begrenzte Anzahl Buchungen, zu einem Fixpreis, wenn der Auftrag klar umrissen ist. Darüber hinaus hängen die Kosten vom Buchungsvolumen, der Zahl der Gesellschaften, dem Umfang des Reportings, den eingesetzten Tools und dem externen Koordinationsaufwand ab."
+                "Answer": "Unser Pack Compta Starter beginnt bei [[offer.accountingStarter.price]] pro Monat ([[offer.accountingStarter.vat]]), [[offer.accountingStarter.terms]], zu einem Fixpreis, wenn der Auftrag klar umrissen ist. Darüber hinaus hängen die Kosten vom Buchungsvolumen, der Zahl der Gesellschaften, dem Umfang des Reportings, den eingesetzten Tools und dem externen Koordinationsaufwand ab."
             },
             {
                 "Question": "Was umfasst ein Buchhaltungsservice für KMU?",

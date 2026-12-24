@@ -129,7 +129,7 @@
                 "WhatWeDo": "Escolha da estrutura, sede social, conta de consignação do capital, escritura notarial e inscrição no registo comercial, e depois contabilidade e secretariado jurídico após o registo."
             }
         ],
-        "PriceNote": "[[offer.sarlFormation.summary]]"
+        "PriceNote": "[[offer.sarlFormation.summary]] [[offer.saFormation.summary]]"
     },
     "Faq": {
         "Title": "Perguntas frequentes",
