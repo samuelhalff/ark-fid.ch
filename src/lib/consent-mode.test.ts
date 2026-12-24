@@ -79,6 +79,9 @@ function runBootstrap(opts: {
     setItem: (k: string, v: string) => {
       session[k] = String(v);
     },
+    removeItem: (k: string) => {
+      delete session[k];
+    },
   };
   sandbox.window.dataLayer = dataLayer;
   const local: Record<string, string> = opts.internal ? { "mesure-interne": opts.internal } : {};
@@ -215,7 +218,11 @@ test("bootstrap sets ai_source as event param and user property before config", 
   assert.equal(kept.win.__aiSource, "claude");
   const refused = runBootstrap({ referrer: "https://claude.ai/", cookie: "cookieConsent=minimal" });
   assert.equal(refused.session.ai_source, undefined, "no storage after a refusal");
-  assert.equal(refused.win.__aiSource, "claude");
+  assert.equal(refused.win.__aiSource, undefined, "no AI source after a refusal");
+  assert.equal(refused.calls.some((c) => c[0] === "set" && JSON.stringify(c).includes("ai_source")), false);
+  const refusedLater = runBootstrap({ session: { ai_source: "claude" }, cookie: "cookieConsent=minimal" });
+  assert.equal(refusedLater.session.ai_source, undefined, "earlier copy wiped after a refusal");
+  assert.equal(refusedLater.win.__aiSource, undefined);
   const none = runBootstrap({ referrer: "https://www.google.com/" });
   assert.equal(none.calls.some((c) => c[0] === "set" && c[1] === "user_properties"), false);
 });

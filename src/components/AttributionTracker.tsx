@@ -6,7 +6,7 @@ import {
   recordAttributionPage,
   syncAttributionStorage,
 } from "@/src/lib/attribution";
-import { detectAiSource, hasEffectiveConsent } from "@/src/lib/consent-mode";
+import { clearAiSource, detectAiSource, hasEffectiveConsent } from "@/src/lib/consent-mode";
 
 /**
  * Keeps the first-party lead attribution (src/lib/attribution.ts) up to date
@@ -25,8 +25,11 @@ export default function AttributionTracker() {
   }, [pathname]);
 
   useEffect(() => {
-    const onChange = () =>
-      syncAttributionStorage(hasEffectiveConsent());
+    const onChange = () => {
+      const consented = hasEffectiveConsent();
+      syncAttributionStorage(consented);
+      if (!consented) clearAiSource();
+    };
     window.addEventListener("cookie-consent-changed", onChange);
     return () => window.removeEventListener("cookie-consent-changed", onChange);
   }, []);

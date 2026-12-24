@@ -21,7 +21,7 @@ type NavDisclosureProps = {
   trigger: React.ReactNode;
   triggerClassName?: string;
   className?: string;
-  /** Items; call close() after an action that keeps the page. */
+  /** Items; call close() after an action that keeps the page (focus returns to the trigger). */
   children: (close: () => void) => React.ReactNode;
 };
 
@@ -34,7 +34,14 @@ export default function NavDisclosure({
   const [open, setOpen] = React.useState(false);
   const id = React.useId();
   const buttonRef = React.useRef<HTMLButtonElement>(null);
+  const liRef = React.useRef<HTMLLIElement>(null);
   const close = React.useCallback(() => setOpen(false), []);
+  // After an action inside the menu (theme chosen), focus goes back to the
+  // trigger instead of falling to <body> when the items unmount.
+  const closeAndFocus = React.useCallback(() => {
+    setOpen(false);
+    buttonRef.current?.focus();
+  }, []);
   // Hover opens the menu just before the click lands: that click must not
   // close it again (same rule as the former Radix menu).
   const hoverOpenedAt = React.useRef(0);
@@ -42,10 +49,11 @@ export default function NavDisclosure({
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        buttonRef.current?.focus();
-      }
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      // Move focus only when it is in this menu (a menu opened by hovering
+      // must not take focus from another control).
+      if (liRef.current?.contains(document.activeElement)) buttonRef.current?.focus();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -53,12 +61,16 @@ export default function NavDisclosure({
 
   return (
     <li
+      ref={liRef}
       className={cn("relative", className)}
       onMouseEnter={() => {
         hoverOpenedAt.current = Date.now();
         setOpen(true);
       }}
-      onMouseLeave={close}
+      onMouseLeave={() => {
+        // A keyboard user inside the menu keeps it open when the mouse leaves.
+        if (!liRef.current?.contains(document.activeElement)) close();
+      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close();
       }}
@@ -89,7 +101,7 @@ export default function NavDisclosure({
         <ul className="w-max min-w-full overflow-hidden rounded-md bg-popover p-2 text-popover-foreground shadow">
           {/* Items exist only while open, as with the former Radix menu: the
               language links read the page's hreflang tags, known in the browser. */}
-          {open ? children(close) : null}
+          {open ? children(closeAndFocus) : null}
         </ul>
       </div>
     </li>
