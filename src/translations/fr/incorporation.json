@@ -55,7 +55,7 @@
         },
         {
           "Question": "Quels sont les exigences de capital minimum et les coûts pour créer une société en Suisse en 2026 ?",
-          "Answer": "Les exigences de capital minimum en 2026 restent de CHF 20'000 pour la Sàrl (entièrement libéré à la constitution) et CHF 100'000 pour la SA (minimum CHF 50'000 libéré). Pour une Sàrl, notre prix de constitution est de [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]), frais de notaire inclus ; pour une SA, de [[offer.saFormation.price]] ([[offer.sarlFormation.vat]]), sur la même base. [[scope.incorporation.excluded]] La domiciliation et les livres sociaux sont facturés à part si nécessaire. Pour les fondateurs étrangers, la légalisation des documents peut ajouter CHF 200-400. Nous fournissons des estimations détaillées sans frais cachés, vous permettant de budgétiser précisément votre constitution d'entreprise suisse."
+          "Answer": "Les exigences de capital minimum en 2026 restent de CHF 20'000 pour la Sàrl (entièrement libéré à la constitution) et CHF 100'000 pour la SA (minimum CHF 50'000 libéré). Pour une Sàrl, notre prix de constitution est de [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]), frais de notaire inclus ; pour une SA, de [[offer.saFormation.price]] ([[offer.saFormation.vat]]), sur la même base. [[scope.incorporation.excluded]] La domiciliation et les livres sociaux sont facturés à part si nécessaire. Nous fournissons des estimations détaillées sans frais cachés, vous permettant de budgétiser précisément votre constitution d'entreprise suisse."
         },
         {
           "Question": "Quel est le calendrier complet pour la création d'une société à Genève du début à la fin ?",
@@ -160,7 +160,7 @@
       },
       {
         "Question": "Combien coûte et combien de temps prend une création de société ?",
-        "Answer": "Les coûts et les délais dépendent de la forme choisie, du nombre de fondateurs, de la banque, du notaire, des permis et des besoins de domiciliation. Nous privilégions une liste de pièces courte et vérifiable pour éviter les retards au registre du commerce."
+        "Answer": "Notre prix de création est de [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]) pour une Sàrl et de [[offer.saFormation.price]] ([[offer.saFormation.vat]]) pour une SA, frais de notaire inclus. [[scope.incorporation.excluded]] Les délais dépendent du nombre de fondateurs, de la banque, des permis et des besoins de domiciliation. Nous privilégions une liste de pièces courte et vérifiable pour éviter les retards au registre du commerce."
       },
       {
         "Question": "Pouvez-vous m'aider à ouvrir un compte bancaire pour ma société ?",

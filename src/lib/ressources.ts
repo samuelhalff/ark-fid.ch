@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import type { Locale } from "./i18n-locales";
+import { fillOfferTokens } from "./offers";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -78,10 +79,11 @@ function readRessourcesFile(locale: Locale): RessourcesData | null {
 
   if (!fs.existsSync(filePath)) return null;
 
-  const data = JSON.parse(fs.readFileSync(filePath, "utf8")) as Record<
-    string,
-    unknown
-  >;
+  // Prices come from src/lib/offers.ts ([[offer.*]] / [[scope.*]] tokens).
+  const data = fillOfferTokens(
+    JSON.parse(fs.readFileSync(filePath, "utf8")) as Record<string, unknown>,
+    locale,
+  );
 
   return {
     ...data,

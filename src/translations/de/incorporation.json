@@ -55,7 +55,7 @@
                 },
                 {
                     "Question": "Was sind die Mindestkapitalanforderungen und Kosten für die Gründung eines Unternehmens in der Schweiz im Jahr 2026?",
-                    "Answer": "Die Mindestkapitalanforderungen im Jahr 2026 bleiben CHF 20'000 für GmbH (vollständig bei Gründung eingezahlt) und CHF 100'000 für AG (mindestens CHF 50'000 eingezahlt). Für eine GmbH beträgt unser Gründungspreis [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]), Notariatskosten inbegriffen; für eine AG [[offer.saFormation.price]] ([[offer.sarlFormation.vat]]), auf derselben Grundlage. [[scope.incorporation.excluded]] Domizilierung und Gesellschaftsbücher werden bei Bedarf separat verrechnet. Für ausländische Gründer kann die Legalisierung von Identitätsdokumenten CHF 200-400 hinzufügen. Wir bieten detaillierte Kostenschätzungen im Voraus ohne versteckte Gebühren und helfen Ihnen, genau für Ihre Schweizer Unternehmensgründung zu budgetieren."
+                    "Answer": "Die Mindestkapitalanforderungen im Jahr 2026 bleiben CHF 20'000 für GmbH (vollständig bei Gründung eingezahlt) und CHF 100'000 für AG (mindestens CHF 50'000 eingezahlt). Für eine GmbH beträgt unser Gründungspreis [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]), Notariatskosten inbegriffen; für eine AG [[offer.saFormation.price]] ([[offer.saFormation.vat]]), auf derselben Grundlage. [[scope.incorporation.excluded]] Domizilierung und Gesellschaftsbücher werden bei Bedarf separat verrechnet. Wir bieten detaillierte Kostenschätzungen im Voraus ohne versteckte Gebühren und helfen Ihnen, genau für Ihre Schweizer Unternehmensgründung zu budgetieren."
                 },
                 {
                     "Question": "Was ist der vollständige Zeitplan für die Unternehmensgründung in Genf von Anfang bis Ende?",
@@ -236,7 +236,7 @@
             },
             {
                 "Question": "Was kostet eine Gesellschaftsgründung und wie lange dauert sie?",
-                "Answer": "Kosten und Dauer hängen von der gewählten Form, der Zahl der Gründer, der Bank, dem Notar, den Bewilligungen und dem Domizilbedarf ab. Wir setzen auf eine kurze, überprüfbare Liste der Unterlagen, um Verzögerungen beim Handelsregister zu vermeiden."
+                "Answer": "Unser Gründungspreis beträgt [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]) für eine GmbH und [[offer.saFormation.price]] ([[offer.saFormation.vat]]) für eine AG, Notariatskosten inbegriffen. [[scope.incorporation.excluded]] Die Dauer hängt von der Zahl der Gründer, der Bank, den Bewilligungen und dem Domizilbedarf ab. Wir setzen auf eine kurze, überprüfbare Liste der Unterlagen, um Verzögerungen beim Handelsregister zu vermeiden."
             },
             {
                 "Question": "Können Sie mir bei der Eröffnung eines Bankkontos für meine Gesellschaft helfen?",

@@ -149,6 +149,38 @@ test("no price literal outside offers.ts", () => {
   assert.deepEqual(hits, [], "price literal outside src/lib/offers.ts (use the registry or an [[offer.*]] token)");
 });
 
+/** Superseded commercial figures (formation packs, set-up fees, fiduciary "from" prices) that contradict the registry. */
+const RANGE = `${SP}[–-]${SP}`;
+const STALE_OFFER_FIGURES = [
+  new RegExp(`1${SEP}?250${RANGE}1${SEP}?900`), // old Sàrl formation pack
+  new RegExp(`1${SEP}?800${RANGE}2${SEP}?800`), // old SA formation pack
+  new RegExp(`\\b450${RANGE}900\\b`), // old bookkeeping set-up fee
+  new RegExp(`\\b200${RANGE}400\\b`), // unapproved legalization estimate
+  new RegExp(`CHF${SP}80\\b[^.]{0,20}CHF${SP}150\\b`), // old payroll range per employee
+  new RegExp(
+    `(services fiduciaires|fiduciary services|Treuhanddienstleistungen|servicios fiduciarios|serviços fiduciários)[^.\\n]{0,60}(CHF${SP})?2${SEP}500`,
+    "i",
+  ),
+];
+
+test("articles and pages carry no superseded offer figure", () => {
+  for (const s of ["dès CHF 1’250–1’900 HT", "CHF 1,800–2,800", "CHF 450–900", "CHF 200-400", "CHF 80 à CHF 150", "services fiduciaires dès CHF 2'500", "Servicios fiduciarios (x): desde 2.500 CHF"]) {
+    assert.ok(STALE_OFFER_FIGURES.some((re) => re.test(s)), `not caught: ${s}`);
+  }
+  for (const l of LOCALES) {
+    for (const f of walk(tdir(l), [".json"])) {
+      const text = JSON.stringify(fillOfferTokens(JSON.parse(fs.readFileSync(f, "utf8")), l));
+      const hits = STALE_OFFER_FIGURES.flatMap((re) => text.match(re)?.[0] ?? []);
+      assert.deepEqual(hits, [], `${l}/${path.basename(f)}: superseded offer figure`);
+    }
+    // The formation guide states the registry's prices and scope, as the incorporation page does.
+    const guide = (readRaw(l, "ressources").Articles as { slug: string; content: string }[]).find((a) => a.slug === "creer-entreprise-suisse");
+    for (const token of ["[[offer.sarlFormation.summary]]", "[[offer.saFormation.summary]]", "[[scope.incorporation.excluded]]"]) {
+      assert.ok(guide?.content.includes(token), `${l}/ressources creer-entreprise-suisse: ${token} missing`);
+    }
+  }
+});
+
 test("the site-wide graph carries no offer price", () => {
   for (const l of LOCALES) {
     const json = JSON.stringify(buildOrganizationGraph(l));
@@ -165,7 +197,7 @@ test("offer markup matches the visible price line and sits only on its page", ()
       const shown = read(l, o.namespace).TypicalSituations.PriceNote as string;
       assert.ok(shown.includes(node.description as string), `${l}/${o.id}: Offer description not shown on the page`);
       assert.equal(node.description, offerSummary(o.id, l));
-      const amount = String(o.amount);
+      const amount = o.amount; // a number, not a string
       const spec = node.priceSpecification as Record<string, unknown> | undefined;
       assert.equal(o.kind === "from" ? spec?.minPrice : node.price, amount);
       assert.equal(spec?.valueAddedTaxIncluded, false, `${l}/${o.id}: prices exclude VAT`);

@@ -15,7 +15,7 @@
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit --incremental false",
     "test": "npm run typecheck && npm run seo:indexability && npm run test:ressources-loader && npm run lint:links && npm run test:guardrails && node --test scripts/article-redirects.test.js scripts/article-locale-noindex.test.js scripts/lib/articleRefresh.test.js scripts/lib/refreshedArticleValidator.test.js scripts/refresh-next-article.test.js scripts/sogc-report.test.js",
-    "test:ressources-loader": "node --test scripts/ressources-loader.test.js",
+    "test:ressources-loader": "node --import ./scripts/ts-relative-resolve.mjs --test scripts/ressources-loader.test.js",
     "seo:indexability": "node --test scripts/seo-indexability.test.js",
     "lint:translations": "node scripts/lint-translations.js",
     "validate:article-facts": "node scripts/validate-article-facts.js",

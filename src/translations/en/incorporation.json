@@ -63,7 +63,7 @@
         },
         {
           "Question": "What are the minimum capital requirements and costs for incorporating a company in Switzerland in 2026?",
-          "Answer": "Minimum capital requirements in 2026 remain CHF 20,000 for Sàrl (fully paid at formation) and CHF 100,000 for SA (minimum CHF 50,000 paid-in). For a Sàrl, our formation price is [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]), notary fees included; for an SA, [[offer.saFormation.price]] ([[offer.sarlFormation.vat]]), on the same basis. [[scope.incorporation.excluded]] Registered office services and corporate books are billed separately if needed. For foreign founders, identity legalization may add CHF 200-400. We provide detailed cost estimates upfront with no hidden fees, helping you budget accurately for your Swiss company formation."
+          "Answer": "Minimum capital requirements in 2026 remain CHF 20,000 for Sàrl (fully paid at formation) and CHF 100,000 for SA (minimum CHF 50,000 paid-in). For a Sàrl, our formation price is [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]), notary fees included; for an SA, [[offer.saFormation.price]] ([[offer.saFormation.vat]]), on the same basis. [[scope.incorporation.excluded]] Registered office services and corporate books are billed separately if needed. We provide detailed cost estimates upfront with no hidden fees, helping you budget accurately for your Swiss company formation."
         },
         {
           "Question": "What is the complete timeline for company formation in Geneva from start to finish?",
@@ -196,7 +196,7 @@
       },
       {
         "Question": "How much does it cost and how long does it take to incorporate a company?",
-        "Answer": "Costs and timing depend on the chosen form, the number of founders, the bank, the notary, permits and domiciliation needs. We favour a short, verifiable list of documents to avoid delays at the commercial register."
+        "Answer": "Our formation price is [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]) for a Sàrl and [[offer.saFormation.price]] ([[offer.saFormation.vat]]) for an SA, notary fees included. [[scope.incorporation.excluded]] Timing depends on the number of founders, the bank, permits and domiciliation needs. We favour a short, verifiable list of documents to avoid delays at the commercial register."
       },
       {
         "Question": "Can you help me open a bank account for my company?",

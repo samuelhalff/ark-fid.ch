@@ -144,7 +144,7 @@
             },
             {
                 "Question": "Quanto custa e quanto tempo demora criar uma sociedade?",
-                "Answer": "Os custos e os prazos dependem da forma escolhida, do número de fundadores, do banco, do notário, das autorizações e das necessidades de domiciliação. Preferimos uma lista de documentos curta e verificável para evitar atrasos no registo comercial."
+                "Answer": "O nosso preço de constituição é de [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]) para uma Sàrl e de [[offer.saFormation.price]] ([[offer.saFormation.vat]]) para uma SA, honorários notariais incluídos. [[scope.incorporation.excluded]] Os prazos dependem do número de fundadores, do banco, das autorizações e das necessidades de domiciliação. Preferimos uma lista de documentos curta e verificável para evitar atrasos no registo comercial."
             },
             {
                 "Question": "Podem ajudar-me a abrir uma conta bancária para a minha sociedade?",

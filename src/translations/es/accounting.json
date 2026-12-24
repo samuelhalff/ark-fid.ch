@@ -259,7 +259,7 @@
         "Questions": [
             {
                 "Question": "¿Cuánto cuesta externalizar la contabilidad en Ginebra?",
-                "Answer": "Nuestro Pack Compta Starter empieza en [[offer.accountingStarter.price]] al mes ([[offer.accountingStarter.vat]]), [[offer.accountingStarter.terms]], con precio fijo cuando el encargo está bien definido. Más allá de eso, el coste depende del volumen de asientos, el número de entidades, el nivel de reporting, las herramientas utilizadas y la coordinación externa necesaria."
+                "Answer": "Nuestro Pack Compta Starter empieza en [[offer.accountingStarter.price]] al mes ([[offer.accountingStarter.vat]]), [[offer.accountingStarter.terms]]. [[scope.accounting.excluded]] [[scope.accounting.note]] Para un encargo más amplio, el precio depende del número de entidades, el nivel de reporting, las herramientas utilizadas y la coordinación externa necesaria."
             },
             {
                 "Question": "¿Qué incluye un servicio de contabilidad para pymes?",

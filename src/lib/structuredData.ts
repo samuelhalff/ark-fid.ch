@@ -205,7 +205,7 @@ function buildAdministrativeAreaGeneva() {
  */
 export function buildOfferNode(id: OfferId, locale: Locale) {
   const offer = OFFERS[id];
-  const amount = String(offer.amount);
+  const amount = offer.amount; // schema.org price / minPrice: a Number
   return {
     "@type": "Offer",
     name: offerName(id, locale),

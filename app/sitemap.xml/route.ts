@@ -49,10 +49,10 @@ const staticPaths: PathEntry[] = [
 
 // dynamic routes
 const servicePaths: PathEntry[] = [
-  { path: "/services/accounting", date: "2026-12-22" },
+  { path: "/services/accounting", date: "2026-12-24" },
   { path: "/services/taxes", date: "2026-12-22" },
-  { path: "/services/payroll", date: "2026-12-22" },
-  { path: "/services/incorporation", date: "2026-12-22" },
+  { path: "/services/payroll", date: "2026-12-24" },
+  { path: "/services/incorporation", date: "2026-12-24" },
   { path: "/services/outsourcing", date: "2026-11-23" },
   { path: "/services/corporate", date: "2026-12-22" },
   { path: "/services/domiciliation", date: "2026-12-24" },
