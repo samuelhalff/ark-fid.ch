@@ -13,6 +13,12 @@
  * l'écriture réécrite, qui passe le texte décodé (UTF-8, morceaux coupés gérés) au réécriveur puis à la
  * compression. Toute autre réponse (RSC, JSON, images, fichiers statiques) passe telle quelle.
  *
+ * Encodage : seule une réponse sans Content-Encoding (ou « identity ») posé par l'application est réécrite ; un
+ * corps déjà encodé (gzip, br…) passe octet pour octet. La décision se prend à l'envoi des en-têtes, avant que la
+ * compression de Next ne pose son propre Content-Encoding (Next envoie les en-têtes avant le premier morceau) :
+ * `writeHead` devient lui aussi un accesseur, appelé avant l'écouteur d'en-têtes de la compression. Sur une réponse
+ * réécrite, ETag, Content-Length et Content-MD5 sont retirés (ils décrivaient le corps d'origine).
+ *
  * Interrupteur : ARK_DEFER_JS=0 désactive l'installation (retour au comportement de Next).
  */
 import http from "node:http";
@@ -25,6 +31,10 @@ const RAW_WRITE = http.ServerResponse.prototype.write as unknown as WriteFn;
 
 type WriteFn = (chunk?: unknown, encoding?: unknown, cb?: unknown) => boolean;
 type EndFn = (chunk?: unknown, encoding?: unknown, cb?: unknown) => http.ServerResponse;
+type WriteHeadFn = (...args: unknown[]) => http.ServerResponse;
+
+/** En-têtes qui décrivent le corps d'origine : faux une fois le HTML réécrit. */
+const STALE_ON_REWRITE = ["content-length", "etag", "content-md5"] as const;
 
 function isDocumentRequest(req: http.IncomingMessage): boolean {
   if (req.method !== "GET") return false;
@@ -54,19 +64,59 @@ export function wrapResponse(req: http.IncomingMessage, res: http.ServerResponse
   const decoder = new StringDecoder("utf8");
   const deferrer = new NextScriptDeferrer();
 
-  const isHtml = () =>
-    mode === "rewrite" ||
-    (mode === "idle" && /^text\/html/i.test(String(res.getHeader("content-type") ?? "")) && res.statusCode !== 304 && res.statusCode !== 206);
+  const htmlType = () => /^text\/html/i.test(String(res.getHeader("content-type") ?? ""));
+  const isHtml = () => mode === "rewrite" || (mode === "idle" && htmlType() && res.statusCode !== 304 && res.statusCode !== 206);
 
-  const start = () => {
+  /** Décide une fois, avant l'envoi des en-têtes si possible : réécrire, ou laisser passer tel quel. */
+  const decide = () => {
     if (mode !== "idle") return;
-    // Réponse partielle (Range) ou longueur déjà envoyée : octets transmis tels quels.
-    if (res.statusCode === 206 || res.hasHeader("content-range") || (res.headersSent && res.hasHeader("content-length"))) {
+    const encoding = String(res.getHeader("content-encoding") ?? "identity").trim().toLowerCase();
+    if (
+      !htmlType() ||
+      res.statusCode === 206 ||
+      res.statusCode === 304 ||
+      res.hasHeader("content-range") ||
+      // Corps déjà encodé par l'application : le décoder en UTF-8 le corromprait.
+      (encoding !== "" && encoding !== "identity") ||
+      // En-têtes partis sans passer par ici : encodage d'origine inconnu, rien n'est touché.
+      res.headersSent
+    ) {
       mode = "pass";
       return;
     }
-    if (!res.headersSent) res.removeHeader("content-length");
+    for (const name of STALE_ON_REWRITE) res.removeHeader(name);
     mode = "rewrite";
+  };
+
+  const start = decide;
+
+  // writeHead : appelé par flushHeaders/_implicitHeader, avant l'écouteur d'en-têtes de la compression (qui
+  // s'enregistre « en dessous » via le setter et rappelle cette fonction : le second appel va au writeHead d'origine).
+  const originalWriteHead = res.writeHead as unknown as WriteHeadFn;
+  let belowWriteHead: WriteHeadFn = originalWriteHead;
+  let inWriteHead = false;
+  const writeHead: WriteHeadFn = function (...args) {
+    if (inWriteHead) return originalWriteHead.apply(res, args);
+    inWriteHead = true;
+    try {
+      if (mode === "idle" && !res.headersSent) {
+        const last = args[args.length - 1];
+        if (Array.isArray(last)) {
+          mode = "pass"; // en-têtes bruts : rien n'est touché
+        } else if (last && typeof last === "object") {
+          // En-têtes passés à writeHead : posés d'abord, pour décider sur l'état complet.
+          for (const [name, value] of Object.entries(last as Record<string, unknown>)) {
+            if (value !== undefined) res.setHeader(name, value as string | number | readonly string[]);
+          }
+          args = args.slice(0, -1);
+        }
+        if (typeof args[0] === "number") res.statusCode = args[0];
+        decide();
+      }
+      return belowWriteHead.apply(res, args);
+    } finally {
+      inWriteHead = false;
+    }
   };
 
   const write: WriteFn = function (this: http.ServerResponse, chunk, encoding, cb) {
@@ -105,6 +155,13 @@ export function wrapResponse(req: http.IncomingMessage, res: http.ServerResponse
     return out ? below.end.call(res, Buffer.from(out, "utf8")) : below.end.call(res);
   };
 
+  Object.defineProperty(res, "writeHead", {
+    configurable: true,
+    get: () => writeHead,
+    set: (fn: WriteHeadFn) => {
+      belowWriteHead = fn;
+    },
+  });
   Object.defineProperty(res, "write", {
     configurable: true,
     get: () => (isHtml() ? write : below.write),

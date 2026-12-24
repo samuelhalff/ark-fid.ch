@@ -247,3 +247,65 @@ test("serveur : HTML en flux réécrit sous la compression, le reste intact", as
   );
   assert.equal(zlib.constants.Z_OK, 0);
 });
+
+/** Requête brute (sans décompression automatique) : octets et en-têtes tels que reçus. */
+function rawGet(port: number, path: string, headers: Record<string, string>) {
+  return new Promise<{ status: number; headers: http.IncomingHttpHeaders; body: Buffer }>((resolve, reject) => {
+    http
+      .get({ host: "127.0.0.1", port, path, headers }, (res) => {
+        const parts: Buffer[] = [];
+        res.on("data", (c: Buffer) => parts.push(c));
+        res.on("end", () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body: Buffer.concat(parts) }));
+      })
+      .on("error", reject);
+  });
+}
+
+test("serveur : corps déjà encodé laissé intact, validateurs retirés du HTML réécrit", async () => {
+  const bytes = Buffer.from(DOC, "utf8");
+  const gz = zlib.gzipSync(bytes);
+  await withServer(
+    (req, res) => {
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.setHeader("ETag", '"orig"');
+      res.setHeader("Content-MD5", "x");
+      if (req.url === "/pre-gzip/") {
+        res.setHeader("Content-Encoding", "gzip");
+        res.setHeader("Content-Length", String(gz.length));
+        res.end(gz);
+        return;
+      }
+      if (req.url === "/pre-gzip-stream/") {
+        res.writeHead(200, { "Content-Encoding": "gzip" });
+        res.write(gz.subarray(0, 100));
+        res.end(gz.subarray(100));
+        return;
+      }
+      // Comme Next (pipe-readable) : en-têtes envoyés avant le premier morceau.
+      res.setHeader("Content-Length", String(bytes.length));
+      res.flushHeaders();
+      res.write(bytes.subarray(0, 401));
+      res.end(bytes.subarray(401));
+    },
+    async (port) => {
+      for (const path of ["/pre-gzip/", "/pre-gzip-stream/"]) {
+        for (const enc of ["gzip", "identity", "br"]) {
+          const r = await rawGet(port, path, { accept: "text/html", "accept-encoding": enc });
+          assert.equal(r.status, 200);
+          assert.equal(r.headers["content-encoding"], "gzip", `${path} ${enc}`);
+          assert.ok(r.body.equals(gz), `${path} ${enc} : octets gzip identiques`);
+          assert.equal(r.headers.etag, '"orig"', "réponse non réécrite : ETag d'origine conservé");
+        }
+      }
+      for (const enc of ["gzip", "identity"]) {
+        const r = await rawGet(port, "/flushed/", { accept: "text/html", "accept-encoding": enc });
+        const body = (r.headers["content-encoding"] === "gzip" ? zlib.gunzipSync(r.body) : r.body).toString("utf8");
+        assert.equal(r.headers["content-encoding"], enc === "gzip" ? "gzip" : undefined, enc);
+        assert.deepEqual(pushed(body), EXPECTED, `en-têtes envoyés avant le corps (${enc}) : HTML réécrit`);
+        assert.equal(r.headers.etag, undefined, `ETag retiré (${enc})`);
+        assert.equal(r.headers["content-md5"], undefined, `Content-MD5 retiré (${enc})`);
+        assert.equal(r.headers["content-length"], undefined, `Content-Length d'origine retiré (${enc})`);
+      }
+    },
+  );
+});
