@@ -19,6 +19,7 @@
  * Guarded by src/lib/offers.test.ts (no price literal anywhere else).
  */
 import type { Locale } from "./i18n-locales";
+import { frenchSpacing } from "./typography";
 
 type Localized = Record<Locale, string>;
 
@@ -368,11 +369,19 @@ function resolveToken(match: string, kind: string, key: string, field: string, l
   throw new Error(`Unknown offer token ${match}`);
 }
 
-/** Replaces the offer tokens of a string. An unknown token throws: the build fails rather than show it. */
+/**
+ * Replaces the offer tokens of a string. An unknown token throws: the build fails rather than show it.
+ * French text also gets its punctuation spacing (src/lib/typography.ts frenchSpacing): every loader
+ * of translations goes through here, so pages, FAQ JSON-LD, llms-full and articles agree.
+ */
 export function fillOfferTokensInString(text: string, locale: string): string {
-  if (!text.includes("[[offer.") && !text.includes("[[scope.")) return text;
-  const loc: Locale = isLocale(locale) ? locale : "en";
-  return text.replace(TOKEN, (match, kind: string, key: string, field: string) => resolveToken(match, kind, key, field, loc));
+  const filled =
+    !text.includes("[[offer.") && !text.includes("[[scope.")
+      ? text
+      : text.replace(TOKEN, (match, kind: string, key: string, field: string) =>
+          resolveToken(match, kind, key, field, isLocale(locale) ? locale : "en"),
+        );
+  return locale === "fr" ? frenchSpacing(filled) : filled;
 }
 
 /** Deep copy of a parsed translation file with its offer tokens filled. */
