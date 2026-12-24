@@ -161,6 +161,11 @@ async function main() {
     process.exit(1);
   }
   const sitemap = await sitemapRes.text();
+  // A truncated or wrong document must not pass with a few URLs.
+  if (!/^\s*(<\?xml[^>]*>\s*)?<urlset\b[\s\S]*<\/urlset>\s*$/.test(sitemap)) {
+    console.error("FAIL sitemap.xml is not a complete <urlset> document");
+    process.exit(1);
+  }
   const seeds = new Set();
   for (const m of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
     const p = toInternalPath(m[1]);
@@ -196,9 +201,11 @@ async function main() {
       status.set(path, result.status);
       if (result.status !== 200 || !result.text) continue;
       crawled++;
-      const problems = checkJsonLd(result.text, path);
+      // Relative links resolve against the page actually served (after redirects).
+      const pagePath = result.finalPath || path;
+      const problems = checkJsonLd(result.text, pagePath);
       if (problems.length) jsonLdProblems.set(path, problems);
-      for (const link of extractLinks(result.text, path)) {
+      for (const link of extractLinks(result.text, pagePath)) {
         if (!sources.has(link)) sources.set(link, new Set());
         sources.get(link).add(path);
         if (queued.has(link)) continue;

@@ -20,7 +20,15 @@ function emit() {
   listeners.forEach((listener) => listener());
 }
 
-const normalize = (path: string) => path.replace(/\/+$/, "") || "/";
+function normalize(path: string) {
+  let decoded = path;
+  try {
+    decoded = decodeURIComponent(path);
+  } catch {
+    // keep the raw path when it is not valid percent-encoding
+  }
+  return decoded.replace(/\/+$/, "") || "/";
+}
 
 /** Locales the current page exists in, or null when the page declared none. */
 export function useAvailableLocales(pathname: string): readonly string[] | null {
