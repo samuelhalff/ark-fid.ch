@@ -78,6 +78,7 @@ export const SERVICE_PAGES = {
         "Domiciliation services provide businesses with a registered address. These services are ideal for companies looking to establish a presence in Switzerland.",
       ctaFallback: "Contact us",
     },
+    offer: "domiciliation",
   },
   "family-office": {
     id: "family-office",

@@ -101,6 +101,7 @@
     ]
   },
   "TypicalSituations": {
+    "PriceNote": "[[offer.domiciliation.summary]]",
     "Cases": [
       {
         "Situation": "A foreign company wants a Geneva subsidiary with a stable registered office, without renting offices straight away.",

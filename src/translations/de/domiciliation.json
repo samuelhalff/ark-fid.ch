@@ -101,6 +101,7 @@
     ]
   },
   "TypicalSituations": {
+    "PriceNote": "[[offer.domiciliation.summary]]",
     "Cases": [
       {
         "Situation": "Ein ausländisches Unternehmen möchte eine Tochtergesellschaft in Genf mit stabilem Sitz gründen, ohne sofort Büros zu mieten.",

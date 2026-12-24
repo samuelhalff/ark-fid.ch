@@ -110,6 +110,7 @@
     ]
   },
   "TypicalSituations": {
+    "PriceNote": "[[offer.domiciliation.summary]]",
     "Cases": [
       {
         "Situation": "Une société étrangère veut une filiale à Genève avec un siège stable, sans louer de bureaux tout de suite.",

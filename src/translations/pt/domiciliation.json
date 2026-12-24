@@ -101,6 +101,7 @@
     ]
   },
   "TypicalSituations": {
+    "PriceNote": "[[offer.domiciliation.summary]]",
     "Cases": [
       {
         "Situation": "Uma sociedade estrangeira quer uma filial em Genebra com uma sede estável, sem alugar escritórios de imediato.",
