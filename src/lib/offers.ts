@@ -7,6 +7,7 @@
  *   the text is in the server-rendered HTML:
  *   `[[offer.<id>.price]]` formatted price, `[[offer.<id>.summary]]` price line,
  *   `[[offer.<id>.vat]]` "hors TVA", `[[offer.<id>.terms]]` conditions (Starter),
+ *   `[[offer.<id>.statement]]` price line with every condition (offerStatement),
  *   `[[scope.<namespace>.included|excluded|note]]` scope as one sentence;
  * - the scope block of the offer pages (src/components/service/offer-scope.tsx);
  * - JSON-LD offers (src/lib/structuredData.ts buildOfferNode), only on the
@@ -74,6 +75,15 @@ const STARTER_TERMS: Localized = {
   pt: `até ${N} lançamentos contabilísticos por ano, contas anuais incluídas`,
 };
 
+/** Formation price conditions (owner decision): notary included, commercial register fees on top. */
+const RC_EXTRA: Localized = {
+  fr: "frais de notaire inclus, émoluments du registre du commerce en sus",
+  en: "notary fees included, commercial register fees charged on top",
+  de: "Notariatskosten inbegriffen, Handelsregistergebühren zusätzlich",
+  es: "honorarios notariales incluidos, tasas del registro mercantil aparte",
+  pt: "honorários notariais incluídos, emolumentos do registo comercial à parte",
+};
+
 export const OFFERS: Record<OfferId, OfferFact> = {
   accountingStarter: {
     id: "accountingStarter",
@@ -107,11 +117,11 @@ export const OFFERS: Record<OfferId, OfferFact> = {
     page: "/services/incorporation",
     namespace: "incorporation",
     summary: (p) => ({
-      fr: `Création d'une Sàrl : ${p} (${VAT_EXCLUDED.fr}), frais de notaire inclus.`,
-      en: `Sàrl (limited liability company) formation: ${p} (${VAT_EXCLUDED.en}), notary fees included.`,
-      de: `Gründung einer GmbH (Sàrl): ${p} (${VAT_EXCLUDED.de}), Notariatskosten inbegriffen.`,
-      es: `Constitución de una Sàrl: ${p} (${VAT_EXCLUDED.es}), honorarios notariales incluidos.`,
-      pt: `Constituição de uma Sàrl: ${p} (${VAT_EXCLUDED.pt}), honorários notariais incluídos.`,
+      fr: `Création d'une Sàrl : ${p} (${VAT_EXCLUDED.fr}), ${RC_EXTRA.fr}.`,
+      en: `Sàrl (limited liability company) formation: ${p} (${VAT_EXCLUDED.en}), ${RC_EXTRA.en}.`,
+      de: `Gründung einer GmbH (Sàrl): ${p} (${VAT_EXCLUDED.de}), ${RC_EXTRA.de}.`,
+      es: `Constitución de una Sàrl: ${p} (${VAT_EXCLUDED.es}), ${RC_EXTRA.es}.`,
+      pt: `Constituição de uma Sàrl: ${p} (${VAT_EXCLUDED.pt}), ${RC_EXTRA.pt}.`,
     }),
   },
   saFormation: {
@@ -128,11 +138,11 @@ export const OFFERS: Record<OfferId, OfferFact> = {
     page: "/services/incorporation",
     namespace: "incorporation",
     summary: (p) => ({
-      fr: `Création d'une SA : ${p} (${VAT_EXCLUDED.fr}), frais de notaire inclus.`,
-      en: `SA (company limited by shares) formation: ${p} (${VAT_EXCLUDED.en}), notary fees included.`,
-      de: `Gründung einer AG (SA): ${p} (${VAT_EXCLUDED.de}), Notariatskosten inbegriffen.`,
-      es: `Constitución de una SA: ${p} (${VAT_EXCLUDED.es}), honorarios notariales incluidos.`,
-      pt: `Constituição de uma SA: ${p} (${VAT_EXCLUDED.pt}), honorários notariais incluídos.`,
+      fr: `Création d'une SA : ${p} (${VAT_EXCLUDED.fr}), ${RC_EXTRA.fr}.`,
+      en: `SA (company limited by shares) formation: ${p} (${VAT_EXCLUDED.en}), ${RC_EXTRA.en}.`,
+      de: `Gründung einer AG (SA): ${p} (${VAT_EXCLUDED.de}), ${RC_EXTRA.de}.`,
+      es: `Constitución de una SA: ${p} (${VAT_EXCLUDED.es}), ${RC_EXTRA.es}.`,
+      pt: `Constituição de uma SA: ${p} (${VAT_EXCLUDED.pt}), ${RC_EXTRA.pt}.`,
     }),
   },
   // Domiciliation at the Geneva address (owner decision, 24.12.2026): one yearly price.
@@ -376,6 +386,26 @@ export function scopeSentence(ns: string, part: "included" | "excluded" | "note"
     : asSentence(scope.excludedTitle, scope.excluded, locale);
 }
 
+// ---- price with its conditions ----
+
+/**
+ * Conditions that go with an offer's price wherever it is quoted out of its page's
+ * scope block (FAQ, JSON-LD offer, AI profile, llms.txt, assistant): Starter cap,
+ * fees billed on top and the rule above the cap. The formation and domiciliation
+ * summaries already carry theirs (notary included, register fees on top; per
+ * calendar year, excluding VAT).
+ */
+export function offerConditions(id: OfferId, locale: Locale): string[] {
+  if (id === "accountingStarter") {
+    return [scopeSentence("accounting", "excluded", locale), scopeSentence("accounting", "note", locale)];
+  }
+  return [];
+}
+
+/** Price line followed by its conditions (`[[offer.<id>.statement]]`). */
+export const offerStatement = (id: OfferId, locale: Locale) =>
+  [offerSummary(id, locale), ...offerConditions(id, locale)].join(" ");
+
 // ---- translation tokens ----
 
 const TOKEN = /\[\[(offer|scope)\.([A-Za-z]+)\.([A-Za-z]+)\]\]/g;
@@ -392,6 +422,7 @@ function resolveToken(match: string, kind: string, key: string, field: string, l
   if (field === "price") return offerPrice(id, loc);
   if (field === "summary") return offerSummary(id, loc);
   if (field === "vat") return VAT_EXCLUDED[loc];
+  if (field === "statement") return offerStatement(id, loc);
   if (field === "terms" && OFFERS[id].terms) return OFFERS[id].terms![loc];
   throw new Error(`Unknown offer token ${match}`);
 }
@@ -426,12 +457,7 @@ export function fillOfferTokens<T>(value: T, locale: string): T {
 /** Published facts in English: /llms.txt and the assistant's system prompt. */
 export function offerFactLines(): string[] {
   return [
-    offerSummary("accountingStarter", "en"),
-    scopeSentence("accounting", "excluded", "en"),
-    scopeSentence("accounting", "note", "en"),
-    offerSummary("sarlFormation", "en"),
-    offerSummary("saFormation", "en"),
-    offerSummary("domiciliation", "en"),
+    ...OFFER_LIST.map((o) => offerStatement(o.id, "en")),
     `Formation price, ${scopeSentence("incorporation", "included", "en").replace(/^Included/, "included")}`,
     `Formation price, ${scopeSentence("incorporation", "excluded", "en").replace(/^Not included/, "not included")}`,
   ];
