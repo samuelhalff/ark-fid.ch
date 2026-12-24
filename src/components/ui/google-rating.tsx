@@ -37,7 +37,9 @@ export default async function GoogleRating({
   };
 
   const score = formatRating(data.rating, activeLocale);
-  const label = tr("AriaLabel").replace("{rating}", score);
+  // The accessible name starts with the visible text (score, label), then the details
+  // (WCAG 2.5.3, label in name).
+  const label = `${score} ${tr("Label")}. ${tr("AriaLabel").replace("{rating}", score)}`;
   // Snap to half stars: a raw 4.9 shaved a 2px sliver off the 5th star, which read as a glitch.
   const stars = Math.max(0, Math.min(5, Math.round(data.rating * 2) / 2));
   const fill = `${(stars / 5) * 100}%`;
@@ -74,7 +76,9 @@ export default async function GoogleRating({
       </span>
       <span aria-hidden="true" className="font-semibold tabular-nums text-foreground">
         {score}
-      </span>
+      </span>{" "}
+      {/* The space keeps score and label apart in the text content (label-in-name check);
+          whitespace between flex items is not rendered. */}
       <span aria-hidden="true" className="h-3 w-px bg-border" />
       <span
         aria-hidden="true"

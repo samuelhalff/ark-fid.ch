@@ -43,6 +43,8 @@ const ServiceContactForm = async ({
       variant="warm"
       title={tidyTitle(title)}
       titleClassName={compact ? "text-xl sm:text-2xl" : undefined}
+      // The compact callout sits inside the long-form text: no h2 cutting its h3/h4 outline.
+      titleAs={compact ? "p" : "h2"}
       description={
         <>
           {description}

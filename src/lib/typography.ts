@@ -6,13 +6,19 @@ export function fixDashSpacing(input: string): string {
   return input.replace(/\s([\u2013\u2014\-])\s/g, (_m, dash: string) => `\u00A0${dash}\u00A0`);
 }
 
+// Longest pair of words joined against a widow. Longer pairs ("Suisse romande") no longer
+// fit one line of a large mobile title, and the browser then cut a word in the middle
+// ("romand/e"): such pairs are left free to wrap.
+export const MAX_WIDOW_PAIR_LENGTH = 12;
+
 // Prevent widows: join the last two words with a non‑breaking space
 export function preventWidow(input: string): string {
   if (!input) return input;
   const parts = input.trim().split(/\s+/);
   if (parts.length < 3) return input; // leave short titles alone
-  const last = parts.pop();
-  const before = parts.pop();
+  const last = parts.pop() as string;
+  const before = parts.pop() as string;
+  if (before.length + 1 + last.length > MAX_WIDOW_PAIR_LENGTH) return input;
   return `${parts.join(" ")} ${before}\u00A0${last}`;
 }
 

@@ -58,7 +58,7 @@ export default async function AiProfilePage(
   ]);
 
   return (
-    <main className="mx-auto w-full max-w-[980px] px-5 py-12 sm:px-8 md:py-16">
+    <div className="mx-auto w-full max-w-[980px] px-5 py-12 sm:px-8 md:py-16 relative z-0">
       <StructuredData
         nonce={nonce}
         data={breadcrumbJsonLd}
@@ -138,6 +138,6 @@ export default async function AiProfilePage(
         </ul>
       </section>
       <PageFaq locale={params.locale as Locale} ns="ai-profile" />
-    </main>
+    </div>
   );
 }

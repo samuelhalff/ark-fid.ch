@@ -110,7 +110,7 @@ export default async function ArticlesIndex(
   ]);
 
   return (
-    <main className="max-w-[var(--breakpoint-xl)] mx-auto px-6 py-10">
+    <div className="max-w-[var(--breakpoint-xl)] mx-auto px-6 py-10 relative z-0">
       <script
         type="application/ld+json"
         nonce={nonce}
@@ -156,7 +156,7 @@ export default async function ArticlesIndex(
         loadMoreLabel={ressources.LoadMoreArticles || "Load more articles"}
         showAllLabel={ressources.ShowAllArticles || "Show all"}
       />
-    </main>
+    </div>
   );
 }
 

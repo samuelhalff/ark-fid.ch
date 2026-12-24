@@ -372,7 +372,7 @@ export default async function ArticlePage(props: Params) {
   const faqJsonLd = faqEntries.length >= 3 ? buildFAQPage(faqEntries) : null;
 
   return (
-    <main className="max-w-3xl mx-auto px-5 py-12 mt-8 sm:px-8">
+    <div className="max-w-3xl mx-auto px-5 py-12 mt-8 sm:px-8 relative z-0">
       <Defer rootMargin="300px" idle={200}>
         <ReadingProgress targetSelector="#article-content" />
       </Defer>
@@ -674,7 +674,7 @@ export default async function ArticlePage(props: Params) {
           />
         );
       })()}
-    </main>
+    </div>
   );
 }
 

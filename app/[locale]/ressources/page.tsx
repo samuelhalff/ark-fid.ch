@@ -210,7 +210,7 @@ export default async function RessourcesPage(
   );
 
   return (
-    <main className="mx-auto max-w-[1240px] px-5 py-10 sm:px-8">
+    <div className="mx-auto max-w-[1240px] px-5 py-10 sm:px-8 relative z-0">
       <script
         type="application/ld+json"
         nonce={nonce}
@@ -386,7 +386,7 @@ export default async function RessourcesPage(
           "Get an instant quote"
         }
       />
-    </main>
+    </div>
   );
 }
 

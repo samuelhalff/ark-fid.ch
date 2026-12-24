@@ -148,6 +148,8 @@ type CtaBannerProps = {
   variant?: CtaBannerVariant;
   className?: string;
   titleClassName?: string;
+  /** "p" for a callout inside running text (not a section of the outline). */
+  titleAs?: "h2" | "p";
 };
 
 export function CtaBanner({
@@ -160,6 +162,7 @@ export function CtaBanner({
   variant = "warm",
   className,
   titleClassName,
+  titleAs: TitleTag = "h2",
 }: CtaBannerProps) {
   return (
     <section
@@ -183,14 +186,16 @@ export function CtaBanner({
             {eyebrow}
           </p>
         ) : null}
-        <h2
+        <TitleTag
           className={cn(
             "mt-3 text-2xl font-semibold tracking-tight sm:text-3xl",
+            // Same wrapping as the base heading rule (globals.css), so a "p" title looks identical.
+            TitleTag === "p" && "min-w-0 break-words text-balance",
             titleClassName,
           )}
         >
           {title}
-        </h2>
+        </TitleTag>
         {description ? (
           <p
             className={cn(
