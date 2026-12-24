@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CONTACT_LIMITS } from "./contact-limits";
 import { attributionSchema } from "./agent/request-validation";
 import { FOUND_VIA_LABELS_FR, normalizeFoundVia } from "./found-via";
 import { createFormGuard, readBodyCapped } from "./form-guard";
@@ -13,13 +14,13 @@ const INTERNAL_DOMAINS = new Set(["ark-fid.ch", "pbm.law"]);
 const MAX_BODY_BYTES = 20_000;
 
 export const contactSchema = z.object({
-  firstName: z.string().trim().min(1).max(120),
+  firstName: z.string().trim().min(1).max(CONTACT_LIMITS.firstName),
   email: z.string().trim().email(),
-  message: z.string().trim().min(1).max(500),
+  message: z.string().trim().min(1).max(CONTACT_LIMITS.message),
   consent: z.literal(true),
-  companyName: z.string().trim().max(160).optional().or(z.literal("")),
-  phone: z.string().trim().max(80).optional().or(z.literal("")),
-  subject: z.string().trim().max(160).optional().or(z.literal("")),
+  companyName: z.string().trim().max(CONTACT_LIMITS.companyName).optional().or(z.literal("")),
+  phone: z.string().trim().max(CONTACT_LIMITS.phone).optional().or(z.literal("")),
+  subject: z.string().trim().max(CONTACT_LIMITS.subject).optional().or(z.literal("")),
   pageUrl: z.string().trim().max(600).optional().or(z.literal("")),
   referrer: z.string().trim().max(600).optional().or(z.literal("")),
   gaClientId: z
@@ -129,7 +130,10 @@ export function createContactHandler(deps: ContactDeps) {
         }
       }
 
-      return respond({ ok: true });
+      // `leadCreated`: Odoo returned the new lead (checked above). The page shows its
+      // success confirmation and counts generate_lead only then; never for an internal
+      // address nor for a submission the anti-abuse guard dropped silently.
+      return respond(internal ? { ok: true } : { ok: true, leadCreated: true });
     } catch (error) {
       if (deps.debug) console.warn("[contact] submission failed", error);
       return respond({ error: "crm_unavailable" }, 502);
