@@ -135,7 +135,7 @@ export default async function ServicesPage(
               </a>
             </li>
             <li className="flex items-center gap-1">
-              <span className="text-muted-foreground/60">/</span>
+              <span className="text-muted-foreground" aria-hidden="true">/</span>
               <span aria-current="page" className="font-medium text-foreground">
                 {(tHome("Services.Title") as string) || "Services"}
               </span>

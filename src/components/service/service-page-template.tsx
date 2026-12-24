@@ -89,13 +89,13 @@ export default async function ServicePageTemplate({
             </a>
           </li>
           <li className="flex items-center gap-1">
-            <span className="text-muted-foreground/60">/</span>
+            <span className="text-muted-foreground" aria-hidden="true">/</span>
             <a href={`${localePrefix}/services/`} className="hover:underline">
               {text(tNav, "Services") || "Services"}
             </a>
           </li>
           <li className="flex items-center gap-1">
-            <span className="text-muted-foreground/60">/</span>
+            <span className="text-muted-foreground" aria-hidden="true">/</span>
             <span aria-current="page" className="font-medium text-foreground">
               {breadcrumbLabel}
             </span>
