@@ -55,7 +55,7 @@
                 },
                 {
                     "Question": "¿Cuáles son los requisitos de capital mínimo y costos para constituir una empresa en Suiza en 2026?",
-                    "Answer": "Los requisitos de capital mínimo en 2026 permanecen en CHF 20.000 para Sàrl (totalmente desembolsado en constitución) y CHF 100.000 para SA (mínimo CHF 50.000 desembolsado). Los costos totales de constitución típicamente oscilan entre CHF 2.500 y CHF 5.000 incluyendo: tasas del registro mercantil (aproximadamente CHF 600), honorarios de autenticación notarial (CHF 1.500-2.500 dependiendo de complejidad), costos de publicación en Hoja Oficial Suiza de Comercio (CHF 300-500), nuestros servicios de asesoría y constitución, y registros fiscales iniciales. Costos adicionales incluyen servicios de dirección registrada si es necesario, apoyo para apertura de cuenta bancaria y libros corporativos. Para fundadores extranjeros, la legalización de identidad puede añadir CHF 200-400. Proporcionamos estimaciones detalladas de costos por adelantado sin tarifas ocultas, ayudándole a presupuestar con precisión para su constitución de empresa suiza."
+                    "Answer": "Los requisitos de capital mínimo en 2026 permanecen en CHF 20.000 para Sàrl (totalmente desembolsado en constitución) y CHF 100.000 para SA (mínimo CHF 50.000 desembolsado). Para una Sàrl, nuestro precio de constitución es de CHF 2.750, honorarios notariales incluidos. Costos adicionales incluyen servicios de dirección registrada si es necesario, apoyo para apertura de cuenta bancaria y libros corporativos. Para fundadores extranjeros, la legalización de identidad puede añadir CHF 200-400. Proporcionamos estimaciones detalladas de costos por adelantado sin tarifas ocultas, ayudándole a presupuestar con precisión para su constitución de empresa suiza."
                 },
                 {
                     "Question": "¿Cuál es el cronograma completo para constitución de empresa en Ginebra de principio a fin?",
@@ -67,7 +67,7 @@
                 },
                 {
                     "Question": "¿Qué incluyen los honorarios notariales y qué sucede durante la autenticación notarial?",
-                    "Answer": "Los honorarios notariales para constitución de empresa en Ginebra típicamente oscilan entre CHF 1.500 y CHF 2.500, cubriendo autenticación de documentos de constitución, verificación de identidades de fundadores, confirmación de contribuciones de capital y registro oficial de la existencia de la empresa. Durante la cita notarial, los fundadores deben aparecer personalmente (o vía poder notarial autenticado), presentar documentos de identidad originales, confirmar los estatutos, nombrar directores/administradores iniciales y firmar escrituras de constitución. El notario verifica cumplimiento legal, explica obligaciones de fundadores y asegura que todas las partes comprendan sus compromisos. Para fundadores extranjeros, los documentos pueden requerir traducciones juradas. El notario luego presenta documentos autenticados ante el registro mercantil. Coordinamos citas notariales, preparamos todos los documentos requeridos con anticipación, organizamos traducciones juradas, proporcionamos servicios de poder notarial si es necesario y le acompañamos para asegurar autenticación fluida."
+                    "Answer": "Para una Sàrl, los honorarios notariales están incluidos en nuestro precio de constitución de CHF 2.750. El trabajo del notario cubre autenticación de documentos de constitución, verificación de identidades de fundadores, confirmación de contribuciones de capital y registro oficial de la existencia de la empresa. Durante la cita notarial, los fundadores deben aparecer personalmente (o vía poder notarial autenticado), presentar documentos de identidad originales, confirmar los estatutos, nombrar directores/administradores iniciales y firmar escrituras de constitución. El notario verifica cumplimiento legal, explica obligaciones de fundadores y asegura que todas las partes comprendan sus compromisos. Para fundadores extranjeros, los documentos pueden requerir traducciones juradas. El notario luego presenta documentos autenticados ante el registro mercantil. Coordinamos citas notariales, preparamos todos los documentos requeridos con anticipación, organizamos traducciones juradas, proporcionamos servicios de poder notarial si es necesario y le acompañamos para asegurar autenticación fluida."
                 },
                 {
                     "Question": "¿Qué registros post-constitución son requeridos (IVA, seguros sociales, impuestos)?",
@@ -212,7 +212,8 @@
                 "Situation": "Un empresario extranjero quiere constituir una S.A. en Ginebra y no conoce los trámites suizos.",
                 "WhatWeDo": "Elección de la estructura, domicilio social, cuenta de consignación del capital, escritura notarial e inscripción en el registro mercantil, y después contabilidad y secretaría jurídica tras la inscripción."
             }
-        ]
+        ],
+        "PriceNote": "Constitución de una Sàrl: CHF 2.750, honorarios notariales incluidos."
     },
     "Faq": {
         "Title": "Preguntas frecuentes",

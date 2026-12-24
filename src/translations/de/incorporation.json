@@ -55,7 +55,7 @@
                 },
                 {
                     "Question": "Was sind die Mindestkapitalanforderungen und Kosten für die Gründung eines Unternehmens in der Schweiz im Jahr 2026?",
-                    "Answer": "Die Mindestkapitalanforderungen im Jahr 2026 bleiben CHF 20'000 für GmbH (vollständig bei Gründung eingezahlt) und CHF 100'000 für AG (mindestens CHF 50'000 eingezahlt). Die Gesamtgründungskosten liegen typischerweise zwischen CHF 2'500 und CHF 5'000, einschliesslich: Handelsregistergebühren (etwa CHF 600), notarielle Beglaubigungsgebühren (CHF 1'500-2'500 je nach Komplexität), Publikationskosten im Schweizerischen Handelsamtsblatt (CHF 300-500), unsere Beratungs- und Gründungsdienstleistungen und erste Steuerregistrierungen. Zusätzliche Kosten umfassen Dienstleistungen für registrierte Adressen falls nötig, Unterstützung bei Kontoer öffnung und Gesellschaftsbücher. Für ausländische Gründer kann die Legalisierung von Identitätsdokumenten CHF 200-400 hinzufügen. Wir bieten detaillierte Kostenschätzungen im Voraus ohne versteckte Gebühren und helfen Ihnen, genau für Ihre Schweizer Unternehmensgründung zu budgetieren."
+                    "Answer": "Die Mindestkapitalanforderungen im Jahr 2026 bleiben CHF 20'000 für GmbH (vollständig bei Gründung eingezahlt) und CHF 100'000 für AG (mindestens CHF 50'000 eingezahlt). Für eine GmbH beträgt unser Gründungspreis CHF 2'750, Notariatskosten inbegriffen. Zusätzliche Kosten umfassen Dienstleistungen für registrierte Adressen falls nötig, Unterstützung bei Kontoer öffnung und Gesellschaftsbücher. Für ausländische Gründer kann die Legalisierung von Identitätsdokumenten CHF 200-400 hinzufügen. Wir bieten detaillierte Kostenschätzungen im Voraus ohne versteckte Gebühren und helfen Ihnen, genau für Ihre Schweizer Unternehmensgründung zu budgetieren."
                 },
                 {
                     "Question": "Was ist der vollständige Zeitplan für die Unternehmensgründung in Genf von Anfang bis Ende?",
@@ -67,7 +67,7 @@
                 },
                 {
                     "Question": "Was ist in Notargebühren enthalten und was passiert während der notariellen Beglaubigung?",
-                    "Answer": "Notargebühren für Unternehmensgründung in Genf liegen typischerweise zwischen CHF 1'500 und CHF 2'500 und umfassen Beglaubigung von Gründungsdokumenten, Überprüfung der Gründeridentitäten, Bestätigung von Kapitalbeiträgen und offizielle Registrierung der Unternehmensexistenz. Während des Notartermins müssen Gründer persönlich erscheinen (oder via beglaubigter Vollmacht), Original-Identitätsdokumente vorlegen, die Statuten bestätigen, erste Direktoren/Administratoren ernennen und Gründungsurkunden unterzeichnen. Der Notar überprüft rechtliche Compliance, erklärt Gründerverpflichtungen und stellt sicher, dass alle Parteien ihre Verpflichtungen verstehen. Für ausländische Gründer können Dokumente beglaubigte Übersetzungen erfordern. Der Notar reicht dann beglaubigte Dokumente beim Handelsregister ein. Wir koordinieren Notartermine, bereiten alle erforderlichen Dokumente im Voraus vor, arrangieren beglaubigte Übersetzungen, bieten Vollmachtsdienste bei Bedarf und begleiten Sie, um reibungslose Beglaubigung sicherzustellen."
+                    "Answer": "Für eine GmbH sind die Notariatskosten in unserem Gründungspreis von CHF 2'750 inbegriffen. Die Arbeit des Notars umfasst Beglaubigung von Gründungsdokumenten, Überprüfung der Gründeridentitäten, Bestätigung von Kapitalbeiträgen und offizielle Registrierung der Unternehmensexistenz. Während des Notartermins müssen Gründer persönlich erscheinen (oder via beglaubigter Vollmacht), Original-Identitätsdokumente vorlegen, die Statuten bestätigen, erste Direktoren/Administratoren ernennen und Gründungsurkunden unterzeichnen. Der Notar überprüft rechtliche Compliance, erklärt Gründerverpflichtungen und stellt sicher, dass alle Parteien ihre Verpflichtungen verstehen. Für ausländische Gründer können Dokumente beglaubigte Übersetzungen erfordern. Der Notar reicht dann beglaubigte Dokumente beim Handelsregister ein. Wir koordinieren Notartermine, bereiten alle erforderlichen Dokumente im Voraus vor, arrangieren beglaubigte Übersetzungen, bieten Vollmachtsdienste bei Bedarf und begleiten Sie, um reibungslose Beglaubigung sicherzustellen."
                 },
                 {
                     "Question": "Welche Registrierungen nach der Gründung sind erforderlich (MWST, Sozialversicherung, Steuern)?",
@@ -220,7 +220,8 @@
                 "Situation": "Ein ausländischer Unternehmer möchte in Genf eine AG gründen und kennt die Schweizer Schritte nicht.",
                 "WhatWeDo": "Wahl der Struktur, Sitz der Gesellschaft, Kapitaleinzahlungskonto, öffentliche Urkunde und Handelsregistereintrag, danach Buchhaltung und Corporate-Secretarial-Leistungen nach der Eintragung."
             }
-        ]
+        ],
+        "PriceNote": "Gründung einer GmbH (Sàrl): CHF 2'750, Notariatskosten inbegriffen."
     },
     "Faq": {
         "Title": "Häufige Fragen",

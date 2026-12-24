@@ -11,6 +11,7 @@ import {
   arkEntityIds,
   buildHowTo,
   buildServiceSchema,
+  incorporationOffer,
   getArkServiceEntityId,
 } from "@/src/lib/structuredData";
 
@@ -114,6 +115,11 @@ const Incorporation = async (props: { params: Promise<{ locale: string }> }) => 
     ],
   });
 
+  const priceNoteRaw = tService("TypicalSituations.PriceNote");
+  const incorporationPriceNote =
+    typeof priceNoteRaw === "string" && priceNoteRaw !== "TypicalSituations.PriceNote"
+      ? priceNoteRaw
+      : "";
   const serviceJsonLd = buildServiceSchema({
     id: getArkServiceEntityId("incorporation"),
     name:
@@ -136,6 +142,10 @@ const Incorporation = async (props: { params: Promise<{ locale: string }> }) => 
     provider: {
       "@id": arkEntityIds.organization,
     },
+    // Price shown on this page (hero and typical situations).
+    ...(incorporationPriceNote
+      ? { offers: incorporationOffer(params.locale, incorporationPriceNote) }
+      : {}),
   });
 
   return (

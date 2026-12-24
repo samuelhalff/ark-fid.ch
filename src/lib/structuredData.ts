@@ -198,24 +198,22 @@ function buildAdministrativeAreaGeneva() {
   } as const;
 }
 
-// Only offers whose price is shown on the site. The accounting page shows
-// "from CHF 149 per month" for simple digital bookkeeping, so the offer carries
-// a minimum price and the same wording, without a list of what is included.
-// No incorporation offer: the site shows no Ark fee for a company formation.
+// Only offers whose price is shown on the site. The accounting page shows the
+// Pack Compta Starter "from CHF 149 per month, limited number of accounting
+// entries": a minimum price and the same wording, no list of inclusions. The
+// Sàrl formation price is shown on the incorporation page only, so its offer is
+// in that page's Service markup (incorporationOffer), not in this site graph.
 function buildArkOfferNodes(locale: string) {
   const accountingDescription =
     locale === "fr"
-      ? "Suivi comptable digital simple : dès CHF 149 par mois. Prix fixe lorsque la mission est bien définie."
-      : "Simple digital bookkeeping: from CHF 149 per month. Fixed price once the scope is well defined.";
+      ? "Pack Compta Starter : dès CHF 149 par mois, nombre d'écritures limité. Prix fixe lorsque la mission est bien définie."
+      : "Pack Compta Starter: from CHF 149 per month, limited number of accounting entries. Fixed price once the scope is well defined.";
 
   return [
     {
       "@type": "Offer",
       "@id": arkEntityIds.offerAccounting,
-      name:
-        locale === "fr"
-          ? "Suivi comptable digital simple"
-          : "Simple digital bookkeeping",
+      name: "Pack Compta Starter",
       description: accountingDescription,
       priceCurrency: "CHF",
       priceSpecification: {
@@ -234,6 +232,22 @@ function buildArkOfferNodes(locale: string) {
       url: `${arkOrganization.url}/${locale}${localizePath("/services/accounting", locale as Locale)}/`,
     },
   ] as const;
+}
+
+/**
+ * Sàrl formation at CHF 2'750, notary fees included, as shown on the
+ * incorporation page (TypicalSituations.PriceNote). Used only there.
+ */
+export function incorporationOffer(locale: string, description: string) {
+  return {
+    "@type": "Offer",
+    name: locale === "fr" ? "Création d'une Sàrl" : "Sàrl formation",
+    description,
+    price: "2750",
+    priceCurrency: "CHF",
+    seller: { "@id": arkEntityIds.organization },
+    url: `${arkOrganization.url}/${locale}${localizePath("/services/incorporation", locale as Locale)}/`,
+  } as const;
 }
 
 function buildArkServiceNodes(locale: string) {
@@ -389,7 +403,7 @@ export function buildOrganizationGraph(locale: string = "fr") {
           { "@type": "Country", name: "Switzerland" },
         ],
         knowsAbout: arkOrganization.knowsAbout,
-        priceRange: "From CHF 149 per month",
+        priceRange: "From CHF 149 per month (Pack Compta Starter)",
         sameAs: arkOrganization.sameAs,
         knowsLanguage: arkOrganization.languages,
         description:

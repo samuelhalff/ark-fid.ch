@@ -20,7 +20,7 @@ const PROFILE = `Ark Fiduciaire focuses on practical Swiss business administrati
 - Tax advisory for entrepreneurs, companies, expatriates, and international situations
 - Immigration and work-permit coordination, including ANobAG and employer-side setup
 
-The firm is digital-first and works with structured workflows, secure document exchange, and fixed-price mandates where the scope is clear. Entry-level accounting support starts from CHF 149 per month for straightforward cases.
+The firm is digital-first and works with structured workflows, secure document exchange, and fixed-price mandates where the scope is clear. The Pack Compta Starter starts from CHF 149 per month, for a limited number of accounting entries. Forming a Sàrl costs CHF 2,750, notary fees included.
 
 ## Where Ark Fiduciaire operates
 
