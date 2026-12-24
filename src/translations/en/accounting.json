@@ -256,7 +256,7 @@
     "Questions": [
       {
         "Question": "How much does outsourced accounting cost in Geneva?",
-        "Answer": "Our Pack Compta Starter starts at [[offer.accountingStarter.price]] per month, for a limited number of accounting entries, at a fixed price when the engagement is well defined. Beyond that, the cost depends on the volume of entries, the number of entities, the level of reporting, the tools used and the external coordination needed."
+        "Answer": "Our Pack Compta Starter starts at [[offer.accountingStarter.price]] per month ([[offer.accountingStarter.vat]]), [[offer.accountingStarter.terms]], at a fixed price when the engagement is well defined. Beyond that, the cost depends on the volume of entries, the number of entities, the level of reporting, the tools used and the external coordination needed."
       },
       {
         "Question": "What does an accounting service for SMEs include?",

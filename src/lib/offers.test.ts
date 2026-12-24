@@ -1,21 +1,27 @@
 /**
- * Commercial facts come from src/lib/offers.ts only: price lines, FAQ answers,
- * JSON-LD offers, /llms.txt, the AI profile and the assistant prompt. No
- * price literal elsewhere, no trace of the withdrawn CHF 2'500 package, and an
- * Offer only in the markup of the page that shows its price.
+ * Commercial facts come from src/lib/offers.ts only: price lines, scope
+ * blocks, FAQ answers, JSON-LD offers, /llms.txt, the AI profile and the
+ * assistant prompt. No price, cap or fee literal elsewhere, no trace of the
+ * withdrawn CHF 2'500 package, and an Offer only in the markup of the page
+ * that shows its price, with the same text.
  */
 import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
 import path from "node:path";
 import {
+  FEES,
   OFFER_LIST,
+  STARTER_ENTRIES_PER_YEAR,
   fillOfferTokens,
   fillOfferTokensInString,
   formatChf,
+  getOfferScope,
   offerFactsForAssistant,
+  offerFactLines,
   offerPrice,
   offerSummary,
+  offersOfNamespace,
 } from "./offers.ts";
 import { buildOfferNode, buildOrganizationGraph } from "./structuredData.ts";
 
@@ -25,18 +31,28 @@ const tdir = (l: string) => path.join(ROOT, "src", "translations", l);
 const readRaw = (l: string, ns: string) => JSON.parse(fs.readFileSync(path.join(tdir(l), `${ns}.json`), "utf8"));
 const read = (l: string, ns: string) => fillOfferTokens(readRaw(l, ns), l);
 
-/** Price figures that may only be written in offers.ts. */
+// Separators written between thousands and around "CHF".
+const SEP = "['\\u2019.,\\u00a0\\u202f ]";
+const SP = "[\\s\\u00a0\\u202f]*";
+// An amount not followed by more digits: CHF 500'000 is not CHF 500.
+const END = `(?!\\d|${SEP}\\d)`;
+
+/** Figures that may only be written in offers.ts. */
 const PRICE_LITERALS = [
   /\b149\b/, // Pack Compta Starter
-  /\b2['’.,   ]?750\b/, // Sàrl formation
-  /CHF[\s  ]*2['’.,   ]?500\b/, // withdrawn "Pack Création" price
+  new RegExp(`\\b2${SEP}?750\\b`), // Sàrl formation
+  new RegExp(`CHF${SP}3${SEP}?500${END}`), // SA formation
+  /["']3500["']/,
+  new RegExp(`CHF${SP}2${SEP}?500\\b`), // withdrawn "Pack Création" price
   /["']2500["']/,
+  new RegExp(`CHF${SP}40${END}`), // payroll, per employee and month
+  new RegExp(`CHF${SP}500${END}`), // file opening
+  /\b200\s+(?:accounting\s+)?(?:écritures|entries|Buchungen|asientos|lançamentos)/i, // Starter cap
 ];
 
 function findLiterals(text: string): string[] {
-  const clean = text.replace(/\[\[offer\.[A-Za-z]+\.(?:price|summary)\]\]/g, "");
   return PRICE_LITERALS.flatMap((re) => {
-    const m = clean.match(re);
+    const m = text.match(re);
     return m ? [m[0]] : [];
   });
 }
@@ -57,15 +73,49 @@ test("prices are formatted as written on the site", () => {
   assert.equal(formatChf(2750, "en"), "CHF 2,750");
   assert.equal(formatChf(2750, "es"), "CHF 2.750");
   assert.equal(formatChf(2750, "pt"), "CHF 2.750");
+  assert.equal(formatChf(3500, "fr"), "CHF 3'500");
   assert.equal(fillOfferTokensInString("a [[offer.sarlFormation.price]] b", "en"), "a CHF 2,750 b");
+  assert.equal(fillOfferTokensInString("[[offer.saFormation.vat]]", "fr"), "hors TVA");
   assert.throws(() => fillOfferTokensInString("[[offer.nope.price]]", "fr"));
+  assert.throws(() => fillOfferTokensInString("[[offer.sarlFormation.terms]]", "fr"));
+  assert.throws(() => fillOfferTokensInString("[[scope.payroll.included]]", "fr"));
+});
+
+test("the guard catches literals and spares unrelated amounts", () => {
+  for (const s of ["CHF 149", "CHF 2'750", "CHF 3’500", "CHF 3.500", "CHF 40 par employé", "CHF 500, une fois", "200 écritures", "200 accounting entries"]) {
+    assert.ok(findLiterals(s).length, `not caught: ${s}`);
+  }
+  for (const s of ["CHF 500'000", "CHF 500,000", "CHF 400", "CHF 40'000", "CHF 200-400", "2026"]) {
+    assert.deepEqual(findLiterals(s), [], `false positive: ${s}`);
+  }
+});
+
+test("the facts decided on 24.12.2026", () => {
+  assert.equal(STARTER_ENTRIES_PER_YEAR, 200);
+  assert.deepEqual(FEES, { payrollPerEmployeeMonth: 40, fileOpening: 500 });
+  assert.equal(
+    offerSummary("accountingStarter", "fr"),
+    "Pack Compta Starter : dès CHF 149 par mois (hors TVA), jusqu'à 200 écritures par an, comptes annuels inclus.",
+  );
+  assert.equal(offerSummary("sarlFormation", "fr"), "Création d'une Sàrl : CHF 2'750 (hors TVA), frais de notaire inclus.");
+  assert.equal(offerSummary("saFormation", "fr"), "Création d'une SA : CHF 3'500 (hors TVA), frais de notaire inclus.");
+  assert.deepEqual(offersOfNamespace("incorporation").map((o) => o.id), ["sarlFormation", "saFormation"]);
+  for (const l of LOCALES) {
+    const acc = getOfferScope("accounting", l)!;
+    assert.ok(acc.excluded.some((i) => i.includes(formatChf(40, l))), `${l}: payroll fee`);
+    assert.ok(acc.excluded.some((i) => i.includes(formatChf(500, l))), `${l}: file opening fee`);
+    assert.ok(acc.note);
+    const inc = getOfferScope("incorporation", l)!;
+    assert.equal(inc.included.length, 5);
+    assert.equal(inc.excluded.length, 4);
+  }
 });
 
 test("every offer token in the translations resolves", () => {
   for (const l of LOCALES) {
     for (const f of fs.readdirSync(tdir(l)).filter((x) => x.endsWith(".json"))) {
       const filled = JSON.stringify(read(l, f.replace(/\.json$/, "")));
-      assert.ok(!filled.includes("[[offer."), `${l}/${f}: unresolved offer token`);
+      assert.ok(!/\[\[(offer|scope)\./.test(filled), `${l}/${f}: unresolved offer token`);
     }
   }
 });
@@ -74,9 +124,9 @@ test("the price line of each offer page is the registry's, in every locale", () 
   for (const o of OFFER_LIST) {
     for (const l of LOCALES) {
       const raw = readRaw(l, o.namespace).TypicalSituations?.PriceNote as string;
-      assert.ok(raw?.startsWith(`[[offer.${o.id}.summary]]`), `${l}/${o.namespace}: PriceNote must start with the ${o.id} token`);
+      assert.ok(raw?.includes(`[[offer.${o.id}.summary]]`), `${l}/${o.namespace}: PriceNote must hold the ${o.id} token`);
       const shown = read(l, o.namespace).TypicalSituations.PriceNote as string;
-      assert.ok(shown.startsWith(offerSummary(o.id, l)));
+      assert.ok(shown.includes(offerSummary(o.id, l)));
       assert.ok(shown.includes(offerPrice(o.id, l)));
     }
   }
@@ -111,11 +161,14 @@ test("offer markup matches the visible price line and sits only on its page", ()
   for (const o of OFFER_LIST) {
     for (const l of LOCALES) {
       const node = buildOfferNode(o.id, l) as Record<string, unknown>;
+      // Shown in the hero (PriceNote) and in the scope block (offerSummary).
       const shown = read(l, o.namespace).TypicalSituations.PriceNote as string;
       assert.ok(shown.includes(node.description as string), `${l}/${o.id}: Offer description not shown on the page`);
+      assert.equal(node.description, offerSummary(o.id, l));
       const amount = String(o.amount);
       const spec = node.priceSpecification as Record<string, unknown> | undefined;
       assert.equal(o.kind === "from" ? spec?.minPrice : node.price, amount);
+      assert.equal(spec?.valueAddedTaxIncluded, false, `${l}/${o.id}: prices exclude VAT`);
     }
     // buildOfferNode("<id>") is called from that page only.
     const callers = walk(path.join(ROOT, "app"), [".tsx", ".ts"]).filter((f) =>
@@ -129,11 +182,25 @@ test("offer markup matches the visible price line and sits only on its page", ()
   }
 });
 
-test("AI profile and assistant state the registry prices", () => {
+test("offer pages render the scope block; no copy says the register fees are included", () => {
+  const template = fs.readFileSync(path.join(ROOT, "src", "components", "service", "service-page-template.tsx"), "utf8");
+  assert.match(template, /config\.offer \? <OfferScope ns=\{config\.namespace\}/);
+  for (const l of LOCALES) {
+    const text = JSON.stringify(read(l, "incorporation"));
+    assert.ok(
+      !/(registre du commerce|commercial register|Handelsregister|registro mercantil|registo comercial)[^.]{0,40}\b(inclus|included|inbegriffen|incluid|incluíd)/i.test(text),
+      `${l}/incorporation: register fees said to be included`,
+    );
+  }
+});
+
+test("AI profile, llms.txt facts and assistant state the registry facts", () => {
   for (const l of ["fr", "en"] as const) {
     const items = (read(l, "ai-profile").Sections as { Items: string[] }[]).flatMap((s) => s.Items);
     for (const o of OFFER_LIST) assert.ok(items.includes(offerSummary(o.id, l)), `${l}/ai-profile: ${o.id} missing`);
+    assert.ok(items.some((i) => i.includes(formatChf(40, l))), `${l}/ai-profile: payroll fee missing`);
   }
   const prompt = offerFactsForAssistant();
+  for (const line of offerFactLines()) assert.ok(prompt.includes(line));
   for (const o of OFFER_LIST) assert.ok(prompt.includes(offerSummary(o.id, "en")));
 });
