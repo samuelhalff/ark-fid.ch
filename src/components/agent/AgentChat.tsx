@@ -7,7 +7,7 @@ import { Textarea } from "@/src/components/ui/textarea";
 import { Button } from "@/src/components/ui/button";
 import { HydrationPending } from "@/src/components/ui/hydration-pending";
 import { useHydrated } from "@/src/lib/use-hydrated";
-import { receiptAfterAttempt, restoredReceipt, type RequestReceipt } from "@/src/lib/agent/request-receipt";
+import { receiptAfterAttempt, restoredReceipt, visibleReceipt, type RequestReceipt } from "@/src/lib/agent/request-receipt";
 import { cn } from "@/src/lib/utils";
 import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
 import { hasEffectiveConsent } from "@/src/lib/consent-mode";
@@ -375,7 +375,9 @@ export default function AgentChat({
           setContact((prev) => ({ ...prev, email: normalizedEmail }));
         }
         if (saved.leadCreated === true) setLeadCreated(true);
-        setRequestReceipt(restoredReceipt(saved));
+        setRequestReceipt(
+          restoredReceipt({ ...saved, messages: Array.isArray(saved.messages) ? saved.messages.slice(-MAX_MESSAGES) : [] }),
+        );
       } else if (saved.leadConfirmed) {
         setLeadConfirmed(false);
         setConfirmedEmail("");
@@ -987,6 +989,8 @@ export default function AgentChat({
   const sendMessage = async (messageText?: string) => {
     const trimmed = (messageText ?? input).trim();
     if (!trimmed || sending || sendingRef.current) return;
+    // L'accusé d'un envoi précédent ne vaut pas pour celui-ci, même refusé avant l'envoi.
+    setRequestReceipt(null);
     if (trimmed.length > AGENT_CHAT_MESSAGE_MAX_LENGTH) {
       setChatError(strings.chat.payloadTooLarge);
       return;
@@ -1012,8 +1016,6 @@ export default function AgentChat({
     setChatError(null);
     setRateLimited(false);
     setReconnectAvailable(false);
-    // L'accusé d'un envoi précédent ne vaut pas pour celui-ci.
-    setRequestReceipt(null);
     setSending(true);
     const nextMessage: Message = {
       id: createId(),
@@ -1067,17 +1069,17 @@ export default function AgentChat({
       if (!current()) return;
       if (res.status === 429) {
         const limited = (await res.json().catch(() => ({}))) as { messageSaved?: unknown };
-        restoreDraft();
+        const receipt = receiptAfterAttempt({
+          messageId: nextMessage.id,
+          leadCreated,
+          messageSaved: limited.messageSaved === true,
+          replied: false,
+        });
+        // Message enregistré : il reste dans l'historique (l'accusé s'y rattache), pas de brouillon à renvoyer.
+        if (!receipt) restoreDraft();
         setRateLimited(true);
         setChatError(strings.chat.rateLimit);
-        setRequestReceipt(
-          receiptAfterAttempt({
-            messageId: nextMessage.id,
-            leadCreated,
-            messageSaved: limited.messageSaved === true,
-            replied: false,
-          }),
-        );
+        setRequestReceipt(receipt);
         return;
       }
 
@@ -1130,14 +1132,14 @@ export default function AgentChat({
       ]);
     } catch {
       if (!current()) return;
-      restoreDraft();
+      // Only when the server confirms the lead now holds this message (an Odoo note,
+      // app/api/agent/chat/route.ts): said apart from the assistant's error. A saved message
+      // stays in the history the receipt points to; an unsaved one goes back to the draft.
+      const receipt = receiptAfterAttempt({ messageId: nextMessage.id, leadCreated, messageSaved, replied: false });
+      if (!receipt) restoreDraft();
       setReconnectAvailable(true);
       setChatError(strings.chat.error);
-      // Only when the server confirms the lead now holds this message (an Odoo note,
-      // app/api/agent/chat/route.ts): said apart from the assistant's error.
-      setRequestReceipt(
-        receiptAfterAttempt({ messageId: nextMessage.id, leadCreated, messageSaved, replied: false }),
-      );
+      setRequestReceipt(receipt);
     } finally {
       if (current()) {
         sendingRef.current = false;
@@ -1301,7 +1303,7 @@ export default function AgentChat({
         style={{ paddingBottom: keyboardOffset ? keyboardOffset + 20 : 20 }}
       >
         <div className="mx-auto max-w-4xl">
-          {requestReceipt && strings.lead.received && (
+          {visibleReceipt(requestReceipt, messages) && strings.lead.received && (
             <p
               role="status"
               className="mb-2 rounded-[12px] bg-surface-warm px-3 py-2 text-xs leading-5 text-foreground dark:bg-card"

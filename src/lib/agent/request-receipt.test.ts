@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { receiptAfterAttempt, restoredReceipt } from "./request-receipt.ts";
+import { receiptAfterAttempt, restoredReceipt, visibleReceipt } from "./request-receipt.ts";
 
 const base = { messageId: "m2", leadCreated: true, messageSaved: false, replied: false };
 
@@ -25,14 +25,27 @@ test("accusé après rechargement : jamais l'ancien booléen, seulement l'id enr
   assert.equal(restoredReceipt({ leadCreated: true, requestReceived: true } as never), null);
   assert.equal(restoredReceipt({ leadCreated: true, requestReceivedFor: null }), null);
   assert.equal(restoredReceipt({ leadCreated: false, requestReceivedFor: "m1" }), null);
-  assert.equal(restoredReceipt({ leadCreated: true, requestReceivedFor: "m1" }), "m1");
+  assert.equal(restoredReceipt({ leadCreated: true, requestReceivedFor: "m1", messages: [{ id: "m1" }] }), "m1");
+  // Message absent de l'historique repris : pas d'accusé.
+  assert.equal(restoredReceipt({ leadCreated: true, requestReceivedFor: "m1" }), null);
+  assert.equal(restoredReceipt({ leadCreated: true, requestReceivedFor: "m1", messages: [{ id: "m2" }] }), null);
+});
+
+test("accusé affiché seulement contre un message encore dans l'historique", () => {
+  assert.equal(visibleReceipt("m1", [{ id: "m0" }, { id: "m1" }]), "m1");
+  assert.equal(visibleReceipt("m1", [{ id: "m0" }]), null);
+  assert.equal(visibleReceipt(null, [{ id: "m1" }]), null);
 });
 
 test("assistant : accusé effacé avant chaque envoi et lié au message envoyé", async () => {
   const { readFileSync } = await import("node:fs");
   const chat = readFileSync(new URL("../../components/agent/AgentChat.tsx", import.meta.url), "utf8");
-  assert.match(chat, /setRequestReceipt\(null\);\s+setSending\(true\);/);
-  assert.match(chat, /setRequestReceipt\(restoredReceipt\(saved\)\)/);
+  // Effacé avant toute validation, refus côté client compris (message trop long).
+  assert.match(chat, /if \(!trimmed \|\| sending \|\| sendingRef\.current\) return;\s+\/\/[^\n]*\n\s+setRequestReceipt\(null\);\s+if \(trimmed\.length > AGENT_CHAT_MESSAGE_MAX_LENGTH\)/);
+  assert.match(chat, /restoredReceipt\(\{ \.\.\.saved, messages:/);
+  assert.match(chat, /\{visibleReceipt\(requestReceipt, messages\) && strings\.lead\.received/);
+  // Message enregistré gardé dans l'historique ; brouillon rendu seulement sans accusé.
+  assert.equal((chat.match(/if \(!receipt\) restoreDraft\(\);/g) ?? []).length, 2);
   assert.doesNotMatch(chat, /setRequestReceived|saved\.requestReceived\b/);
-  assert.equal((chat.match(/receiptAfterAttempt\(\{\s+messageId: nextMessage\.id/g) ?? []).length, 2);
+  assert.equal((chat.match(/receiptAfterAttempt\(\{\s*messageId: nextMessage\.id/g) ?? []).length, 2);
 });

@@ -22,8 +22,21 @@ export function receiptAfterAttempt(attempt: SendAttempt): RequestReceipt {
   return attempt.leadCreated && attempt.messageSaved && attempt.messageId ? attempt.messageId : null;
 }
 
-/** Accusé repris après rechargement : uniquement l'id de message enregistré, jamais l'ancien booléen. */
-export function restoredReceipt(saved: { leadCreated?: unknown; requestReceivedFor?: unknown }): RequestReceipt {
+/** Accusé affiché seulement si son message est encore dans l'historique. */
+export function visibleReceipt(receipt: RequestReceipt, messages: readonly { id?: unknown }[]): RequestReceipt {
+  return receipt && messages.some((message) => message.id === receipt) ? receipt : null;
+}
+
+/**
+ * Accusé repris après rechargement : uniquement l'id de message enregistré (jamais l'ancien booléen), et
+ * seulement si ce message est dans l'historique repris.
+ */
+export function restoredReceipt(saved: {
+  leadCreated?: unknown;
+  requestReceivedFor?: unknown;
+  messages?: readonly { id?: unknown }[];
+}): RequestReceipt {
   if (saved.leadCreated !== true) return null;
-  return typeof saved.requestReceivedFor === "string" && saved.requestReceivedFor ? saved.requestReceivedFor : null;
+  const id = typeof saved.requestReceivedFor === "string" && saved.requestReceivedFor ? saved.requestReceivedFor : null;
+  return visibleReceipt(id, saved.messages ?? []);
 }
