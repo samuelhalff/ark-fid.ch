@@ -30,6 +30,7 @@ interface RessourceArticle {
   date?: string;
   category?: string;
   tags?: string[];
+  series?: string;
 }
 
 interface FAQEntry {
@@ -162,7 +163,10 @@ export default async function RessourcesPage(
   const articlesMap = new Map(
     articlesLocale.map((article) => [article.slug, article])
   );
+  // Data reports (series) have no French fallback page in other locales:
+  // list them only where they are published.
   const articlesCanonical = [...articlesFr]
+    .filter((article) => !article.series || articlesMap.has(article.slug))
     .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
     .map((article) => articlesMap.get(article.slug) ?? article);
 
