@@ -41,7 +41,6 @@ export default function ServiceHero({
   const { hero } = config;
   const localePrefix = `/${locale}`;
   const { title, subtitle } = splitTitle(text(t, "Hero.Title") || hero.titleFallback);
-  const altText = text(t, "ImageAlt") || hero.imageAlt;
   const hasFacts = Boolean(facts.audience || facts.nextStep);
 
   return (
@@ -147,9 +146,10 @@ export default function ServiceHero({
           ) : null}
         </div>
         <div className="relative h-44 w-full overflow-hidden rounded-[28px] bg-muted/30 shadow-sm sm:h-auto sm:min-h-[420px] lg:min-h-[520px]">
+          {/* Paysage suisse décoratif, sans rapport avec le service : alt vide, jamais traduit (WCAG 1.1.1). */}
           <Image
             src={hero.imageSrc}
-            alt={altText}
+            alt=""
             className="object-cover"
             sizes="(min-width:1024px) 520px, 90vw"
             priority

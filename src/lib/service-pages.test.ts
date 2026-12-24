@@ -86,10 +86,11 @@ test("no keyword ('search intent') block reaches a service page", () => {
 
 test("hero landscapes are decorative: empty alt text, no translated alt that could describe another photo", () => {
   for (const config of Object.values(SERVICE_PAGES)) {
-    assert.equal(config.hero.imageAlt, "", `${config.basePath}: decorative hero needs alt=""`);
     for (const l of LOCALES) {
-      const hero = read(l, config.namespace).Hero ?? {};
-      assert.ok(!hero.ImageAlt, `${l}/${config.namespace}: Hero.ImageAlt would describe the landscape`);
+      const ns = read(l, config.namespace);
+      // alt="" is rendered by ServiceHero itself (src/lib/service-hero-render.test.ts); no alt text kept around.
+      assert.ok(!("ImageAlt" in ns), `${l}/${config.namespace}: unused ImageAlt describing the landscape`);
+      assert.ok(!(ns.Hero ?? {}).ImageAlt, `${l}/${config.namespace}: Hero.ImageAlt would describe the landscape`);
     }
   }
   // The partners hero shows the corporate landscape; a missing key would render "Hero.ImageAlt".

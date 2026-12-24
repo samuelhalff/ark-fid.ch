@@ -17,12 +17,11 @@ export type ServicePageConfig = {
   /** Base path, localized by src/lib/paths.ts. */
   basePath: `/services/${string}`;
   hero: {
-    imageSrc: string;
     /**
-     * The hero photos are decorative Swiss landscapes unrelated to the service:
-     * empty alt text, so screen readers skip them (WCAG 1.1.1, decorative image).
+     * Decorative Swiss landscape unrelated to the service: rendered with alt=""
+     * by ServiceHero, never a translated description (WCAG 1.1.1).
      */
-    imageAlt: "";
+    imageSrc: string;
     titleFallback: string;
     descriptionFallback: string;
     ctaFallback: string;
@@ -47,7 +46,6 @@ export const SERVICE_PAGES = {
     basePath: "/services/accounting",
     hero: {
       imageSrc: "/assets/hero/services/accounting-hero.optimized.webp",
-      imageAlt: "",
       titleFallback: "Expert Accounting Services for Your Success",
       descriptionFallback:
         "From bookkeeping to financial strategy, we provide comprehensive accounting services to help your business thrive in Switzerland.",
@@ -63,7 +61,6 @@ export const SERVICE_PAGES = {
     basePath: "/services/corporate",
     hero: {
       imageSrc: "/assets/hero/services/corporate-hero.optimized.webp",
-      imageAlt: "",
       titleFallback: "Strategic Corporate Services for Your Success",
       descriptionFallback:
         "From company formation to business restructuring, we provide comprehensive corporate services to help your business thrive in Switzerland.",
@@ -76,7 +73,6 @@ export const SERVICE_PAGES = {
     basePath: "/services/domiciliation",
     hero: {
       imageSrc: "/assets/hero/services/domiciliation-hero.optimized.webp",
-      imageAlt: "",
       titleFallback: "Professional Domiciliation Services",
       descriptionFallback:
         "Domiciliation services provide businesses with a registered address. These services are ideal for companies looking to establish a presence in Switzerland.",
@@ -90,7 +86,6 @@ export const SERVICE_PAGES = {
     basePath: "/services/family-office",
     hero: {
       imageSrc: "/assets/hero/services/family-office-hero.optimized.webp",
-      imageAlt: "",
       titleFallback: "Family Office Services",
       descriptionFallback:
         "Comprehensive family office services for high-net-worth individuals and families, including wealth management, estate planning, tax optimization, and succession planning.",
@@ -103,7 +98,6 @@ export const SERVICE_PAGES = {
     basePath: "/services/immigration",
     hero: {
       imageSrc: "/assets/hero/services/immigration-hero.optimized.webp",
-      imageAlt: "",
       titleFallback: "Immigration et permis de travail en Suisse",
       descriptionFallback:
         "Accompagnement clair pour les permis L, B, C et les dossiers ANobAG en Suisse romande.",
@@ -116,7 +110,6 @@ export const SERVICE_PAGES = {
     basePath: "/services/incorporation",
     hero: {
       imageSrc: "/assets/hero/services/home-hero.avif",
-      imageAlt: "",
       titleFallback: "Company Incorporation Services",
       descriptionFallback:
         "Expert guidance for seamless company formation and registration in Switzerland.",
@@ -130,7 +123,6 @@ export const SERVICE_PAGES = {
     basePath: "/services/mergers-acquisitions",
     hero: {
       imageSrc: "/assets/hero/services/mna-hero.optimized.webp",
-      imageAlt: "",
       titleFallback: "Mergers & acquisitions advisory",
       descriptionFallback:
         "Advisory support for Swiss founders, investors, and SMEs across the full deal lifecycle.",
@@ -143,7 +135,6 @@ export const SERVICE_PAGES = {
     basePath: "/services/odoo",
     hero: {
       imageSrc: "/assets/hero/services/odoo-hero.optimized.webp",
-      imageAlt: "",
       titleFallback: "Professional Odoo implementation & Configuration",
       descriptionFallback:
         "We are official Odoo partners providing full implementation and configuration services to streamline your business operations.",
@@ -156,7 +147,6 @@ export const SERVICE_PAGES = {
     basePath: "/services/outsourcing",
     hero: {
       imageSrc: "/assets/hero/services/outsourcing-hero.optimized.webp",
-      imageAlt: "",
       titleFallback: "Streamline Your Business Operations",
       descriptionFallback:
         "Focus on your core business while we handle your back office operations with Swiss precision and reliability.",
@@ -170,7 +160,6 @@ export const SERVICE_PAGES = {
     basePath: "/services/payroll",
     hero: {
       imageSrc: "/assets/hero/services/payroll-hero.optimized.webp",
-      imageAlt: "",
       titleFallback: "Professional Payroll & HR Services",
       descriptionFallback:
         "We manage payroll processing, including salary calculations, payslip generation, and compliance with Swiss labor laws.",
@@ -183,7 +172,6 @@ export const SERVICE_PAGES = {
     basePath: "/services/taxes",
     hero: {
       imageSrc: "/assets/hero/services/taxes-hero.optimized.webp",
-      imageAlt: "",
       titleFallback: "Expert Tax services for Companies and Individuals",
       descriptionFallback:
         "We handle all aspects of tax compliance and optimization, including VAT registration, corporate taxes, and personal tax planning.",
