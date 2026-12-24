@@ -1,8 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import posthog from "@/src/lib/posthog-lazy";
 import { Input } from "@/src/components/ui/input";
 import { Textarea } from "@/src/components/ui/textarea";
@@ -12,6 +10,10 @@ import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
 import { hasEffectiveConsent } from "@/src/lib/consent-mode";
 import { getGaClientId, trackEvent } from "@/src/lib/analytics";
 import { ArrowUp, CircleNotch } from "@phosphor-icons/react";
+
+// react-markdown and remark-gfm (about 46 KB of compressed JS) load with the
+// first answer, not before the page's first paint; plain text meanwhile.
+const AgentMarkdown = lazy(() => import("@/src/components/agent/AgentMarkdown"));
 
 type Role = "user" | "assistant";
 
@@ -983,9 +985,13 @@ export default function AgentChat({
               >
                 {message.role === "assistant" ? (
                   <div className="prose prose-sm max-w-none text-foreground dark:prose-invert prose-p:my-2 prose-ul:my-2 prose-ol:my-2 prose-li:my-1 prose-p:text-foreground prose-li:text-foreground prose-strong:text-foreground prose-a:text-foreground">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                      {message.content}
-                    </ReactMarkdown>
+                    <Suspense
+                      fallback={
+                        <p className="whitespace-pre-wrap">{message.content}</p>
+                      }
+                    >
+                      <AgentMarkdown>{message.content}</AgentMarkdown>
+                    </Suspense>
                   </div>
                 ) : (
                   message.content
