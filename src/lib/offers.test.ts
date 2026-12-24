@@ -263,3 +263,20 @@ test("the articles loader serves filled prices, never raw tokens", async () => {
     assert.ok(/2[’'’ .,]?750/.test(JSON.stringify(guide)), `${locale}: formation guide lacks the Sàrl price`);
   }
 });
+
+test("domiciliation page: body and FAQ state the registry's yearly price, no 'no standard price' claim", () => {
+  // The hero and the Offer JSON-LD publish the registry price; the body and the FAQ
+  // (which also feeds the FAQPage JSON-LD, src/lib/page-faq.ts) must say the same.
+  const NO_FIXED_PRICE = /forfait standard|standard package|Standardpaket|paquete estándar|pacote padrão|Le prix dépend|The price depends|Der Preis hängt|El precio depende|O preço depende/i;
+  for (const l of LOCALES) {
+    const raw = readRaw(l, "domiciliation");
+    const faq = (raw.Faq.Questions as { Question: string; Answer: string }[])[1];
+    assert.ok(faq.Answer.includes("[[offer.domiciliation.price]]"), `${l}: domiciliation FAQ price token missing`);
+    const filled = read(l, "domiciliation");
+    const answer = (filled.Faq.Questions as { Answer: string }[])[1].Answer;
+    assert.ok(answer.includes(offerPrice("domiciliation", l)), `${l}: domiciliation FAQ does not state ${offerPrice("domiciliation", l)}`);
+    const body = JSON.stringify(filled.Presentation);
+    assert.ok(body.includes(offerPrice("domiciliation", l)), `${l}: domiciliation body does not state the registry price`);
+    assert.doesNotMatch(JSON.stringify(filled), NO_FIXED_PRICE, `${l}: domiciliation page denies the fixed price`);
+  }
+});

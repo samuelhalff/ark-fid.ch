@@ -63,9 +63,8 @@
       {
         "Title": "Quanto custa a domiciliação de empresa em Genebra?",
         "Body": [
-          "O preço de uma domiciliação depende antes de tudo dos serviços incluídos: um simples endereço de sede ou um serviço completo com recepção, digitalização e reenvio da correspondência, apoio administrativo e acesso a salas de reunião.",
-          "Outros fatores influenciam a tarifa: o volume de correspondência a tratar, a complexidade da estrutura, o nível de substância esperado por bancos e autoridades e os serviços fiduciários associados, como contabilidade ou declarações fiscais.",
-          "Em vez de anunciar um pacote padrão que esconde suplementos, elaboramos um orçamento transparente adaptado à sua situação. Use nosso orçamento instantâneo online na página /agent ou entre em contato para receber uma oferta detalhada em um dia útil."
+          "Com a Ark Fiduciaire, a domiciliação da sede em Genebra custa [[offer.domiciliation.price]] por ano civil ([[offer.domiciliation.vat]]). O orçamento indica o que está incluído e o que é faturado consoante o uso, por exemplo o reenvio do correio ou uma sala de reuniões.",
+          "Use nosso orçamento instantâneo online na página /agent ou entre em contato para receber uma oferta detalhada em um dia útil."
         ]
       },
       {
@@ -86,7 +85,7 @@
         "Title": "Limites",
         "Body": [
           "A domiciliação não substitui uma presença operacional quando a situação exige substância econômica real, por exemplo para certas atividades regulamentadas ou determinadas exigências fiscais.",
-          "Os custos dependem do volume de correspondência, das solicitações administrativas, da complexidade da estrutura e dos serviços associados; nós os detalhamos no orçamento antes de qualquer compromisso."
+          "Além do preço anual da domiciliação, o que é faturado consoante o uso, como o reenvio do correio ou uma sala de reuniões, e os serviços associados são detalhados no orçamento antes de qualquer compromisso."
         ]
       },
       {
@@ -122,7 +121,7 @@
       },
       {
         "Question": "Quanto custa a domiciliação de uma empresa em Genebra?",
-        "Answer": "O preço depende dos serviços incluídos (simples morada de sede ou serviço completo), do volume de correio, da complexidade da estrutura e dos serviços fiduciários associados. Elaboramos um orçamento transparente e enviamos-lhe uma oferta detalhada no prazo de 24 horas úteis."
+        "Answer": "Com a Ark Fiduciaire, a domiciliação da sede em Genebra custa [[offer.domiciliation.price]] por ano civil ([[offer.domiciliation.vat]]). O orçamento indica o que está incluído e o que é faturado consoante o uso, por exemplo o reenvio do correio ou uma sala de reuniões. Enviamos-lhe uma oferta detalhada no prazo de 24 horas úteis."
       },
       {
         "Question": "Qual é a morada de domiciliação e como é gerido o correio?",
