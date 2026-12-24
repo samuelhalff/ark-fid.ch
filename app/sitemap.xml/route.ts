@@ -32,7 +32,7 @@ const staticPaths: PathEntry[] = [
   // Real profiles exist in French and English only (ai-profile.json); the other
   // languages fall back to English, so they are not listed.
   { path: "/ai-profile", date: "2026-12-24", locales: ["fr", "en"] }, // domiciliation price added
-  { path: "/services", date: "2026-12-24" }, // servicesItems.json, services.json (no guarantee wording)
+  { path: "/services", date: "2026-12-09" }, // servicesItems.json, services.json (24.12: one fr description reworded, date kept)
   { path: "/ressources", date: "2026-12-22" }, // ressources.json
   { path: "/ressources/articles", date: "2026-12-22" }, // ressources.json (article index)
   { path: "/contact", date: "2026-12-24" }, // contact.json
