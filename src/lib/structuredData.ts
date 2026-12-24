@@ -175,7 +175,6 @@ export const arkEntityIds = {
   website: `${arkOrganization.url}/#website`,
   place: `${arkOrganization.url}/#place-geneva-office`,
   areaGeneva: `${arkOrganization.url}/#area-geneve`,
-  offerIncorporation: `${arkOrganization.url}/#offer-pack-creation-sarl-sa`,
   offerAccounting: `${arkOrganization.url}/#offer-monthly-accounting-subscription`,
   serviceAccounting: `${arkOrganization.url}/#service-accounting`,
   serviceOdoo: `${arkOrganization.url}/#service-odoo`,
@@ -199,46 +198,27 @@ function buildAdministrativeAreaGeneva() {
   } as const;
 }
 
+// Only offers whose price is shown on the site. The accounting page shows the
+// Pack Compta Starter "from CHF 149 per month, limited number of accounting
+// entries": a minimum price and the same wording, no list of inclusions. The
+// Sàrl formation price is shown on the incorporation page only, so its offer is
+// in that page's Service markup (incorporationOffer), not in this site graph.
 function buildArkOfferNodes(locale: string) {
-  const incorporationDescription =
-    locale === "fr"
-      ? "Pack de création de société pour Sàrl et SA avec cadrage, coordination notariale et dépôt au registre du commerce."
-      : "Company formation package for Sàrl and SA structures with scoping, notary coordination, and commercial register filing.";
   const accountingDescription =
     locale === "fr"
-      ? "Abonnement mensuel de comptabilité pour PME avec tenue comptable, TVA, reporting et coordination digitale."
-      : "Monthly accounting subscription for SMEs with bookkeeping, VAT, reporting, and digital workflow coordination.";
+      ? "Pack Compta Starter : dès CHF 149 par mois, nombre d'écritures limité. Prix fixe lorsque la mission est bien définie."
+      : "Pack Compta Starter: from CHF 149 per month, limited number of accounting entries. Fixed price once the scope is well defined.";
 
   return [
     {
       "@type": "Offer",
-      "@id": arkEntityIds.offerIncorporation,
-      name: locale === "fr" ? "Pack Création Sàrl/SA" : "Pack Creation Sàrl/SA",
-      description: incorporationDescription,
-      price: "2500",
-      priceCurrency: "CHF",
-      category: locale === "fr" ? "Constitution d'entreprise" : "Company incorporation",
-      itemOffered: {
-        "@id": arkEntityIds.serviceIncorporation,
-      },
-      seller: {
-        "@id": arkEntityIds.organization,
-      },
-      url: `${arkOrganization.url}/${locale}${localizePath("/services/incorporation", locale as Locale)}/`,
-    },
-    {
-      "@type": "Offer",
       "@id": arkEntityIds.offerAccounting,
-      name:
-        locale === "fr"
-          ? "Abonnement mensuel comptabilité"
-          : "Monthly Accounting Subscription",
+      name: "Pack Compta Starter",
       description: accountingDescription,
-      price: "149",
       priceCurrency: "CHF",
       priceSpecification: {
         "@type": "UnitPriceSpecification",
-        price: "149",
+        minPrice: "149",
         priceCurrency: "CHF",
         unitText: "month",
       },
@@ -252,6 +232,22 @@ function buildArkOfferNodes(locale: string) {
       url: `${arkOrganization.url}/${locale}${localizePath("/services/accounting", locale as Locale)}/`,
     },
   ] as const;
+}
+
+/**
+ * Sàrl formation at CHF 2'750, notary fees included, as shown on the
+ * incorporation page (TypicalSituations.PriceNote). Used only there.
+ */
+export function incorporationOffer(locale: string, description: string) {
+  return {
+    "@type": "Offer",
+    name: locale === "fr" ? "Création d'une Sàrl" : "Sàrl formation",
+    description,
+    price: "2750",
+    priceCurrency: "CHF",
+    seller: { "@id": arkEntityIds.organization },
+    url: `${arkOrganization.url}/${locale}${localizePath("/services/incorporation", locale as Locale)}/`,
+  } as const;
 }
 
 function buildArkServiceNodes(locale: string) {
@@ -297,7 +293,6 @@ function buildArkServiceNodes(locale: string) {
           : "Sàrl and SA incorporation",
       areaServed,
       provider: { "@id": arkEntityIds.organization },
-      offers: { "@id": arkEntityIds.offerIncorporation },
       url: `${baseLocaleUrl}${localizePath("/services/incorporation", locale as Locale)}/`,
     },
   ] as const;
@@ -408,7 +403,7 @@ export function buildOrganizationGraph(locale: string = "fr") {
           { "@type": "Country", name: "Switzerland" },
         ],
         knowsAbout: arkOrganization.knowsAbout,
-        priceRange: "From CHF 149 per month",
+        priceRange: "From CHF 149 per month (Pack Compta Starter)",
         sameAs: arkOrganization.sameAs,
         knowsLanguage: arkOrganization.languages,
         description:
