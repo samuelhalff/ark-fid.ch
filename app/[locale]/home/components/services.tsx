@@ -59,9 +59,10 @@ const Services = async ({
             const isHero = index === 0;
             const isHighlighted =
               service.titleKey === "OdooImplementation.Title";
-            // 6-column grid: the first card takes 2 columns over 2 rows, every
-            // other card 2 columns, so 11 cards fill 4 full rows (no empty cell).
-            const spanClass = isHero ? "sm:col-span-2 lg:row-span-2" : "lg:col-span-2";
+            // 6-column grid: the first card spans 4 columns on one row (no tall
+            // card with an empty middle), every other card 2 columns, so 11
+            // cards fill 4 full rows (no empty cell).
+            const spanClass = isHero ? "sm:col-span-2 lg:col-span-4" : "lg:col-span-2";
             const surfaceClass = isHero
               ? "bg-[#1f1b19] text-white dark:bg-surface-warm dark:text-foreground"
               : isHighlighted
