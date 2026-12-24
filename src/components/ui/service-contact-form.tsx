@@ -2,6 +2,7 @@ import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { tidyTitle } from "@/src/lib/typography";
 import { CtaBanner } from "@/src/components/ui/surface";
 import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
+import { contactHref } from "@/src/lib/contact-service";
 
 /**
  * Lightweight inline contact CTA for service pages.
@@ -11,9 +12,12 @@ import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
 const ServiceContactForm = async ({
   locale,
   context,
+  service,
   compact = false,
 }: {
   locale: string;
+  /** Service id carried to the contact form subject (src/lib/contact-service.ts). */
+  service?: string;
   /** Optional service context shown in the description (e.g. "comptabilité") */
   context?: string;
   compact?: boolean;
@@ -57,7 +61,7 @@ const ServiceContactForm = async ({
         </>
       }
       primary={{
-        href: `${localePrefix}/contact/`,
+        href: contactHref(localePrefix, service),
         label: primary,
         locale: activeLocale,
         cta: "service_contact_primary",

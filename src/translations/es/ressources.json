@@ -120,7 +120,7 @@
       "slug": "houle-ai",
       "title": "houle.ai: consultoría en inteligencia artificial en Ginebra",
       "description": "houle.ai ayuda a las empresas a decidir qué merece la pena automatizar y qué modelo de IA conviene a cada tarea, incluidos modelos alojados en Suiza. Ark Fiduciaire es uno de sus clientes.",
-      "metaDescription": "houle.ai, consultora de IA en Ginebra: selección de casos de uso, modelos alojados en Suiza, agentes de IA y Microsoft 365. Lo que hizo para Ark Fiduciaire.",
+      "metaDescription": "houle.ai, consultora de IA en Ginebra: casos de uso, modelos alojados en Suiza, agentes de IA y Microsoft 365. Lo que hizo para Ark Fiduciaire.",
       "author": "Ark Fiduciaire",
       "image": "abstract-background-dark.avif",
       "date": "2025-09-10",
@@ -2833,6 +2833,7 @@
   "PublicationResponsible": "Responsable de la publicación",
   "ReadingTime": "Tiempo de lectura",
   "Minutes": "min",
+  "ReadingTimeValue": "{minutes} min de lectura",
   "Links": {
     "Accounting": "Contabilidad",
     "Tax": "Fiscalidad",

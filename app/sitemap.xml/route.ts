@@ -41,7 +41,9 @@ const staticPaths: PathEntry[] = [
   { path: "/partners", date: "2026-11-23" }, // partners.json
   { path: "/legal/terms", date: "2026-12-08" }, // legal.json
   { path: "/legal/privacy", date: "2026-12-24" }, // privacy.json, legal.json (attribution after Refuser)
-  { path: "/legal/app-privacy", date: "2026-12-08" }, // legal.json
+  // legal.json; written in French and English only, the other languages show
+  // the English text, so they are not listed.
+  { path: "/legal/app-privacy", date: "2026-12-08", locales: ["fr", "en"] },
   { path: "/legal/cookies", date: "2026-11-23" }, // cookie.json
 ];
 

@@ -37,9 +37,14 @@
       "description": "Guías y artículos sobre contabilidad, impuestos y nómina en Romandía con información práctica local.",
       "keywords": "recursos fiduciarios, suiza romanda, guías fiscales, ginebra, lausana"
     },
+    "/ressources/articles": {
+      "title": "Artículos y guías prácticas | Ark Fiduciaire",
+      "description": "Todos nuestros artículos y guías prácticas sobre contabilidad, impuestos, nómina y derecho de sociedades en Suiza, ordenados por tema para pymes.",
+      "keywords": "artículos fiduciarios, guías prácticas, contabilidad suiza, impuestos, nómina"
+    },
     "/agent": {
       "title": "Presupuesto instantáneo – Asistente IA | Ark Fiduciaire",
-      "description": "Presupuesto instantáneo para contabilidad, impuestos, nómina y servicios fiduciarios en Ginebra. Nuestro asistente IA le ofrece estimaciones y próximos pasos.",
+      "description": "Presupuesto instantáneo para contabilidad, impuestos, nómina y servicios fiduciarios en Ginebra. Nuestro asistente IA le da estimaciones y próximos pasos.",
       "keywords": "presupuesto instantáneo fiduciario, asistente ia cotización, presupuesto contabilidad ginebra, estimación impuestos suiza, cotización nómina lausana, costos servicios empresariales"
     },
     "/services": {
@@ -59,7 +64,7 @@
     },
     "/services/corporate": {
       "title": "Administración corporativa en Ginebra | Ark Fiduciaire",
-      "description": "Administración corporativa y secretaría societaria en Ginebra. Le apoyamos en todas las etapas de su empresa, desde la incorporación hasta la gestión diaria.",
+      "description": "Administración corporativa y secretaría societaria en Ginebra. Le apoyamos en cada etapa de su empresa, desde la constitución hasta la gestión diaria.",
       "keywords": "administración corporativa suiza, secretaría societaria suiza, gobernanza corporativa suiza, administración societaria ginebra, registro mercantil suiza"
     },
     "/services/domiciliation": {
@@ -89,7 +94,7 @@
     },
     "/services/taxes": {
       "title": "Asesoría fiscal e impuestos Ginebra | Ark Fiduciaire",
-      "description": "Asesoría fiscal y declaraciones de impuestos en Ginebra. Nuestros especialistas lo apoyan en sus obligaciones fiscales, desde declaraciones hasta planificación.",
+      "description": "Asesoría fiscal y declaraciones de impuestos en Ginebra. Le apoyamos en sus obligaciones fiscales, de la declaración a la planificación.",
       "keywords": "asesoría fiscal ginebra, declaración impuestos ginebra, asesor fiscal suiza, iva suiza, impuestos expatriados ginebra"
     },
     "/services/incorporation": {

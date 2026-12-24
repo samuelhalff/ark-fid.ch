@@ -14,6 +14,7 @@ import {
   findMemberBySlug,
   getMemberSlug,
   isPartnerRole,
+  localizeLanguageName,
 } from "@/src/lib/team";
 import { getPageMetadata } from "@/src/lib/metadata";
 import { Card, CardContent } from "@/src/components/ui/card";
@@ -309,7 +310,9 @@ export default async function TeamMemberPage(props: { params: Promise<Params> })
                       <h3 className="text-sm font-semibold tracking-wide text-muted-foreground">
                         {(t("Labels.Languages") as string) || "Languages"}
                       </h3>
-                      <p className="mt-2 text-sm">{languages.join(", ")}</p>
+                      <p className="mt-2 text-sm">{languages
+                          .map((language) => localizeLanguageName(String(language), locale))
+                          .join(", ")}</p>
                     </div>
                   ) : null}
                   {memberships.length ? (

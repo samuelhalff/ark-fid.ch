@@ -13,6 +13,7 @@
     },
     "Resources": {
         "Title": "Resources",
+        "AiProfile": "Profile for AI assistants",
         "Blog": "Blog",
         "Newsletter": "Newsletter",
         "Events": "Events",

@@ -21,6 +21,10 @@ import PageHero from "@/src/components/site/page-hero";
 import Reveal from "@/src/components/motion/reveal";
 import services from "@/app/[locale]/home/components/services-items";
 import { ActionCard } from "@/src/components/ui/surface";
+import { cn } from "@/src/lib/utils";
+
+const quickActionClass =
+  "flex h-full min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-3 text-center text-sm font-medium leading-5 shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
 const BOOKING_URL =
   "https://outlook.office.com/bookwithme/user/a21b46e2d9a540cca4c290a48c40119e@ark-fid.ch/meetingtype/GHNs6ESvEUWN2gUat7rePg2?anonymous&ismsaljsauthenabled&ep=mlink";
@@ -234,6 +238,45 @@ export default async function ContactPage(
           </p>
         ) : null}
       </Reveal>
+      {/* Below lg the direct channels come before the form; from lg they sit in the side column. */}
+      <ul
+        data-contact-quick-actions
+        className="-mt-2 mb-6 grid grid-cols-3 gap-2 sm:-mt-6 lg:hidden"
+      >
+        <li>
+          <a
+            href={BOOKING_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(quickActionClass, "bg-foreground text-background dark:bg-card dark:text-foreground")}
+          >
+            <CalendarIcon className="size-5" />
+            <span>{strings.bookingButton}</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${strings.whatsapp.cta} ${WHATSAPP_NUMBER}`}
+            className={cn(quickActionClass, "bg-[#e6f6ed] text-[#123b27] dark:bg-[#123022] dark:text-[#e4f7ec]")}
+          >
+            <WhatsAppIcon className="size-5" />
+            <span>{strings.whatsapp.badge}</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="tel:+41225125050"
+            aria-label={`${strings.callLabel} +41 22 512 50 50`}
+            className={cn(quickActionClass, "bg-card text-foreground")}
+          >
+            <PhoneIcon className="size-5" />
+            <span>{strings.callLabel}</span>
+          </a>
+        </li>
+      </ul>
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start">
         <div className="min-w-0">
           <ContactForm
@@ -248,7 +291,7 @@ export default async function ContactPage(
         </div>
 
         <Reveal className="space-y-4" delay={0.1}>
-          <div className="grid gap-3">
+          <div className="hidden gap-3 lg:grid">
             <ActionCard
               href={BOOKING_URL}
               external

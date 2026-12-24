@@ -80,6 +80,7 @@ interface RessourcesDictionary {
   LastUpdated?: string;
   ReadingTime?: string;
   Minutes?: string;
+  ReadingTimeValue?: string;
   References?: string;
   [key: string]: unknown;
 }
@@ -467,8 +468,9 @@ export default async function ArticlePage(props: Params) {
         )}
         {reading && (
           <p>
-            {ressources.ReadingTime}: {reading.minutes}
-            {ressources.Minutes} ({reading.words} words)
+            {typeof ressources.ReadingTimeValue === "string"
+              ? ressources.ReadingTimeValue.replace("{minutes}", String(reading.minutes))
+              : `${reading.minutes} ${ressources.Minutes ?? "min"}`}
           </p>
         )}
         {Array.isArray(article.tags) && article.tags.length > 0 && (

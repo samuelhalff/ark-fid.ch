@@ -122,11 +122,10 @@ export default function RelatedArticles({
               <Link
                 href={`/${locale}/ressources/articles/${r.slug}/`}
                 className="text-primary text-sm font-medium hover:underline"
-                aria-label={`${translations.ReadMore || "Read more"}: ${
-                  r.title
-                }`}
+                aria-label={`${(translations.ReadMore || "Read more")
+                  .replace(/\s*→\s*$/, "")}: ${r.title}`}
               >
-                {(translations.ReadMore || "Read more") + `: ${r.title}`}
+                {translations.ReadMore || "Read more"}
               </Link>
             </div>
           </article>

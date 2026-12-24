@@ -116,7 +116,7 @@ const ImmigrationPresentation = async () => {
                 />
               </Suspense>
             </section>
-            <ServiceLongForm t={t} locale={locale} />
+            <ServiceLongForm t={t} locale={locale} service="immigration" />
             <ServiceRelatedArticles locale={locale} servicePath="/services/immigration" />
             <CaseStudiesSection
               title={caseStudies.title}
@@ -127,7 +127,7 @@ const ImmigrationPresentation = async () => {
             <div className="flex justify-center">
               <GoogleReviewsBadge locale={locale} />
             </div>
-            <ServiceExpertBanner locale={locale} />
+            <ServiceExpertBanner locale={locale} service="immigration" />
           </div>
         </div>
       </div>

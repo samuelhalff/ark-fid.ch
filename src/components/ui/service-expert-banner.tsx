@@ -1,8 +1,16 @@
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { tidyTitle } from "@/src/lib/typography";
 import { CtaBanner } from "@/src/components/ui/surface";
+import { contactHref } from "@/src/lib/contact-service";
 
-const ServiceExpertBanner = async ({ locale }: { locale: string }) => {
+const ServiceExpertBanner = async ({
+  locale,
+  service,
+}: {
+  locale: string;
+  /** Service id carried to the contact form subject (src/lib/contact-service.ts). */
+  service?: string;
+}) => {
   const activeLocale = (locale as Locale) || ("fr" as Locale);
   const t = await getTranslations(activeLocale, "services");
   const localePrefix = locale ? `/${locale}` : "/fr";
@@ -24,7 +32,7 @@ const ServiceExpertBanner = async ({ locale }: { locale: string }) => {
       title={tidyTitle(title)}
       description={description}
       primary={{
-        href: `${localePrefix}/contact/`,
+        href: contactHref(localePrefix, service),
         label: primary,
         locale: activeLocale,
         cta: "service_expert_primary",

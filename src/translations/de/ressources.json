@@ -152,7 +152,7 @@
       "slug": "houle-ai",
       "title": "houle.ai: Beratung für künstliche Intelligenz in Genf",
       "description": "houle.ai hilft Unternehmen zu entscheiden, was sich zu automatisieren lohnt und welches KI-Modell zu welcher Aufgabe passt, auch mit Modellen, die in der Schweiz gehostet werden. Ark Fiduciaire gehört zu seinen Kunden.",
-      "metaDescription": "houle.ai, KI-Beratung aus Genf: Auswahl der Anwendungsfälle, in der Schweiz gehostete Modelle, KI-Agenten und Microsoft 365. Was houle für Ark Fiduciaire gebaut hat.",
+      "metaDescription": "houle.ai, KI-Beratung aus Genf: Anwendungsfälle, in der Schweiz gehostete Modelle, KI-Agenten und Microsoft 365. Was houle für Ark Fiduciaire gebaut hat.",
       "author": "Ark Fiduciaire",
       "image": "abstract-background-dark.avif",
       "date": "2025-09-10",
@@ -3030,6 +3030,7 @@
   "PublicationResponsible": "Verantwortlich für die Veröffentlichung",
   "ReadingTime": "Lesezeit",
   "Minutes": "min",
+  "ReadingTimeValue": "{minutes} Min. Lesezeit",
   "Links": {
     "Accounting": "Buchhaltung",
     "Tax": "Steuern",

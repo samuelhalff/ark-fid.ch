@@ -67,6 +67,13 @@ const footerSections = [
         href: "https://www.linkedin.com/company/ark-fiduciaire/",
         ns: "footer",
       },
+      // The AI profile exists in French and English only (noindex elsewhere).
+      {
+        titleKey: "Resources.AiProfile",
+        href: "/ai-profile/",
+        ns: "footer",
+        locales: ["fr", "en"],
+      },
     ],
   },
   {
@@ -190,7 +197,13 @@ const Footer = async ({ locale }: { locale?: string }) => {
               {tFooter(titleKey)}
             </p>
             <ul className="mt-5 space-y-3">
-              {links.map(({ titleKey, href, ns }) => (
+              {links
+                .filter(
+                  (link) =>
+                    !("locales" in link) ||
+                    (link.locales as readonly string[]).includes(currentLocale)
+                )
+                .map(({ titleKey, href, ns }) => (
                 <li key={titleKey}>
                   {href.startsWith("http") ? (
                     <a

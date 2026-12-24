@@ -2,6 +2,7 @@
     "Title": "Orçamento imediato",
     "Subtitle": "Obtenha uma estimativa rápida para o seu pedido.",
     "Intro": "Descreva a sua necessidade e receba os próximos passos.",
+    "EstimateTips": "Para uma estimativa útil, indique o serviço, a forma jurídica e a dimensão da sua atividade (transações ou faturas por mês, número de colaboradores). A resposta é indicativa.",
     "Lead": {
         "Title": "Abrir o chat",
         "Description": "Indique o seu nome e o seu e-mail para aceder ao chat.",
@@ -23,6 +24,7 @@
     },
     "Chat": {
         "Placeholder": "Descreva o seu pedido...",
+        "InputLabel": "A sua mensagem ao assistente",
         "Send": "Enviar",
         "Thinking": "A pensar...",
         "Error": "Não conseguimos contactar o assistente. Tente novamente.",

@@ -30,6 +30,7 @@ import { Checkbox } from "@/src/components/ui/checkbox";
 import { Textarea } from "@/src/components/ui/textarea";
 import { Turnstile } from "@/src/components/tax-questionnaire/Turnstile";
 import { createContactFormSchema } from "@/src/lib/contact-form-schema";
+import { toContactServiceId } from "@/src/lib/contact-service";
 import { toast, Toaster } from "sonner";
 import React from "react";
 import { CaretDown as ChevronDownIcon, CircleNotch } from "@phosphor-icons/react";
@@ -141,6 +142,22 @@ const ContactForm: FC<ContactFormProps> = ({
   });
 
   const foundViaValue = form.watch("foundVia");
+
+  // ?service=<id> from a service page preselects the subject, only when the id is
+  // allowlisted and is one of this form's subjects; the visitor can still change it.
+  const subjectValues = useMemo(
+    () => (strings.subjects || []).map((subject) => subject.value),
+    [strings.subjects]
+  );
+  React.useEffect(() => {
+    if (!subjectValues.length) return;
+    const id = toContactServiceId(
+      new URLSearchParams(window.location.search).get("service")
+    );
+    if (id && subjectValues.includes(id) && !form.getValues("subject")) {
+      form.setValue("subject", id);
+    }
+  }, [form, subjectValues]);
 
   // Turnstile loads on the first interaction with the form (not with the page), and its token is
   // single-use: the widget is rendered again after every request that carried one.

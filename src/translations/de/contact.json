@@ -27,7 +27,7 @@
         "Consent": "Ich stimme zu, bezüglich meiner Anfrage kontaktiert zu werden",
         "Submit": "Nachricht senden",
         "Sending": "Senden",
-        "Success": "Nachricht erfolgreich gesendet!",
+        "Success": "Danke, Ark Fiduciaire hat Ihre Nachricht erhalten. Wir antworten normalerweise innerhalb von 24 Stunden.",
         "Error": "Fehler beim Senden der Nachricht. Bitte versuchen Sie es erneut.",
         "VerificationError": "Überprüfung nicht möglich. Bitte versuchen Sie es erneut oder schreiben Sie an info@ark-fid.ch.",
         "RateLimited": "Zu viele Nachrichten von Ihrem Anschluss. Bitte versuchen Sie es später erneut oder schreiben Sie an info@ark-fid.ch.",

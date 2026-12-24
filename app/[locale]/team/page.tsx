@@ -16,6 +16,7 @@ import {
   teamMembers,
   getMemberSlug,
   getTeamMembersSortedByLastName,
+  localizeLanguageName,
 } from "@/src/lib/team";
 import { teamImageMap } from "@/src/lib/teamImages";
 import {
@@ -25,6 +26,15 @@ import {
 import teamBlurData from "@/src/lib/teamBlurData.json";
 import PageHero from "@/src/components/site/page-hero";
 import Reveal from "@/src/components/motion/reveal";
+
+
+const PORTRAIT_ALT: Record<string, string> = {
+  fr: "Portrait de",
+  en: "Portrait of",
+  de: "Porträt von",
+  es: "Retrato de",
+  pt: "Retrato de",
+};
 
 export const revalidate = false;
 
@@ -205,11 +215,13 @@ export default async function TeamPage(
                             member.profilePic
                           ] || member.profilePic
                         }
-                        alt={`Portrait of ${member.name}`}
+                        alt={`${PORTRAIT_ALT[locale] ?? PORTRAIT_ALT.en} ${member.name}`}
                         className="h-full w-full object-cover object-top"
                         fill
                         sizes="(max-width: 768px) 100vw, 33vw"
-                        loading="lazy"
+                        // First portrait: the largest element of the first
+                        // mobile screen (LCP), so it loads at once.
+                        {...(index === 0 ? { priority: true } : { loading: "lazy" as const })}
                         fallbackVariant="initials"
                         fallbackInitialsName={member.name}
                         fallbackClassName="absolute inset-0"
@@ -258,7 +270,7 @@ export default async function TeamPage(
                             key={language}
                             className="rounded-full bg-background/80 px-2.5 py-1 text-[0.7rem] font-medium uppercase tracking-[0.16em] text-muted-foreground"
                           >
-                            {language}
+                            {localizeLanguageName(language, locale)}
                           </span>
                         ))}
                       </div>

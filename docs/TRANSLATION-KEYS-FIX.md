@@ -430,3 +430,20 @@ Added to the `agent` namespace in all locales (`fr`, `en`, `de`, `es`, `pt`), re
 - `agent:Lead.Notice` — line under the composer, shown until the visitor has given a name and an email, announcing that both are asked before the first answer.
 
 `agent:Lead.Description` now names both fields (name and email).
+
+### Assistant composer label and estimate tips (Dec 2026)
+
+Added to the `agent` namespace in all locales (`fr`, `en`, `de`, `es`, `pt`):
+
+- `agent:Chat.InputLabel` — visually hidden label of the assistant's message field (`src/components/agent/AgentChat.tsx`); the placeholder is no longer its only name.
+- `agent:EstimateTips` — line under the intro of `app/[locale]/agent/page.tsx` listing what makes a useful estimate request (service, legal form, size indicators) and recalling that the answer stays indicative (same claim as `agent:Disclaimer`).
+
+`contact:Form.Success` now says that Ark Fiduciaire received the message and reuses the reply time of `contact:Subtitle`; it is shown as a persistent confirmation in place of the form (`src/components/ui/contact-form.tsx`) instead of a toast followed by a redirect.
+
+### Reading time, AI profile footer link and articles index metadata (Dec 2026)
+
+Added in all locales (`fr`, `en`, `de`, `es`, `pt`):
+
+- `ressources:ReadingTimeValue` — reading-time line of an article page, with a `{minutes}` placeholder (« 7 min de lecture », "7 min read"…). Replaces the former « Temps de lecture: 7min (1455 words) » line, whose word count was always in English.
+- `footer:Resources.AiProfile` — footer link to `/ai-profile/`, shown on French and English pages only (the profile is noindex in the other languages).
+- `metadata:pages./ressources/articles` (`title`, `description`, `keywords`) — dedicated metadata for the article index, which used to fall back to the default company description.

@@ -78,6 +78,8 @@ export type AgentChatStrings = {
   };
   chat: {
     placeholder: string;
+    /** Accessible name of the message field (visually hidden label). */
+    inputLabel?: string;
     send: string;
     thinking: string;
     error: string;
@@ -1115,11 +1117,15 @@ export default function AgentChat({
           )}
           <div
             className={cn(
-              "flex items-end gap-3 bg-background px-4 py-2 shadow-[0_12px_28px_rgba(0,0,0,0.12)] dark:shadow-[0_18px_32px_rgba(0,0,0,0.34)]",
+              "flex items-end gap-3 bg-background px-4 py-2 shadow-[0_12px_28px_rgba(0,0,0,0.12)] focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background dark:shadow-[0_18px_32px_rgba(0,0,0,0.34)]",
               isMultiline ? "rounded-[10px]" : "rounded-[18px]",
             )}
           >
+            <label htmlFor="agent-chat-input" className="sr-only">
+              {strings.chat.inputLabel || strings.chat.placeholder}
+            </label>
             <Textarea
+              id="agent-chat-input"
               ref={inputRef}
               value={input}
               onChange={(event) => {

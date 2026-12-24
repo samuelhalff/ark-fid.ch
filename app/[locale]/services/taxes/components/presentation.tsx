@@ -84,7 +84,7 @@ const Presentation = async () => {
                 />
               </Suspense>
             </section>
-            <ServiceLongForm t={t} locale={locale} />
+            <ServiceLongForm t={t} locale={locale} service="taxes" />
             <ServiceRelatedArticles locale={locale} servicePath="/services/taxes" />
             <section>
               <h3 className="text-xl xs:text-2xl md:text-2xl font-bold mb-4 md:leading-[2rem] tracking-tight">
@@ -123,7 +123,7 @@ const Presentation = async () => {
             <div className="flex justify-center">
               <GoogleReviewsBadge locale={locale} />
             </div>
-            <ServiceExpertBanner locale={locale} />
+            <ServiceExpertBanner locale={locale} service="taxes" />
           </div>
         </div>
       </div>

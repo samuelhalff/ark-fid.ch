@@ -3025,6 +3025,7 @@
   "PublicationResponsible": "Editorially responsible",
   "ReadingTime": "Reading time",
   "Minutes": "min",
+  "ReadingTimeValue": "{minutes} min read",
   "estvTVAGeneral": "VAT – Official information (FTA)",
   "guideCertificatSalaire": "Salary certificate – Official information",
   "swissdec": "swissdec – Swiss payroll standard",
