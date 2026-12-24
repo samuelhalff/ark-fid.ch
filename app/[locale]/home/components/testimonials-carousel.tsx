@@ -25,6 +25,8 @@ interface TestimonialsCarouselProps {
   anonymousLabel: string;
   readMore: string;
   readLess: string;
+  /** Accessible name of the scrollable list (section title). */
+  label?: string;
 }
 
 // Quotes longer than this are clamped to five lines with a toggle; the full text stays in the DOM.
@@ -113,7 +115,7 @@ function TestimonialCard({
   return (
     <article
       aria-label={`Review by ${authorName}`}
-      className="shrink-0 w-[320px] sm:w-[400px] lg:w-[460px]"
+      className="shrink-0 w-[min(320px,calc(100vw-3.5rem))] sm:w-[400px] lg:w-[460px]"
     >
       <figure className="m-0 h-full rounded-[24px] bg-surface-warm p-6 shadow-sm transition-colors duration-200 hover:bg-card dark:bg-card dark:hover:bg-surface-warm">
         {/* Header with avatar, name, company and rating */}
@@ -202,6 +204,7 @@ export default function TestimonialsCarousel({
   anonymousLabel,
   readMore,
   readLess,
+  label,
 }: TestimonialsCarouselProps) {
   const interleavedTestimonials = React.useMemo(
     () => interleaveTestimonials(testimonials),
@@ -215,23 +218,39 @@ export default function TestimonialsCarousel({
   ];
 
   return (
-    <div className="testimonials-carousel relative mx-auto w-full max-w-[1240px] overflow-hidden">
-      <div className="pointer-events-none absolute bottom-0 left-0 top-0 z-10 w-8 bg-background sm:w-12" aria-hidden="true" />
-      <div className="pointer-events-none absolute bottom-0 right-0 top-0 z-10 w-8 bg-background sm:w-12" aria-hidden="true" />
+    // Under 640px and with reduced motion, globals.css stops the animation and
+    // turns the strip into a native horizontal scroll (snap, whole cards,
+    // second copy hidden); the region is focusable for keyboard scrolling.
+    <div
+      className="testimonials-carousel relative mx-auto w-full max-w-[1240px] overflow-hidden"
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+    >
+      <div data-edge-mask className="pointer-events-none absolute bottom-0 left-0 top-0 z-10 w-8 bg-background sm:w-12" aria-hidden="true" />
+      <div data-edge-mask className="pointer-events-none absolute bottom-0 right-0 top-0 z-10 w-8 bg-background sm:w-12" aria-hidden="true" />
       <div
-        className="flex animate-testimonials-scroll gap-5 px-10 sm:gap-6 sm:px-14"
+        className="flex animate-testimonials-scroll gap-5 px-5 sm:gap-6 sm:px-14"
         style={{ width: "max-content" }}
       >
-        {duplicatedTestimonials.map((testimonial, index) => (
-          <TestimonialCard
-            key={index}
-            testimonial={testimonial}
-            anonymousLabel={anonymousLabel}
-            index={index}
-            readMore={readMore}
-            readLess={readLess}
-          />
-        ))}
+        {duplicatedTestimonials.map((testimonial, index) => {
+          const duplicate = index >= interleavedTestimonials.length;
+          return (
+            <div
+              key={index}
+              className="testimonials-slide flex shrink-0"
+              data-duplicate={duplicate ? "" : undefined}
+            >
+              <TestimonialCard
+                testimonial={testimonial}
+                anonymousLabel={anonymousLabel}
+                index={index}
+                readMore={readMore}
+                readLess={readLess}
+              />
+            </div>
+          );
+        })}
       </div>
     </div>
   );

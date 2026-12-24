@@ -86,6 +86,7 @@ export default async function Testimonials() {
         <TestimonialsCarousel
           testimonials={items}
           anonymousLabel={anonymousLabel}
+          label={title}
           readMore={readMore}
           readLess={readLess}
         />
