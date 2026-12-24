@@ -104,13 +104,13 @@ const Domiciliation = async (props: { params: Promise<{ locale: string }> }) => 
       "Domiciliation",
     description:
       (tService("Hero.Description") as string) ||
-      "Business domiciliation in Geneva or Lausanne for Swiss presence.",
+      "Business domiciliation at our Geneva address for a Swiss presence.",
     serviceType: "Domiciliation",
     url: `${baseUrl}/${params.locale}${localizePath(
       "/services/domiciliation",
       params.locale as Locale
     )}/`,
-    areaServed: ["Geneva", "Lausanne", "Romandy", "Switzerland"],
+    areaServed: ["Geneva", "Romandy", "Switzerland"],
     provider: {
       name: "Ark Fiduciaire",
       url: baseUrl,

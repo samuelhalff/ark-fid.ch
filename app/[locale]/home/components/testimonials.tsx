@@ -5,6 +5,7 @@ import GoogleReviewsBadge from "@/src/components/ui/google-reviews-badge";
 import SectionHeading from "@/src/components/site/section-heading";
 import Reveal from "@/src/components/motion/reveal";
 import { GOOGLE_PROFILE_URL } from "@/src/lib/google-rating";
+import { GOOGLE_REVIEWS, type ReviewLocale } from "@/src/lib/google-reviews";
 
 // Dynamic import to avoid blocking first paint
 const TestimonialsCarousel = dynamic(() => import("./testimonials-carousel"), {
@@ -22,19 +23,6 @@ const TestimonialsCarousel = dynamic(() => import("./testimonials-carousel"), {
   ),
 });
 
-interface Testimonial {
-  name?: string;
-  company?: string;
-  service?: string;
-  testimonial: string;
-  rating?: number;
-  /** "google": verbatim Google review (see src/translations/<locale>/testimonials.json). */
-  source?: string;
-  date?: string; // YYYY-MM
-  lang?: string; // language the review was written in
-  original?: string;
-}
-
 const DATE_LOCALES: Record<string, string> = { fr: "fr-CH", de: "de-CH", en: "en-GB", es: "es-ES", pt: "pt-PT" };
 
 export default async function Testimonials() {
@@ -44,25 +32,27 @@ export default async function Testimonials() {
   const eyebrow = (t("Eyebrow") as string) || "Client reviews";
   const title = (t("SectionTitle") as string) || "Testimonials";
   const subtitle = (t("Subtitle") as string) || "";
-  const testimonials: Testimonial[] = (t("List") as Testimonial[]) || [];
-  const anonymousLabel = (t("Anonymous") as string) || "Anonymous";
   const googleLabel = (t("GoogleSource") as string) || "Google review";
-  const originalLabel = (t("Original") as string) || "Original:";
   const readMore = (t("ReadMore") as string) || "Read more";
   const readLess = (t("ReadLess") as string) || "Show less";
   const monthYear = new Intl.DateTimeFormat(DATE_LOCALES[locale] ?? "fr-CH", { month: "short", year: "numeric", timeZone: "UTC" });
-  const items = testimonials.map((item) => {
-    if (item.source !== "google") return item;
-    const translated = !!item.lang && item.lang !== locale && !!item.original;
-    const fromKey = `TranslatedFrom.${item.lang}`;
+  // Real Google reviews only (src/lib/google-reviews.ts): the original text is
+  // always shown; other languages get a labelled translation under it.
+  const items = GOOGLE_REVIEWS.map((review) => {
+    const translation = review.lang !== locale ? review.translations[locale as ReviewLocale] : undefined;
+    const fromKey = `TranslatedFrom.${review.lang}`;
     const fromLabel = t(fromKey);
+    const hasLabel = typeof fromLabel === "string" && fromLabel !== fromKey;
     return {
-      ...item,
+      name: review.name,
+      rating: review.rating,
+      text: review.text,
+      lang: review.lang !== locale ? review.lang : undefined,
       sourceLabel: googleLabel,
       sourceUrl: GOOGLE_PROFILE_URL,
-      dateLabel: item.date ? monthYear.format(new Date(`${item.date}-01T00:00:00Z`)) : undefined,
-      translationNote: translated && typeof fromLabel === "string" && fromLabel !== fromKey ? fromLabel : undefined,
-      originalLabel,
+      dateLabel: monthYear.format(new Date(`${review.date}-01T00:00:00Z`)),
+      translation: translation && hasLabel ? translation : undefined,
+      translationNote: translation && hasLabel ? (fromLabel as string) : undefined,
     };
   });
 
@@ -86,7 +76,6 @@ export default async function Testimonials() {
       <Reveal delay={0.08}>
         <TestimonialsCarousel
           testimonials={items}
-          anonymousLabel={anonymousLabel}
           label={title}
           readMore={readMore}
           readLess={readLess}

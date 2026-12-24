@@ -1,12 +1,12 @@
 {
   "default": {
     "/": {
-      "title": "Fiduciary Geneva Lausanne | Accounting & Tax Services",
-      "description": "Professional fiduciary firm in Geneva and Lausanne. Accounting, tax, payroll and corporate services. Contact us for a free quote.",
+      "title": "Fiduciary in Geneva | Accounting & Tax Services",
+      "description": "Professional fiduciary firm in Geneva. Accounting, tax, payroll and corporate services. Contact us for a free quote.",
       "keywords": "fiduciary geneva, fiduciary lausanne, romandy, accounting, tax"
     },
-    "title": "Ark Fiduciaire | Fiduciary in Geneva & Lausanne",
-    "description": "Fiduciary firm in Geneva and Lausanne: accounting, tax, payroll, corporate administration and domiciliation for Swiss SMEs and international groups.",
+    "title": "Ark Fiduciaire | Fiduciary in Geneva & Romandy",
+    "description": "Fiduciary firm in Geneva: accounting, tax, payroll, corporate administration and domiciliation for Swiss SMEs and international groups.",
     "keywords": "fiduciary geneva, fiduciary lausanne, romandy, switzerland, accounting, tax, payroll, corporate, domiciliation",
     "topics": [
       "fiduciary geneva",
@@ -31,7 +31,7 @@
     },
     "/contact": {
       "title": "Contact Ark Fiduciaire Geneva | English-Speaking Fiduciary",
-      "description": "Contact Ark Fiduciaire in Geneva and Lausanne for accounting, tax, payroll and incorporation services. English, French and German-speaking advisors.",
+      "description": "Contact Ark Fiduciaire in Geneva for accounting, tax, payroll and incorporation services. English, French and German-speaking advisors.",
       "keywords": "contact fiduciary geneva, english speaking fiduciary lausanne, geneva accounting services, fiduciary contact, multilingual accountants"
     },
     "/team": {

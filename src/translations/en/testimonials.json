@@ -2,91 +2,12 @@
     "Eyebrow": "Client reviews",
     "SectionTitle": "What our clients say",
     "Subtitle": "Our clients' trust is our greatest reward",
-    "RatingBadge": "Rated 5 stars by clients",
-    "Anonymous": "Anonymous",
-    "List": [
-        {
-            "name": "Pierre S.",
-            "rating": 5,
-            "source": "google",
-            "date": "2026-07",
-            "lang": "en",
-            "original": "After two years working with Ark Fiduciaire SA, I can confidently recommend their services. They handled the transfer of my company from my previous fiduciary with professionalism, empathy, and remarkable attention to detail. Throughout the process, they were accommodating, responsive, and genuinely supportive. I am extremely pleased with their service and grateful to have them as a trusted partner.",
-            "testimonial": "After two years working with Ark Fiduciaire SA, I can confidently recommend their services. They handled the transfer of my company from my previous fiduciary with professionalism, empathy, and remarkable attention to detail. Throughout the process, they were accommodating, responsive, and genuinely supportive. I am extremely pleased with their service and grateful to have them as a trusted partner."
-        },
-        {
-            "name": "Mathis L.",
-            "rating": 5,
-            "source": "google",
-            "date": "2026-10",
-            "lang": "fr",
-            "original": "Une équipe à l’écoute, professionnelle et compétente, qui maîtrise parfaitement son domaine !",
-            "testimonial": "A team that listens, professional and competent, with a perfect command of its field!"
-        },
-        {
-            "source": "google",
-            "name": "Julien Roques",
-            "company": "Florissant 1928 Sàrl",
-            "service": "Odoo & ERP",
-            "testimonial": "Ark was very responsive and helped us set up our accounting on Odoo within a few days."
-        },
-        {
-            "source": "google",
-            "name": "Antoine Fortis",
-            "company": "Pargo Sàrl",
-            "service": "Accounting",
-            "testimonial": "I wanted to be autonomous while having occasional support for my accounting and payroll; at Ark I could count on a competent and dynamic team."
-        },
-        {
-            "source": "google",
-            "name": "Armands Bush",
-            "company": "Austrenis Capital SA",
-            "service": "Accounting",
-            "testimonial": "We rely on Ark for all our accounting, payroll and taxation. The Ark team is always available and responsive. We can fully focus on our business and be confident that these tasks are managed perfectly."
-        },
-        {
-            "source": "google",
-            "service": "Accounting",
-            "rating": 5,
-            "testimonial": "Our accounting is now perfectly structured thanks to Ark. Monthly closings are delivered on time and the quality of reports enables us to make informed decisions."
-        },
-        {
-            "source": "google",
-            "service": "Payroll & HR",
-            "rating": 5,
-            "testimonial": "Managing our payroll has become effortless. Accurate pay slips, compliant social declarations, and always-available support to answer our questions."
-        },
-        {
-            "source": "google",
-            "service": "Tax",
-            "rating": 5,
-            "testimonial": "Thanks to their tax expertise, we have optimized our situation while remaining fully compliant. Professional and reassuring support throughout."
-        },
-        {
-            "source": "google",
-            "service": "M&A",
-            "rating": 5,
-            "testimonial": "The team supported us throughout our acquisition. Rigorous due diligence, precise valuation and strategic advice that made all the difference."
-        },
-        {
-            "source": "google",
-            "service": "Family Office",
-            "rating": 5,
-            "testimonial": "A tailored approach to managing our family wealth. Discretion, expertise and personalized follow-up that meets all our expectations."
-        },
-        {
-            "source": "google",
-            "service": "Odoo & ERP",
-            "rating": 5,
-            "testimonial": "Implementing Odoo has transformed the way we work. Automated processes, centralized data and real-time visibility into our business."
-        }
-    ],
     "GoogleSource": "Google review",
     "TranslatedFrom": {
         "fr": "Translated from French",
-        "en": "Translated from English"
+        "en": "Translated from English",
+        "uk": "Translated from Ukrainian"
     },
-    "Original": "Original:",
     "ReadMore": "Read more",
     "ReadLess": "Show less"
 }

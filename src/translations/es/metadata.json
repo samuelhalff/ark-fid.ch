@@ -1,7 +1,7 @@
 {
   "default": {
-    "title": "Ark Fiduciaire | Fiduciaria en Ginebra y Lausana",
-    "description": "Fiduciaria en Ginebra y Lausana: contabilidad, impuestos, nóminas, administración corporativa y domiciliación para PYMES y grupos internacionales.",
+    "title": "Ark Fiduciaire | Fiduciaria en Ginebra y la Romandía",
+    "description": "Fiduciaria en Ginebra: contabilidad, impuestos, nóminas, administración corporativa y domiciliación para PYMES y grupos internacionales.",
     "keywords": "fiduciaria ginebra, fiduciaria lausana, suiza romanda, contabilidad, impuestos, nóminas, corporate, domiciliación",
     "author": "Ark Fiduciaire",
     "siteName": "Ark Fiduciaire"
@@ -24,7 +24,7 @@
     },
     "/team": {
       "title": "Nuestro equipo – Expertos fiduciarios | Ark Fiduciaire",
-      "description": "Un equipo experimentado en Ginebra y Lausana que acompaña a empresas en Romandía e internacionalmente.",
+      "description": "Un equipo experimentado en Ginebra que acompaña a empresas en Romandía e internacionalmente.",
       "keywords": "equipo fiduciaria ginebra, equipo fiduciaria lausana, suiza romanda"
     },
     "/partners": {
@@ -68,8 +68,8 @@
       "keywords": "administración corporativa suiza, secretaría societaria suiza, gobernanza corporativa suiza, administración societaria ginebra, registro mercantil suiza"
     },
     "/services/domiciliation": {
-      "title": "Domiciliación empresas Ginebra y Lausana | Ark Fiduciaire",
-      "description": "Domiciliación de empresas en Ginebra y Lausana. Dirección registrada, gestión de correo y soporte administrativo para su empresa.",
+      "title": "Domiciliación de empresas en Ginebra | Ark Fiduciaire",
+      "description": "Domiciliación de empresas en Ginebra. Dirección registrada, gestión de correo y soporte administrativo para su empresa.",
       "keywords": "domiciliación ginebra, domiciliación lausana, dirección social ginebra, domiciliación suiza, domiciliación empresa ginebra"
     },
     "/services/odoo": {

@@ -1,7 +1,7 @@
 {
   "default": {
-    "title": "Ark Fiduciaire | Treuhand in Genf und Lausanne",
-    "description": "Treuhandkanzlei in Genf und Lausanne: Buchhaltung, Steuern, Lohn, Corporate und Domizilierung für Schweizer KMU, Scale-ups und internationale Gruppen.",
+    "title": "Ark Fiduciaire | Treuhand in Genf und der Romandie",
+    "description": "Treuhandkanzlei in Genf: Buchhaltung, Steuern, Lohn, Corporate und Domizilierung für Schweizer KMU, Scale-ups und internationale Gruppen.",
     "keywords": "treuhand genf, treuhand lausanne, westschweiz, romandie, buchhaltung, steuern, lohn, corporate, domizilierung",
     "author": "Ark Fiduciaire",
     "siteName": "Ark Fiduciaire"
@@ -24,7 +24,7 @@
     },
     "/team": {
       "title": "Unser Team – Treuhand-Experten | Ark Fiduciaire",
-      "description": "Ein erfahrenes Team in Genf und Lausanne, das Unternehmen in der Romandie und international unterstützt.",
+      "description": "Ein erfahrenes Team in Genf, das Unternehmen in der Romandie und international unterstützt.",
       "keywords": "treuhand team genf, treuhand team lausanne, westschweiz"
     },
     "/partners": {
@@ -68,8 +68,8 @@
       "keywords": "corporate administration schweiz, gesellschaftssekretariat schweiz, corporate governance schweiz, gesellschaftsverwaltung genf, handelsregister schweiz"
     },
     "/services/domiciliation": {
-      "title": "Domizilierung in Genf und Lausanne | Ark Fiduciaire",
-      "description": "Domizilierung in Genf und Lausanne. Geschäftsadresse für Ihr Unternehmen mit Postverwaltung und administrativer Unterstützung.",
+      "title": "Domizilierung in Genf | Ark Fiduciaire",
+      "description": "Domizilierung in Genf. Geschäftsadresse für Ihr Unternehmen mit Postverwaltung und administrativer Unterstützung.",
       "keywords": "domizilierung genf, domizilierung lausanne, geschäftsadresse genf, domizilierung schweiz, domizilierung firma genf"
     },
     "/services/odoo": {

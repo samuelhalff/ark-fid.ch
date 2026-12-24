@@ -67,7 +67,7 @@ const Accounting = async (props: { params: Promise<{ locale: string }> }) => {
       "Accounting",
     description:
       (tService("Hero.Description") as string) ||
-      "Accounting and reporting services for SMEs in Geneva and Lausanne.",
+      "Accounting and reporting services for SMEs in Geneva and French-speaking Switzerland.",
     serviceType: "Accounting",
     url: `${baseUrl}/${params.locale}${localizePath(
       "/services/accounting",
