@@ -30,8 +30,9 @@ import { Turnstile } from "@/src/components/tax-questionnaire/Turnstile";
 import { createContactFormSchema } from "@/src/lib/contact-form-schema";
 import { toContactServiceId } from "@/src/lib/contact-service";
 import { toast, Toaster } from "sonner";
+import { useRouter } from "next/navigation";
 import React from "react";
-import { CaretDown as ChevronDownIcon, CheckCircle, CircleNotch } from "@phosphor-icons/react";
+import { CaretDown as ChevronDownIcon, CircleNotch } from "@phosphor-icons/react";
 
 // Anti-abuse check of /api/contact (src/lib/form-guard.ts). Empty in local development: no widget.
 const TURNSTILE_SITE_KEY = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "").trim();
@@ -107,8 +108,7 @@ interface ContactFormProps {
       detailPlaceholderOther: string;
     };
   };
-  /** @deprecated Kept for callers: success now stays on the page (persistent confirmation). */
-  redirectPath?: string;
+  redirectPath?: string; // locale-aware redirect after success
   /** Additional classes merged into the inner Card element */
   cardClassName?: string;
 }
@@ -117,12 +117,11 @@ const ContactForm: FC<ContactFormProps> = ({
   showTitle = true,
   showSubtitle = true,
   strings,
+  redirectPath = "/",
   cardClassName,
 }) => {
+  const router = useRouter();
   const [sending, setSending] = React.useState(false);
-  // Persistent confirmation, shown only once the API answered leadCreated: true.
-  const [sent, setSent] = React.useState(false);
-  const successRef = React.useRef<HTMLDivElement>(null);
 
   // Memoize schema based on provided error strings
   const formSchema = useMemo(
@@ -154,11 +153,6 @@ const ContactForm: FC<ContactFormProps> = ({
     }
   }, [form, subjectValues]);
 
-  React.useEffect(() => {
-    if (!sent) return;
-    successRef.current?.focus();
-  }, [sent]);
-
   // Turnstile loads on the first interaction with the form (not with the page), and its token is
   // single-use: the widget is rendered again after every request that carried one.
   const [checkStarted, setCheckStarted] = React.useState(false);
@@ -189,6 +183,9 @@ const ContactForm: FC<ContactFormProps> = ({
     let errorType = "network";
     let failure: "error" | "verification" | "rateLimited" = "error";
     let tokenSent = false;
+    const goHome = () => {
+      router.push(redirectPath);
+    };
     try {
       const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...fields } = data;
       const found = normalizeFoundVia(rawFoundVia, rawDetail);
@@ -253,7 +250,12 @@ const ContactForm: FC<ContactFormProps> = ({
         ...(found.foundVia ? { found_via: found.foundVia } : {}),
       });
       form.reset(defaultValues);
-      setSent(true);
+      toast.success(strings.toasts.success, {
+        action: { label: "Close", onClick: () => toast.dismiss },
+        duration: 5000,
+        onAutoClose: goHome,
+        onDismiss: goHome,
+      });
     } catch (e) {
       trackEvent("form_submit_error", { form_id: "contact", error_type: errorType });
       toast.error(
@@ -297,18 +299,6 @@ const ContactForm: FC<ContactFormProps> = ({
               expand={true}
               richColors
             />
-            {sent ? (
-              <div
-                ref={successRef}
-                role="status"
-                tabIndex={-1}
-                data-contact-success
-                className="flex items-start gap-3 rounded-xl bg-surface-warm p-5 text-base leading-7 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-card"
-              >
-                <CheckCircle aria-hidden className="mt-1 size-5 shrink-0 text-brand-hover dark:text-brand" weight="fill" />
-                <p>{strings.toasts.success}</p>
-              </div>
-            ) : (
             <Form {...form}>
               <form
                 className="ph-no-capture flex flex-col gap-6"
@@ -610,7 +600,6 @@ const ContactForm: FC<ContactFormProps> = ({
                 </Button>
               </form>
             </Form>
-            )}
           </CardContent>
         </Card>
       </div>
