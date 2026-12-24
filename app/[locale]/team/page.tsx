@@ -53,6 +53,14 @@ export default async function TeamPage(
   const t = await getTranslations(locale, "team");
   const tNav = await getTranslations(locale, "navbar");
   const tRessources = await getTranslations(locale, "ressources");
+  // Localized short bio (team-bios.json), as on the member pages; the English
+  // text in src/lib/team.ts is only the fallback.
+  const tBios = await getTranslations(locale, "team-bios");
+  const localBio = (slug: string, fallback?: string) => {
+    const key = `Bios.${slug}.short`;
+    const value = tBios(key) as string;
+    return value && value !== key ? value : fallback;
+  };
   const nonce = (await headers()).get("x-nonce") || undefined;
   const baseUrl = "https://ark-fid.ch";
   const localePrefix = params?.locale ? `/${params.locale}` : "/fr";
@@ -174,6 +182,7 @@ export default async function TeamPage(
       <div className="mb-24 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {orderedTeamMembers.map((member, index) => {
           const slug = getMemberSlug(member);
+          const bioShort = localBio(slug, member.bioShort);
           return (
             <Reveal key={member.name} delay={Math.min(index * 0.05, 0.25)}>
               <Link
@@ -236,9 +245,9 @@ export default async function TeamPage(
                         {(t(`Role.${member.role}`) as string) || member.role}
                       </p>
                     </div>
-                    {member.bioShort ? (
+                    {bioShort ? (
                       <p className="text-sm leading-6 text-muted-foreground">
-                        {member.bioShort}
+                        {bioShort}
                       </p>
                     ) : null}
                     {member.languages?.length ? (
