@@ -18,7 +18,7 @@ import {
   localizePath,
   normalizeInternalHref,
 } from "@/src/lib/paths";
-import { getCategoryServicePath } from "@/src/lib/articleCta";
+import { getArticleCtaCategory, getCategoryServicePath } from "@/src/lib/articleCta";
 import {
   getArticle,
   getIndexableLocalesForSlug,
@@ -522,7 +522,7 @@ export default async function ArticlePage(props: Params) {
             falls back to the generic contact/quote pair. */}
         {articleSecondHalf &&
           (() => {
-            const ctaCategory = article.category || "";
+            const ctaCategory = getArticleCtaCategory(params.slug, article.category);
             const servicePath = getCategoryServicePath(ctaCategory);
             const catKey = (field: string) =>
               `ContextualCTA.Categories.${ctaCategory}.${field}`;
