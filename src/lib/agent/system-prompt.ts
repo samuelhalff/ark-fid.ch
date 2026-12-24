@@ -1,9 +1,10 @@
 /**
  * Instructions système envoyées à Azure AI Foundry avec les messages du visiteur.
  *
- * Minimisation des données : aucune coordonnée du visiteur (nom, e-mail, téléphone, entreprise). Le modèle n'en a
- * pas besoin pour répondre ; elles restent dans Odoo et SharePoint (fiche et session de l'assistant). Ce que reçoit
- * Microsoft est décrit dans la politique de confidentialité (legal.json, « Recipients »).
+ * Minimisation des données : les coordonnées de l'étape d'identification (nom, e-mail, téléphone, entreprise) ne
+ * sont pas ajoutées à la conversation ; le modèle n'en a pas besoin pour répondre, elles restent dans Odoo et
+ * SharePoint. Les messages du visiteur, eux, partent tels qu'écrits (coordonnées tapées dedans comprises). Ce que
+ * reçoit Microsoft est décrit dans la politique de confidentialité (legal.json, « Recipients »).
  */
 import { offerFactsForAssistant } from "../offers";
 

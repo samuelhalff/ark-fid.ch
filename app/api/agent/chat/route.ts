@@ -223,7 +223,7 @@ const graphTokenCache: GraphTokenCache = { token: "", expiresAt: 0 };
 const graphSiteCache = { id: "", expiresAt: 0 };
 const graphListCache = new Map<string, { id: string; expiresAt: number }>();
 
-// Sans coordonnées du visiteur : src/lib/agent/system-prompt.ts (minimisation des données).
+// Coordonnées de l'identification non ajoutées (src/lib/agent/system-prompt.ts) ; messages transmis tels qu'écrits.
 const buildConversationItems = (messages: AgentChatMessage[]) => {
   const systemPrompt = buildAgentSystemPrompt();
   return [

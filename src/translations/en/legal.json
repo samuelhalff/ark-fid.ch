@@ -189,7 +189,7 @@
                 "Professional service providers (auditors, legal counsel, IT support)",
                 "Odoo, our management software: every request sent through the contact form or the assistant is saved there as a lead, and the assistant conversation is added to that record",
                 "Formspark, which e-mails us a copy of your request (the fields you filled in, without referral data or identifiers)",
-                "Microsoft (Azure AI Foundry), which generates the assistant's answers from your messages only, without your name, e-mail, phone or company (it receives only a hashed fingerprint of your e-mail, as a safety identifier), and Microsoft 365 (SharePoint), where the assistant session (name, e-mail, messages) is kept to continue the conversation",
+                "Microsoft (Azure AI Foundry), which generates the assistant's answers from your messages, sent as you write them (including any contact details you type in them); the contact details entered at the identification step are not added to the conversation (it receives only a hashed fingerprint of your e-mail, as a safety identifier), and Microsoft 365 (SharePoint), where the assistant session (name, e-mail, messages) is kept to continue the conversation",
                 "Cloudflare (Turnstile), which checks that a form or assistant submission does not come from a bot",
                 "PostHog, which receives only technical measurements from the assistant (response time, volume processed), never the content of the messages",
                 "Odoo SA and its partners, for the ERP services we provide to our clients"
