@@ -20,6 +20,7 @@ import {
 import { isFreshCacheEntry, runWithTimeout } from "@/src/lib/agent/resilience";
 import {
   parseAgentChatRequest,
+  resolveLeadMessage,
   type AgentChatMessage,
   type AgentChatRequest,
 } from "@/src/lib/agent/request-validation";
@@ -888,7 +889,7 @@ export async function POST(request: Request) {
     const lastUserMessage = messages
       .filter((message) => message.role === "user")
       .at(-1)?.content;
-    const leadMessage = payload.leadMessage || lastUserMessage || "";
+    const leadMessage = resolveLeadMessage(payload);
     const sharePointEnabled = isSharePointConfigured();
     const missingLeadTokenField = !leadFieldMap.tokenHash;
     const missingTranscriptField =

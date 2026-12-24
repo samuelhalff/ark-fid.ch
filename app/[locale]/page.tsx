@@ -321,7 +321,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
           maxDelay={8000}
           placeholder={<div className="h-64 w-full rounded-lg bg-muted/40" />}
         >
-          <ContactForm strings={contactStrings} redirectPath={`${localePrefix}/`} />
+          <ContactForm strings={contactStrings} />
         </Defer>
       </section>
     </div>

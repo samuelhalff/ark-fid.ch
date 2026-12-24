@@ -10,6 +10,7 @@ import { Button } from "@/src/components/ui/button";
 import { cn } from "@/src/lib/utils";
 import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
 import { getGaClientId, trackEvent } from "@/src/lib/analytics";
+import { isCreatedAgentLead, leadOnlyMessages } from "@/src/lib/lead-conversion";
 import { ArrowUp, CircleNotch } from "@phosphor-icons/react";
 
 type Role = "user" | "assistant";
@@ -172,6 +173,9 @@ export default function AgentChat({
   const sendingRef = useRef(false);
   // Message typed before the lead form was completed; auto-sent once ready.
   const pendingAutoSendRef = useRef<string | null>(null);
+  // One lead request at a time (double click, Enter + click): a second call would create a
+  // second Odoo lead.
+  const leadRequestRef = useRef(false);
 
   const TEXTAREA_MIN_HEIGHT = 40;
   const FALLBACK_TEXTAREA_MAX_HEIGHT = 360;
@@ -568,6 +572,9 @@ export default function AgentChat({
       return false;
     }
 
+    if (leadRequestRef.current) return false;
+    leadRequestRef.current = true;
+
     const resolvedSessionId = forceNewSession
       ? createSessionId()
       : ensureSessionId();
@@ -595,7 +602,12 @@ export default function AgentChat({
           body: JSON.stringify({
             ...contact,
             email: normalizedEmail,
-            messages: [],
+            // The pending first question goes with the lead, so Odoo has it from creation
+            // (not only after a successful AI reply), in full (up to the chat limit).
+            messages: leadOnlyMessages(
+              pendingAutoSendRef.current,
+              AGENT_CHAT_MESSAGE_MAX_LENGTH,
+            ),
             leadOnly: true,
             sessionId: resolvedSessionId,
             pageUrl,
@@ -644,8 +656,12 @@ export default function AgentChat({
 
       setLeadConfirmed(true);
       setConfirmedEmail(normalizedEmail);
-      trackEvent("generate_lead", { method: "instant_quote", form_id: "agent_lead" });
-      posthog.capture("agent_lead_confirmed", { form_id: "agent_lead" });
+      // A conversion only when Odoo created the lead: internal testers get a synthetic
+      // session without odooLeadId (src/lib/lead-conversion.ts).
+      if (isCreatedAgentLead(payload)) {
+        trackEvent("generate_lead", { method: "instant_quote", form_id: "agent_lead" });
+        posthog.capture("agent_lead_confirmed", { form_id: "agent_lead" });
+      }
       setLeadMeta({
         id: payload.leadId,
         token: payload.leadToken,
@@ -667,6 +683,7 @@ export default function AgentChat({
       if (turnstileEnabled && requestUsedTurnstile && !connected) {
         resetTurnstile();
       }
+      leadRequestRef.current = false;
       setLeadSubmitting(false);
     }
   };

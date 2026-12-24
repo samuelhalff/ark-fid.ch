@@ -78,7 +78,8 @@ export function createContactHandler(deps: ContactDeps) {
       turnstileToken: payload.turnstileToken,
     });
     if (!verdict.ok) {
-      // Honeypot without a confirmed Turnstile token: same answer as a success, nothing created.
+      // Honeypot without a confirmed Turnstile token: a success answer, nothing created
+      // (no `leadCreated`, so the page counts no conversion).
       if (verdict.silent) return respond({ ok: true });
       return respond(
         { error: verdict.error },
@@ -128,7 +129,9 @@ export function createContactHandler(deps: ContactDeps) {
         }
       }
 
-      return respond({ ok: true });
+      // `leadCreated` tells the page to count a conversion (generate_lead): only when Odoo
+      // created the lead, never for an internal address (src/lib/lead-conversion.ts).
+      return respond(internal ? { ok: true } : { ok: true, leadCreated: true });
     } catch (error) {
       if (deps.debug) console.warn("[contact] submission failed", error);
       return respond({ error: "crm_unavailable" }, 502);

@@ -164,3 +164,15 @@ export function parseAgentChatRequest(
 
   return { success: true, data: result.data };
 }
+
+/**
+ * The message stored with the lead (Odoo description, Formspark mail): the explicit
+ * `leadMessage` if any, otherwise the visitor's latest question, in full. The lead-only
+ * call carries the pending first question in `messages`, so Odoo receives it at creation.
+ */
+export function resolveLeadMessage(payload: Pick<AgentChatRequest, "leadMessage" | "messages">): string {
+  const lastUserMessage = (payload.messages ?? [])
+    .filter((message) => message.role === "user")
+    .at(-1)?.content;
+  return payload.leadMessage || lastUserMessage || "";
+}
