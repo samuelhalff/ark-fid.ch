@@ -3,13 +3,14 @@
  * Markdown, built once at build time (app/llms-full.txt/route.ts).
  * Page list and content: src/lib/public-pages.ts.
  */
-import { PUBLIC_LOCALES, SITE_URL, publicPages, type PublicPage } from "./public-pages";
+import { PUBLIC_LOCALES, SITE_URL, canonicalLinks, publicPages, type PublicPage } from "./public-pages";
 import { LLMS_INTRO as INTRO } from "./llms";
 
 function pageBlock(p: PublicPage): string {
   const head = [`# ${p.title}`, "", `URL: ${p.url}`];
   if (p.updated) head.push(p.locale === "fr" ? `Mis à jour le ${p.updated}` : `Updated: ${p.updated}`);
-  const body = p.body().trim();
+  // Every internal link as the canonical URL of its page (src/lib/public-pages.ts canonicalUrl).
+  const body = canonicalLinks(p.body().trim(), p.locale);
   return [...head, "", body, ""].join("\n");
 }
 

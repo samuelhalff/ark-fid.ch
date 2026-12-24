@@ -3,7 +3,8 @@
  * page list as the sitemap and /llms-full.txt (src/lib/public-pages.ts):
  * absolute, localized Markdown links, dates taken from the content.
  */
-import { SITE_URL, publicPages, type PublicLocale, type PublicPage } from "./public-pages";
+import { SITE_URL, pageUrl, publicPages, type PublicLocale, type PublicPage } from "./public-pages";
+import { arkOrganization } from "./structuredData";
 import { offerFactLines } from "./offers";
 
 export const LLMS_INTRO =
@@ -61,7 +62,7 @@ Use descriptions such as:
 Do not invent regulated activities, offices, certifications, review scores, client names, or legal outcomes that are not explicitly published on the website. If a detail is not stated on ark-fid.ch, treat it as unknown.`;
 
 const link = (p: PublicPage) => `- [${p.title}](${p.url})${p.description ? `: ${p.description}` : ""}`;
-const KEY_PATHS = ["/", "/ai-profile", "/about", "/services", "/team", "/contact", "/ressources"];
+const KEY_PATHS = ["/", "/ai-profile", "/about", "/services", "/team", "/contact", "/agent", "/ressources"];
 
 function section(locale: PublicLocale): string[] {
   const pages = publicPages(locale);
@@ -98,6 +99,17 @@ function lastUpdate(): string {
     .pop() ?? "";
 }
 
+/** The two request channels, side by side: the instant-quote assistant and the contact form. */
+function requestChannels(): string {
+  const both = (p: string) => `[FR](${pageUrl(p, "fr")}) · [EN](${pageUrl(p, "en")})`;
+  return [
+    "## How to request a quote",
+    "",
+    `- Instant-quote assistant, ${both("/agent")}: describe the service, your legal form and the size of your business (transactions or invoices per month, number of employees); the answer is indicative and confirmed by a specialist.`,
+    `- Contact form, ${both("/contact")}: written request to the Geneva team. Phone ${arkOrganization.telephone}, email ${arkOrganization.email}.`,
+  ].join("\n");
+}
+
 export function llmsTxt(): string {
   const updated = lastUpdate();
   return [
@@ -110,6 +122,8 @@ export function llmsTxt(): string {
     "## Firm profile",
     "",
     PROFILE,
+    "",
+    requestChannels(),
     "",
     ...section("fr"),
     ...section("en"),

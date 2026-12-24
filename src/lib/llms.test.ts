@@ -1,0 +1,102 @@
+/**
+ * /llms.txt and /llms-full.txt: every link is the canonical URL of its page,
+ * the fictional scenarios keep their label, the instant-quote assistant sits
+ * next to the contact form, and quoted prices keep their conditions.
+ * Run with the tsx loader (JSON imports): see "test:faq" in package.json.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+import fs from "node:fs";
+import path from "node:path";
+import { llmsTxt } from "./llms.ts";
+import { llmsFullTxt } from "./llms-full.ts";
+import { PUBLIC_LOCALES, canonicalUrl, pageUrl, publicPages } from "./public-pages.ts";
+import { FEES, fillOfferTokens, formatChf, getOfferScope, offerPrice } from "./offers.ts";
+
+const txt = llmsTxt();
+const full = llmsFullTxt();
+
+/** Canonical URLs of the exported pages (built like the pages' canonical and hreflang), plus the article index. */
+const CANONICAL = new Set(
+  PUBLIC_LOCALES.flatMap((l) => [...publicPages(l).map((p) => p.url), pageUrl("/ressources/articles", l)]),
+);
+
+/** Page URLs on ark-fid.ch (files such as /llms.txt or /assets/… and other hosts left out), fragment removed. */
+function pageLinks(text: string): string[] {
+  const urls = text.match(/https?:\/\/(?:www\.)?ark-fid\.ch(?:[/?#][^\s)\]>"'`*]*)?/gi) ?? [];
+  return urls
+    .map((u) => u.replace(/[.,;:!?]+$/, "").split("#")[0])
+    .filter((u) => !/\.[a-z0-9]{1,8}$/i.test(new URL(u).pathname) && !new URL(u).pathname.startsWith("/assets/"));
+}
+
+test("canonicalUrl: locale, localized slug, trailing slash", () => {
+  assert.equal(canonicalUrl("/services/accounting", "fr"), "https://ark-fid.ch/fr/services/comptabilite/");
+  assert.equal(canonicalUrl("/fr/services/accounting/", "en"), "https://ark-fid.ch/fr/services/comptabilite/");
+  assert.equal(canonicalUrl("https://ark-fid.ch/services/accounting", "en"), "https://ark-fid.ch/en/services/accounting/");
+  assert.equal(canonicalUrl("https://www.ark-fid.ch/fr/contact", "en"), "https://ark-fid.ch/fr/contact/");
+  assert.equal(canonicalUrl("/contact?service=x#form", "fr"), "https://ark-fid.ch/fr/contact/#form");
+  assert.equal(canonicalUrl("/", "en"), "https://ark-fid.ch/en/");
+  assert.equal(canonicalUrl("/assets/data/a.csv", "fr"), "https://ark-fid.ch/assets/data/a.csv");
+  assert.equal(canonicalUrl("https://lba.ark-fid.ch/fr/", "fr"), "https://lba.ark-fid.ch/fr/");
+  assert.equal(canonicalUrl("#top", "fr"), "#top");
+});
+
+test("every page URL in llms.txt and llms-full.txt is canonical", () => {
+  for (const [name, text] of [["llms.txt", txt], ["llms-full.txt", full]] as const) {
+    const links = pageLinks(text);
+    assert.ok(links.length > (name === "llms.txt" ? 50 : 300), `${name}: too few links (${links.length})`);
+    const bad = [...new Set(links.filter((u) => !CANONICAL.has(u)))];
+    assert.deepEqual(bad, [], `${name}: non-canonical URLs`);
+  }
+  // No root-relative link left (the file is read off-site).
+  assert.doesNotMatch(full, /\]\(\/(?!\/)/);
+});
+
+test("llms-full.txt keeps the fictional-example label next to every scenario", () => {
+  const label = { fr: "Exemple fictif", en: "Fictional example" } as const;
+  let checked = 0;
+  for (const l of PUBLIC_LOCALES) {
+    const dir = path.join(process.cwd(), "src", "translations", l);
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) {
+      // As exported: tokens filled and French punctuation spacing applied.
+      const cases = fillOfferTokens(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")), l)?.TypicalSituations?.Cases;
+      if (!Array.isArray(cases)) continue;
+      for (const c of cases as { Situation?: string }[]) {
+        if (!c?.Situation) continue;
+        const lines = full.split("\n").filter((x) => x.includes(c.Situation!));
+        assert.ok(lines.length > 0, `${l}/${f}: scenario missing from llms-full.txt`);
+        for (const line of lines) assert.ok(line.startsWith(`**${label[l]} `), `${l}/${f}: scenario without its label: ${line.slice(0, 80)}`);
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked >= 8, `only ${checked} scenarios checked`);
+  // The accounting and outsourcing pages, named in the brief, are among them.
+  for (const slug of ["comptabilite", "externalisation"]) {
+    const block = full.split("\n---\n").find((b) => b.includes(`URL: https://ark-fid.ch/fr/services/${slug}/`));
+    assert.match(block ?? "", /\*\*Exemple fictif 1\.\*\*/, `fr/${slug}`);
+  }
+});
+
+test("the instant-quote assistant is a request channel next to the contact form", () => {
+  for (const l of PUBLIC_LOCALES) {
+    for (const p of ["/agent", "/contact"]) assert.ok(txt.includes(`](${pageUrl(p, l)})`), `llms.txt: ${l} ${p}`);
+    assert.ok(full.includes(`URL: ${pageUrl("/agent", l)}`), `llms-full.txt: ${l} agent page`);
+    const contact = full.split("\n---\n").find((b) => b.includes(`URL: ${pageUrl("/contact", l)}`));
+    assert.ok(contact?.includes(pageUrl("/agent", l)), `llms-full.txt: ${l} contact page does not point to the assistant`);
+  }
+  const channels = txt.slice(txt.indexOf("## How to request a quote"));
+  assert.ok(channels.indexOf("/fr/agent/") < channels.indexOf("/fr/contact/"));
+});
+
+test("llms-full.txt: every page quoting the Starter price states its conditions", () => {
+  for (const l of PUBLIC_LOCALES) {
+    const scope = getOfferScope("accounting", l)!;
+    for (const block of full.split("\n---\n").filter((b) => b.includes(offerPrice("accountingStarter", l)) && b.includes(`URL: https://ark-fid.ch/${l}/`))) {
+      const url = block.match(/URL: (\S+)/)?.[1];
+      for (const need of [formatChf(FEES.fileOpening, l), formatChf(FEES.payrollPerEmployeeMonth, l), scope.note!]) {
+        assert.ok(block.includes(need), `${url}: missing "${need}"`);
+      }
+    }
+  }
+});
