@@ -1,6 +1,5 @@
 import ServicePageTemplate from "@/src/components/service/service-page-template";
 import { SERVICE_PAGES } from "@/src/lib/service-pages";
-import { getTaxCaseStudies } from "./caseStudies";
 import { Metadata } from "next";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
@@ -58,7 +57,6 @@ const Taxes = async (props: { params: Promise<{ locale: string }> }) => {
       locale={params.locale as Locale}
       jsonLd={[serviceJsonLd]}
       breadcrumbLabel={((tNav("TaxesCompanyPersonal.Title") as string) || "Taxes") as string}
-      caseStudies={getTaxCaseStudies(params.locale as Locale)}
       faq={internationalTaxFaq}
     />
   );

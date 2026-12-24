@@ -1,6 +1,5 @@
 import ServicePageTemplate from "@/src/components/service/service-page-template";
 import { SERVICE_PAGES } from "@/src/lib/service-pages";
-import { getImmigrationCaseStudies } from "./caseStudies";
 import { Metadata } from "next";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import { buildServiceSchema } from "@/src/lib/structuredData";
@@ -59,7 +58,6 @@ const ImmigrationPage = async (props: { params: Promise<{ locale: string }> }) =
       locale={params.locale as Locale}
       jsonLd={[serviceJsonLd]}
       breadcrumbLabel={((tService("Hero.Title") as string) || "Immigration & work permits") as string}
-      caseStudies={getImmigrationCaseStudies(params.locale as Locale)}
     />
   );
 };
