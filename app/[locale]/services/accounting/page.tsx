@@ -8,6 +8,7 @@ import { getTranslations, type Locale } from "@/src/lib/i18n";
 import StructuredData from "@/src/components/seo/StructuredData";
 import {
   arkEntityIds,
+  buildOfferNode,
   buildServiceSchema,
   getArkServiceEntityId,
 } from "@/src/lib/structuredData";
@@ -83,6 +84,8 @@ const Accounting = async (props: { params: Promise<{ locale: string }> }) => {
     provider: {
       "@id": arkEntityIds.organization,
     },
+    // Price shown on this page (hero and typical situations): src/lib/offers.ts.
+    offers: buildOfferNode("accountingStarter", params.locale as Locale),
   });
 
   return (

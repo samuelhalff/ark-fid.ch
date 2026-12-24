@@ -10,6 +10,7 @@
 import fs from "fs";
 import path from "path";
 import { localizePath } from "./paths";
+import { fillOfferTokens } from "./offers";
 import { teamMembers, getMemberSlug } from "./team";
 import { getArticles, getIndexableLocalesForSlug } from "./articles";
 
@@ -41,7 +42,7 @@ function readNs(locale: PublicLocale, ns: string): Json | null {
   let value: Json | null = null;
   try {
     const file = path.join(process.cwd(), "src", "translations", locale, `${ns}.json`);
-    value = JSON.parse(fs.readFileSync(file, "utf8")) as Json;
+    value = fillOfferTokens(JSON.parse(fs.readFileSync(file, "utf8")) as Json, locale); // prices: src/lib/offers.ts
   } catch {
     value = null;
   }

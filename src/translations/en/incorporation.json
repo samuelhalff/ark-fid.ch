@@ -63,7 +63,7 @@
         },
         {
           "Question": "What are the minimum capital requirements and costs for incorporating a company in Switzerland in 2026?",
-          "Answer": "Minimum capital requirements in 2026 remain CHF 20,000 for Sàrl (fully paid at formation) and CHF 100,000 for SA (minimum CHF 50,000 paid-in). For a Sàrl, our formation price is CHF 2,750, notary fees included. Additional costs include registered office services if needed, bank account opening support, and corporate books. For foreign founders, identity legalization may add CHF 200-400. We provide detailed cost estimates upfront with no hidden fees, helping you budget accurately for your Swiss company formation."
+          "Answer": "Minimum capital requirements in 2026 remain CHF 20,000 for Sàrl (fully paid at formation) and CHF 100,000 for SA (minimum CHF 50,000 paid-in). For a Sàrl, our formation price is [[offer.sarlFormation.price]], notary fees included. Additional costs include registered office services if needed, bank account opening support, and corporate books. For foreign founders, identity legalization may add CHF 200-400. We provide detailed cost estimates upfront with no hidden fees, helping you budget accurately for your Swiss company formation."
         },
         {
           "Question": "What is the complete timeline for company formation in Geneva from start to finish?",
@@ -75,7 +75,7 @@
         },
         {
           "Question": "What is included in notary fees and what happens during notary authentication?",
-          "Answer": "For a Sàrl, notary fees are included in our CHF 2,750 formation price. The notary's work covers authentication of formation documents, verification of founder identities, confirmation of capital contributions, and official registration of the company's existence. During the notary appointment, founders must appear personally (or via authenticated power of attorney), present original identity documents, confirm the articles of association, appoint initial directors/administrators, and sign formation deeds. The notary verifies legal compliance, explains founder obligations, and ensures all parties understand their commitments. For foreign founders, documents may require sworn translations. The notary then files authenticated documents with the commercial register. We coordinate notary appointments, prepare all required documents in advance, arrange sworn translations, provide power of attorney services if needed, and accompany you to ensure smooth authentication."
+          "Answer": "For a Sàrl, notary fees are included in our [[offer.sarlFormation.price]] formation price. The notary's work covers authentication of formation documents, verification of founder identities, confirmation of capital contributions, and official registration of the company's existence. During the notary appointment, founders must appear personally (or via authenticated power of attorney), present original identity documents, confirm the articles of association, appoint initial directors/administrators, and sign formation deeds. The notary verifies legal compliance, explains founder obligations, and ensures all parties understand their commitments. For foreign founders, documents may require sworn translations. The notary then files authenticated documents with the commercial register. We coordinate notary appointments, prepare all required documents in advance, arrange sworn translations, provide power of attorney services if needed, and accompany you to ensure smooth authentication."
         },
         {
           "Question": "What post-incorporation registrations are required (VAT, social insurance, tax)?",
@@ -181,7 +181,7 @@
         "WhatWeDo": "Choice of structure, registered office, capital deposit account, notarial deed and commercial register filing, then bookkeeping and company secretarial work after registration."
       }
     ],
-    "PriceNote": "Sàrl (limited liability company) formation: CHF 2,750, notary fees included."
+    "PriceNote": "[[offer.sarlFormation.summary]]"
   },
   "Faq": {
     "Title": "Frequently asked questions",

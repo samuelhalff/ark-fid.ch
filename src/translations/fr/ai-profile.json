@@ -35,6 +35,13 @@
       ]
     },
     {
+      "Title": "Prix publiés",
+      "Items": [
+        "[[offer.accountingStarter.summary]]",
+        "[[offer.sarlFormation.summary]]"
+      ]
+    },
+    {
       "Title": "Clients servis",
       "Items": [
         "PME suisses",

@@ -4,6 +4,7 @@
  * absolute, localized Markdown links, dates taken from the content.
  */
 import { SITE_URL, publicPages, type PublicLocale, type PublicPage } from "./public-pages";
+import { offerPrice } from "./offers";
 
 export const LLMS_INTRO =
   "Ark Fiduciaire is a Geneva fiduciary firm that handles accounting, tax, payroll and administration for SMEs, founders and private individuals in Switzerland.";
@@ -20,7 +21,7 @@ const PROFILE = `Ark Fiduciaire focuses on practical Swiss business administrati
 - Tax advisory for entrepreneurs, companies, expatriates, and international situations
 - Immigration and work-permit coordination, including ANobAG and employer-side setup
 
-The firm is digital-first and works with structured workflows, secure document exchange, and fixed-price mandates where the scope is clear. The Pack Compta Starter starts from CHF 149 per month, for a limited number of accounting entries. Forming a Sàrl costs CHF 2,750, notary fees included.
+The firm is digital-first and works with structured workflows, secure document exchange, and fixed-price mandates where the scope is clear. The Pack Compta Starter starts from ${offerPrice("accountingStarter", "en")} per month, for a limited number of accounting entries. Forming a Sàrl costs ${offerPrice("sarlFormation", "en")}, notary fees included.
 
 ## Where Ark Fiduciaire operates
 

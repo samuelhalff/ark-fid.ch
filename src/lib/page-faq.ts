@@ -8,6 +8,7 @@ import fs from "fs";
 import path from "path";
 import type { FAQEntry } from "./structuredData";
 import type { Locale } from "./i18n-locales";
+import { fillOfferTokens } from "./offers";
 
 export type PageFaq = { title: string; entries: FAQEntry[] };
 
@@ -15,7 +16,8 @@ type RawFaq = { Title?: unknown; Questions?: unknown };
 
 function readJson(locale: string, ns: string): Record<string, unknown> | null {
   try {
-    return JSON.parse(fs.readFileSync(path.join(process.cwd(), "src", "translations", locale, `${ns}.json`), "utf8"));
+    const raw = JSON.parse(fs.readFileSync(path.join(process.cwd(), "src", "translations", locale, `${ns}.json`), "utf8"));
+    return fillOfferTokens(raw, locale); // prices: src/lib/offers.ts
   } catch {
     return null;
   }
@@ -44,3 +46,4 @@ export function getPageFaq(locale: Locale, ns: string, memberSlug?: string): Pag
   }
   return parseFaq(data.Faq);
 }
+

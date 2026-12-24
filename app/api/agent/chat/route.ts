@@ -18,6 +18,7 @@ import {
   type FoundryAgentReferenceCacheEntry,
 } from "@/src/lib/ai/foundryAgent";
 import { isFreshCacheEntry, runWithTimeout } from "@/src/lib/agent/resilience";
+import { offerFactsForAssistant } from "@/src/lib/offers";
 import { turnstileForeignHostname } from "@/src/lib/form-guard";
 import {
   parseAgentChatRequest,
@@ -235,6 +236,8 @@ const buildSystemPrompt = (data: AgentChatRequest) => {
     "You are Ark Fiduciaire's assistant.",
     "Always answer in the user's language and do not mix languages.",
     "Use the language of the latest user message in the conversation.",
+    // Published prices, from src/lib/offers.ts (same facts as the site).
+    offerFactsForAssistant(),
     profile ? `Client details:\n${profile}` : null,
   ]
     .filter(Boolean)
