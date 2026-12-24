@@ -15,15 +15,17 @@
  *   assistant's system prompt (app/api/agent/chat/route.ts).
  *
  * Facts: Sam (24.12.2026) and the owner decisions of 24.12.2026 (Starter cap of
- * 200 entries a year, scope of the formation price, SA formation).
+ * 200 entries a year, scope of the formation price, SA formation, domiciliation
+ * CHF 2'500 per calendar year; its VAT treatment follows the other offers).
  * Guarded by src/lib/offers.test.ts (no price literal anywhere else).
  */
 import type { Locale } from "./i18n-locales";
+import { frenchSpacing } from "./typography";
 
 type Localized = Record<Locale, string>;
 
-export type OfferId = "accountingStarter" | "sarlFormation" | "saFormation";
-export type OfferNamespace = "accounting" | "incorporation";
+export type OfferId = "accountingStarter" | "sarlFormation" | "saFormation" | "domiciliation";
+export type OfferNamespace = "accounting" | "incorporation" | "domiciliation";
 
 /** Fees billed on top of the Starter pack (CHF). */
 export const FEES = {
@@ -42,10 +44,10 @@ export type OfferFact = {
   amount: number;
   /** "from": minimum price (priceSpecification.minPrice); "fixed": exact price. */
   kind: "from" | "fixed";
-  /** Billing period, when the price recurs. */
-  period?: "month";
+  /** Billing period, when the price recurs ("year": per calendar year). */
+  period?: "month" | "year";
   /** Base path of the page that shows the price (the only page with its Offer markup). */
-  page: "/services/accounting" | "/services/incorporation";
+  page: "/services/accounting" | "/services/incorporation" | "/services/domiciliation";
   /** Translation namespace of that page (its TypicalSituations.PriceNote and scope). */
   namespace: OfferNamespace;
   /** The price line, built from the formatted price. */
@@ -133,6 +135,29 @@ export const OFFERS: Record<OfferId, OfferFact> = {
       pt: `Constituição de uma SA: ${p} (${VAT_EXCLUDED.pt}), honorários notariais incluídos.`,
     }),
   },
+  // Domiciliation at the Geneva address (owner decision, 24.12.2026): one yearly price.
+  domiciliation: {
+    id: "domiciliation",
+    name: {
+      fr: "Domiciliation à Genève",
+      en: "Domiciliation in Geneva",
+      de: "Domizilierung in Genf",
+      es: "Domiciliación en Ginebra",
+      pt: "Domiciliação em Genebra",
+    },
+    amount: 2500,
+    kind: "fixed",
+    period: "year",
+    page: "/services/domiciliation",
+    namespace: "domiciliation",
+    summary: (p) => ({
+      fr: `Domiciliation à Genève\u202f: ${p} par année civile (${VAT_EXCLUDED.fr}).`,
+      en: `Domiciliation in Geneva: ${p} per calendar year (${VAT_EXCLUDED.en}).`,
+      de: `Domizilierung in Genf: ${p} pro Kalenderjahr (${VAT_EXCLUDED.de}).`,
+      es: `Domiciliación en Ginebra: ${p} por año natural (${VAT_EXCLUDED.es}).`,
+      pt: `Domiciliação em Genebra: ${p} por ano civil (${VAT_EXCLUDED.pt}).`,
+    }),
+  },
 };
 
 export const OFFER_LIST: readonly OfferFact[] = Object.values(OFFERS);
@@ -162,8 +187,11 @@ export function organizationPriceRange(): string {
 
 // ---- scope: what the price includes and what is billed on top ----
 
+/** Offer pages with a scope block (what the price includes and leaves out). */
+export type ScopeNamespace = "accounting" | "incorporation";
+
 export type OfferScope = {
-  namespace: OfferNamespace;
+  namespace: ScopeNamespace;
   title: string;
   includedTitle: string;
   included: string[];
@@ -183,7 +211,7 @@ type ScopeSource = {
 
 const INCLUDED: Localized = { fr: "Compris", en: "Included", de: "Inbegriffen", es: "Incluido", pt: "Incluído" };
 
-const scopeSources = (locale: Locale): Record<OfferNamespace, ScopeSource> => {
+const scopeSources = (locale: Locale): Record<ScopeNamespace, ScopeSource> => {
   const payroll = formatChf(FEES.payrollPerEmployeeMonth, locale);
   const opening = formatChf(FEES.fileOpening, locale);
   return {
@@ -368,11 +396,19 @@ function resolveToken(match: string, kind: string, key: string, field: string, l
   throw new Error(`Unknown offer token ${match}`);
 }
 
-/** Replaces the offer tokens of a string. An unknown token throws: the build fails rather than show it. */
+/**
+ * Replaces the offer tokens of a string. An unknown token throws: the build fails rather than show it.
+ * French text also gets its punctuation spacing (src/lib/typography.ts frenchSpacing): every loader
+ * of translations goes through here, so pages, FAQ JSON-LD, llms-full and articles agree.
+ */
 export function fillOfferTokensInString(text: string, locale: string): string {
-  if (!text.includes("[[offer.") && !text.includes("[[scope.")) return text;
-  const loc: Locale = isLocale(locale) ? locale : "en";
-  return text.replace(TOKEN, (match, kind: string, key: string, field: string) => resolveToken(match, kind, key, field, loc));
+  const filled =
+    !text.includes("[[offer.") && !text.includes("[[scope.")
+      ? text
+      : text.replace(TOKEN, (match, kind: string, key: string, field: string) =>
+          resolveToken(match, kind, key, field, isLocale(locale) ? locale : "en"),
+        );
+  return locale === "fr" ? frenchSpacing(filled) : filled;
 }
 
 /** Deep copy of a parsed translation file with its offer tokens filled. */
@@ -395,6 +431,7 @@ export function offerFactLines(): string[] {
     scopeSentence("accounting", "note", "en"),
     offerSummary("sarlFormation", "en"),
     offerSummary("saFormation", "en"),
+    offerSummary("domiciliation", "en"),
     `Formation price, ${scopeSentence("incorporation", "included", "en").replace(/^Included/, "included")}`,
     `Formation price, ${scopeSentence("incorporation", "excluded", "en").replace(/^Not included/, "not included")}`,
   ];

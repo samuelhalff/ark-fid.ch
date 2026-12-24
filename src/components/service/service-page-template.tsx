@@ -2,13 +2,15 @@ import { headers } from "next/headers";
 import StructuredData from "@/src/components/seo/StructuredData";
 import { FaqSection } from "@/src/components/site/page-faq";
 import CaseStudiesSection, { type CaseStudyCard } from "@/src/components/site/case-studies-section";
+import Breadcrumbs, { serviceCrumbs } from "@/src/components/site/breadcrumbs";
 import ServiceTypicalSituations from "@/src/components/ui/service-typical-situations";
 import ServiceRelatedArticles from "@/src/components/ui/service-related-articles";
 import ServiceExpertBanner from "@/src/components/ui/service-expert-banner";
 import GoogleReviewsBadge from "@/src/components/ui/google-reviews-badge";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { getPageFaq, type PageFaq } from "@/src/lib/page-faq";
-import { offerSummary } from "@/src/lib/offers";
+import { getOfferScope, offerSummary, scopeSentence } from "@/src/lib/offers";
+import { localizePath } from "@/src/lib/paths";
 import {
   AUDIENCE_TITLE,
   dedupeLongForm,
@@ -17,7 +19,7 @@ import {
 } from "@/src/lib/service-pages";
 import ServiceHero, { type HeroFacts } from "./service-hero";
 import ServiceScope from "./service-scope";
-import OfferScope from "./offer-scope";
+import OfferScope, { offerScopeId } from "./offer-scope";
 import ServiceLongForm from "./service-longform";
 import ServiceMidCta from "./service-mid-cta";
 import { text } from "./text";
@@ -25,7 +27,7 @@ import { text } from "./text";
 type Props = {
   config: ServicePageConfig;
   locale: Locale;
-  /** JSON-LD nodes of the page (breadcrumbs, Service, HowTo…), built by the route. */
+  /** JSON-LD nodes of the page (Service, HowTo…), built by the route; the BreadcrumbList comes with the visible breadcrumb. */
   jsonLd: Record<string, unknown>[];
   /** Current page label of the visible breadcrumb. */
   breadcrumbLabel: string;
@@ -35,13 +37,14 @@ type Props = {
 };
 
 /**
- * One template for the 11 service pages, blocks in a fixed order:
- * hero (direct answer, actions, decision facts) → scope and deliverables →
- * published price and what it includes (offer pages) →
- * typical situations (and anonymised cases) → compact mid-page prompt
- * (same wording and actions as the closing block) → approach and process → proof
- * (Google rating) → FAQ (visible and FAQPage from the same entries) → one
- * closing call to action → related reading. Everything is server-rendered.
+ * One template for the 11 service pages, each fact said once, blocks in a
+ * fixed order: hero (price and what it leaves out before the actions on offer
+ * pages, then audience and next step) → breadcrumb (visible and JSON-LD from
+ * one array) → what the price includes (offer pages) → scope and deliverables →
+ * typical situations (illustrative) → compact mid-page prompt → onboarding,
+ * process and costs → evidence (Google rating) → FAQ (visible and FAQPage from
+ * the same entries) → one closing call to action → related reading.
+ * Everything is server-rendered.
  */
 export default async function ServicePageTemplate({
   config,
@@ -63,13 +66,26 @@ export default async function ServicePageTemplate({
   const audience = audienceSection
     ? { label: audienceSection.title, text: audienceSection.paragraphs[0] }
     : undefined;
+  const offerScope = config.offer ? getOfferScope(config.namespace, locale) : null;
   const facts: HeroFacts = {
     audience,
     price: config.offer
       ? text(t, "TypicalSituations.PriceNote") || offerSummary(config.offer, locale)
       : undefined,
+    priceScope: offerScope
+      ? {
+          text: scopeSentence(config.namespace, "excluded", locale),
+          linkLabel: offerScope.title,
+          href: `#${offerScopeId(config.namespace)}`,
+        }
+      : undefined,
     nextStep: text(tContact, "Subtitle") || undefined,
   };
+  const crumbs = serviceCrumbs(
+    locale,
+    { home: text(tNav, "Home") || "Home", services: text(tNav, "Services") || "Services" },
+    { name: breadcrumbLabel, path: `${localePrefix}${localizePath(config.basePath, locale)}/` },
+  );
   const approach = dedupeLongForm(longForm, audience ? [audience.text] : []);
   const faq = faqOverride ?? getPageFaq(locale, config.namespace);
 
@@ -83,31 +99,15 @@ export default async function ServicePageTemplate({
         instantQuote={text(tServices, "ExpertBanner.SecondaryCTA") || "Get an instant quote"}
         facts={facts}
       />
-      <nav aria-label="Breadcrumb" className="mx-auto mb-6 mt-4 w-full max-w-[1240px] px-5 sm:px-8">
-        <ol className="flex items-center gap-1 text-sm text-muted-foreground">
-          <li>
-            <a href={`${localePrefix}/`} className="hover:underline">
-              {text(tNav, "Home") || "Home"}
-            </a>
-          </li>
-          <li className="flex items-center gap-1">
-            <span className="text-muted-foreground" aria-hidden="true">/</span>
-            <a href={`${localePrefix}/services/`} className="hover:underline">
-              {text(tNav, "Services") || "Services"}
-            </a>
-          </li>
-          <li className="flex items-center gap-1">
-            <span className="text-muted-foreground" aria-hidden="true">/</span>
-            <span aria-current="page" className="font-medium text-foreground">
-              {breadcrumbLabel}
-            </span>
-          </li>
-        </ol>
-      </nav>
+      <Breadcrumbs
+        items={crumbs}
+        nonce={nonce}
+        className="mx-auto mb-6 mt-4 w-full max-w-[1240px] px-5 sm:px-8"
+      />
       <div data-service-content className="w-full px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto w-full max-w-[1240px] space-y-16">
-          <ServiceScope config={config} locale={locale} t={t} />
           {config.offer ? <OfferScope ns={config.namespace} locale={locale} /> : null}
+          <ServiceScope config={config} locale={locale} t={t} />
           <ServiceTypicalSituations locale={locale} ns={config.namespace} />
           {caseStudies ? (
             <CaseStudiesSection

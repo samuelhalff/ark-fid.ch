@@ -4,7 +4,8 @@
     "Hero": {
         "Badge": "Asociaciones Estratégicas",
         "CTA": "Asociarse con Nosotros",
-        "SecondaryCTA": "Conocer a nuestro equipo"
+        "SecondaryCTA": "Conocer a nuestro equipo",
+        "ImageAlt": ""
     },
     "Presentation": {
         "Title": "Construyendo Asociaciones Fuertes",

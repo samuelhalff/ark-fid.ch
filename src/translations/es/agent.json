@@ -34,14 +34,23 @@
         "PayloadTooLarge": "Acorta tu mensaje antes de enviarlo.",
         "ReadyHint": "Chat listo. Puedes empezar a escribir abajo.",
         "ClearHistory": "Se produjo un error. Borrar historial.",
-        "Reconnect": "Reconectar"
+        "Reconnect": "Reconectar",
+        "NewConversation": "Nueva conversación",
+        "NewConversationConfirm": "¿Borrar esta conversación y tus datos en este dispositivo para empezar una nueva solicitud?",
+        "NewConversationConfirmButton": "Borrar y empezar de nuevo",
+        "NewConversationCancel": "Mantener la conversación"
     },
     "Suggestions": {
-        "Title": "Prueba una de estas preguntas",
+        "Title": "Ejemplos para adaptar antes de enviar",
         "Items": [
             "Estimación del coste de una domiciliación en Ginebra",
             "¿Qué documentos se necesitan para constituir una empresa en Suiza?",
             "Necesitamos nóminas para 12 empleados: ¿cuál es el siguiente paso?"
+        ],
+        "ServiceContext": "Tu solicitud se refiere a: {service}",
+        "ServiceItems": [
+            "{service}: quisiera una estimación para mi situación",
+            "{service}: ¿qué información necesitan para una estimación?"
         ]
     },
     "Disclaimer": "Las respuestas son orientativas y serán confirmadas por un especialista.",

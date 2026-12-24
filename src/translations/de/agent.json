@@ -34,14 +34,23 @@
         "PayloadTooLarge": "Bitte kürzen Sie Ihre Nachricht vor dem Senden.",
         "ReadyHint": "Chat bereit. Sie können unten losschreiben.",
         "ClearHistory": "Ein Fehler ist aufgetreten. Verlauf löschen.",
-        "Reconnect": "Erneut verbinden"
+        "Reconnect": "Erneut verbinden",
+        "NewConversation": "Neue Unterhaltung",
+        "NewConversationConfirm": "Diese Unterhaltung und Ihre Angaben auf diesem Gerät löschen, um eine neue Anfrage zu beginnen?",
+        "NewConversationConfirmButton": "Löschen und neu beginnen",
+        "NewConversationCancel": "Unterhaltung behalten"
     },
     "Suggestions": {
-        "Title": "Probieren Sie eine dieser Fragen",
+        "Title": "Beispiele zum Anpassen vor dem Senden",
         "Items": [
             "Kosten für eine Domizilierung in Genf schätzen",
             "Welche Dokumente braucht man für eine Firmengründung in der Schweiz?",
             "Wir brauchen Lohnbuchhaltung für 12 Mitarbeitende – wie geht es weiter?"
+        ],
+        "ServiceContext": "Ihre Anfrage betrifft: {service}",
+        "ServiceItems": [
+            "{service}: Ich möchte eine Schätzung für meine Situation",
+            "{service}: Welche Angaben brauchen Sie für eine Schätzung?"
         ]
     },
     "Disclaimer": "Antworten sind indikativ und werden von einem Spezialisten bestätigt.",

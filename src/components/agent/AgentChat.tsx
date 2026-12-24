@@ -5,6 +5,9 @@ import posthog from "@/src/lib/posthog-lazy";
 import { Input } from "@/src/components/ui/input";
 import { Textarea } from "@/src/components/ui/textarea";
 import { Button } from "@/src/components/ui/button";
+import { HydrationPending } from "@/src/components/ui/hydration-pending";
+import { useHydrated } from "@/src/lib/use-hydrated";
+import { receiptAfterAttempt, restoredReceipt, visibleReceipt, type RequestReceipt } from "@/src/lib/agent/request-receipt";
 import { cn } from "@/src/lib/utils";
 import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
 import { hasEffectiveConsent } from "@/src/lib/consent-mode";
@@ -20,6 +23,7 @@ import {
   projectLead,
   readLeadOutcome,
 } from "@/src/lib/lead-contract";
+import { toContactServiceId } from "@/src/lib/contact-service";
 import { ArrowUp, CircleNotch } from "@phosphor-icons/react";
 
 // react-markdown and remark-gfm (about 46 KB of compressed JS) load with the
@@ -86,6 +90,13 @@ export type AgentChatStrings = {
     /** Shown under the composer until the contact details are given. */
     notice?: string;
     confirmed: string;
+    /** Field errors of the dialog (the contact form's wording). */
+    errors?: {
+      required: string;
+      invalidEmail: string;
+    };
+    /** Shown once the lead exists in Odoo and the assistant then fails (the contact form's confirmation). */
+    received?: string;
   };
   chat: {
     placeholder: string;
@@ -101,9 +112,15 @@ export type AgentChatStrings = {
     readyHint: string;
     reconnect: string;
     clearHistory: string;
+    newConversation?: string;
+    newConversationConfirm?: string;
+    newConversationConfirmButton?: string;
+    newConversationCancel?: string;
   };
   suggestions: {
     title: string;
+    /** "{service}" is replaced by the name of the service page the visitor came from. */
+    serviceContext?: string;
   };
   disclaimer: string;
   /** One-line notice about the attribution sent with the lead. */
@@ -122,6 +139,11 @@ const defaultContact: ContactInfo = {
   name: "",
   email: "",
 };
+
+type FieldErrors = { name?: string; email?: string };
+
+/** Spacer under the messages before the composer is measured (former fixed h-36). */
+const COMPOSER_FALLBACK_HEIGHT = 144;
 
 const createId = () => `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 const createSessionId = () => {
@@ -153,10 +175,17 @@ const fetchWithTimeout = async (
 export default function AgentChat({
   strings,
   suggestions,
+  serviceSuggestions = [],
+  serviceNames = {},
 }: {
   strings: AgentChatStrings;
   suggestions: string[];
+  /** Templates with "{service}", used when the page was opened from a service page. */
+  serviceSuggestions?: string[];
+  /** Allowlisted service id → its name (the contact form's subject list). */
+  serviceNames?: Record<string, string>;
 }) {
+  const hydrated = useHydrated();
   const [contact, setContact] = useState<ContactInfo>(defaultContact);
   const [leadConfirmed, setLeadConfirmed] = useState(false);
   const [confirmedEmail, setConfirmedEmail] = useState("");
@@ -183,6 +212,21 @@ export default function AgentChat({
   const [domainInvalid, setDomainInvalid] = useState(false);
   const [isMultiline, setIsMultiline] = useState(false);
   const [keyboardOffset, setKeyboardOffset] = useState(0);
+  // Odoo created the lead (not an internal address): kept with the conversation.
+  const [leadCreated, setLeadCreated] = useState(false);
+  // The assistant failed after the lead was created: the visitor is told the request
+  // was received, apart from the assistant's error, until a new conversation.
+  // Accusé « demande reçue » lié au seul message confirmé enregistré (src/lib/agent/request-receipt.ts).
+  const [requestReceipt, setRequestReceipt] = useState<RequestReceipt>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [confirmingReset, setConfirmingReset] = useState(false);
+  const [composerHeight, setComposerHeight] = useState(COMPOSER_FALLBACK_HEIGHT);
+  // ?service=<id> of a service page, allowlisted (src/lib/contact-service.ts) and named.
+  const [service, setService] = useState<string | null>(null);
+  const composerRef = useRef<HTMLDivElement | null>(null);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const resetConfirmRef = useRef<HTMLButtonElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
@@ -190,6 +234,8 @@ export default function AgentChat({
   const turnstileRef = useRef<HTMLDivElement | null>(null);
   const lastSavedRef = useRef<string | null>(null);
   const sendingRef = useRef(false);
+  // Bumped by a new conversation: an answer to a request of the previous one is dropped.
+  const conversationRef = useRef(0);
   // Message typed before the lead form was completed; auto-sent once ready.
   const pendingAutoSendRef = useRef<string | null>(null);
   // One lead request at a time (double click, Enter + click): a second call would create a
@@ -274,6 +320,8 @@ export default function AgentChat({
         odooLeadId?: number;
         odooLeadToken?: string;
         sessionId?: string;
+        leadCreated?: boolean;
+        requestReceivedFor?: string | null;
         savedAt?: number;
       };
 
@@ -330,6 +378,10 @@ export default function AgentChat({
         if (saved.contact?.email && saved.contact.email !== normalizedEmail) {
           setContact((prev) => ({ ...prev, email: normalizedEmail }));
         }
+        if (saved.leadCreated === true) setLeadCreated(true);
+        setRequestReceipt(
+          restoredReceipt({ ...saved, messages: Array.isArray(saved.messages) ? saved.messages.slice(-MAX_MESSAGES) : [] }),
+        );
       } else if (saved.leadConfirmed) {
         setLeadConfirmed(false);
         setConfirmedEmail("");
@@ -358,6 +410,8 @@ export default function AgentChat({
       odooLeadId: leadMeta.odooLeadId,
       odooLeadToken: leadMeta.odooLeadToken,
       sessionId,
+      leadCreated,
+      requestReceivedFor: requestReceipt,
     };
     try {
       const coreJson = JSON.stringify(corePayload);
@@ -379,6 +433,8 @@ export default function AgentChat({
     messages,
     leadConfirmed,
     sessionId,
+    leadCreated,
+    requestReceipt,
   ]);
 
   useEffect(() => {
@@ -420,10 +476,31 @@ export default function AgentChat({
 
   useEffect(() => {
     if (!endRef.current) return;
+    // Nothing to follow yet: the page opens on its title and instructions.
+    if (messages.length === 0 && !sending) return;
     endRef.current.scrollIntoView({
       block: "end",
     });
-  }, [messages, sending]);
+  }, [messages, sending, composerHeight]);
+
+  // The messages reserve the composer's real height (suggestions, notices, errors and the
+  // keyboard offset included), so its fixed panel never covers the last lines above it.
+  useEffect(() => {
+    const el = composerRef.current;
+    if (!el) return;
+    const update = () => setComposerHeight(Math.ceil(el.getBoundingClientRect().height));
+    update();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(update);
+    // Border box: the keyboard offset is a padding of this panel.
+    observer.observe(el, { box: "border-box" });
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const id = toContactServiceId(new URLSearchParams(window.location.search).get("service"));
+    if (id && serviceNames[id]) setService(id);
+  }, [serviceNames]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -573,6 +650,7 @@ export default function AgentChat({
     if (leadSubmitting) return;
     pendingAutoSendRef.current = null;
     setModalError(null);
+    setFieldErrors({});
     // A rejected e-mail domain in this dialog must not lock the composer:
     // the next send reopens the dialog so the visitor can correct it.
     if (!leadReady) {
@@ -637,13 +715,17 @@ export default function AgentChat({
         getRequestContext();
       // Same id for every retry of this confirmation (src/lib/lead-contract.ts): the
       // server replays its first result instead of creating a second lead.
+      // Kept in sessionStorage until the lead is confirmed or a new conversation starts, so a
+      // retry after a reload carries it too.
       const submissionId = getSubmissionId(
         "agent_lead",
-        // A changed pending question is a new submission too (it goes to Odoo with the lead).
+        // A changed pending question is a new submission too (it goes to Odoo with the lead);
+        // the page's service joins the identity only when there is one.
         leadFingerprint({
           email: normalizedEmail,
           name: normalizedName,
           question: pendingAutoSendRef.current ?? "",
+          ...(service ? { service } : {}),
         }),
       );
       requestUsedTurnstile = Boolean(turnstileToken);
@@ -665,6 +747,7 @@ export default function AgentChat({
             ),
             leadOnly: true,
             submissionId,
+            ...(service ? { service } : {}),
             sessionId: resolvedSessionId,
             pageUrl,
             referrer,
@@ -717,6 +800,8 @@ export default function AgentChat({
       setConfirmedEmail(normalizedEmail);
       // Both conversion events only when the server created the lead (not for an
       // internal address, which gets a session without a lead).
+      setLeadCreated(outcome.status === "confirmed");
+      setRequestReceipt(null);
       if (outcome.status === "confirmed") {
         trackEvent("generate_lead", analytics);
         posthog.capture("agent_lead_confirmed", { form_id: "agent_lead" });
@@ -747,15 +832,22 @@ export default function AgentChat({
     }
   };
 
-  const handleClearHistory = () => {
+  // Everything of this enquiry on this device: history, identity, submission id and chat
+  // session. The next confirmation is a new submission, hence a new CRM lead.
+  const resetConversation = () => {
+    conversationRef.current += 1;
+    sendingRef.current = false;
     pendingAutoSendRef.current = null;
+    setLeadCreated(false);
+    setRequestReceipt(null);
+    setFieldErrors({});
+    setConfirmingReset(false);
     setContact({ ...defaultContact });
     setLeadConfirmed(false);
     setConfirmedEmail("");
     setLeadMeta({ id: "", token: "" });
     setSessionId("");
     setLeadSubmitting(false);
-    setLeadModalOpen(true);
     resetTurnstile();
     clearSubmissionId("agent_lead");
     setMessages([]);
@@ -775,6 +867,36 @@ export default function AgentChat({
       // noop
     }
   };
+
+  const handleClearHistory = () => {
+    resetConversation();
+    setLeadModalOpen(true);
+  };
+
+  const hasConversation = messages.length > 0 || leadConfirmed;
+  const showNewConversation =
+    Boolean(strings.chat.newConversation) &&
+    (hasConversation || Boolean(contact.email.trim() || contact.name.trim()));
+
+  const handleNewConversation = () => {
+    if (sending || leadSubmitting) return;
+    // A conversation or a confirmed identity is lost on reset: ask first.
+    if (hasConversation) {
+      setConfirmingReset(true);
+      return;
+    }
+    resetConversation();
+    inputRef.current?.focus();
+  };
+
+  const confirmNewConversation = () => {
+    resetConversation();
+    inputRef.current?.focus();
+  };
+
+  useEffect(() => {
+    if (confirmingReset) resetConfirmRef.current?.focus();
+  }, [confirmingReset]);
 
   const ensureSessionId = () => {
     if (sessionId) return sessionId;
@@ -804,7 +926,32 @@ export default function AgentChat({
     };
   };
 
+  // Same rules as the server (src/lib/lead-contract.ts), one message per field.
+  const fieldError = (field: keyof ContactInfo, value: string): string | undefined => {
+    const errors = strings.lead.errors;
+    if (!errors) return undefined;
+    const trimmed = value.trim();
+    if (!trimmed) return errors.required;
+    if (field === "email" && !isValidEmail(trimmed)) return errors.invalidEmail;
+    return undefined;
+  };
+
+  const validateField = (field: keyof ContactInfo, value: string) => {
+    setFieldErrors((prev) => ({ ...prev, [field]: fieldError(field, value) }));
+  };
+
   const handleStart = async () => {
+    if (leadSubmitting || leadConfirmed) return;
+    const errors: FieldErrors = {
+      email: fieldError("email", contact.email),
+      name: fieldError("name", contact.name),
+    };
+    if (errors.email || errors.name) {
+      setFieldErrors(errors);
+      setModalError(null);
+      (errors.email ? emailInputRef : nameInputRef).current?.focus();
+      return;
+    }
     await requestLeadAccess();
   };
 
@@ -862,6 +1009,8 @@ export default function AgentChat({
   const sendMessage = async (messageText?: string) => {
     const trimmed = (messageText ?? input).trim();
     if (!trimmed || sending || sendingRef.current) return;
+    // L'accusé d'un envoi précédent ne vaut pas pour celui-ci, même refusé avant l'envoi.
+    setRequestReceipt(null);
     if (trimmed.length > AGENT_CHAT_MESSAGE_MAX_LENGTH) {
       setChatError(strings.chat.payloadTooLarge);
       return;
@@ -879,6 +1028,9 @@ export default function AgentChat({
       return;
     }
     sendingRef.current = true;
+    const conversation = conversationRef.current;
+    const current = () => conversationRef.current === conversation;
+    let messageSaved = false;
     const resolvedSessionId = ensureSessionId();
 
     setChatError(null);
@@ -892,6 +1044,7 @@ export default function AgentChat({
     };
     const nextMessages = [...messages, nextMessage].slice(-MAX_MESSAGES);
     const restoreDraft = () => {
+      if (!current()) return;
       setMessages((prev) =>
         prev.filter((message) => message.id !== nextMessage.id),
       );
@@ -933,14 +1086,26 @@ export default function AgentChat({
         CHAT_REQUEST_TIMEOUT_MS,
       );
 
+      if (!current()) return;
       if (res.status === 429) {
-        restoreDraft();
+        const limited = (await res.json().catch(() => ({}))) as { messageSaved?: unknown };
+        const receipt = receiptAfterAttempt({
+          messageId: nextMessage.id,
+          leadCreated,
+          messageSaved: limited.messageSaved === true,
+          replied: false,
+        });
+        // Message enregistré : il reste dans l'historique (l'accusé s'y rattache), pas de brouillon à renvoyer.
+        if (!receipt) restoreDraft();
         setRateLimited(true);
         setChatError(strings.chat.rateLimit);
+        setRequestReceipt(receipt);
         return;
       }
 
-      const payload = (await res.json()) as { reply?: string; error?: string };
+      const payload = (await res.json()) as { reply?: string; error?: string; messageSaved?: unknown };
+      if (!current()) return;
+      messageSaved = payload.messageSaved === true;
       if (payload.error === "invalid_email_domain") {
         restoreDraft();
         setDomainInvalid(true);
@@ -978,6 +1143,7 @@ export default function AgentChat({
       if (!res.ok || !reply) {
         throw new Error("Agent response invalid");
       }
+      setRequestReceipt(null);
       if (!nextMessages.some((message) => message.role === "assistant")) {
         trackEvent("agent_first_message");
         posthog.capture("agent_first_response");
@@ -987,12 +1153,20 @@ export default function AgentChat({
         { id: createId(), role: "assistant", content: reply },
       ]);
     } catch {
-      restoreDraft();
+      if (!current()) return;
+      // Only when the server confirms the lead now holds this message (an Odoo note,
+      // app/api/agent/chat/route.ts): said apart from the assistant's error. A saved message
+      // stays in the history the receipt points to; an unsaved one goes back to the draft.
+      const receipt = receiptAfterAttempt({ messageId: nextMessage.id, leadCreated, messageSaved, replied: false });
+      if (!receipt) restoreDraft();
       setReconnectAvailable(true);
       setChatError(strings.chat.error);
+      setRequestReceipt(receipt);
     } finally {
-      sendingRef.current = false;
-      setSending(false);
+      if (current()) {
+        sendingRef.current = false;
+        setSending(false);
+      }
     }
   };
 
@@ -1015,16 +1189,82 @@ export default function AgentChat({
     }
   };
 
+  // Enter submits the dialog; with an invalid field it shows the field's error.
   const handleLeadKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== "Enter") return;
     event.preventDefault();
-    if (canConfirmLead && !leadSubmitting && !leadConfirmed) {
-      void handleStart();
-    }
+    void handleStart();
   };
+
+  // An example fills an editable draft: never sent as the visitor's own question.
+  const applySuggestion = (item: string) => {
+    setInput(item);
+    setChatError(null);
+    window.requestAnimationFrame(() => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    });
+  };
+
+  const serviceName = service ? serviceNames[service] : "";
+  const shownSuggestions =
+    serviceName && serviceSuggestions.length
+      ? serviceSuggestions.map((item) => item.replace("{service}", serviceName))
+      : suggestions;
 
   return (
     <>
+      {showNewConversation && (
+        <div className="mx-auto max-w-4xl px-5 sm:px-8">
+          {confirmingReset ? (
+            <div
+              role="group"
+              aria-labelledby="agent-reset-question"
+              className="flex flex-col gap-3 rounded-[18px] bg-surface-warm p-4 text-sm sm:flex-row sm:items-center sm:justify-between dark:bg-card"
+            >
+              <p id="agent-reset-question" className="text-foreground">
+                {strings.chat.newConversationConfirm}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  ref={resetConfirmRef}
+                  type="button"
+                  size="sm"
+                  onClick={confirmNewConversation}
+                  disabled={sending || leadSubmitting}
+                  className="rounded-full"
+                >
+                  {strings.chat.newConversationConfirmButton}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setConfirmingReset(false)}
+                  className="rounded-full"
+                >
+                  {strings.chat.newConversationCancel}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                onClick={handleNewConversation}
+                disabled={sending || leadSubmitting}
+                className="h-auto p-0 text-sm text-foreground underline underline-offset-4 hover:text-muted-foreground"
+              >
+                {strings.chat.newConversation}
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
       {/* Messages — grow with page scroll */}
       <div role="log" aria-live="polite" className="ph-no-capture">
         <div className="mx-auto max-w-4xl space-y-5 px-5 py-5 sm:px-8 md:py-6">
@@ -1072,35 +1312,49 @@ export default function AgentChat({
               </div>
             </div>
           )}
-          {/* Spacer keeps the last message above the fixed input bar */}
-          <div className="h-36" aria-hidden="true" />
+          {/* Spacer: the composer's measured height, so nothing ends under the fixed panel */}
+          <div style={{ height: composerHeight + 16 }} aria-hidden="true" />
           <div ref={endRef} />
         </div>
       </div>
 
       {/* Input bar — fixed at viewport bottom, moves with mobile keyboard */}
       <div
+        ref={composerRef}
         className="fixed bottom-0 left-0 right-0 z-10 bg-background/95 px-5 pt-3 shadow-[0_-16px_32px_rgba(20,16,14,0.06)] backdrop-blur-sm sm:px-8 dark:shadow-[0_-18px_34px_rgba(0,0,0,0.28)]"
         style={{ paddingBottom: keyboardOffset ? keyboardOffset + 20 : 20 }}
       >
         <div className="mx-auto max-w-4xl">
-          {/* Suggestions show pre-lead too: clicking one stashes the message
-              and opens the lead modal via the deferred-capture flow. */}
+          {visibleReceipt(requestReceipt, messages) && strings.lead.received && (
+            <p
+              role="status"
+              className="mb-2 rounded-[12px] bg-surface-warm px-3 py-2 text-xs leading-5 text-foreground dark:bg-card"
+            >
+              {strings.lead.received}
+            </p>
+          )}
+          {serviceName && strings.suggestions.serviceContext && messages.length === 0 && (
+            <p className="mb-2 text-xs text-muted-foreground">
+              {strings.suggestions.serviceContext.replace("{service}", serviceName)}
+            </p>
+          )}
+          {/* Examples fill an editable draft (never sent as is). One scrolling row on
+              small screens, so the panel keeps a small share of the viewport. */}
           {!domainInvalid &&
-            suggestions.length > 0 &&
+            shownSuggestions.length > 0 &&
             messages.length === 0 &&
             !input.trim() && (
               <div className="mb-3 space-y-2">
                 <p className="text-xs font-semibold text-foreground">
                   {strings.suggestions.title}
                 </p>
-                <div className="flex flex-wrap gap-2">
-                  {suggestions.map((item) => (
+                <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
+                  {shownSuggestions.map((item) => (
                     <button
                       key={item}
                       type="button"
-                      onClick={() => void sendMessage(item)}
-                      className="rounded-full bg-[#f7ebe5] px-3 py-1 text-xs text-[#8c4f39] shadow-sm transition-colors hover:bg-[#f3ddd4] hover:text-[#663628] dark:bg-[#34221c] dark:text-[#f2b294] dark:hover:bg-[#412721] dark:hover:text-[#f7c8b2]"
+                      onClick={() => applySuggestion(item)}
+                      className="shrink-0 whitespace-nowrap rounded-full bg-[#f7ebe5] px-3 py-1 text-xs text-[#8c4f39] shadow-sm transition-colors hover:bg-[#f3ddd4] hover:text-[#663628] sm:shrink sm:whitespace-normal dark:bg-[#34221c] dark:text-[#f2b294] dark:hover:bg-[#412721] dark:hover:text-[#f7c8b2]"
                       disabled={sending}
                     >
                       {item}
@@ -1176,12 +1430,15 @@ export default function AgentChat({
               rows={1}
               className="resize-none overflow-hidden min-h-[40px] border-0 bg-background px-1 py-2 text-base leading-6 text-foreground placeholder:text-muted-foreground shadow-none !outline-none !ring-0 !ring-offset-0 !shadow-none focus:!outline-none focus:!ring-0 focus:!ring-offset-0 focus:!shadow-none focus-visible:!outline-none focus-visible:!ring-0 focus-visible:!ring-offset-0 focus-visible:!shadow-none"
               disabled={sending}
+              readOnly={!hydrated}
+              aria-busy={!hydrated || undefined}
             />
             <Button
               type="button"
               size="icon"
               onClick={() => void sendMessage()}
-              disabled={sending || !input.trim() || inputTooLarge}
+              disabled={sending || !input.trim() || inputTooLarge || !hydrated}
+              aria-busy={!hydrated || undefined}
               aria-label={strings.chat.send}
               className="self-center !rounded-full bg-[#1f1b19] text-white shadow-sm hover:bg-[#2b2521] dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90"
             >
@@ -1218,41 +1475,71 @@ export default function AgentChat({
                 </div>
               </div>
               <div className="grid gap-4 mt-4">
-                <label className="grid gap-1.5 text-sm font-medium">
-                  <span>
+                <div className="grid gap-1.5 text-sm font-medium">
+                  <label htmlFor="agent-lead-email">
                     {strings.lead.fields.email}
-                    <span className="text-green-600 ml-0.5">*</span>
-                  </span>
+                    <span className="text-green-600 ml-0.5" aria-hidden="true">*</span>
+                  </label>
                   <Input
+                    id="agent-lead-email"
+                    ref={emailInputRef}
                     value={contact.email}
-                    onChange={(event) =>
-                      updateContact("email")(event.target.value)
-                    }
+                    onChange={(event) => {
+                      updateContact("email")(event.target.value);
+                      if (fieldErrors.email) validateField("email", event.target.value);
+                    }}
+                    onBlur={(event) => validateField("email", event.target.value)}
                     onKeyDown={handleLeadKeyDown}
                     placeholder={strings.lead.placeholders.email}
                     type="email"
+                    autoComplete="email"
                     maxLength={LEAD_LIMITS.email}
                     required
+                    aria-required="true"
+                    aria-invalid={fieldErrors.email ? true : undefined}
+                    aria-describedby={fieldErrors.email ? "agent-lead-email-error" : undefined}
+                    readOnly={!hydrated}
+                    aria-busy={!hydrated || undefined}
                     className="bg-background/80 focus-visible:ring-0"
                   />
-                </label>
-                <label className="grid gap-1.5 text-sm font-medium">
-                  <span>
+                  {fieldErrors.email && (
+                    <p id="agent-lead-email-error" className="text-xs font-normal text-destructive">
+                      {fieldErrors.email}
+                    </p>
+                  )}
+                </div>
+                <div className="grid gap-1.5 text-sm font-medium">
+                  <label htmlFor="agent-lead-name">
                     {strings.lead.fields.name}
-                    <span className="text-green-600 ml-0.5">*</span>
-                  </span>
+                    <span className="text-green-600 ml-0.5" aria-hidden="true">*</span>
+                  </label>
                   <Input
+                    id="agent-lead-name"
+                    ref={nameInputRef}
                     value={contact.name}
-                    onChange={(event) =>
-                      updateContact("name")(event.target.value)
-                    }
+                    onChange={(event) => {
+                      updateContact("name")(event.target.value);
+                      if (fieldErrors.name) validateField("name", event.target.value);
+                    }}
+                    onBlur={(event) => validateField("name", event.target.value)}
                     onKeyDown={handleLeadKeyDown}
                     placeholder={strings.lead.placeholders.name}
+                    autoComplete="name"
                     maxLength={LEAD_LIMITS.name}
                     required
+                    aria-required="true"
+                    aria-invalid={fieldErrors.name ? true : undefined}
+                    aria-describedby={fieldErrors.name ? "agent-lead-name-error" : undefined}
+                    readOnly={!hydrated}
+                    aria-busy={!hydrated || undefined}
                     className="bg-background/80 focus-visible:ring-0"
                   />
-                </label>
+                  {fieldErrors.name && (
+                    <p id="agent-lead-name-error" className="text-xs font-normal text-destructive">
+                      {fieldErrors.name}
+                    </p>
+                  )}
+                </div>
               </div>
               {turnstileEnabled && (
                 <div className="mt-3 space-y-2">
@@ -1299,10 +1586,12 @@ export default function AgentChat({
               <div className="flex flex-col gap-3 mt-4">
                 <Button
                   type="button"
-                  onClick={handleStart}
-                  disabled={!canConfirmLead || leadSubmitting || leadConfirmed}
+                  onClick={() => void handleStart()}
+                  disabled={leadSubmitting || leadConfirmed || !hydrated}
+                  aria-busy={leadSubmitting || !hydrated || undefined}
                   className="w-full"
                 >
+                  <HydrationPending hydrated={hydrated} />
                   {leadSubmitting ? (
                     <span className="inline-flex items-center gap-2">
                       <CircleNotch className="size-4 animate-spin" aria-hidden />

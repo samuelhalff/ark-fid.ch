@@ -3,9 +3,9 @@ import { SERVICE_PAGES } from "@/src/lib/service-pages";
 import { Metadata } from "next";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import {
-  buildBreadcrumbList,
   buildHowTo,
   buildServiceSchema,
+  buildOfferNode,
 } from "@/src/lib/structuredData";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { localizePath } from "@/src/lib/paths";
@@ -33,25 +33,11 @@ export async function generateMetadata(
 const Domiciliation = async (props: { params: Promise<{ locale: string }> }) => {
   const params = await props.params;
   const baseUrl = "https://ark-fid.ch";
-  const localePrefix = params.locale ? `/${params.locale}` : "";
   const tNav = await getTranslations(params.locale as Locale, "navbar");
   const tService = await getTranslations(
     params.locale as Locale,
     "domiciliation"
   );
-  const breadcrumbJsonLd = buildBreadcrumbList([
-    {
-      name: tNav("Services") as string,
-      item: `${baseUrl}${localePrefix}/services/`,
-    },
-    {
-      name: (tNav("DomiciliationServices.Title") as string) || "Domiciliation",
-      item: `${baseUrl}/${params.locale}${localizePath(
-        "/services/domiciliation",
-        params.locale as Locale
-      )}/`,
-    },
-  ]);
   const howToJsonLd = buildHowTo({
     name: "Domicilier son entreprise à Genève - Étapes",
     description:
@@ -116,13 +102,15 @@ const Domiciliation = async (props: { params: Promise<{ locale: string }> }) => 
       url: baseUrl,
       logo: `${baseUrl}/assets/arkfid--color.svg`,
     },
+    // Price shown on this page (hero decision facts): src/lib/offers.ts.
+    offers: buildOfferNode("domiciliation", params.locale as Locale),
   });
 
   return (
     <ServicePageTemplate
       config={SERVICE_PAGES["domiciliation"]}
       locale={params.locale as Locale}
-      jsonLd={[breadcrumbJsonLd, howToJsonLd, serviceJsonLd]}
+      jsonLd={[howToJsonLd, serviceJsonLd]}
       breadcrumbLabel={((tNav("DomiciliationServices.Title") as string) || "Domiciliation") as string}
     />
   );

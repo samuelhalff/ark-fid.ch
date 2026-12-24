@@ -220,6 +220,12 @@ Added for the new AI agent chat page. Ensure all locales include:
 - `agent:Suggestions.Items`
 - `agent:Disclaimer`
 
+### Assistant keys (Dec 2026)
+
+- `agent:Suggestions.ServiceContext` and `agent:Suggestions.ServiceItems` (`{service}` = the service name, when the page is opened with `?service=<id>`)
+- `agent:Chat.NewConversation`, `agent:Chat.NewConversationConfirm`, `agent:Chat.NewConversationConfirmButton`, `agent:Chat.NewConversationCancel`
+- Reused from other namespaces (no copy): `contact:Errors.Required`, `contact:Errors.InvalidEmail`, `contact:Form.Success`, `servicesItems:*.Title`
+
 ## New AI Profile Keys (Jun 2026)
 
 Added for the factual AI/search profile page. FR and EN include the full namespace; other locales currently fall back through the existing i18n behavior unless translated later.

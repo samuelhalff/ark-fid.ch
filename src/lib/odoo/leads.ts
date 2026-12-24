@@ -1,4 +1,4 @@
-import { isSubmissionIdentity } from "../lead-contract";
+import { isSubmissionIdentity, type LeadRef } from "../lead-contract";
 
 export type LeadTranscriptMessage = {
   role: "user" | "assistant";
@@ -40,8 +40,6 @@ export type WebsiteLeadInput = {
    * of created twice.
    */
   submission?: string;
-  /** An earlier attempt of this submission failed: look the lead up before creating it. */
-  recoverExisting?: boolean;
   assignedUserId?: number;
   sourceId?: number;
   tagId?: number;
@@ -417,9 +415,11 @@ export const descriptionLines = (html: unknown) =>
     : [];
 
 /**
- * Lead already created for this exact submission, or null: same address and a
- * description line equal to the Submission ID line (identity includes form and
- * fields hash). The search is a pre-filter; every candidate is checked here.
+ * Lead already created for this exact submission, or null: same address and,
+ * as the first "Submission ID:" line of its description, exactly this line
+ * (identity includes form and fields hash). The site writes that line before
+ * any visitor text, so a copy typed in a message can never stand for it. The
+ * search is a pre-filter; every candidate is checked here.
  */
 async function findOdooLeadBySubmission(
   config: OdooConfig,
@@ -443,24 +443,37 @@ async function findOdooLeadBySubmission(
     const id = Number(record?.id);
     if (!Number.isSafeInteger(id) || id <= 0) continue;
     if (typeof record.email_from !== "string" || record.email_from.trim().toLowerCase() !== wanted) continue;
-    if (descriptionLines(record.description).includes(line)) return id;
+    if (descriptionLines(record.description).find((text) => text.startsWith("Submission ID:")) === line) return id;
   }
   return null;
 }
 
-export async function createOdooWebsiteLead(input: WebsiteLeadInput) {
+/**
+ * Lead of a website submission: `existing` when an earlier attempt of exactly
+ * this submission had already created it (no second lead, no second
+ * notification), false when this call created it.
+ */
+export type OdooLeadRef = LeadRef;
+
+/**
+ * Durable idempotency. With a submission identity, Odoo itself is the replay
+ * store: before every create the lead is looked up by its "Submission ID" line
+ * (same address, exact line), so a retry after a restart of the site, or after
+ * the in-memory replay (src/lib/lead-contract.ts) expired, finds the first lead
+ * instead of creating a second one. A failed lookup never blocks the lead: the
+ * create goes ahead (a duplicate beats a lost lead).
+ */
+export async function findOrCreateOdooWebsiteLead(input: WebsiteLeadInput): Promise<OdooLeadRef | null> {
   const config = getOdooConfig();
   if (!config || shouldSkipInternalLead(input.email, config)) return null;
 
   const submissionId = isSubmissionIdentity(input.submission) ? input.submission : null;
-  // A retry after a failed attempt: the first create may have been committed
-  // before its timeout. A failed lookup never blocks the lead (create below).
-  if (submissionId && input.recoverExisting) {
+  if (submissionId) {
     try {
       const existing = await findOdooLeadBySubmission(config, input.email, submissionId);
-      if (existing) return existing;
+      if (existing) return { id: existing, existing: true };
     } catch {
-      // Odoo unreachable for the lookup: try the create, a duplicate beats a lost lead.
+      // Odoo unreachable for the lookup: try the create.
     }
   }
 
@@ -485,16 +498,21 @@ export async function createOdooWebsiteLead(input: WebsiteLeadInput) {
   } catch (error) {
     // Timeout, network or gateway failure after sending: Odoo may have created
     // the lead. Look for this exact submission once before reporting a failure.
+    // Found, it is this attempt's lead (its notification is still to send).
     if (submissionId && isAmbiguousOdooFailure(error)) {
       const existing = await findOdooLeadBySubmission(config, input.email, submissionId).catch(() => null);
-      if (existing) return existing;
+      if (existing) return { id: existing, existing: false };
     }
     throw error;
   }
   const result = unwrapOdooResult(payload);
-  if (Array.isArray(result) && result[0]) return Number(result[0]);
-  if (typeof result === "number") return result;
-  return null;
+  const id = Array.isArray(result) ? Number(result[0]) : typeof result === "number" ? result : NaN;
+  return Number.isSafeInteger(id) && id > 0 ? { id, existing: false } : null;
+}
+
+/** Id of the submission's lead (found or created), or null. */
+export async function createOdooWebsiteLead(input: WebsiteLeadInput) {
+  return (await findOrCreateOdooWebsiteLead(input))?.id ?? null;
 }
 
 export async function postOdooLeadNote(

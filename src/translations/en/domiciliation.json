@@ -1,5 +1,4 @@
 {
-  "ImageAlt": "Mountain ridge emerging above clouds in the Swiss Alps",
   "Hero": {
     "Badge": "Domiciliation",
     "BadgeTwo": "Swiss address",
@@ -37,7 +36,7 @@
       },
       {
         "Title": "Compliance and security",
-        "Desc": "We ensure your company meets all legal requirements for domiciliation."
+        "Desc": "We check the legal requirements of domiciliation with you: contract, attestation and commercial register entry."
       },
       {
         "Title": "Flexibility and services",
@@ -63,9 +62,8 @@
       {
         "Title": "How much does business domiciliation cost in Geneva?",
         "Body": [
-          "The price of domiciliation depends first on the services included: a simple registered office address, or a full service with mail reception, scanning and forwarding, administrative support and access to meeting rooms.",
-          "Other factors influence the fee: the volume of mail to handle, the complexity of the structure, the level of substance expected by banks and authorities, and any related fiduciary services such as bookkeeping or tax filings.",
-          "Rather than advertising a standard package that hides extra charges, we prepare a transparent quote adapted to your situation. Use our instant online quote on the /agent page or contact us to receive a detailed offer within one business day."
+          "With Ark Fiduciaire, a registered office address in Geneva costs [[offer.domiciliation.price]] per calendar year ([[offer.domiciliation.vat]]). The quote states what is included and what is charged according to use, such as a meeting room.",
+          "Use our instant online quote on the /agent page or contact us to receive a detailed offer within one business day."
         ]
       },
       {
@@ -86,7 +84,7 @@
         "Title": "Limitations",
         "Body": [
           "Domiciliation does not replace an operational presence when the situation requires real economic substance, for example for certain regulated activities or specific tax requirements.",
-          "Costs depend on mail volume, administrative requests, the complexity of the structure and the associated services; we set them out in the quote before any commitment."
+          "On top of the yearly domiciliation price, what is charged according to use, such as a meeting room, and any associated services are set out in the quote before any commitment."
         ]
       },
       {
@@ -101,6 +99,7 @@
     ]
   },
   "TypicalSituations": {
+    "PriceNote": "[[offer.domiciliation.summary]]",
     "Cases": [
       {
         "Situation": "A foreign company wants a Geneva subsidiary with a stable registered office, without renting offices straight away.",
@@ -121,7 +120,7 @@
       },
       {
         "Question": "How much does company domiciliation cost in Geneva?",
-        "Answer": "The price depends on the services included (a simple registered address or a full service), the volume of mail, the complexity of the structure and the related fiduciary services. We prepare a transparent quote and send you a detailed offer within 24 working hours."
+        "Answer": "With Ark Fiduciaire, a registered office address in Geneva costs [[offer.domiciliation.price]] per calendar year ([[offer.domiciliation.vat]]). The quote states what is included and what is charged according to use, such as a meeting room. We send you a detailed offer within 24 working hours."
       },
       {
         "Question": "What is the domiciliation address and how is mail handled?",

@@ -1,5 +1,4 @@
 {
-    "ImageAlt": "Vista aérea de bosque frondoso junto a lago suizo turquesa",
     "Hero": {
         "Badge": "Externalización",
         "BadgeTwo": "Expertos BPO",
@@ -10,37 +9,12 @@
     },
     "Presentation": {
         "Title": "Externalización administrativa y contable para PYMES",
-        "Subtitle": "Delegar, enfocar, crecer",
-        "Intro": [
-            "En una fiduciaria puede externalizar todo su back-office: contabilidad, gestión de nóminas y seguros sociales, facturación, IVA y administración diaria. La ventaja es doble: accede a competencias especializadas sin contratar y convierte costes fijos en un servicio ajustado a su volumen real de actividad.",
-            "Desde Ginebra, Ark Fiduciaire acompaña a PYMES, independientes y filiales de grupos en Ginebra, Lausana, el cantón de Vaud y toda la Suiza francófona, con soluciones flexibles que garantizan eficiencia y control de costes.",
-            "Definimos SLAs sencillos y enviamos un estado mensual para que sepa qué se hizo."
-        ],
         "ServicesTitle": "Nuestros Servicios de Externalización",
         "Services": [
             "Externalización Contable: Gestión completa de su contabilidad e informes financieros",
             "Externalización de Nómina: Servicios completos de procesamiento de nómina y administración de RRHH",
             "Gestión Administrativa: Manejo integral de todas sus tareas administrativas",
             "Optimización de Procesos: Racionalización y mejora de sus procesos comerciales para eficiencia"
-        ],
-        "StrengthsTitle": "Nuestras fortalezas para sus necesidades de externalización",
-        "Strengths": [
-            {
-                "Title": "Experiencia y confiabilidad",
-                "Desc": "Nuestro equipo garantiza servicios de alta calidad y estricta confidencialidad."
-            },
-            {
-                "Title": "Control de costos",
-                "Desc": "La externalización le permite optimizar sus costos y beneficiarse de soluciones escalables."
-            },
-            {
-                "Title": "Flexibilidad y escalabilidad",
-                "Desc": "Nuestros servicios se adaptan a sus necesidades y la evolución de su negocio."
-            },
-            {
-                "Title": "Enfoque en su negocio principal",
-                "Desc": "Delegue tareas administrativas y enfóquese en lo que más importa: su crecimiento."
-            }
         ],
         "LongFormTitle": "Externalizar el back-office sin perder el control",
         "LongFormSections": [
@@ -63,7 +37,7 @@
                 "Body": [
                     "Confiar su nómina a una fiduciaria cubre todo el ciclo salarial: recibos de salario mensuales, declaraciones a los seguros sociales (AVS, LPP, LAA, asignaciones familiares), gestión del impuesto en la fuente, certificados de salario anuales y transmisiones electrónicas mediante software certificado Swissdec. También gestionamos las altas y bajas de empleados, los certificados del empleador y la correspondencia con las cajas de compensación.",
                     "Esta fórmula se dirige a PYMES que no quieren inmovilizar una función de nómina interna, a scale-ups cuya plantilla evoluciona rápido y a grupos internacionales que buscan un socio local que domine las especificidades suizas, incluidos los trabajadores fronterizos.",
-                    "Externalizar la nómina protege la confidencialidad de las remuneraciones frente a los equipos internos, garantiza una conformidad duradera ante normas sociales y fiscales que cambian cada año y asegura la continuidad del procesamiento en caso de ausencia o salida: sus empleados cobran puntualmente, cada mes.",
+                    "Externalizar la nómina mantiene las remuneraciones confidenciales frente a los equipos internos y deja de depender de una sola persona: una ausencia o una salida interna no detiene el procesamiento. Cada año aplicamos los nuevos tipos y normas sociales y fiscales. Las nóminas están listas para el día de pago cuando las variables del mes (altas, bajas, horas, ausencias) nos llegan en los plazos acordados.",
                     "Nuestro equipo de nóminas trabaja desde nuestra oficina de Ginebra y atiende a empleadores establecidos en Lausana, en el cantón de Vaud y en el resto de la Suiza francófona, a distancia mediante canales seguros o en sus instalaciones según sus necesidades."
                 ]
             },

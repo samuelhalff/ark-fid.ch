@@ -1,5 +1,4 @@
 {
-  "ImageAlt": "Vue aérienne d'un col routier sinueux en montagne, Suisse",
   "Hero": {
     "Badge": "Services fiscaux",
     "BadgeTwo": "Assisté par IA",
@@ -28,7 +27,7 @@
       },
       {
         "Title": "Conformité et sécurité",
-        "Desc": "Nous garantissons la conformité avec toutes les obligations légales et sécurisons votre situation fiscale."
+        "Desc": "Nous préparons vos déclarations et décomptes selon les règles fiscales en vigueur et vous signalons les échéances à respecter."
       },
       {
         "Title": "Représentation et négociation",
@@ -47,7 +46,7 @@
       "Questions": [
         {
           "Question": "Quand dois-je m'inscrire à la TVA à Genève et quelles sont les conditions requises ?",
-          "Answer": "Les entreprises doivent s'inscrire à la TVA en Suisse lorsque le chiffre d'affaires annuel dépasse CHF 100'000. L'inscription implique la soumission de formulaires à l'Administration fédérale des contributions, la fourniture de documents d'entreprise et la mise en place de déclarations TVA trimestrielles ou semestrielles. Nous vous guidons tout au long du processus, assurant la conformité avec les exigences cantonales genevoises et vous aidant à comprendre les déductions de l'impôt préalable, les taux de TVA et les obligations de déclaration électronique via le portail SwissDeclaration."
+          "Answer": "Les entreprises doivent s'inscrire à la TVA en Suisse dès CHF 100'000 de chiffre d'affaires annuel (réalisé en Suisse et à l'étranger, art. 10 LTVA). L'inscription implique la soumission de formulaires à l'Administration fédérale des contributions, la fourniture de documents d'entreprise et la mise en place de déclarations TVA trimestrielles ou semestrielles. Nous vous guidons tout au long du processus, assurant la conformité avec les exigences cantonales genevoises et vous aidant à comprendre les déductions de l'impôt préalable, les taux de TVA et les obligations de déclaration électronique via le portail SwissDeclaration."
         },
         {
           "Question": "Quels sont les délais de déclaration fiscale pour les particuliers et les entreprises en Suisse ?",
@@ -105,24 +104,6 @@
         {
           "Title": "Support lors de contrôles et représentation auprès des autorités (Si nécessaire)",
           "Description": "Lorsque les autorités fiscales initient des contrôles ou soulèvent des questions sur vos dépôts, nous fournissons un support complet. Nous préparons une documentation détaillée, répondons aux demandes d'information, expliquons les traitements comptables et positions fiscales, et vous représentons lors des réunions avec les fonctionnaires fiscaux genevois ou vaudois. Notre expérience avec les autorités fiscales suisses aide à naviguer les contrôles efficacement, défendre des positions fiscales légitimes et négocier des résolutions favorables lorsque des litiges surviennent. Nous gérons toutes les communications, protégeons vos intérêts et travaillons à résoudre les questions rapidement tout en maintenant des relations positives avec les administrations fiscales."
-        }
-      ]
-    },
-    "UseCases": {
-      "Title": "Comment nous aidons les entreprises avec la fiscalité",
-      "Description": "Exemples réels de la façon dont notre expertise fiscale a aidé les entreprises de la région genevoise et lausannoise à optimiser leurs positions fiscales tout en maintenant une conformité totale.",
-      "Cases": [
-        {
-          "Title": "Consultant international naviguant la résidence fiscale et les obligations suisses",
-          "Description": "Un consultant en gestion français s'installant à Genève avait besoin de conseils sur la résidence fiscale suisse, les exemptions d'impôt à la source et la fiscalité des revenus transfrontaliers. Défi : Le client travaillait avec des clients suisses et internationaux, créant des problèmes complexes de source et une potentielle double imposition. Notre solution : Nous avons analysé leur statut de résidence selon le droit suisse et la convention fiscale France-Suisse, structuré leur entité de conseil comme une Sàrl, géré l'inscription TVA et coordonné avec leur conseiller fiscal français pour éliminer la double imposition. Résultat : Le client a obtenu une résidence fiscale claire, réduit son taux d'imposition global de 18% par rapport aux projections initiales, et établi des processus conformes de déclaration TVA trimestrielle et fiscale annuelle avec support continu."
-        },
-        {
-          "Title": "Startup e-commerce gérant la TVA en Suisse et dans l'Union européenne",
-          "Description": "Une startup de vente en ligne basée à Genève vendant à des clients suisses et UE faisait face à des exigences complexes de conformité TVA dans plusieurs juridictions. Défi : Différents seuils, taux et exigences d'inscription TVA en Suisse versus pays UE, plus mécanismes d'autoliquidation et règles de vente à distance. Notre solution : Nous avons inscrit l'entreprise à la TVA suisse, évalué les seuils de vente à distance UE, mis en place des systèmes de facturation appropriés pour les transactions B2B et B2C, et établi des procédures de déclaration TVA trimestrielles pour la Suisse avec documentation UE appropriée. Résultat : La startup a atteint une conformité TVA complète, évité les pénalités d'un traitement TVA incorrect, automatisé leurs systèmes de calcul TVA, et reçu des conseils clairs sur quand l'inscription UE serait nécessaire lors de la croissance des ventes. La croissance des revenus a continué sans obstacles de conformité."
-        },
-        {
-          "Title": "Société holding optimisant les avantages fiscaux cantonaux en Suisse",
-          "Description": "Une société holding familiale avec des filiales dans plusieurs pays voulait se relocaliser en Suisse pour bénéficier de la réduction pour participations et optimiser sa structure fiscale internationale. Défi : Naviguer les différences fiscales cantonales, comprendre les exigences d'allègement pour participations, gérer les impôts à la source sur dividendes, et assurer la conformité avec les dispositions anti-abus des conventions. Notre solution : Nous avons comparé les traitements fiscaux entre les cantons de Genève, Vaud et Zoug, structuré la relocalisation pour maximiser les avantages de la réduction pour participations, géré tous les processus d'inscription et de ruling, et établi des structures de paiement de dividendes et redevances fiscalement efficientes. Résultat : La société holding a obtenu une réduction de 65% du taux d'imposition effectif sur les dividendes de filiales étrangères, obtenu des rulings fiscaux favorables des autorités genevoises, assuré l'accès aux conventions pour tous les investissements, et établi des processus de conformité continue pour les déclarations annuelles et exigences de substance."
         }
       ]
     },

@@ -18,7 +18,7 @@ import {
   type FoundryAgentReferenceCacheEntry,
 } from "@/src/lib/ai/foundryAgent";
 import { isFreshCacheEntry, runWithTimeout } from "@/src/lib/agent/resilience";
-import { offerFactsForAssistant } from "@/src/lib/offers";
+import { buildAgentSystemPrompt } from "@/src/lib/agent/system-prompt";
 import { turnstileForeignHostname } from "@/src/lib/form-guard";
 import {
   parseAgentChatRequest,
@@ -34,9 +34,9 @@ import {
   verifyOdooLeadToken,
   verifySyntheticLeadToken,
 } from "@/src/lib/lead-session";
-import { createLeadDedupe, submissionKey } from "@/src/lib/lead-contract";
+import { createAgentLeadConfirmer } from "@/src/lib/agent/lead-confirmation";
 import {
-  createOdooWebsiteLead,
+  findOrCreateOdooWebsiteLead,
   postOdooLeadNote,
 } from "@/src/lib/odoo/leads";
 
@@ -224,33 +224,9 @@ const graphTokenCache: GraphTokenCache = { token: "", expiresAt: 0 };
 const graphSiteCache = { id: "", expiresAt: 0 };
 const graphListCache = new Map<string, { id: string; expiresAt: number }>();
 
-const buildSystemPrompt = (data: AgentChatRequest) => {
-  const profile = [
-    data.name ? `Name: ${data.name}` : null,
-    data.email ? `Email: ${data.email}` : null,
-    data.companyName ? `Company: ${data.companyName}` : null,
-    data.phone ? `Phone: ${data.phone}` : null,
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  return [
-    "You are Ark Fiduciaire's assistant.",
-    "Always answer in the user's language and do not mix languages.",
-    "Use the language of the latest user message in the conversation.",
-    // Published prices, from src/lib/offers.ts (same facts as the site).
-    offerFactsForAssistant(),
-    profile ? `Client details:\n${profile}` : null,
-  ]
-    .filter(Boolean)
-    .join("\n");
-};
-
-const buildConversationItems = (
-  data: AgentChatRequest,
-  messages: AgentChatMessage[]
-) => {
-  const systemPrompt = buildSystemPrompt(data);
+// Coordonnées de l'identification non ajoutées (src/lib/agent/system-prompt.ts) ; messages transmis tels qu'écrits.
+const buildConversationItems = (messages: AgentChatMessage[]) => {
+  const systemPrompt = buildAgentSystemPrompt();
   return [
     {
       type: "message",
@@ -704,40 +680,6 @@ const verifyTurnstile = async (token: string, ip?: string) => {
   return payload.success === true && !turnstileForeignHostname(payload);
 };
 
-const createOdooLeadSafe = async (
-  payload: AgentChatRequest,
-  message: string,
-  recovery: { submission?: string; recoverExisting?: boolean } = {},
-) => {
-  try {
-    return await createOdooWebsiteLead({
-      name: payload.name,
-      email: payload.email,
-      companyName: payload.companyName,
-      phone: payload.phone,
-      message,
-      sourceDetail: "instant_quote",
-      submission: recovery.submission,
-      recoverExisting: recovery.recoverExisting,
-      pageUrl: payload.pageUrl,
-      referrer: payload.referrer,
-      gaClientId: payload.gaClientId,
-      utm: payload.utm,
-      landingPage: payload.attribution?.landingPage || undefined,
-      gclid: payload.attribution?.gclid || undefined,
-      pagesViewed: payload.attribution?.pages,
-    });
-  } catch (error) {
-    // A failed create can cost the lead entirely (crm_unavailable below), so
-    // it must always be visible in logs — message only, no contact data.
-    console.error(
-      "[agent] Odoo lead creation failed:",
-      error instanceof Error ? error.message : String(error),
-    );
-    return null;
-  }
-};
-
 const submitLead = async (
   payload: AgentChatRequest,
   message?: string
@@ -776,49 +718,16 @@ const submitLead = async (
   }
 };
 
-type LeadConfirmation = { status: number; body: Record<string, unknown> };
-
-// Replay store of lead confirmations, by submission id (src/lib/lead-contract.ts).
-const leadDedupe = createLeadDedupe<LeadConfirmation>();
-
-/**
- * Lead-only confirmation, after the Turnstile check: an internal address gets a
- * signed synthetic session and no prospect record; anyone else gets an Odoo lead
- * first (no lead, no session), then the SharePoint session and the Formspark copy.
- * `leadCreated: true` is the same confirmation as /api/contact.
- */
-const confirmLead = async (
-  payload: AgentChatRequest,
-  leadMessage: string,
-  sharePointSession: boolean,
-  recovery: { submission?: string; recoverExisting?: boolean } = {},
-): Promise<LeadConfirmation> => {
-  // Internal company domains (ark-fid.ch, pbm.law) use the chat but must
-  // NOT create prospect records; return a synthetic signed session.
-  if (isInternalEmail(payload.email)) {
-    const syntheticLead = buildSyntheticLeadSession(LEAD_TOKEN_SECRET);
-    return {
-      status: 200,
-      body: { ok: true, leadId: syntheticLead.leadId, leadToken: syntheticLead.leadToken },
-    };
-  }
-
-  const odooLeadId = await createOdooLeadSafe(payload, leadMessage, recovery);
-  if (!odooLeadId) {
-    console.error("[agent] Lead lost: CRM unavailable during lead-only confirmation");
-    return { status: 502, body: { error: "crm_unavailable" } };
-  }
-  let lead = buildSyntheticLeadSession(LEAD_TOKEN_SECRET);
-  if (sharePointSession) {
-    try {
-      lead = await createSharePointLead(payload);
-    } catch (error) {
-      if (DEBUG_VALIDATION) {
-        console.warn("[agent] SharePoint lead creation failed", error);
-      }
-    }
-  }
-  if (FORMSPARK_ACTION_URL) {
+// Lead-only confirmation (src/lib/agent/lead-confirmation.ts): Odoo lead looked up by its
+// submission identity before every create, in-memory replay as the fast path.
+const confirmLead = createAgentLeadConfirmer({
+  isInternal: isInternalEmail,
+  syntheticSession: () => buildSyntheticLeadSession(LEAD_TOKEN_SECRET),
+  createLead: findOrCreateOdooWebsiteLead,
+  chatSession: createSharePointLead,
+  // `message` (the resolved lead message, question included) goes to Odoo only.
+  notify: async (payload) => {
+    if (!FORMSPARK_ACTION_URL) return;
     try {
       // Formspark keeps its previous content: the visitor's question goes to Odoo
       // only (no wider copy of free text to a third party without Sam's approval).
@@ -827,20 +736,11 @@ const confirmLead = async (
       if (DEBUG_VALIDATION) {
         console.warn("[agent] Formspark submission failed", error);
       }
+      throw error;
     }
-  }
-  return {
-    status: 200,
-    body: {
-      ok: true,
-      leadCreated: true,
-      leadId: lead.leadId,
-      leadToken: lead.leadToken,
-      odooLeadId,
-      odooLeadToken: signOdooLeadToken(LEAD_TOKEN_SECRET, lead.leadId, odooLeadId),
-    },
-  };
-};
+  },
+  signOdooLead: (leadId, odooLeadId) => signOdooLeadToken(LEAD_TOKEN_SECRET, leadId, odooLeadId),
+});
 
 const postJson = async (
   url: string,
@@ -934,6 +834,9 @@ export async function POST(request: Request) {
     );
   }
 
+  // Set once the chat request is authenticated: if the assistant then fails, the visitor's
+  // message still reaches the Odoo lead (the page tells them their request was received).
+  let unansweredNote: { odooLeadId: number; message: string } | undefined;
   try {
     // Email is validated by zod, so a single "@" is safe to split.
     // Internal company domains bypass DNS validation since they are trusted.
@@ -985,28 +888,11 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "missing_configuration" }, { status: 500 });
       }
 
-      // A retry of the same confirmation (same submission id, fields and chat session, after a
-      // lost answer) gets the first result back: one Odoo lead, one notification
-      // (src/lib/lead-contract.ts). Only a success is kept.
-      // The same identity goes into the Odoo lead: a recovery after an ambiguous failure
-      // returns only the lead of exactly this submission and session.
-      const submission = submissionKey("agent_lead", payload.submissionId, {
-        email: payload.email,
-        name: payload.name,
-        companyName: payload.companyName,
-        phone: payload.phone,
-        leadMessage,
-        sessionId: payload.sessionId,
+      // A retry of the same confirmation (same submission id, fields, service and chat session,
+      // after a lost answer or a restart) gets the first lead back: one Odoo lead, one notification.
+      const leadResult = await confirmLead(payload, leadMessage, {
+        persistentSession: sharePointEnabled && !missingLeadTokenField,
       });
-      const { value: leadResult } = await leadDedupe.run(
-        submission,
-        ({ retry }) =>
-          confirmLead(payload, leadMessage, sharePointEnabled && !missingLeadTokenField, {
-            submission: submission ?? undefined,
-            recoverExisting: retry,
-          }),
-        (result) => result.status === 200,
-      );
       return NextResponse.json(leadResult.body, {
         status: leadResult.status,
         headers: { "Cache-Control": "no-store, no-cache, must-revalidate" },
@@ -1115,6 +1001,9 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+    if (boundOdooLeadId) {
+      unansweredNote = { odooLeadId: boundOdooLeadId, message: lastUserMessage };
+    }
 
     const apiKey = getEnv("AZURE_AGENT_API_KEY");
     let accessToken: string | undefined;
@@ -1178,7 +1067,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const aiInput = buildConversationItems(payload, messages).map(
+    const aiInput = buildConversationItems(messages).map(
       (message) => ({
         role: message.role as AiChatMessage["role"],
         content: message.content,
@@ -1237,6 +1126,7 @@ export async function POST(request: Request) {
       });
       throw error;
     }
+    unansweredNote = undefined;
     const responseLatencyMs = Date.now() - responseStartedAt;
     await captureAiGeneration({
       distinctId: aiSessionId,
@@ -1310,9 +1200,22 @@ export async function POST(request: Request) {
     if (DEBUG_VALIDATION) {
       console.warn("[agent] Agent request failed", error);
     }
+    // Awaited: `messageSaved` tells the page the message is in the Odoo lead, the only case
+    // where it says the request was received (src/components/agent/AgentChat.tsx).
+    const messageSaved = unansweredNote
+      ? await postOdooLeadNote(
+          unansweredNote.odooLeadId,
+          [
+            "Instant quote: the assistant could not answer",
+            "",
+            `User: ${unansweredNote.message}`,
+          ].join("\n"),
+        )
+      : false;
+    const saved = messageSaved ? { messageSaved: true } : {};
     if (status === 429) {
       return NextResponse.json(
-        { error: "rate_limited" },
+        { error: "rate_limited", ...saved },
         {
           status: 429,
           headers: {
@@ -1322,7 +1225,7 @@ export async function POST(request: Request) {
       );
     }
     return NextResponse.json(
-      { error: "agent_error" },
+      { error: "agent_error", ...saved },
       { status: 500 }
     );
   }

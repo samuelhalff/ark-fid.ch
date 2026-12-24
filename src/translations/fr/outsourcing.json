@@ -1,5 +1,4 @@
 {
-  "ImageAlt": "Vue aérienne d'une forêt luxuriante rejoignant un lac suisse turquoise",
   "Hero": {
     "Badge": "Externalisation",
     "BadgeTwo": "Experts BPO",
@@ -10,37 +9,12 @@
   },
   "Presentation": {
     "Title": "Externalisation administrative et comptable pour PME",
-    "Subtitle": "Déléguer, se concentrer, grandir",
-    "Intro": [
-      "Auprès d'une fiduciaire, vous pouvez externaliser l'ensemble de votre back-office : tenue de la comptabilité, gestion des salaires et des assurances sociales, facturation, TVA et suivi administratif. L'intérêt est double : accéder à des compétences spécialisées sans recruter, et transformer des coûts fixes en un service ajusté à votre volume réel d'activité.",
-      "Depuis Genève, Ark Fiduciaire accompagne PME, indépendants et filiales de groupes à Genève, Lausanne, dans le canton de Vaud et dans toute la Suisse romande, avec des solutions flexibles qui assurent efficacité et contrôle des coûts.",
-      "Nous définissons des SLA simples et partageons un point mensuel pour que vous sachiez ce qui est fait."
-    ],
     "ServicesTitle": "Nos Services d'Externalisation",
     "Services": [
       "Externalisation Comptable : Gestion complète de votre tenue de livres et rapports financiers",
       "Externalisation de la Paie : Services complets de traitement de paie et administration RH",
       "Gestion Administrative : Prise en charge complète de toutes vos tâches administratives",
       "Optimisation des Processus : Rationalisation et amélioration de vos processus d'affaires pour l'efficacité"
-    ],
-    "StrengthsTitle": "Nos forces pour vos besoins d'externalisation",
-    "Strengths": [
-      {
-        "Title": "Expertise et fiabilité",
-        "Desc": "Notre équipe garantit des services de haute qualité et une confidentialité stricte."
-      },
-      {
-        "Title": "Contrôle des coûts",
-        "Desc": "L'externalisation vous permet d'optimiser vos coûts et de bénéficier de solutions évolutives."
-      },
-      {
-        "Title": "Flexibilité et évolutivité",
-        "Desc": "Nos services s'adaptent à vos besoins et à l'évolution de votre entreprise."
-      },
-      {
-        "Title": "Focus sur votre cœur de métier",
-        "Desc": "Déléguez les tâches administratives et concentrez-vous sur l'essentiel : votre croissance."
-      }
     ],
     "LongFormTitle": "Externaliser le back-office sans perdre le contrôle",
     "LongFormSections": [
@@ -63,7 +37,7 @@
         "Body": [
           "Confier votre paie à une fiduciaire couvre tout le cycle salarial : préparation des bulletins de salaire mensuels, déclarations aux assurances sociales (AVS, LPP, LAA, allocations familiales), gestion de l'impôt à la source, établissement des certificats de salaire annuels et transmissions électroniques via un logiciel certifié Swissdec. Nous gérons aussi les entrées et sorties de collaborateurs, les attestations employeur et la correspondance avec les caisses de compensation.",
           "Cette formule s'adresse aux PME qui ne veulent pas immobiliser une fonction paie interne, aux scale-ups dont l'effectif évolue rapidement et aux groupes internationaux qui cherchent un partenaire local maîtrisant les particularités suisses, y compris l'emploi de frontaliers.",
-          "Externaliser la paie protège la confidentialité des rémunérations vis-à-vis des équipes internes, garantit une conformité durable face à des règles sociales et fiscales qui évoluent chaque année, et assure la continuité du traitement en cas d'absence ou de départ : vos collaborateurs sont payés à temps, chaque mois, sans interruption.",
+          "Externaliser la paie garde les rémunérations confidentielles vis-à-vis des équipes internes et ne dépend plus d'une seule personne : une absence ou un départ en interne n'arrête pas le traitement. Nous appliquons chaque année les nouveaux taux et règles sociales et fiscales. Les bulletins sont prêts pour la date de paie lorsque les variables du mois (entrées, sorties, heures, absences) nous parviennent dans les délais convenus.",
           "Notre équipe paie intervient depuis notre bureau de Genève et sert des employeurs établis à Lausanne, dans le canton de Vaud et ailleurs en Suisse romande, à distance via des canaux sécurisés ou lors de rendez-vous sur site selon vos besoins."
         ]
       },

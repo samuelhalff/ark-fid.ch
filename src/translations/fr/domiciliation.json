@@ -1,5 +1,4 @@
 {
-  "ImageAlt": "Crête de montagne émergeant au-dessus des nuages dans les Alpes suisses",
   "Hero": {
     "Badge": "Domiciliation",
     "BadgeTwo": "Adresse suisse",
@@ -37,7 +36,7 @@
       },
       {
         "Title": "Conformité et sécurité",
-        "Desc": "Nous nous assurons que votre entreprise respecte toutes les exigences légales de domiciliation."
+        "Desc": "Nous vérifions avec vous les exigences légales de la domiciliation : contrat, attestation et inscription au registre du commerce."
       },
       {
         "Title": "Flexibilité et services",
@@ -63,9 +62,8 @@
       {
         "Title": "Combien coûte une domiciliation d'entreprise à Genève ?",
         "Body": [
-          "Le prix d'une domiciliation dépend d'abord des prestations incluses : simple adresse de siège, ou service complet avec réception, numérisation et réexpédition du courrier, appui administratif et accès à des salles de réunion.",
-          "D'autres facteurs influencent le tarif : le volume de courrier à traiter, la complexité de la structure, le niveau de substance attendu par les banques et les autorités, ainsi que les services fiduciaires associés comme la comptabilité ou les déclarations fiscales.",
-          "Plutôt que d'afficher un forfait standard qui masque des suppléments, nous établissons un devis transparent adapté à votre situation. Utilisez notre devis instantané en ligne sur la page /agent ou contactez-nous pour recevoir une offre détaillée sous 24 heures ouvrables."
+          "Chez Ark Fiduciaire, la domiciliation du siège à Genève coûte [[offer.domiciliation.price]] par année civile ([[offer.domiciliation.vat]]). Le devis précise ce qui est compris et ce qui est facturé selon l'usage, par exemple une salle de réunion.",
+          "Utilisez notre devis instantané en ligne sur la page /agent ou contactez-nous pour recevoir une offre détaillée sous 24 heures ouvrables."
         ]
       },
       {
@@ -86,7 +84,7 @@
         "Title": "Limites",
         "Body": [
           "La domiciliation ne remplace pas une présence opérationnelle lorsque la situation exige de la substance économique réelle, par exemple pour certaines activités réglementées ou certaines exigences fiscales.",
-          "Les coûts dépendent du volume de courrier, des demandes administratives, de la complexité de la structure et des services associés ; nous les précisons dans le devis avant tout engagement."
+          "En plus du prix annuel de la domiciliation, ce qui est facturé selon l'usage, comme une salle de réunion, et les services associés sont précisés dans le devis avant tout engagement."
         ]
       },
       {
@@ -101,6 +99,7 @@
     ]
   },
   "TypicalSituations": {
+    "PriceNote": "[[offer.domiciliation.summary]]",
     "Cases": [
       {
         "Situation": "Une société étrangère veut une filiale à Genève avec un siège stable, sans louer de bureaux tout de suite.",
@@ -121,7 +120,7 @@
       },
       {
         "Question": "Combien coûte une domiciliation d'entreprise à Genève ?",
-        "Answer": "Le prix dépend des prestations incluses (simple adresse de siège ou service complet), du volume de courrier, de la complexité de la structure et des services fiduciaires associés. Nous établissons un devis transparent et vous envoyons une offre détaillée sous 24 heures ouvrables."
+        "Answer": "Chez Ark Fiduciaire, la domiciliation du siège à Genève coûte [[offer.domiciliation.price]] par année civile ([[offer.domiciliation.vat]]). Le devis précise ce qui est compris et ce qui est facturé selon l'usage, par exemple une salle de réunion. Nous vous envoyons une offre détaillée sous 24 heures ouvrables."
       },
       {
         "Question": "Quelle est l'adresse de domiciliation et comment est géré le courrier ?",

@@ -1,5 +1,4 @@
 {
-    "ImageAlt": "Vista aérea de uma estrada de montanha sinuosa na Suíça",
     "Hero": {
         "Badge": "Serviços fiscais",
         "BadgeTwo": "Assistido por IA",
@@ -13,7 +12,7 @@
         "Subtitle": "Expertise e conformidade",
         "Intro": [
             "Nossos especialistas fiscais apoiam você em todas suas obrigações fiscais, desde declarações até planejamento estratégico.",
-            "Garantimos conformidade com a lei fiscal suíça e ajudamos você a otimizar sua situação fiscal.",
+            "Acompanhamos o cumprimento da lei fiscal suíça e ajudamos você a otimizar sua situação fiscal.",
             "Mantemos um calendário de prazos, preparamos rulings quando necessário e cuidamos de fiscalizações com tranquilidade."
         ],
         "StrengthsTitle": "Nossos pontos fortes para suas necessidades fiscais",
@@ -28,7 +27,7 @@
             },
             {
                 "Title": "Conformidade e segurança",
-                "Desc": "Garantimos conformidade com todas as obrigações legais e protegemos sua situação fiscal."
+                "Desc": "Preparamos as suas declarações e liquidações segundo as regras fiscais em vigor e indicamos-lhe os prazos a cumprir."
             },
             {
                 "Title": "Representação e negociação",

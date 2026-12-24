@@ -1,5 +1,4 @@
 {
-  "ImageAlt": "Histórico tranvía azul sobre vías nevadas bajo cielo invernal despejado, Suiza",
   "Hero": {
     "Badge": "Servicios de nómina",
     "BadgeTwo": "Impulsado por IA",
@@ -13,7 +12,7 @@
     "Subtitle": "Sus empleados, nuestra prioridad",
     "Intro": [
       "Nos ocupamos de todas las tareas administrativas de nómina y RRHH, desde cálculos salariales hasta declaraciones de seguros sociales.",
-      "Nuestros expertos aseguran el cumplimiento y proporcionan asesoramiento para una gestión óptima de RRHH.",
+      "Calculamos los salarios según las normas de los seguros sociales y del derecho laboral, y respondemos a sus preguntas habituales de RR. HH.",
       "Entregamos salidas compatibles con swissdec y nóminas claras, con una lista mensual para RRHH."
     ],
     "ServicesTitle": "Nuestros Servicios de Nómina y RRHH",
@@ -28,7 +27,7 @@
     "Strengths": [
       {
         "Title": "Confidencialidad y seguridad",
-        "Desc": "Garantizamos la confidencialidad de sus datos y el cumplimiento con todos los requisitos legales."
+        "Desc": "Tratamos sus datos salariales de forma confidencial, conforme a la ley federal de protección de datos (LPD)."
       },
       {
         "Title": "Experiencia en ley laboral suiza",
@@ -52,7 +51,7 @@
         },
         {
           "Question": "¿Qué requisitos de seguros sociales deben cumplir los empleadores suizos (AVS, LPP, LAA)?",
-          "Answer": "Los empleadores suizos deben gestionar múltiples contribuciones obligatorias de seguros sociales: AVS (seguro de vejez y supervivientes) a aproximadamente 10,6% dividido entre empleador y empleado, LPP (pensión ocupacional) requerido para salarios superiores a CHF 22.050 anuales con contribuciones variando según edad y plan, LAA (seguro de accidentes) cubriendo accidentes ocupacionales y no ocupacionales con tasas dependiendo del riesgo industrial, APG (compensación por pérdida de ingresos), y contribuciones de asignaciones familiares variando por cantón. Los empleadores ginebrinos también pagan contribuciones de solidaridad y otros gravámenes cantonales. Gestionamos todos los cálculos, registros ante cajas de compensación, informes mensuales y aseguramos tasas de contribución correctas conforme cambian las regulaciones. Nuestros sistemas generan automáticamente desgloses salariales conformes y mantienen documentación lista para auditorías."
+          "Answer": "Los empleadores suizos deben gestionar múltiples contribuciones obligatorias de seguros sociales: AVS (seguro de vejez y supervivientes) a aproximadamente 10,6% dividido entre empleador y empleado, LPP (pensión ocupacional) requerido para salarios superiores a CHF 22.680 (umbral de acceso 2026; CHF 23.040 desde 2027, según la OFAS) anuales con contribuciones variando según edad y plan, LAA (seguro de accidentes) cubriendo accidentes ocupacionales y no ocupacionales con tasas dependiendo del riesgo industrial, APG (compensación por pérdida de ingresos), y contribuciones de asignaciones familiares variando por cantón. Los empleadores ginebrinos también pagan contribuciones de solidaridad y otros gravámenes cantonales. Gestionamos todos los cálculos, registros ante cajas de compensación, informes mensuales y aseguramos tasas de contribución correctas conforme cambian las regulaciones. Nuestros sistemas generan automáticamente desgloses salariales conformes y mantienen documentación lista para auditorías."
         },
         {
           "Question": "¿Cómo funciona el cumplimiento Swissdec y cuáles son los requisitos de entrega electrónica de nóminas?",
@@ -64,7 +63,7 @@
         },
         {
           "Question": "¿Qué implica la nómina para empleados a tiempo parcial y contratistas freelance?",
-          "Answer": "Los empleados a tiempo parcial en Suiza requieren el mismo procesamiento de nómina que el personal a tiempo completo, con contribuciones proporcionales de seguros sociales y beneficios. Los umbrales de seguros sociales siguen aplicando: las contribuciones AVS son obligatorias desde el primer franco, mientras que LPP (pensión ocupacional) solo aplica si el salario anual supera CHF 22.050. Los contratistas freelance (trabajadores independientes) típicamente facturan a su empresa directamente y gestionan sus propios seguros sociales como autónomos, pero existen riesgos de clasificación errónea. Las autoridades suizas examinan cuidadosamente las relaciones laborales, examinando control, exclusividad y dependencia económica. Ayudamos a estructurar el empleo correctamente, procesamos nómina para personal a tiempo parcial con cálculos precisos por hora o basados en porcentaje, asesoramos sobre clasificación de contratista versus empleado, y aseguramos que evite multas de autoridades de seguros sociales por categorización incorrecta de trabajadores."
+          "Answer": "Los empleados a tiempo parcial en Suiza requieren el mismo procesamiento de nómina que el personal a tiempo completo, con contribuciones proporcionales de seguros sociales y beneficios. Los umbrales de seguros sociales siguen aplicando: las contribuciones AVS son obligatorias desde el primer franco, mientras que LPP (pensión ocupacional) solo aplica si el salario anual supera CHF 22.680 (umbral de acceso 2026; CHF 23.040 desde 2027, según la OFAS). Los contratistas freelance (trabajadores independientes) típicamente facturan a su empresa directamente y gestionan sus propios seguros sociales como autónomos, pero existen riesgos de clasificación errónea. Las autoridades suizas examinan cuidadosamente las relaciones laborales, examinando control, exclusividad y dependencia económica. Ayudamos a estructurar el empleo correctamente, procesamos nómina para personal a tiempo parcial con cálculos precisos por hora o basados en porcentaje, asesoramos sobre clasificación de contratista versus empleado, y aseguramos que evite multas de autoridades de seguros sociales por categorización incorrecta de trabajadores."
         },
         {
           "Question": "¿Cómo preparan certificados salariales de fin de año (certificat de salaire) para empleados?",
@@ -106,24 +105,6 @@
         {
           "Title": "Informes y presentaciones de cumplimiento (Continuo)",
           "Description": "Más allá del procesamiento mensual de salarios, gestionamos todos los informes obligatorios: declaraciones mensuales de impuestos retenidos para autoridades de Ginebra/Vaud, informes trimestrales de seguros sociales vía Swissdec a instituciones AVS/LPP/LAA, preparación de certificados salariales anuales antes del 31 de enero para todos los empleados, y conciliaciones de fin de año con proveedores de seguros sociales. Mantenemos archivos digitales y físicos organizados cumpliendo requisitos legales suizos de retención de siete años. Listas mensuales de RRHH destacan próximos plazos regulatorios, renovaciones de contratos, finalizaciones de períodos de prueba y ventanas de inscripción a beneficios. Le informamos proactivamente sobre cambios legislativos que afectan nómina, actualizaciones de tasas de seguros sociales o ajustes de impuestos retenidos, implementando modificaciones necesarias para mantener cumplimiento continuo."
-        }
-      ]
-    },
-    "UseCases": {
-      "Title": "Cómo ayudamos a empresas con administración de nómina y RRHH",
-      "Description": "Ejemplos reales demostrando cómo nuestros servicios de nómina han ayudado a empresas de la región de Ginebra y Lausana a gestionar eficientemente su administración de fuerza laboral.",
-      "Cases": [
-        {
-          "Title": "Startup tecnológica escalando de 5 a 25 empleados en 18 meses",
-          "Description": "Una startup de desarrollo de software en el hub tecnológico de Ginebra comenzó con cinco fundadores gestionando nómina manualmente usando hojas de cálculo. Al asegurar financiación Serie A y comenzar contratación agresiva, la complejidad de nómina abrumó sus recursos. Desafío: Gestionar crecimiento rápido con contrataciones frecuentes, estructuras salariales diversas incluyendo compensación de capital, reclutamiento internacional trayendo trabajadores transfronterizos y asegurar cumplimiento mientras escalaban. Nuestra solución: Implementamos procesamiento integral de nómina con flujos de incorporación simplificados, configuramos cálculos de capital y bonos, establecimos procesos separados para empleados suizos y frontaliers, y proporcionamos informes en tiempo real sobre costos totales de empleo para informes de inversores. Resultado: La startup escaló a 25 empleados sin contratar personal dedicado de nómina, redujo sobrecarga administrativa en 15 horas por mes, eliminó errores de nómina causando insatisfacción de empleados, y mantuvo cumplimiento perfecto durante dos años de rápido crecimiento. Los fundadores pudieron enfocarse en desarrollo de producto y recaudación de fondos en lugar de administración de nómina."
-        },
-        {
-          "Title": "Negocio minorista gestionando fluctuaciones estacionales de fuerza laboral",
-          "Description": "Una cadena minorista en Ginebra con cuatro ubicaciones empleaba 20 empleados permanentes y hasta 40 trabajadores estacionales durante períodos pico de compras (temporada navideña, rebajas de verano). Desafío: La fluctuación de plantilla hacía costos de nómina impredecibles, alta rotación requería incorporación y desvinculación frecuente, empleados por hora con horarios variables complicaban cálculos, y contratos estacionales requerían manejo especial para seguros sociales de corto plazo. Nuestra solución: Implementamos procesamiento flexible de nómina acomodando cambios de plantilla, creamos incorporación simplificada para empleados estacionales con recopilación digital de documentos, integramos sistemas de hojas de tiempo para cálculos por hora precisos, y establecimos procesos para requisitos de seguros sociales de contratos de corto plazo. Resultado: El minorista redujo tiempo de incorporación de empleados estacionales de 3 días a 4 horas, logró costos variables precisos de nómina para presupuestación, eliminó errores de nómina por transcripción manual de hojas de tiempo, y aseguró cumplimiento con regulaciones suizas de empleo temporal. Los costos de nómina por empleado disminuyeron 35% comparado con el proveedor anterior de nómina."
-        },
-        {
-          "Title": "Empresa internacional estableciendo filial en Ginebra con fuerza laboral mixta",
-          "Description": "Una firma de servicios profesionales con sede en Reino Unido abrió una oficina en Ginebra con un equipo de 12 empleados: ocho residentes locales suizos, tres trabajadores transfronterizos de la vecina Francia, y un expatriado británico en asignación. Desafío: Diferentes tratamientos fiscales y de seguros sociales para cada categoría de empleado, comprender requisitos de ley laboral suiza viniendo de prácticas de RRHH del Reino Unido, coordinar con sede central británica para informes grupales, y asegurar cumplimiento para contratos divididos del expatriado británico y seguridad social. Nuestra solución: Configuramos flujos de nómina segregados para residentes suizos, frontaliers con impuesto retenido, y el expatriado británico con certificado A1 de seguridad social. Educamos a RRHH del Reino Unido sobre diferencias de ley laboral suiza, establecimos formatos de informes compatibles con sus sistemas globales, y coordinamos con su proveedor de nómina británico para obligaciones del país de origen del expatriado. Resultado: La filial de Ginebra logró pleno cumplimiento de nómina suiza desde el primer día, evitó costosas multas por clasificación errónea, proporcionó informes claros a sede central británica, y estableció procesos escalables apoyando expansión regional en Zúrich y Basilea con 30 empleados adicionales durante dos años."
         }
       ]
     },

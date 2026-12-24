@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
 import path from "node:path";
-import { SERVICE_PAGES, dedupeLongForm, readLongFormSections, splitSentences, AUDIENCE_TITLE } from "./service-pages.ts";
+import { SERVICE_PAGES, dedupeLongForm, readLongFormSections, splitSentences, AUDIENCE_TITLE, SEARCH_INTENT_TITLE } from "./service-pages.ts";
 import { CONTACT_SERVICE_IDS } from "./contact-service.ts";
 import { OFFER_LIST } from "./offers.ts";
 
@@ -72,4 +72,27 @@ test("every service page keeps each distinct long-form sentence, once", () => {
 test("the audience line comes from an existing 'who it is for' section", () => {
   const fr = readLongFormSections(read("fr", "accounting").Presentation.LongFormSections);
   assert.ok(fr.some((s) => AUDIENCE_TITLE.test(s.title)));
+});
+
+test("no keyword ('search intent') block reaches a service page", () => {
+  for (const l of LOCALES) {
+    for (const config of Object.values(SERVICE_PAGES)) {
+      const sections = readLongFormSections(read(l, config.namespace).Presentation?.LongFormSections);
+      assert.ok(!sections.some((s) => SEARCH_INTENT_TITLE.test(s.title)), `${l}/${config.namespace}: search-intent block shown`);
+    }
+  }
+  assert.deepEqual(readLongFormSections([{ Title: "Intentions de recherche", Body: ["x"] }]), []);
+});
+
+test("hero landscapes are decorative: empty alt text, no translated alt that could describe another photo", () => {
+  for (const config of Object.values(SERVICE_PAGES)) {
+    for (const l of LOCALES) {
+      const ns = read(l, config.namespace);
+      // alt="" is rendered by ServiceHero itself (src/lib/service-hero-render.test.ts); no alt text kept around.
+      assert.ok(!("ImageAlt" in ns), `${l}/${config.namespace}: unused ImageAlt describing the landscape`);
+      assert.ok(!(ns.Hero ?? {}).ImageAlt, `${l}/${config.namespace}: Hero.ImageAlt would describe the landscape`);
+    }
+  }
+  // The partners hero shows the corporate landscape; a missing key would render "Hero.ImageAlt".
+  for (const l of LOCALES) assert.equal(read(l, "partners").Hero.ImageAlt, "", `${l}/partners: decorative hero needs alt=""`);
 });

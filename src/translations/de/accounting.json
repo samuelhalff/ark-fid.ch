@@ -1,33 +1,19 @@
 {
-    "ImageAlt": "Altstadt von Zürich und Zürichsee im Sonnenaufgang, Schweiz",
     "Hero": {
         "Badge": "Genève",
         "BadgeTwo": "KI-gestützt",
         "ReadMore": "Mehr erfahren",
         "Title": "Buchhaltung in Genf und Lausanne für KMU",
-        "Description": "Wir bieten Buchhaltungsdienstleistungen zusammen mit modernster Technologie, um Ihnen bei der effizienten Verwaltung Ihrer Finanzen zu helfen. Unser Team gewährleistet die Einhaltung schweizerischer Vorschriften und stellt Ihnen die Werkzeuge zur Verfügung, um fundierte Entscheidungen zu treffen.",
+        "Description": "Wir führen die Buchhaltung von KMU in Genf und der Westschweiz und erstellen ihren Jahresabschluss. MWST-Abrechnungen, Lohnbuchhaltung und Steuererklärung kommen auf Wunsch dazu. Wir arbeiten in Odoo oder mit Ihren bestehenden Tools.",
         "CTA": "Kontakt aufnehmen",
         "SecondaryCTA": "Team kennenlernen",
         "OdooPartnerBadge": "Offizieller Odoo-Partner"
     },
     "Presentation": {
         "Title": "Schweizer buchhaltung und reporting für KMU",
-        "Subtitle": "Ein 360°-Angebot",
-        "Intro": [
-            "Wir widmen uns der Bereitstellung umfassender und personalisierter Lösungen, die darauf ausgelegt sind, jeden Aspekt Ihrer finanziellen und buchhalterischen Bedürfnisse mit Präzision und Einsicht zu adressieren.",
-            "Über die Zahlen hinaus bieten wir strategische Beratung zur Unterstützung Ihres Wachstums, zur Navigation von Herausforderungen und zur umsichtigen Nutzung von Marktchancen. Wir sind Ihr strategischer Partner, der sich für den Erfolg Ihres Unternehmens einsetzt.",
-            "Wir arbeiten mit Ihren Tools oder richten einfache Dashboards ein, damit Sie und Ihr Team die wichtigen Kennzahlen jederzeit sehen."
-        ],
-        "List": [
-            "Allgemeine Buchhaltung",
-            "Analytische Buchhaltung",
-            "Periodische Aufgaben",
-            "Dashboards",
-            "Massgeschneiderte Dienstleistungen"
-        ],
         "General": {
             "Title": "Allgemeine Buchhaltung",
-            "Desc": "Bei Ark Fiduciaire beherrschen wir alle Aspekte der allgemeinen Buchhaltung, vom Hauptbuch bis zu den Jahresabschlüssen, einschliesslich der Betriebsbuchhaltung. Unsere Fachleute stellen sicher, dass jedes Kontenbuch aktuell, genau und den Branchenstandards und -vorschriften entsprechend geführt wird.",
+            "Desc": "Wir führen Ihre Finanzbuchhaltung, vom Hauptbuch bis zum Jahresabschluss: Erfassung der Belege, Bankabstimmungen und laufend nachgeführte Bücher.",
             "List": [
                 "Individueller Kontenplan",
                 "Verwaltung von Kreditoren und Debitoren",
@@ -37,11 +23,11 @@
         },
         "Analytic": {
             "Title": "Analytische Buchhaltung",
-            "Desc": "Die analytische Buchhaltung ist ein mächtiges Werkzeug, um zu verstehen, wo und wie Sie Gewinne generieren, sowie um Bereiche zu identifizieren, die besondere Aufmerksamkeit erfordern. Unsere Experten bei Ark Fiduciaire helfen Ihnen dabei, ein effektives analytisches Buchhaltungssystem einzurichten und zu analysieren, das es Ihnen ermöglicht, fundiertere Geschäftsentscheidungen zu treffen."
+            "Desc": "Die analytische Buchhaltung zeigt, wo und wie Sie Ihre Margen erzielen, nach Projekt, Abteilung oder Tätigkeit. Wir richten sie ein und werten sie mit Ihnen aus."
         },
         "Periodic": {
             "Title": "Periodische Aufgaben",
-            "Desc": "Geniessen Sie Seelenfrieden mit unserer Expertise bei der Vorbereitung periodischer Erklärungen für alle Ihre Verpflichtungen, einschliesslich:",
+            "Desc": "Wir bereiten Ihre periodischen Erklärungen und Termine vor, insbesondere:",
             "List": [
                 "Zwischen- und/oder Jahresabschluss",
                 "Halbjährliche oder vierteljährliche Mehrwertsteuer",
@@ -49,133 +35,11 @@
                 "Steuererklärung",
                 "Ordentliche und ausserordentliche Generalversammlungen",
                 "Verwaltungsrat"
-            ],
-            "Followup": "Unser engagiertes Team unterstützt Sie bei jedem Schritt und gewährleistet eine transparente und optimierte Verwaltung Ihrer Erklärungen, damit Sie sich auf Ihr Kerngeschäft konzentrieren können."
+            ]
         },
         "Dashboards": {
             "Title": "Dashboards",
-            "Desc": "Optimieren Sie die Sichtbarkeit und Kontrolle Ihrer Finanzen mit unseren innovativen Buchhaltungs-Dashboard-Lösungen. Dashboards bieten eine klare und zugängliche Zusammenfassung Ihrer Finanzdaten und ermöglichen fundierte und strategische Entscheidungsfindung. Geniessen Sie vereinfachtes Management mit intuitiven Dashboards, die auf Ihre spezifischen Bedürfnisse zugeschnitten sind. Mit einer benutzerfreundlichen Oberfläche und präzisen Analysen gewährleisten unsere Lösungen eine effektive Überwachung Ihrer finanziellen Gesundheit."
-        },
-        "Custom": {
-            "Title": "Ein umfassendes und personalisiertes Angebot"
-        },
-        "Services": [
-            "Allgemeine Buchhaltung: Vollständige Verwaltung Ihres Kontenplans und Finanztransaktionen",
-            "Finanzberichterstattung: Vorbereitung umfassender Jahresabschlüsse und Managementberichte",
-            "Analytische Buchhaltung: Detaillierte Kostenanalyse und Rentabilitätsverfolgung nach Projekt oder Abteilung",
-            "Individuelle Dashboards: Echtzeit-Finanzanalysen und KPI-Überwachung angepasst an Ihr Unternehmen"
-        ],
-        "ServicesTitle": "Unsere Buchhaltungsdienstleistungen",
-        "CustomServicesList": [
-            {
-                "Icon": "Users",
-                "Title": "Experten",
-                "Desc": "Ark Fiduciaire stützt sich auf ein Team erfahrener und zertifizierter Buchhalter und Steuerexperten, die lokale und internationale Vorschriften beherrschen. Diese Expertise gewährleistet genaue und konforme Konten und garantiert zuverlässiges und harmonisches Management."
-            },
-            {
-                "Icon": "Clock",
-                "Title": "Zeitersparnis und Effizienz",
-                "Desc": "Durch die Auslagerung der Buchhaltung an Ark Fiduciaire können sich Unternehmen auf ihr Kerngeschäft konzentrieren. Unsere Dienstleistungen sparen Zeit und verbessern die operative Effizienz durch die Übernahme des kompletten Finanzmanagements."
-            },
-            {
-                "Icon": "Settings",
-                "Title": "Massgeschneiderte Lösungen",
-                "Desc": "Ark Fiduciaire bietet massgeschneiderte Buchhaltungsdienstleistungen, die an die spezifischen Bedürfnisse jedes Kunden angepasst sind. Ob Sie ein kleines Unternehmen, eine grosse Gesellschaft, eine NGO oder eine Tochtergesellschaft sind, wir passen unsere Dienstleistungen an Ihre Erwartungen an und bieten flexible Lösungen."
-            },
-            {
-                "Icon": "Laptop",
-                "Title": "Fortgeschrittene Technologie und Echtzeit-Management",
-                "Desc": "Wir verwenden die neuesten Buchhaltungstechnologien und -software, um optimales Management zu gewährleisten. Diese Werkzeuge ermöglichen präzises und schnelles Management von Finanzdaten sowie einfachen und sicheren Echtzeitzugang zu Informationen."
-            },
-            {
-                "Icon": "MessageSquare",
-                "Title": "Beratung",
-                "Desc": "Bei Ark Fiduciaire beschränken wir uns nicht auf die Buchführung. Wir bieten auch qualitativ hochwertige Buchhaltungsunterstützung. Unsere Experten helfen Ihnen dabei, Ihre Finanzen zu strukturieren, Ihre Steuern zu planen und Ihren Cashflow zu verwalten, während wir Verbesserungsmöglichkeiten identifizieren."
-            }
-        ],
-        "CommonQuestions": {
-            "Title": "Häufig gestellte Fragen zu Buchhaltungsdienstleistungen in der Schweiz",
-            "Questions": [
-                {
-                    "Question": "Welche Buchhaltungsdienstleistungen bieten Sie für kleine Unternehmen in Genf an?",
-                    "Answer": "Wir bieten umfassende Buchhaltungsdienstleistungen für Genfer kleine Unternehmen, einschliesslich täglicher Transaktionserfassung, Verwaltung von Kreditoren und Debitoren, Bankabstimmung, Spesenverfolgung und Pflege des Kontenplans. Unsere Dienstleistungen umfassen Rechnungsbearbeitung und Zahlungsmanagement, Cashflow-Überwachung sowie Erstellung monatlicher oder vierteljährlicher Managementberichte. Wir gewährleisten die Einhaltung schweizerischer Rechnungslegungsstandards und kantonaler Anforderungen und bieten Echtzeitdaten über sichere Dashboards. Für Genfer KMU koordinieren wir auch Ihre Steuerpflichten, bereiten Unterlagen für Wirtschaftsprüfer vor und führen organisierte Aufzeichnungen gemäss den schweizerischen gesetzlichen Anforderungen für Dokumentenaufbewahrung und Zugänglichkeit."
-                },
-                {
-                    "Question": "Wie funktioniert die Finanzberichterstattung für KMU in der Schweiz?",
-                    "Answer": "Die Finanzberichterstattung für Schweizer KMU umfasst die Erstellung gesetzlicher Jahresabschlüsse mit Bilanz, Erfolgsrechnung und Anhang. Abhängig von Ihrer Unternehmensgrösse benötigen Sie möglicherweise eine vereinfachte oder vollständige Rechnungslegung nach Swiss GAAP. Wir erstellen monatliche oder vierteljährliche Managementberichte mit wichtigen Leistungsindikatoren, Cashflow-Analysen, Rentabilitätskennzahlen und Budgetabweichungsanalysen, die auf Ihre Geschäftsbedürfnisse zugeschnitten sind. Die Jahresendberichterstattung umfasst die Erstellung von Jahresabschlüssen für Generalversammlungen, Koordination mit externen Prüfern falls erforderlich und Sicherstellung der Einhaltung der Einreichungspflichten beim Handelsregister. Unsere Berichte bieten klare Einblicke in Ihre Geschäftsleistung und unterstützen strategische Entscheidungen unter Erfüllung aller schweizerischen rechtlichen und regulatorischen Anforderungen für die KMU-Finanzberichterstattung."
-                },
-                {
-                    "Question": "Können Sie bei der Integration der Odoo-Buchhaltung für mein Genfer Unternehmen helfen?",
-                    "Answer": "Ja, als offizielle Odoo-Partner sind wir auf die Implementierung und Verwaltung von Odoo-Buchhaltungslösungen für Genfer Unternehmen spezialisiert. Wir konfigurieren das Odoo-Buchhaltungsmodul nach Schweizer Standards einschliesslich Schweizer Kontenplan (KMU oder unternehmensspezifisch), MWST-Verwaltung mit Schweizer Sätzen und Berichterstattung, Mehrwährungsfähigkeiten und Integration mit Schweizer Banking (pain.001/camt.053-Formate). Unsere Dienstleistungen umfassen Ersteinrichtung und Konfiguration, Datenmigration aus bestehenden Systemen, Benutzerschulung für Ihr Team, fortlaufenden Support und Optimierung sowie Verwaltung schweizerisch-spezifischer Anforderungen wie QR-Rechnungsstellung und Swissdec-Lohnintegration. Odoo bietet leistungsstarke Echtzeit-Berichte, automatisierte Workflows und nahtlose Integration mit anderen Geschäftsfunktionen. Wir stellen sicher, dass Ihre Odoo-Buchhaltung vollständig den Schweizer Vorschriften entspricht und gleichzeitig die Flexibilität und Einblicke bietet, die moderne Genfer Unternehmen benötigen."
-                },
-                {
-                    "Question": "Wie richten Sie analytische Buchhaltung zur Verfolgung der Projektrentabilität ein?",
-                    "Answer": "Wir implementieren analytische Buchhaltungssysteme, die Einnahmen und Kosten nach Projekt, Abteilung, Produktlinie oder jeder für Ihr Unternehmen relevanten Dimension verfolgen. Die Einrichtung umfasst die Definition analytischer Dimensionen (Kostenstellen, Profitstellen, Projekte), Festlegung von Codierungsstrukturen für Transaktionszuordnung, Konfiguration von Berichtshierarchien und Schulung Ihres Teams in geeigneten Zuordnungsmethoden. Unsere analytische Buchhaltung erfasst direkte Kosten, verteilt indirekte Ausgaben unter Verwendung geeigneter Treiber, verfolgt Zeit- und Ressourcenverbrauch nach Projekt und erstellt Rentabilitätsberichte mit Deckungsbeiträgen und Vollkosten. Dies ermöglicht datengestützte Entscheidungen über Preisgestaltung, Ressourcenallokation und Geschäftsfokus. Für Genfer Dienstleistungsunternehmen erstellen wir ausgefeilte Analysen, die fakturierbare vs. nicht-fakturierbare Zeit, Kundenrentabilität und Service-Line-Performance mit Echtzeit-Dashboards für Managemententscheidungen verfolgen."
-                },
-                {
-                    "Question": "Was ist bei der Einrichtung einer ordnungsgemässen Buchhaltung für ein neues Genfer Startup erforderlich?",
-                    "Answer": "Die Einrichtung der Buchhaltung für ein neues Startup umfasst die Etablierung grundlegender Systeme und Prozesse für das Finanzmanagement. Wir erstellen einen individuellen Kontenplan, der Ihr Geschäftsmodell widerspiegelt, konfigurieren Buchhaltungssoftware (Odoo oder Alternativen) mit Schweizer Compliance-Funktionen, etablieren Dokumentenablage- und Genehmigungsworkflows, richten Bankkontoverbindungen für automatisierten Transaktionsimport ein und implementieren Rechnungs- und Spesenverwaltungssysteme. Wir konfigurieren die MWST-Verwaltung bei Registrierung, etablieren Protokolle für Belege und Dokumentation, erstellen Finanzberichtsvorlagen für Vorstands- und Investorenberichte und bieten Gründern Schulungen im grundlegenden Finanzmanagement. Für durch Investoren finanzierte Startups implementieren wir Tracking für Investoren-Reporting-Anforderungen, Burn-Rate-Überwachung und Meilenstein-Erreichung. Diese Grundlage stellt sicher, dass Ihr Genfer Startup von Anfang an über professionelle Buchhaltungsinfrastruktur verfügt, die Wachstum unterstützt und gleichzeitig die Einhaltung schweizerischer Vorschriften gewährleistet."
-                },
-                {
-                    "Question": "Bieten Sie Buchhaltungsdienstleistungen für gemeinnützige Organisationen in der Schweiz an?",
-                    "Answer": "Ja, wir bieten spezialisierte Buchhaltung für Schweizer gemeinnützige Organisationen einschliesslich Stiftungen, Vereine und gemeinnützige Einrichtungen. Die Buchhaltung für gemeinnützige Organisationen erfordert spezifisches Fachwissen in Fondsbuchhaltung, Zuschussverwaltung, Verfolgung zweckgebundener vs. frei verfügbarer Mittel und Einhaltung des schweizerischen Stiftungsrechts. Unsere Dienstleistungen umfassen separate Buchhaltung für verschiedene Fonds und Projekte, Erstellung von Jahresabschlüssen nach Swiss GAAP FER 21 (der Standard für gemeinnützige Organisationen), Bearbeitung von Spender-Reporting-Anforderungen, Verwaltung von Zuschuss-Compliance und Dokumentation, Erstellung von Jahresberichten für Stiftungsaufsichtsbehörden und Sicherstellung der Einhaltung des Steuerbefreiungsstatus. Wir verstehen die Anforderungen der Genfer Stiftungsaufsicht und bereiten Unterlagen für die kantonale Aufsicht vor. Für internationale NGOs mit Sitz in Genf koordinieren wir die länderübergreifende Finanzkonsolidierung und Berichterstattung. Unsere Expertise im gemeinnützigen Bereich stellt sicher, dass Ihre Organisation Transparenz, Rechenschaftspflicht und Compliance aufrechterhält, während sie sich auf die Erfüllung ihrer Mission konzentriert."
-                }
-            ]
-        },
-        "WhoThisIsFor": {
-            "Title": "Wer profitiert von unseren Buchhaltungsdienstleistungen?",
-            "Description": "Unsere Buchhaltungsdienstleistungen sind für Unternehmen und Organisationen konzipiert, die professionelles Finanzmanagement, regulatorische Compliance und strategische Einblicke aus ihren Finanzdaten suchen.",
-            "TargetClients": [
-                "Startups und wachsende KMU, die skalierbare Buchhaltungsinfrastruktur mit moderner Technologie benötigen",
-                "Internationale Unternehmen, die Genfer Tochtergesellschaften gründen und Swiss GAAP-Expertise benötigen",
-                "Dienstleistungsunternehmen, die Projektrentabilität durch analytische Buchhaltungssysteme verfolgen",
-                "E-Commerce- und Einzelhandelsunternehmen, die komplexe Bestands- und Mehrkanal-Umsatzbuchhaltung verwalten",
-                "Gemeinnützige Organisationen und Stiftungen, die spezialisierte Fondsbuchhaltung und Compliance-Berichterstattung benötigen"
-            ]
-        },
-        "ProcessTimeline": {
-            "Title": "Wie unser Buchhaltungsengagement-Prozess funktioniert",
-            "Description": "Wir bieten strukturierte Buchhaltungsdienstleistungen mit klaren Prozessen, regelmässigen Lieferungen und fortlaufendem Support, um sicherzustellen, dass Ihre Finanzunterlagen genau, konform und entscheidungsnützlich sind.",
-            "Steps": [
-                {
-                    "Title": "Erstbewertung und Systemeinrichtung (Wochen 1-2)",
-                    "Description": "Wir beginnen mit einer umfassenden Überprüfung Ihrer aktuellen Buchhaltungssituation, vorhandenen Aufzeichnungen, Softwaresysteme und Geschäftsprozesse. Unser Team bewertet Ihre Kontenplanstruktur, evaluiert Buchhaltungssoftware-Fähigkeiten und Schweizer Compliance, prüft Transaktionsvolumen und -komplexität und identifiziert historische Probleme, die korrigiert werden müssen. Wir dokumentieren Ihre Berichtsbedürfnisse für Management, Steuerbehörden, Banken und Investoren. Basierend auf dieser Bewertung entwickeln wir einen individualisierten Buchhaltungsplan einschliesslich Softwareauswahl oder -optimierung (oft Odoo für unsere Kunden), Kontenplan-Design, das auf Ihr Geschäftsmodell und Berichtsanforderungen abgestimmt ist, Workflow-Konfiguration für Transaktionsverarbeitung und Integration mit Banking- und Zahlungssystemen. Wir etablieren sichere Datenaustauschprotokolle, richten Benutzerzugriffskontrollen ein und erstellen einen Zeitplan für den Übergang zu unserem Buchhaltungsmanagement."
-                },
-                {
-                    "Title": "Historische Datenmigration und Bereinigung (Wochen 2-4)",
-                    "Description": "Für Unternehmen, die zu unseren Dienstleistungen wechseln, migrieren und validieren wir historische Buchhaltungsdaten, um Kontinuität und genaue vergleichende Berichterstattung zu gewährleisten. Dies umfasst die Extraktion von Daten aus früheren Systemen oder Tabellenkalkulationen, Validierung der Eröffnungsbilanzen gegenüber Jahresabschlüssen der Vorperiode, Abstimmung von Bankkonten und wichtigen Bilanzpositionen, Korrektur identifizierter Fehler oder Inkonsistenzen und Import sauberer Daten in Ihr Buchhaltungssystem. Wir erstellen detaillierte Abstimmungsdokumentation zur Unterstützung aller Bilanzbeträge und stellen sicher, dass Prüfpfade vollständig sind. Für neue Startups etablieren wir Eröffnungsbuchungen, die Aktienkapital, Erstfinanzierung und Gründungskosten widerspiegeln. Diese gründliche Bereinigung bietet eine solide Grundlage für die laufende Buchhaltung, verhindert zukünftige Komplikationen und gewährleistet, dass Ihre Jahresabschlüsse vom ersten Tag unseres Engagements an zuverlässig sind."
-                },
-                {
-                    "Title": "Monatliche Transaktionsverarbeitung und Berichterstattung (Laufend monatlich)",
-                    "Description": "Unsere monatlichen Kernbuchhaltungsdienstleistungen stellen sicher, dass Ihre Bücher aktuell, genau und entscheidungsnützlich sind. Jeden Monat sammeln wir Belege für alle Transaktionen über sichere Portale oder integrierte Systeme, erfassen Einnahmen aus Rechnungen und anderen Quellen mit angemessenen Anerkennungsprinzipien, verarbeiten Ausgaben und Lieferantenrechnungen mit entsprechender Codierung, führen Bankabstimmungen durch, die bestätigen, dass alle Transaktionen erfasst sind, buchen Lohnabrechnungseinträge aus der Gehaltsabrechnung, berechnen und erfassen MWST-Verpflichtungen und nehmen erforderliche Anpassungs- und Rückstellungsbuchungen vor. Wir erstellen monatliche Jahresabschlüsse einschliesslich Bilanz, Erfolgsrechnung und Cashflow-Analyse sowie massgeschneiderte Managementberichte mit wichtigen Leistungsindikatoren, Budgetabweichungen und Ergebnissen der analytischen Buchhaltung. Sie erhalten diese Berichte bis zum 15. des Folgemonats mit Besprechungen zur Diskussion von Leistung, Trends und Problemen, die Aufmerksamkeit erfordern."
-                },
-                {
-                    "Title": "Vierteljährliche und jährliche Abschlussprozesse (Vierteljährlich/Jährlich)",
-                    "Description": "Über die monatliche Verarbeitung hinaus bewältigen wir intensivere vierteljährliche und jährliche Buchhaltungsaufgaben. Vierteljährliche Aktivitäten umfassen umfassende Bilanzkontenprüfungen und -abstimmungen, Anlagevermögens-Abschreibungsberechnungen und -aktualisierungen, Rechnungsabgrenzungsanalysen, Rückstellungsprüfungen für zweifelhafte Forderungen und Garantien, Bestandsbewertung falls zutreffend und Erstellung vierteljährlicher Managementpakete. Der Jahresabschluss umfasst detaillierte Jahresendverfahren einschliesslich vollständiger Vermögensüberprüfung und Wertminderungstests, latente Steuerberechnungen, umfassende Jahresabschlusserstellung mit Anhang, Koordination mit externen Prüfern mit Bereitstellung angeforderter Zeitpläne und Erklärungen, Vorbereitung von Unterlagen für Generalversammlungen und Handelsregistereinträge nach Bedarf. Wir stellen sicher, dass Ihre Jahresabschlüsse vollständig mit Swiss GAAP konform sind und gleichzeitig Ihre Geschäftsleistung klar an Stakeholder wie Aktionäre, Vorstandsmitglieder, Banken und Steuerbehörden kommunizieren."
-                },
-                {
-                    "Title": "Steuerkoordination und strategische Beratung (Laufend)",
-                    "Description": "Unsere Buchhaltungsdienstleistungen integrieren sich nahtlos in Steuer-Compliance und strategische Finanzberatung. Das ganze Jahr über behalten wir die steuerlichen Auswirkungen Ihrer Transaktionen im Auge, koordinieren mit unserem Steuerteam bei MWST-Erklärungen, Körperschaftsteuerplanung und Jahresend-Steueroptimierungsmöglichkeiten. Wir erstellen buchhaltungsbasierte Steuerdokumentation einschliesslich Abstimmungen zwischen Buch- und Steuereinkommen, Abschreibungspläne für Steuererklärungen und Belege für Abzüge. Über die Compliance hinaus bieten wir strategische Buchhaltungsberatung zu Geschäftsentscheidungen einschliesslich Analyse von Investitionsmöglichkeiten, Preisstrategien basierend auf Kostenstrukturen, Cashflow-Prognosen und -management sowie Leistungsverbesserungsempfehlungen. Unser integrierter Ansatz stellt sicher, dass Ihre Buchhaltung nicht nur Compliance-Bedürfnisse erfüllt, sondern aktiv Geschäftswachstum und Rentabilität durch zeitnahe, genaue finanzielle Einblicke und strategische Beratung unterstützt, die unser umfassendes Verständnis Ihres Unternehmens und des Genfer Marktes nutzt."
-                }
-            ]
-        },
-        "UseCases": {
-            "Title": "Wie unsere Buchhaltungsdienstleistungen den Geschäftserfolg unterstützen",
-            "Description": "Reale Beispiele, die zeigen, wie unsere Buchhaltungsexpertise Genfer und Lausanner Unternehmen geholfen hat, Finanzmanagement, Compliance und Entscheidungsfindung zu verbessern.",
-            "Cases": [
-                {
-                    "Title": "Tech-Startup implementiert Odoo-Buchhaltung für Skalierung von Seed bis Series A",
-                    "Description": "Ein in Genf ansässiges SaaS-Startup mit fünf Mitarbeitern sicherte sich Seed-Finanzierung und benötigte professionelle Buchhaltungssysteme zur Unterstützung schnellen Wachstums und zur Erfüllung von Investoren-Reporting-Anforderungen. Herausforderung: Die Gründer nutzten einfache Tabellenkalkulationen, die nicht skalieren konnten, fehlende finanzielle Echtzeitsichtbarkeit, benötigten Mehrwährungsfähigkeiten für internationale Kunden und robuste Berichterstattung für Vorstandssitzungen und Investoren-Updates. Unsere Lösung: Wir implementierten Odoo-Buchhaltung nach Schweizer Standards konfiguriert, integriert mit ihren Bankkonten und Zahlungsabwicklern für automatisierten Transaktionsimport, etablierten Umsatzrealisierungsrichtlinien, die mit Abonnement-Geschäftsmodellen konform sind, erstellten benutzerdefinierte Dashboards mit monatlich wiederkehrenden Umsätzen (MRR), Kundenakquisitionskosten, Burn Rate und Runway. Wir lieferten monatliche Finanzpakete, die Investorenerwartungen erfüllten, und schulten das Finanzteam in der Systemnutzung. Ergebnis: Das Startup erreichte finanzielle Echtzeitsichtbarkeit zur Unterstützung schnellerer Entscheidungsfindung, reduzierte die monatliche Abschlusszeit von 10 auf 3 Tage, sammelte erfolgreich Series A mit gut organisierten Finanzdaten, die Due Diligence beeindruckten, und skalierte auf 30 Mitarbeiter mit Buchhaltungssystemen, die weiteres Wachstum ohne zusätzliches Finanzpersonal unterstützen."
-                },
-                {
-                    "Title": "Dienstleistungsunternehmen implementiert analytische Buchhaltung für Projektrentabilitätsverfolgung",
-                    "Description": "Ein Genfer Unternehmensberatungsunternehmen mit 15 Beratern rechnete Kunden projektbasiert ab, hatte aber keine Sichtbarkeit der individuellen Projektrentabilität, was Preis- und Ressourcenallokationsentscheidungen erschwerte. Herausforderung: Das Unternehmen konnte nicht bestimmen, welche Projekte oder Kunden am rentabelsten waren, hatte keine systematische Methode zur Verfolgung von Zeitkosten gegenüber Projekteinnahmen, kämpfte mit der Preisgestaltung neuer Engagements und konnte unrentable Aktivitäten, die Ressourcen verbrauchten, nicht identifizieren. Unsere Lösung: Wir implementierten umfassende analytische Buchhaltung, die alle Einnahmen und Kosten nach Projekt, Kunde und Servicelinie verfolgt. Wir integrierten ihr Zeiterfassungssystem mit der Buchhaltung zur genauen Zuweisung von Arbeitskosten, etablierten Methoden zur Zuweisung indirekter Kosten (Verwaltung, Geschäftsentwicklung, Schulung) zu Projekten und erstellten Rentabilitäts-Dashboards mit Deckungsbeiträgen und Vollkostenrentabilität für jedes Engagement. Wir entwickelten Berichte mit Einblicken in Kundenrentabilität, Beraterauslastung und Service-Line-Performance. Ergebnis: Das Unternehmen identifizierte, dass 20% der Projekte 70% der Gewinne generierten, während andere Wert vernichteten, passte Preismodelle an und erhöhte durchschnittliche Projektmargen um 15%, ordnete Ressourcen von niedrig- zu hochmargigen Servicelinien um und verbesserte die Beraterauslastung von 65% auf 78% fakturierbare Zeit. Die jährliche Rentabilität stieg um 25% durch datengestützte Ressourcen- und Preisoptimierung, ermöglicht durch ordnungsgemässe analytische Buchhaltung."
-                },
-                {
-                    "Title": "Gemeinnützige Stiftung gewährleistet Compliance mit Genfer Stiftungsaufsichtsanforderungen",
-                    "Description": "Eine internationale humanitäre Stiftung mit Sitz in Genf verwaltete mehrere zweckgebundene Zuschussfonds und musste finanzielle Transparenz für Spender, Compliance mit schweizerischem Stiftungsrecht und ordnungsgemässe Berichterstattung an Genfer kantonale Aufsichtsbehörden sicherstellen. Herausforderung: Die frühere Buchhaltung der Stiftung trennte zweckgebundene und frei verfügbare Mittel nicht klar, Zuschuss-Compliance-Dokumentation war für Spenderprüfungen unzureichend, Jahresabschlüsse folgten nicht den Swiss GAAP FER 21-Standards für gemeinnützige Organisationen und Berichterstattung an Aufsichtsbehörden war unvollständig. Unsere Lösung: Wir restrukturierten ihre Buchhaltung durch Implementierung ordnungsgemässer Fondsbuchhaltung mit separater Verfolgung für jeden zweckgebundenen Zuschuss, etablierten Prozesse zur Dokumentation der Zuschuss-Compliance und zulässiger Ausgaben, erstellten Jahresabschlüsse nach Swiss GAAP FER 21 mit erforderlichen Offenlegungen, erstellten spenderspezifische Finanzberichte, die die einzigartigen Anforderungen jedes Geldgebers erfüllten, und bereiteten umfassende Jahresberichte für die Genfer Stiftungsaufsicht vor. Wir implementierten Kontrollen, die sicherstellten, dass zweckgebundene Mittel nur für bestimmte Zwecke ausgegeben wurden. Ergebnis: Die Stiftung erreichte vollständige Compliance mit schweizerischem Stiftungsrecht und Aufsichtsanforderungen, bestand Spenderprüfungen zum ersten Mal seit drei Jahren ohne Beanstandungen, verbesserte Beziehungen zu wichtigen Geldgebern durch transparente Berichterstattung, sicherte erfolgreich zwei grosse neue Zuschüsse basierend auf starkem Finanzmanagement-Ruf und erhielt Anerkennung von Genfer Kantonsbehörden für vorbildliche Finanz-Governance und Transparenz."
-                }
-            ]
+            "Desc": "Wir arbeiten mit Ihren Tools oder richten einfache Dashboards ein, damit Sie und Ihr Team die wichtigen Kennzahlen jederzeit sehen."
         },
         "LongFormTitle": "Detaillierter Ansatz und Lieferumfang für buchhaltungs- und reportingleistungen",
         "LongFormSections": [

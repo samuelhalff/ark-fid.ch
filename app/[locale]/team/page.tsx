@@ -142,14 +142,6 @@ export default async function TeamPage(
 
   return (
     <div className="mx-auto w-full max-w-[1240px] px-5 py-10 sm:px-8 sm:py-12">
-      <link
-        rel="preload"
-        as="image"
-        href={
-          orderedTeamMembers[0]?.profilePic ||
-          "/assets/abstract-background-light.webp"
-        }
-      />
       <script
         type="application/ld+json"
         nonce={nonce}
