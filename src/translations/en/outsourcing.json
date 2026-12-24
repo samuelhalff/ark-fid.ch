@@ -10,37 +10,12 @@
   },
   "Presentation": {
     "Title": "Administrative and finance outsourcing for SMEs",
-    "Subtitle": "Delegate, focus, grow",
-    "Intro": [
-      "With a fiduciary you can outsource your entire back office: bookkeeping and accounting, payroll and social insurance administration, invoicing, VAT and day-to-day admin. The benefit is twofold: you gain specialised expertise without hiring, and you turn fixed overhead into a service that scales with your actual activity.",
-      "From Geneva, Ark Fiduciaire supports SMEs, entrepreneurs and group subsidiaries in Geneva, Lausanne, the canton of Vaud and across French-speaking Switzerland, with flexible solutions that keep efficiency high and costs under control.",
-      "We set simple SLAs and send a monthly status so you always know what is done."
-    ],
     "ServicesTitle": "Our outsourcing services",
     "Services": [
       "Accounting outsourcing: complete management of your bookkeeping and financial reporting",
       "Payroll outsourcing: full payroll processing and HR administration services",
       "Administrative management: comprehensive handling of all your administrative tasks",
       "Process optimization: streamlining and improving your business processes for efficiency"
-    ],
-    "StrengthsTitle": "Our strengths for your outsourcing needs",
-    "Strengths": [
-      {
-        "Title": "Expertise and reliability",
-        "Desc": "Our team guarantees high-quality services and strict confidentiality."
-      },
-      {
-        "Title": "Cost control",
-        "Desc": "Outsourcing allows you to optimize your costs and benefit from scalable solutions."
-      },
-      {
-        "Title": "Flexibility and scalability",
-        "Desc": "Our services adapt to your needs and the evolution of your business."
-      },
-      {
-        "Title": "Focus on your core business",
-        "Desc": "Delegate administrative tasks and focus on what matters most: your growth."
-      }
     ],
     "LongFormTitle": "Outsourcing back-office work without losing control",
     "LongFormSections": [
@@ -63,7 +38,7 @@
         "Body": [
           "Payroll outsourcing with a fiduciary covers the full salary cycle: monthly payslips, social insurance declarations (AVS/OASI, LPP/BVG occupational pensions, LAA/UVG accident insurance, family allowances), withholding tax administration, annual salary certificates and electronic filings through Swissdec-certified software. We also handle employee arrivals and departures, employer attestations and correspondence with the compensation funds.",
           "This model suits SMEs that do not want to build an internal payroll function, scale-ups whose headcount changes quickly, and international groups looking for a local partner who masters Swiss specifics, including cross-border workers.",
-          "Outsourcing payroll keeps salary data confidential from internal teams, secures lasting compliance with social and tax rules that change every year, and guarantees continuity of processing during absences or departures: your employees are paid accurately and on time, every month.",
+          "Outsourcing payroll keeps salary data confidential from internal teams and no longer depends on one person: an internal absence or departure does not stop processing. Each year we apply the new social insurance and tax rates and rules. Payslips are ready for payday when the month's variables (arrivals, departures, hours, absences) reach us by the agreed dates.",
           "Our payroll team operates from our Geneva office and serves employers based in Lausanne, throughout the canton of Vaud and elsewhere in French-speaking Switzerland, working remotely through secure channels or on site when needed."
         ]
       },

@@ -10,37 +10,12 @@
     },
     "Presentation": {
         "Title": "Administratives und finanzielles outsourcing für KMU",
-        "Subtitle": "Delegieren, fokussieren, wachsen",
-        "Intro": [
-            "An eine Treuhandgesellschaft können Sie Ihr gesamtes Backoffice auslagern: Buchhaltung, Lohnadministration und Sozialversicherungen, Fakturierung, Mehrwertsteuer und tägliche Administration. Der Nutzen ist doppelt: Sie erhalten spezialisiertes Know-how ohne Rekrutierung und verwandeln Fixkosten in eine Dienstleistung, die sich Ihrem tatsächlichen Volumen anpasst.",
-            "Von Genf aus begleitet Ark Fiduciaire KMU, Selbstständige und Tochtergesellschaften in Genf, Lausanne, im Kanton Waadt und in der gesamten Romandie – mit flexiblen Lösungen für Effizienz und Kostenkontrolle.",
-            "Wir vereinbaren einfache SLAs und senden einen monatlichen Status, damit Sie wissen, was erledigt ist."
-        ],
         "ServicesTitle": "Unsere Outsourcing-Dienstleistungen",
         "Services": [
             "Buchhaltungs-Outsourcing: Vollständige Verwaltung Ihrer Buchführung und Finanzberichterstattung",
             "Lohnbuchhaltungs-Outsourcing: Vollständige Lohnverarbeitung und HR-Verwaltungsdienstleistungen",
             "Verwaltungsmanagement: Umfassende Abwicklung aller Ihrer Verwaltungsaufgaben",
             "Prozessoptimierung: Rationalisierung und Verbesserung Ihrer Geschäftsprozesse für Effizienz"
-        ],
-        "StrengthsTitle": "Unsere Stärken für Ihre Outsourcing-Bedürfnisse",
-        "Strengths": [
-            {
-                "Title": "Expertise und Zuverlässigkeit",
-                "Desc": "Unser Team garantiert hochwertige Dienstleistungen und strenge Vertraulichkeit."
-            },
-            {
-                "Title": "Kostenkontrolle",
-                "Desc": "Outsourcing ermöglicht es Ihnen, Ihre Kosten zu optimieren und von skalierbaren Lösungen zu profitieren."
-            },
-            {
-                "Title": "Flexibilität und Skalierbarkeit",
-                "Desc": "Unsere Dienstleistungen passen sich Ihren Bedürfnissen und der Entwicklung Ihres Unternehmens an."
-            },
-            {
-                "Title": "Fokus auf Ihr Kerngeschäft",
-                "Desc": "Delegieren Sie Verwaltungsaufgaben und konzentrieren Sie sich auf das Wichtigste: Ihr Wachstum."
-            }
         ],
         "LongFormTitle": "Backoffice auslagern, ohne die Kontrolle zu verlieren",
         "LongFormSections": [
@@ -63,7 +38,7 @@
                 "Body": [
                     "Die Auslagerung der Lohnbuchhaltung an eine Treuhandgesellschaft deckt den gesamten Lohnzyklus ab: monatliche Lohnabrechnungen, Deklarationen an die Sozialversicherungen (AHV, BVG, UVG, Familienzulagen), Verwaltung der Quellensteuer, jährliche Lohnausweise und elektronische Übermittlungen über Swissdec-zertifizierte Software. Wir übernehmen auch Ein- und Austritte von Mitarbeitenden, Arbeitgeberbescheinigungen und die Korrespondenz mit den Ausgleichskassen.",
                     "Dieses Modell eignet sich für KMU, die keine interne Lohnfunktion aufbauen wollen, für Scale-ups mit schnell wachsendem Personalbestand und für internationale Gruppen, die einen lokalen Partner mit Schweizer Fachwissen suchen, einschliesslich der Beschäftigung von Grenzgängern.",
-                    "Die Lohnauslagerung schützt die Vertraulichkeit der Gehälter gegenüber internen Teams, sichert dauerhafte Compliance bei sich jährlich ändernden Sozial- und Steuervorschriften und garantiert die Kontinuität der Verarbeitung bei Abwesenheiten oder Austritten: Ihre Mitarbeitenden werden jeden Monat pünktlich und korrekt bezahlt.",
+                    "Die Lohnauslagerung hält die Gehälter gegenüber internen Teams vertraulich und hängt nicht mehr von einer einzigen Person ab: Eine interne Abwesenheit oder ein Austritt stoppt die Verarbeitung nicht. Wir wenden jedes Jahr die neuen Sätze und Regeln der Sozialversicherungen und Steuern an. Die Lohnabrechnungen sind zum Zahltag bereit, wenn uns die Monatsdaten (Eintritte, Austritte, Stunden, Absenzen) zu den vereinbarten Terminen vorliegen.",
                     "Unser Lohnteam arbeitet von unserem Büro in Genf aus und betreut Arbeitgeber in Lausanne, im ganzen Kanton Waadt und in der übrigen Romandie – remote über sichere Kanäle oder bei Bedarf vor Ort."
                 ]
             },
