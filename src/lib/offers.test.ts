@@ -236,3 +236,15 @@ test("AI profile, llms.txt facts and assistant state the registry facts", () => 
   for (const line of offerFactLines()) assert.ok(prompt.includes(line));
   for (const o of OFFER_LIST) assert.ok(prompt.includes(offerSummary(o.id, "en")));
 });
+
+test("the articles loader serves filled prices, never raw tokens", async () => {
+  const { loadRessourcesData } = await import("./ressources.ts");
+  for (const locale of ["fr", "en", "de", "es", "pt"] as const) {
+    const data = loadRessourcesData(locale);
+    const text = JSON.stringify(data);
+    assert.ok(!text.includes("[[offer.") && !text.includes("[[scope."), `${locale}: unresolved token in ressources`);
+    const guide = data.Articles.find((a) => a.slug === "creer-entreprise-suisse");
+    assert.ok(guide, `${locale}: formation guide missing`);
+    assert.ok(/2[’'’ .,]?750/.test(JSON.stringify(guide)), `${locale}: formation guide lacks the Sàrl price`);
+  }
+});

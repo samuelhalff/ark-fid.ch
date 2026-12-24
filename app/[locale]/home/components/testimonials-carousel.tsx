@@ -175,9 +175,10 @@ export default function TestimonialsCarousel({
         {duplicatedTestimonials.map((testimonial, index) => {
           const duplicate = index >= orderedTestimonials.length;
           // The second copy only fills the marquee loop: hidden from assistive
-          // tech and out of the tab order. React 18 drops `inert={true}` (unknown
-          // boolean attribute) but renders the empty string, hence the cast.
-          const hiddenCopy = duplicate ? { "aria-hidden": true, inert: "" as unknown as boolean } : {};
+          // tech and out of the tab order. The App Router renders with Next's
+          // bundled React 19, which emits inert="" for `inert: true` (an empty
+          // string would be dropped as false).
+          const hiddenCopy = duplicate ? { "aria-hidden": true, inert: true } : {};
           return (
             <div
               key={index}
