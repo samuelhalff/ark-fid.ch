@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { LazyMotion, domAnimation, m, useReducedMotion } from "framer-motion";
 
 import { cn } from "@/src/lib/utils";
 
@@ -36,10 +35,17 @@ function getInitialOffset(from: RevealOrigin, distance: number) {
 const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
 /**
- * Fades its children in when they scroll into view. Content already on the first
- * screen when the page hydrates stays as rendered by the server: hiding it again
- * (opacity 0 + blur) and fading it back delayed the LCP on mobile.
+ * Fades its children in when they scroll into view, with a CSS transition and
+ * an IntersectionObserver (no animation library: framer-motion cost about
+ * 28 KB of compressed JS on every page, all of it before the first paint).
+ *
+ * The server HTML is always the final, visible state. Content already on the
+ * first screen when the page hydrates stays as rendered: hiding it again and
+ * fading it back delayed the LCP on mobile. Nothing moves under
+ * prefers-reduced-motion, or without IntersectionObserver.
  */
 export default function Reveal({
   children,
@@ -51,47 +57,58 @@ export default function Reveal({
   amount = 0.22,
   from = "bottom",
 }: RevealProps) {
-  const shouldReduceMotion = useReducedMotion();
   const ref = React.useRef<HTMLDivElement>(null);
-  const [animate, setAnimate] = React.useState(false);
+  const [state, setState] = React.useState<"static" | "hidden" | "shown">(
+    "static",
+  );
 
   useIsomorphicLayoutEffect(() => {
     const node = ref.current;
-    if (!node) return;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     // Only content below the first screen animates; above it, nothing moves.
-    if (node.getBoundingClientRect().top >= window.innerHeight) setAnimate(true);
-  }, []);
-
-  if (shouldReduceMotion || !animate) {
-    return (
-      <div ref={ref} className={className}>
-        {children}
-      </div>
+    if (node.getBoundingClientRect().top < window.innerHeight) return;
+    setState("hidden");
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setState("shown");
+            if (once) io.disconnect();
+          } else if (!once) {
+            setState("hidden");
+          }
+        }
+      },
+      { threshold: amount },
     );
+    io.observe(node);
+    return () => io.disconnect();
+  }, [once, amount]);
+
+  let style: React.CSSProperties | undefined;
+  if (state !== "static") {
+    const { x, y } = getInitialOffset(from, distance);
+    style =
+      state === "hidden"
+        ? {
+            opacity: 0,
+            transform: `translate3d(${x}px, ${y}px, 0)`,
+            filter: "blur(10px)",
+          }
+        : {
+            opacity: 1,
+            transform: "none",
+            filter: "none",
+            transition: ["opacity", "transform", "filter"]
+              .map((p) => `${p} ${duration}s ${EASE} ${delay}s`)
+              .join(", "),
+          };
   }
 
-  const { x, y } = getInitialOffset(from, distance);
-
   return (
-    <LazyMotion features={domAnimation}>
-      <m.div
-        className={cn(className)}
-        initial={{ opacity: 0, x, y, filter: "blur(10px)" }}
-        whileInView={{
-          opacity: 1,
-          x: 0,
-          y: 0,
-          filter: "blur(0px)",
-        }}
-        viewport={{ once, amount }}
-        transition={{
-          duration,
-          delay,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-      >
-        {children}
-      </m.div>
-    </LazyMotion>
+    <div ref={ref} className={cn(className)} style={style}>
+      {children}
+    </div>
   );
 }

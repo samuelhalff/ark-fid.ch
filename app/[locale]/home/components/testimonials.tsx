@@ -75,6 +75,7 @@ export default async function Testimonials() {
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
         <Reveal className="mb-12 max-w-4xl mx-auto" delay={0.04}>
           <SectionHeading
+            titleId="testimonials-heading"
             eyebrow={eyebrow}
             title={tidyTitle(title)}
             description={subtitle}
