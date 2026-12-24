@@ -178,8 +178,9 @@ export default function AgentChat({
   // second Odoo lead.
   const leadRequestRef = useRef(false);
   // Same id for every retry of one lead request (the server then never creates a second
-  // Odoo lead); a new one once a lead is confirmed.
-  const leadSubmissionIdRef = useRef("");
+  // Odoo lead); a new one once a lead is confirmed, after « clear », or when the contact
+  // details or the pending question change.
+  const leadSubmissionRef = useRef({ id: "", content: "" });
 
   const TEXTAREA_MIN_HEIGHT = 40;
   const FALLBACK_TEXTAREA_MAX_HEIGHT = 360;
@@ -578,7 +579,14 @@ export default function AgentChat({
 
     if (leadRequestRef.current) return false;
     leadRequestRef.current = true;
-    if (!leadSubmissionIdRef.current) leadSubmissionIdRef.current = newSubmissionId();
+    const leadContent = JSON.stringify([
+      normalizedEmail,
+      normalizedName,
+      pendingAutoSendRef.current,
+    ]);
+    if (!leadSubmissionRef.current.id || leadSubmissionRef.current.content !== leadContent) {
+      leadSubmissionRef.current = { id: newSubmissionId(), content: leadContent };
+    }
 
     const resolvedSessionId = forceNewSession
       ? createSessionId()
@@ -614,7 +622,7 @@ export default function AgentChat({
               AGENT_CHAT_MESSAGE_MAX_LENGTH,
             ),
             leadOnly: true,
-            submissionId: leadSubmissionIdRef.current,
+            submissionId: leadSubmissionRef.current.id,
             sessionId: resolvedSessionId,
             pageUrl,
             referrer,
@@ -660,7 +668,7 @@ export default function AgentChat({
         return false;
       }
 
-      leadSubmissionIdRef.current = "";
+      leadSubmissionRef.current = { id: "", content: "" };
       setLeadConfirmed(true);
       setConfirmedEmail(normalizedEmail);
       // A conversion only when Odoo created the lead: internal testers get a synthetic
@@ -697,6 +705,7 @@ export default function AgentChat({
 
   const handleClearHistory = () => {
     pendingAutoSendRef.current = null;
+    leadSubmissionRef.current = { id: "", content: "" };
     setContact({ ...defaultContact });
     setLeadConfirmed(false);
     setConfirmedEmail("");

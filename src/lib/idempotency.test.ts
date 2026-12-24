@@ -18,10 +18,31 @@ test("same key: one run, shared answer; failures and unkept results are retried"
   assert.equal(await cache.run("y", ok, 0), 5, "an unkept result is not kept");
 });
 
-test("bounded size", async () => {
+test("bounded size: settled answers are dropped first, a request in flight never", async () => {
   const cache = createIdempotencyCache<number>({ ttlMs: 60_000, max: 3 });
   for (let i = 0; i < 10; i++) await cache.run(`k${i}`, async () => ({ value: i, keep: true }), 0);
-  assert.ok(cache.size() <= 4);
+  assert.ok(cache.size() <= 3);
+
+  const small = createIdempotencyCache<number>({ ttlMs: 60_000, max: 1 });
+  let release: (v: { value: number; keep: boolean }) => void = () => {};
+  let runs = 0;
+  const slow = () => { runs++; return new Promise<{ value: number; keep: boolean }>((ok) => { release = ok; }); };
+  const first = small.run("a", slow, 0);
+  await small.run("b", async () => ({ value: 2, keep: true }), 0); // would evict "a" if it were settled
+  const retry = small.run("a", slow, 0); // shares the request in flight
+  release({ value: 1, keep: true });
+  assert.deepEqual(await Promise.all([first, retry]), [1, 1]);
+  assert.equal(runs, 1, "the retry did not start a second creation");
+});
+
+test("an old failure never removes a newer entry for the same key", async () => {
+  const cache = createIdempotencyCache<number>({ ttlMs: 10, max: 10 });
+  let fail: (e: Error) => void = () => {};
+  const failing = cache.run("k", () => new Promise((_, ko) => { fail = ko; }), 0);
+  fail(new Error("down"));
+  await assert.rejects(failing);
+  assert.equal(await cache.run("k", async () => ({ value: 7, keep: true }), 1), 7);
+  assert.equal(await cache.run("k", async () => ({ value: 8, keep: true }), 2), 7, "kept");
 });
 
 test("submission ids match the accepted pattern", () => {

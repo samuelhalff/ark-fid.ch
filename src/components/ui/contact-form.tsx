@@ -152,8 +152,8 @@ const ContactForm: FC<ContactFormProps> = ({
   // Blocks a second submission while one is in flight (double click, Enter pressed twice).
   const submittingRef = React.useRef(false);
   // Same id for every retry of one submission (the server then never creates a second lead);
-  // a new one after a success.
-  const submissionIdRef = React.useRef("");
+  // a new one after a success or as soon as the visitor changes what they send.
+  const submissionRef = React.useRef({ id: "", content: "" });
   const [subjectOpen, setSubjectOpen] = React.useState(false);
 
   // Memoize schema based on provided error strings
@@ -211,7 +211,10 @@ const ContactForm: FC<ContactFormProps> = ({
       const attribution = getAttributionPayload();
       const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...fields } = data;
       const found = normalizeFoundVia(rawFoundVia, rawDetail);
-      if (!submissionIdRef.current) submissionIdRef.current = newSubmissionId();
+      const content = JSON.stringify({ ...fields, ...found });
+      if (!submissionRef.current.id || submissionRef.current.content !== content) {
+        submissionRef.current = { id: newSubmissionId(), content };
+      }
       let turnstileToken = "";
       if (TURNSTILE_SITE_KEY) {
         setCheckStarted(true);
@@ -240,7 +243,7 @@ const ContactForm: FC<ContactFormProps> = ({
           attribution,
           turnstileToken,
           contactRef: honeypotRef.current?.value || "",
-          submissionId: submissionIdRef.current,
+          submissionId: submissionRef.current.id,
         }),
       });
       if (!res.ok) {
@@ -263,7 +266,7 @@ const ContactForm: FC<ContactFormProps> = ({
         errorType = "invalid_response";
         throw new Error("Unexpected response");
       }
-      submissionIdRef.current = "";
+      submissionRef.current = { id: "", content: "" };
       // A conversion only when Odoo created the lead: never for an internal address or a
       // submission the anti-abuse guard dropped silently (src/lib/lead-conversion.ts).
       if (isCreatedContactLead(body)) {
