@@ -12,6 +12,7 @@ import { getGaClientId, trackEvent } from "@/src/lib/analytics";
 import {
   LEAD_LIMITS,
   agentLeadContactWithinLimits,
+  isLeadEmail,
   clearSubmissionId,
   getSubmissionId,
   leadFingerprint,
@@ -127,8 +128,8 @@ const createSessionId = () => {
   return window.crypto?.randomUUID?.() ?? createId();
 };
 
-const isValidEmail = (value: string) =>
-  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+// Same e-mail rule as the server (src/lib/lead-contract.ts).
+const isValidEmail = isLeadEmail;
 
 const fetchWithTimeout = async (
   input: RequestInfo | URL,
@@ -697,9 +698,12 @@ export default function AgentChat({
       clearSubmissionId("agent_lead");
       setLeadConfirmed(true);
       setConfirmedEmail(normalizedEmail);
-      // Counted only when the server created the lead (not for an internal address).
-      if (outcome.status === "confirmed") trackEvent("generate_lead", analytics);
-      posthog.capture("agent_lead_confirmed", { form_id: "agent_lead" });
+      // Both conversion events only when the server created the lead (not for an
+      // internal address, which gets a session without a lead).
+      if (outcome.status === "confirmed") {
+        trackEvent("generate_lead", analytics);
+        posthog.capture("agent_lead_confirmed", { form_id: "agent_lead" });
+      }
       setLeadMeta({
         id: payload.leadId,
         token: payload.leadToken,
@@ -810,15 +814,18 @@ export default function AgentChat({
       setConfirmedEmail("");
       setLeadMeta({ id: "", token: "" });
 
+      // A new chat session only for a new lead (the confirmed one became invalid).
+      // A retry of an unconfirmed confirmation keeps the session: it is part of the
+      // server's replay key (src/lib/lead-contract.ts), so a lost answer never
+      // turns into a second lead.
       if (turnstileEnabled) {
-        const nextSessionId = createSessionId();
-        setSessionId(nextSessionId);
+        if (forceNewLead) setSessionId(createSessionId());
         resetTurnstile();
         setLeadModalOpen(true);
         return;
       }
 
-      const connected = await requestLeadAccess({ forceNewSession: true });
+      const connected = await requestLeadAccess({ forceNewSession: forceNewLead });
       if (!connected) {
         setLeadModalOpen(true);
       }
