@@ -605,6 +605,28 @@ summary.faq-summary::marker {
   animation-play-state: paused;
 }
 
+/* Phones and reduced motion: no automatic movement; whole cards in a native,
+   snapping horizontal scroll (the duplicated second half only serves the loop). */
+@media (max-width: 639px), (prefers-reduced-motion: reduce) {
+  .testimonials-carousel {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    overscroll-behavior-x: contain;
+  }
+  .testimonials-carousel .animate-testimonials-scroll {
+    animation: none;
+    will-change: auto;
+  }
+  .testimonials-carousel [data-duplicate],
+  .testimonials-carousel [data-edge-mask] {
+    display: none;
+  }
+  .testimonials-carousel .testimonials-slide {
+    scroll-snap-align: start;
+  }
+}
+
 /* Handwriting face for the automatic signature (subset: Latin letters and accents). */
 @font-face {
   font-family: 'Caveat';

@@ -321,15 +321,26 @@ export function getAnalyticsAttribution(consented: boolean): Record<string, stri
   return analyticsAttribution(current);
 }
 
-/** Fields sent with a lead submission (unchanged: no channel, no AI label). */
-export function getAttributionPayload(): Attribution {
+/**
+ * Fields sent with a lead submission (no channel, no AI label). After
+ * "Refuser" (consented = false) the gclid, the utm_* values and the page
+ * trail are dropped, so they never reach Odoo; only the landing pathname
+ * and the referring origin remain.
+ */
+export function leadAttributionPayload(a: Attribution, consented: boolean): Attribution {
+  const { landingPage, referrer, utm, gclid, pages } = a;
+  if (!consented) return { landingPage, referrer, utm: emptyUtm(), gclid: "", pages: [] };
+  return { landingPage, referrer, utm: { ...utm }, gclid, pages: [...pages] };
+}
+
+/** consented = hasEffectiveConsent(), from the caller. */
+export function getAttributionPayload(consented: boolean): Attribution {
   const a =
     current ||
     (typeof window === "undefined"
       ? { landingPage: "", referrer: "", utm: emptyUtm(), gclid: "", pages: [] }
       : createAttribution(window.location.href, document.referrer));
-  const { landingPage, referrer, utm, gclid, pages } = a;
-  return { landingPage, referrer, utm, gclid, pages };
+  return leadAttributionPayload(a, consented);
 }
 
 /** Current page as origin + pathname (no query string or hash). */

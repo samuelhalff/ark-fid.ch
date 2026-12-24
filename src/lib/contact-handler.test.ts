@@ -3,6 +3,8 @@ import test from "node:test";
 
 import { createContactHandler } from "./contact-handler.ts";
 import { createFormGuard, type TurnstileResult } from "./form-guard.ts";
+import { createContactFormSchema } from "./contact-form-schema.ts";
+import { CONTACT_LIMITS } from "./contact-limits.ts";
 
 const quiet = () => {};
 const valid = { firstName: "Jeanne Martin", email: "jeanne@bluewin.ch", message: "Bonjour, je cherche une fiduciaire.", consent: true, turnstileToken: "good", contactRef: "" };
@@ -182,4 +184,28 @@ test("a malformed submission id is ignored, never a refusal", async () => {
   const res = await post({ ...valid, submissionId: "<script>" });
   assert.equal(res.status, 200);
   assert.equal(calls.odoo.length, 1);
+});
+
+test("browser and server agree: whitespace-only and over-long values are refused by both", async () => {
+  const schema = createContactFormSchema({ required: "r", invalidEmail: "e", maxLength: "m", consent: "c" });
+  const form = { firstName: "Jeanne", email: "jeanne@bluewin.ch", message: "Bonjour", consent: true, companyName: "", phone: "", subject: "" };
+  const cases: Array<[string, Record<string, unknown>]> = [
+    ["valid", {}],
+    ["whitespace-only name", { firstName: "   " }],
+    ["whitespace-only message", { message: " \n\t " }],
+    ["name at the limit", { firstName: "a".repeat(CONTACT_LIMITS.firstName) }],
+    ["name over the limit", { firstName: "a".repeat(CONTACT_LIMITS.firstName + 1) }],
+    ["message at the limit, padded", { message: `  ${"a".repeat(CONTACT_LIMITS.message)}  ` }],
+    ["message over the limit", { message: "a".repeat(CONTACT_LIMITS.message + 1) }],
+    ["company over the limit", { companyName: "a".repeat(CONTACT_LIMITS.companyName + 1) }],
+    ["phone over the limit", { phone: "1".repeat(CONTACT_LIMITS.phone + 1) }],
+    ["subject over the limit", { subject: "a".repeat(CONTACT_LIMITS.subject + 1) }],
+  ];
+  for (const [label, change] of cases) {
+    const values = { ...form, ...change };
+    const browserOk = schema.safeParse(values).success;
+    const { post } = setup();
+    const res = await post({ ...values, turnstileToken: "good", contactRef: "" }, `198.51.100.${cases.findIndex(([l]) => l === label) + 1}`);
+    assert.equal(browserOk, res.status === 200, `${label}: browser ${browserOk}, server ${res.status}`);
+  }
 });

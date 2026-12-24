@@ -78,14 +78,13 @@ export default function Breadcrumbs({
   return (
     <nav aria-label="Breadcrumb" className={className}>
       <ol
-        className="flex items-center gap-1 text-sm text-muted-foreground overflow-x-auto whitespace-nowrap scrollbar-thin scrollbar-thumb-muted-foreground/30 scrollbar-track-transparent px-1 sm:flex-wrap sm:overflow-visible sm:whitespace-normal"
-        style={{ WebkitOverflowScrolling: "touch" }}
+        className="flex flex-wrap items-center gap-x-1 gap-y-0.5 px-1 text-sm text-muted-foreground"
       >
         {showRoot && (
-          <li className="min-w-0 max-w-[10rem]">
+          <li className="shrink-0">
             <Link
               href={rootHref}
-              className="hover:underline focus:outline-none focus:ring-2 focus:ring-primary rounded-sm block truncate"
+              className="hover:underline focus:outline-none focus:ring-2 focus:ring-primary rounded-sm block"
               title={rootLabel}
             >
               {rootLabel}
@@ -98,18 +97,21 @@ export default function Breadcrumbs({
             maxLabelChars && maxLabelChars > 0 && full.length > maxLabelChars
               ? full.slice(0, maxLabelChars - 1) + "…"
               : full;
+          const last = i === crumbs.length - 1;
+          // Ancestors are short labels, never cut; the current page wraps instead of
+          // being shortened to a few letters on phones.
           return (
             <li
               key={c.href}
-              className="flex items-center gap-1 min-w-0 max-w-[12rem]"
+              className={last ? "flex min-w-0 items-baseline gap-1" : "flex shrink-0 items-center gap-1"}
             >
               {(showRoot || i > 0) && (
                 <span className="select-none text-muted-foreground/60">/</span>
               )}
-              {i === crumbs.length - 1 ? (
+              {last ? (
                 <span
                   aria-current="page"
-                  className="font-medium text-foreground block truncate"
+                  className="font-medium text-foreground block"
                   title={full}
                 >
                   {truncated}
@@ -117,7 +119,7 @@ export default function Breadcrumbs({
               ) : (
                 <Link
                   href={c.href}
-                  className="hover:underline focus:outline-none focus:ring-2 focus:ring-primary rounded-sm block truncate"
+                  className="hover:underline focus:outline-none focus:ring-2 focus:ring-primary rounded-sm block"
                   title={full}
                 >
                   {truncated}

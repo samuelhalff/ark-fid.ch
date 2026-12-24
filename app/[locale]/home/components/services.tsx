@@ -11,12 +11,15 @@ interface ServicesProps {
   showSubtitle?: boolean;
   showHeading?: boolean; // controls rendering of the internal heading block
   locale?: string;
+  /** Inside a page that already pads its content (/services/): no extra side padding. */
+  flush?: boolean;
 }
 
 const Services = async ({
   showSubtitle = false,
   showHeading = true,
   locale,
+  flush = false,
 }: ServicesProps) => {
   const currentLocale = (locale || "fr") as Locale;
   const tHome = await getTranslations(currentLocale, "home");
@@ -25,7 +28,10 @@ const Services = async ({
   // section heading is hidden (/services/).
   const CardHeading = showHeading ? "h3" : "h2";
   return (
-    <section id="services" className="w-full px-5 py-16 sm:px-8 lg:py-20">
+    <section
+      id="services"
+      className={flush ? "w-full py-8 lg:py-12" : "w-full px-5 py-16 sm:px-8 lg:py-20"}
+    >
       <div className="mx-auto w-full max-w-[1240px]">
         {showHeading && (
           <Reveal className="grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.7fr)] md:items-end">
@@ -56,11 +62,9 @@ const Services = async ({
             const isHero = index === 0;
             const isHighlighted =
               service.titleKey === "OdooImplementation.Title";
-            const spanClass = isHero
-              ? "lg:col-span-3 lg:row-span-2"
-              : isHighlighted
-                ? "lg:col-span-3"
-                : "lg:col-span-2";
+            // 6-column grid: the first card takes 2 columns over 2 rows, every
+            // other card 2 columns, so 11 cards fill 4 full rows (no empty cell).
+            const spanClass = isHero ? "lg:col-span-2 lg:row-span-2" : "lg:col-span-2";
             const surfaceClass = isHero
               ? "bg-[#1f1b19] text-white dark:bg-surface-warm dark:text-foreground"
               : isHighlighted
@@ -119,7 +123,7 @@ const Services = async ({
                       {tItems(service.titleKey)}
                     </CardHeading>
                     <p
-                      className={`mt-4 line-clamp-3 max-w-[42ch] text-sm leading-6 transition-colors duration-200 ${
+                      className={`mt-4 max-w-[42ch] text-sm leading-6 transition-colors duration-200 ${
                         isHero
                           ? "text-white/75 dark:text-foreground/80"
                           : "text-foreground/80"

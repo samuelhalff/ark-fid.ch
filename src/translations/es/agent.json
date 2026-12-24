@@ -4,7 +4,7 @@
     "Intro": "Describe tu necesidad y recibe los próximos pasos.",
     "Lead": {
         "Title": "Abrir el chat",
-        "Description": "Introduce tu correo para acceder al chat.",
+        "Description": "Introduce tu nombre y tu correo para acceder al chat.",
         "Helper": "Lo usamos para enviarte la estimación y contactarte si es necesario.",
         "VerificationLabel": "Verificación",
         "VerificationRequired": "Completa la verificación.",
@@ -17,6 +17,8 @@
             "Email": "correo@ejemplo.com"
         },
         "Button": "Abrir el chat",
+        "Cancel": "Cancelar",
+        "Notice": "Antes de la primera respuesta, te pedimos tu nombre y tu correo.",
         "Confirmed": "Chat listo"
     },
     "Chat": {

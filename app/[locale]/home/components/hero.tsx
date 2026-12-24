@@ -57,34 +57,31 @@ const Hero = ({ locale, heroIndex, translations, facts }: HeroProps) => {
           </p>
 
           <div className="mt-4 flex w-full flex-col sm:mt-10 items-stretch gap-2 sm:gap-3 sm:w-auto sm:flex-row sm:items-center">
-            <TrackedLink
-              cta="home_hero_agent"
-              href={`${localePrefix}/agent/`}
-              className="w-full sm:w-auto"
-              locale={locale}
-              prefetch={false}
+            <Button
+              asChild
+              size="lg"
+              variant="brand"
+              className="btn-main-cta w-full rounded-full px-6 text-base transition-colors sm:w-auto"
             >
-              <Button
-                size="lg"
-                variant="brand"
-                className="btn-main-cta w-full rounded-full px-6 text-base transition-colors sm:w-auto"
+              <TrackedLink
+                cta="home_hero_agent"
+                href={`${localePrefix}/agent/`}
+                locale={locale}
+                prefetch={false}
               >
                 <span>{t("Hero.SecondaryCTA")}</span>
-              </Button>
-            </TrackedLink>
-            <Link
-              href={`${localePrefix}/contact/`}
-              className="w-full sm:w-auto"
-              locale={locale}
+              </TrackedLink>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="secondary"
+              className="btn-secondary-cta w-full rounded-full px-6 text-base sm:w-auto"
             >
-              <Button
-                size="lg"
-                variant="secondary"
-                className="btn-secondary-cta w-full rounded-full px-6 text-base sm:w-auto"
-              >
+              <Link href={`${localePrefix}/contact/`} locale={locale}>
                 <span>{t("Hero.CTA")}</span>
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
 
           {introRest ? (

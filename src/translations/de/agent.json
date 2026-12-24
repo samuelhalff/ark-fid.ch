@@ -4,7 +4,7 @@
     "Intro": "Beschreiben Sie Ihr Anliegen und erhalten Sie die nächsten Schritte.",
     "Lead": {
         "Title": "Chat freischalten",
-        "Description": "Geben Sie Ihre E-Mail ein, um den Chat zu nutzen.",
+        "Description": "Geben Sie Ihren Namen und Ihre E-Mail ein, um den Chat zu nutzen.",
         "Helper": "Wir nutzen sie, um Ihre Schätzung zu senden und bei Bedarf nachzufassen.",
         "VerificationLabel": "Bestätigung",
         "VerificationRequired": "Bitte schliessen Sie die Verifizierung ab.",
@@ -17,6 +17,8 @@
             "Email": "email@beispiel.com"
         },
         "Button": "Chat freischalten",
+        "Cancel": "Abbrechen",
+        "Notice": "Vor der ersten Antwort fragen wir nach Ihrem Namen und Ihrer E-Mail.",
         "Confirmed": "Chat bereit"
     },
     "Chat": {

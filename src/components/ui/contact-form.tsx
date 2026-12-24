@@ -6,6 +6,7 @@ import { getGaClientId, trackEvent } from "@/src/lib/analytics";
 import { isCreatedContactLead } from "@/src/lib/lead-conversion";
 import { newSubmissionId } from "@/src/lib/idempotency";
 import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
+import { hasEffectiveConsent } from "@/src/lib/consent-mode";
 import {
   FOUND_VIA_DETAIL_MAX,
   FOUND_VIA_WITH_DETAIL,
@@ -28,7 +29,7 @@ import { Button } from "@/src/components/ui/button";
 import { Checkbox } from "@/src/components/ui/checkbox";
 import { Textarea } from "@/src/components/ui/textarea";
 import { Turnstile } from "@/src/components/tax-questionnaire/Turnstile";
-import { isImpossibleEmailDomain } from "@/src/lib/form-guard";
+import { createContactFormSchema } from "@/src/lib/contact-form-schema";
 import { toast, Toaster } from "sonner";
 import React from "react";
 import { CaretDown as ChevronDownIcon, CircleNotch } from "@phosphor-icons/react";
@@ -52,36 +53,8 @@ const defaultValues = {
   foundViaDetail: "",
 };
 
-// Build the schema from provided error messages (server-supplied)
-const createFormSchema = (errors: {
-  required: string;
-  invalidEmail: string;
-  maxLength: string;
-  consent: string;
-}) =>
-  z.object({
-    firstName: z.string().min(1, { message: errors.required }),
-    email: z
-      .string()
-      .email({ message: errors.invalidEmail })
-      // Reserved domains (example.com, .test, .invalid…): the server refuses them too.
-      .refine((value) => !isImpossibleEmailDomain(value), {
-        message: errors.invalidEmail,
-      }),
-    companyName: z.string().optional(),
-    phone: z.string().optional(),
-    subject: z.string().optional(),
-    // Optional, never validated: it must not block a submission.
-    foundVia: z.string().optional(),
-    foundViaDetail: z.string().optional(),
-    message: z
-      .string()
-      .min(1, { message: errors.required })
-      .max(500, { message: errors.maxLength }),
-    consent: z.boolean().refine((val) => val === true, {
-      message: errors.consent,
-    }),
-  });
+// Same trimming and limits as the server (src/lib/contact-form-schema.ts).
+const createFormSchema = createContactFormSchema;
 
 interface ContactFormProps {
   showTitle?: boolean;
@@ -154,7 +127,6 @@ const ContactForm: FC<ContactFormProps> = ({
   // Same id for every retry of one submission (the server then never creates a second lead);
   // a new one after a success or as soon as the visitor changes what they send.
   const submissionRef = React.useRef({ id: "", content: "" });
-  const [subjectOpen, setSubjectOpen] = React.useState(false);
 
   // Memoize schema based on provided error strings
   const formSchema = useMemo(
@@ -208,7 +180,7 @@ const ContactForm: FC<ContactFormProps> = ({
     let failure: "error" | "verification" | "rateLimited" = "error";
     let tokenSent = false;
     try {
-      const attribution = getAttributionPayload();
+      const attribution = getAttributionPayload(hasEffectiveConsent());
       const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...fields } = data;
       const found = normalizeFoundVia(rawFoundVia, rawDetail);
       const content = JSON.stringify({ ...fields, ...found });
@@ -267,16 +239,18 @@ const ContactForm: FC<ContactFormProps> = ({
         throw new Error("Unexpected response");
       }
       submissionRef.current = { id: "", content: "" };
-      // A conversion only when Odoo created the lead: never for an internal address or a
-      // submission the anti-abuse guard dropped silently (src/lib/lead-conversion.ts).
-      if (isCreatedContactLead(body)) {
-        // Select value only: the free-text detail never goes to analytics.
-        trackEvent("generate_lead", {
-          method: "contact_form",
-          form_id: "contact",
-          ...(found.foundVia ? { found_via: found.foundVia } : {}),
-        });
+      // Success (and the conversion) only when Odoo created the lead: never for an internal
+      // address or a submission the anti-abuse guard dropped silently (src/lib/lead-conversion.ts).
+      if (!isCreatedContactLead(body)) {
+        errorType = "lead_not_created";
+        throw new Error("Lead not confirmed");
       }
+      // Select value only: the free-text detail never goes to analytics.
+      trackEvent("generate_lead", {
+        method: "contact_form",
+        form_id: "contact",
+        ...(found.foundVia ? { found_via: found.foundVia } : {}),
+      });
       form.reset(defaultValues);
       // One confirmation, on the page (announced once by role="status", focus moved to it).
       setSent(true);
@@ -436,58 +410,35 @@ const ContactForm: FC<ContactFormProps> = ({
                           <FormLabel className="form-label">
                             {strings.labels.subject || "Sujet"}
                           </FormLabel>
-                          <FormControl>
-                            <div className="relative">
-                              <button
-                                type="button"
+                          <div className="relative">
+                            <FormControl>
+                              <select
+                                {...field}
                                 disabled={sending}
-                                aria-haspopup="listbox"
-                                aria-expanded={subjectOpen}
-                                className="flex h-10 w-full items-center justify-between rounded-md bg-surface-warm px-3 py-2 text-left text-sm text-foreground shadow-[inset_0_0_0_1px_rgba(20,16,14,0.06),0_1px_2px_rgba(20,16,14,0.04)] transition-[background-color,box-shadow] hover:bg-surface-warm/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 dark:bg-card dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.22)]"
-                                onClick={() =>
-                                  setSubjectOpen((current) => !current)
-                                }
+                                className={cn(
+                                  "flex h-10 w-full appearance-none rounded-md bg-surface-warm px-3 py-2 pr-9 text-base shadow-[inset_0_0_0_1px_rgba(20,16,14,0.06),0_1px_2px_rgba(20,16,14,0.04)] outline-none transition-[background-color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-card dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.22)]",
+                                  !selected && "text-muted-foreground"
+                                )}
                               >
-                                <span
-                                  className={cn(
-                                    "truncate",
-                                    !selected && "text-muted-foreground"
-                                  )}
-                                >
-                                  {selected?.label ||
-                                    strings.placeholders.subject ||
-                                    "Choisir un sujet"}
-                                </span>
-                                <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
-                              </button>
-                              {subjectOpen ? (
-                                <div
-                                  role="listbox"
-                                  className="absolute z-30 mt-2 max-h-72 w-full overflow-auto rounded-xl bg-popover p-1 text-popover-foreground shadow-lg"
-                                >
-                                  {subjects.map((subject) => (
-                                    <button
-                                      key={subject.value}
-                                      type="button"
-                                      role="option"
-                                      aria-selected={field.value === subject.value}
-                                      className={cn(
-                                        "flex w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted",
-                                        field.value === subject.value &&
-                                          "bg-brand-soft text-brand-hover dark:bg-brand/15 dark:text-brand"
-                                      )}
-                                      onClick={() => {
-                                        field.onChange(subject.value);
-                                        setSubjectOpen(false);
-                                      }}
-                                    >
-                                      {subject.label}
-                                    </button>
-                                  ))}
-                                </div>
-                              ) : null}
-                            </div>
-                          </FormControl>
+                                <option value="">
+                                  {strings.placeholders.subject || "Choisir un sujet"}
+                                </option>
+                                {subjects.map((subject) => (
+                                  <option
+                                    key={subject.value}
+                                    value={subject.value}
+                                    className="text-foreground"
+                                  >
+                                    {subject.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </FormControl>
+                            <ChevronDownIcon
+                              aria-hidden
+                              className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                            />
+                          </div>
                           <FormMessage className="place-self-start text-primary-red m-1!" />
                         </FormItem>
                       );

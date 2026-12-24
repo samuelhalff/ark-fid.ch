@@ -26,3 +26,15 @@ export const getCategoryServicePath = (
   category
     ? categoryServicePath[category as ResourceCategoryId]
     : undefined;
+
+// Articles whose category does not match the help a reader needs at the
+// mid-article CTA: a company liquidation guide is filed with incorporation
+// but must not invite readers to create a company.
+export const articleCtaCategoryOverride: Record<string, ResourceCategoryId> = {
+  "liquidation-societe-suisse": "corporate",
+};
+
+export const getArticleCtaCategory = (
+  slug: string,
+  category: string | undefined,
+): string => articleCtaCategoryOverride[slug] ?? category ?? "";

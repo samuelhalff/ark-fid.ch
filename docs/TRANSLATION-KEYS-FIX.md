@@ -421,3 +421,12 @@ Added to the `contact` namespace across all locales for the contact form's refus
 
 - `contact:Form.VerificationError`
 - `contact:Form.RateLimited`
+
+### Assistant contact dialog (Dec 2026)
+
+Added to the `agent` namespace in all locales (`fr`, `en`, `de`, `es`, `pt`), read by `app/[locale]/agent/page.tsx` and `src/components/agent/AgentChat.tsx`:
+
+- `agent:Lead.Cancel` — button that closes the contact dialog without sending anything (Escape does the same); the typed question stays in the composer.
+- `agent:Lead.Notice` — line under the composer, shown until the visitor has given a name and an email, announcing that both are asked before the first answer.
+
+`agent:Lead.Description` now names both fields (name and email).
