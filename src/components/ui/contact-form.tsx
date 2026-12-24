@@ -6,6 +6,13 @@ import { getGaClientId, trackEvent } from "@/src/lib/analytics";
 import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
 import { hasEffectiveConsent } from "@/src/lib/consent-mode";
 import {
+  clearSubmissionId,
+  getSubmissionId,
+  leadFingerprint,
+  projectLead,
+  readLeadOutcome,
+} from "@/src/lib/lead-contract";
+import {
   FOUND_VIA_DETAIL_MAX,
   FOUND_VIA_WITH_DETAIL,
   normalizeFoundVia,
@@ -189,6 +196,9 @@ const ContactForm: FC<ContactFormProps> = ({
     try {
       const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...fields } = data;
       const found = normalizeFoundVia(rawFoundVia, rawDetail);
+      // Same id for every retry of this submission (src/lib/lead-contract.ts): the server
+      // replays its first result instead of creating a second lead.
+      const submissionId = getSubmissionId("contact", leadFingerprint({ ...fields, ...found }));
       let turnstileToken = "";
       if (TURNSTILE_SITE_KEY) {
         setCheckStarted(true);
@@ -203,7 +213,15 @@ const ContactForm: FC<ContactFormProps> = ({
         tokenSent = true;
       }
       // Read consent only now: a visitor may click Refuser while Turnstile runs.
-      const attribution = getAttributionPayload(hasEffectiveConsent());
+      const consented = hasEffectiveConsent();
+      const { crm, analytics } = projectLead({
+        consented,
+        attribution: getAttributionPayload(consented),
+        gaClientId: getGaClientId(),
+        pageUrl: currentPageUrl(),
+        form: "contact",
+        foundVia: found.foundVia,
+      });
       const res = await fetch("/api/contact/", {
         method: "POST",
         headers: {
@@ -213,42 +231,29 @@ const ContactForm: FC<ContactFormProps> = ({
         body: JSON.stringify({
           ...fields,
           ...found,
-          pageUrl: currentPageUrl(),
-          referrer: attribution.referrer,
-          gaClientId: getGaClientId() || "",
-          attribution,
+          ...crm,
+          submissionId,
           turnstileToken,
           contactRef: honeypotRef.current?.value || "",
         }),
       });
-      if (!res.ok) {
-        errorType = res.status >= 500 ? "http_5xx" : "http_4xx";
-        const code = await res
-          .json()
-          .then((body: { error?: string }) => body?.error || "")
-          .catch(() => "");
-        if (code === "turnstile_required" || code === "turnstile_failed") {
+      // Success only once Odoo confirmed the lead (src/lib/lead-contract.ts);
+      // anything else is shown as an error, never as "message sent".
+      const outcome = readLeadOutcome(res.status, await res.json().catch(() => null));
+      if (outcome.status !== "confirmed") {
+        errorType = res.ok ? "lead_not_created" : res.status >= 500 ? "http_5xx" : "http_4xx";
+        if (outcome.status === "failed" && outcome.reason === "verification") {
           errorType = "turnstile";
           failure = "verification";
-        } else if (res.status === 429) {
+        } else if (outcome.status === "failed" && outcome.reason === "rateLimited") {
           errorType = "rate_limited";
           failure = "rateLimited";
         }
-        throw new Error("Network response was not ok");
-      }
-      const body = (await res.json().catch(() => null)) as { leadCreated?: unknown } | null;
-      // Success only once Odoo confirmed the lead (src/lib/contact-handler.ts);
-      // anything else is shown as an error, never as "message sent".
-      if (!body || body.leadCreated !== true) {
-        errorType = "lead_not_created";
         throw new Error("Lead not confirmed");
       }
+      clearSubmissionId("contact");
       // Select value only: the free-text detail never goes to analytics.
-      trackEvent("generate_lead", {
-        method: "contact_form",
-        form_id: "contact",
-        ...(found.foundVia ? { found_via: found.foundVia } : {}),
-      });
+      trackEvent("generate_lead", analytics);
       form.reset(defaultValues);
       toast.success(strings.toasts.success, {
         action: { label: "Close", onClick: () => toast.dismiss },
