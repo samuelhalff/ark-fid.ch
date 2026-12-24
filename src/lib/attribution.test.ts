@@ -10,6 +10,7 @@ import {
   withConversionAttribution,
   cleanPathname,
   getAttributionPayload,
+  leadAttributionPayload,
   createAttribution,
   parseStoredAttribution,
   referrerOrigin,
@@ -116,7 +117,7 @@ test("stored copies keep or derive the channel; the lead payload shape is unchan
   assert.equal(kept?.canal, "ia");
   assert.equal(kept?.aiSource, "perplexity");
   assert.equal(parseStoredAttribution(JSON.stringify({ landingPage: "/", canal: "nimporte" }))?.canal, "direct");
-  assert.deepEqual(Object.keys(getAttributionPayload()).sort(), ["gclid", "landingPage", "pages", "referrer", "utm"]);
+  assert.deepEqual(Object.keys(getAttributionPayload(true)).sort(), ["gclid", "landingPage", "pages", "referrer", "utm"]);
 });
 
 test("conversion events carry the same attribution; own properties win; others unchanged", () => {
@@ -133,4 +134,26 @@ test("conversion events carry the same attribution; own properties win; others u
   assert.deepEqual(withConversionAttribution("scroll", { percent_scrolled: 90 }, a), { percent_scrolled: 90 });
   assert.equal((withConversionAttribution("generate_lead", { canal: "x" }, a) as Record<string, unknown>).canal, "x");
   assert.deepEqual(withConversionAttribution("generate_lead", { form_id: "contact" }, {}), { form_id: "contact" }, "refused: unchanged");
+});
+
+test("lead payload after Refuser: no gclid, no utm (campaign) and no page trail reach the CRM", () => {
+  let a = createAttribution(
+    "https://ark-fid.ch/fr/?utm_source=google&utm_medium=cpc&utm_campaign=fiduciaire-geneve&gclid=TEST123",
+    "https://www.google.com/",
+  );
+  a = addAttributionPage(a, "/fr/services/comptabilite/");
+  const accepted = leadAttributionPayload(a, true);
+  assert.equal(accepted.gclid, "TEST123");
+  assert.equal(accepted.utm.campaign, "fiduciaire-geneve");
+  assert.deepEqual(accepted.pages, ["/fr/", "/fr/services/comptabilite/"]);
+  const refused = leadAttributionPayload(a, false);
+  assert.equal(refused.gclid, "");
+  assert.deepEqual(refused.utm, { source: "", medium: "", campaign: "", term: "", content: "" });
+  assert.deepEqual(refused.pages, []);
+  assert.equal(refused.landingPage, "/fr/");
+  assert.equal(JSON.stringify(refused).includes("TEST123"), false);
+  assert.equal(JSON.stringify(refused).includes("fiduciaire-geneve"), false);
+  // Outside a browser the runtime getter follows the same rule.
+  assert.equal(getAttributionPayload(false).gclid, "");
+  assert.deepEqual(getAttributionPayload(false).pages, []);
 });
