@@ -58,7 +58,7 @@ export default async function ServicesPage(
   const tHome = await getTranslations(locale, "home");
   const tNav = await getTranslations(locale, "navbar");
 
-  // No FAQPage here: this page shows no FAQ, and FAQ markup must match visible
+  // No FAQ structured data here: this page shows no FAQ, and FAQ markup must match visible
   // questions (the home FAQ carries faq.json with its own JSON-LD).
 
   // BreadcrumbList for /services with absolute URL

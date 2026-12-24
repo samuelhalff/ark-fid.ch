@@ -44,7 +44,6 @@ export default function ServiceHero({
 
   return (
     <section className="relative w-full bg-background px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
-      <link rel="preload" as="image" href={hero.imageSrc} />
       <div className="mx-auto grid w-full max-w-[1240px] gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.8fr)] lg:items-center">
         <div className="min-w-0 max-w-3xl">
           <h1 className="mt-7 text-balance text-[clamp(2rem,9vw,3rem)] hyphens-manual [overflow-wrap:break-word] sm:max-w-[14ch] font-bold leading-[0.98] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
