@@ -3,6 +3,8 @@ import { z } from "zod";
 export const AGENT_CHAT_MAX_MESSAGES = 12;
 export const AGENT_CHAT_MESSAGE_MAX_LENGTH = 2000;
 export const AGENT_LEAD_MESSAGE_MAX_LENGTH = 240;
+/** Client-generated id of one lead submission (src/lib/idempotency.ts): random, URL-safe, bounded. */
+export const SUBMISSION_ID_PATTERN = /^[A-Za-z0-9_-]{16,80}$/;
 
 const emptyToUndefined = (value: unknown) => {
   if (typeof value === "string" && value.trim() === "") return undefined;
@@ -106,6 +108,8 @@ export const agentChatRequestSchema = z
       emptyToUndefined,
       z.string().trim().min(1).optional(),
     ),
+    // One id per lead request, kept across retries (src/lib/idempotency.ts); invalid = ignored.
+    submissionId: z.string().regex(SUBMISSION_ID_PATTERN).optional().catch(undefined),
   })
   .superRefine((value, ctx) => {
     const messages = value.messages ?? [];

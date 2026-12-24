@@ -11,6 +11,7 @@ import { cn } from "@/src/lib/utils";
 import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
 import { getGaClientId, trackEvent } from "@/src/lib/analytics";
 import { isCreatedAgentLead, leadOnlyMessages } from "@/src/lib/lead-conversion";
+import { newSubmissionId } from "@/src/lib/idempotency";
 import { ArrowUp, CircleNotch } from "@phosphor-icons/react";
 
 type Role = "user" | "assistant";
@@ -176,6 +177,9 @@ export default function AgentChat({
   // One lead request at a time (double click, Enter + click): a second call would create a
   // second Odoo lead.
   const leadRequestRef = useRef(false);
+  // Same id for every retry of one lead request (the server then never creates a second
+  // Odoo lead); a new one once a lead is confirmed.
+  const leadSubmissionIdRef = useRef("");
 
   const TEXTAREA_MIN_HEIGHT = 40;
   const FALLBACK_TEXTAREA_MAX_HEIGHT = 360;
@@ -574,6 +578,7 @@ export default function AgentChat({
 
     if (leadRequestRef.current) return false;
     leadRequestRef.current = true;
+    if (!leadSubmissionIdRef.current) leadSubmissionIdRef.current = newSubmissionId();
 
     const resolvedSessionId = forceNewSession
       ? createSessionId()
@@ -609,6 +614,7 @@ export default function AgentChat({
               AGENT_CHAT_MESSAGE_MAX_LENGTH,
             ),
             leadOnly: true,
+            submissionId: leadSubmissionIdRef.current,
             sessionId: resolvedSessionId,
             pageUrl,
             referrer,
@@ -654,6 +660,7 @@ export default function AgentChat({
         return false;
       }
 
+      leadSubmissionIdRef.current = "";
       setLeadConfirmed(true);
       setConfirmedEmail(normalizedEmail);
       // A conversion only when Odoo created the lead: internal testers get a synthetic
@@ -884,6 +891,8 @@ export default function AgentChat({
         payload.error === "lead_invalid"
       ) {
         restoreDraft();
+        // The new lead carries this question too, and it is sent once the session is back.
+        pendingAutoSendRef.current = trimmed;
         setLeadConfirmed(false);
         setConfirmedEmail("");
         setLeadMeta({ id: "", token: "" });

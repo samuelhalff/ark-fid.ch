@@ -4,6 +4,7 @@ import { FC, useMemo } from "react";
 import { cn } from "@/src/lib/utils";
 import { getGaClientId, trackEvent } from "@/src/lib/analytics";
 import { isCreatedContactLead } from "@/src/lib/lead-conversion";
+import { newSubmissionId } from "@/src/lib/idempotency";
 import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
 import {
   FOUND_VIA_DETAIL_MAX,
@@ -150,6 +151,9 @@ const ContactForm: FC<ContactFormProps> = ({
   const sentRef = React.useRef<HTMLParagraphElement>(null);
   // Blocks a second submission while one is in flight (double click, Enter pressed twice).
   const submittingRef = React.useRef(false);
+  // Same id for every retry of one submission (the server then never creates a second lead);
+  // a new one after a success.
+  const submissionIdRef = React.useRef("");
   const [subjectOpen, setSubjectOpen] = React.useState(false);
 
   // Memoize schema based on provided error strings
@@ -207,6 +211,7 @@ const ContactForm: FC<ContactFormProps> = ({
       const attribution = getAttributionPayload();
       const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...fields } = data;
       const found = normalizeFoundVia(rawFoundVia, rawDetail);
+      if (!submissionIdRef.current) submissionIdRef.current = newSubmissionId();
       let turnstileToken = "";
       if (TURNSTILE_SITE_KEY) {
         setCheckStarted(true);
@@ -235,6 +240,7 @@ const ContactForm: FC<ContactFormProps> = ({
           attribution,
           turnstileToken,
           contactRef: honeypotRef.current?.value || "",
+          submissionId: submissionIdRef.current,
         }),
       });
       if (!res.ok) {
@@ -253,6 +259,11 @@ const ContactForm: FC<ContactFormProps> = ({
         throw new Error("Network response was not ok");
       }
       const body = await res.json().catch(() => null);
+      if (!body || (body as { ok?: unknown }).ok !== true) {
+        errorType = "invalid_response";
+        throw new Error("Unexpected response");
+      }
+      submissionIdRef.current = "";
       // A conversion only when Odoo created the lead: never for an internal address or a
       // submission the anti-abuse guard dropped silently (src/lib/lead-conversion.ts).
       if (isCreatedContactLead(body)) {
@@ -264,8 +275,8 @@ const ContactForm: FC<ContactFormProps> = ({
         });
       }
       form.reset(defaultValues);
+      // One confirmation, on the page (announced once by role="status", focus moved to it).
       setSent(true);
-      toast.success(strings.toasts.success, { duration: 8000 });
     } catch (e) {
       trackEvent("form_submit_error", { form_id: "contact", error_type: errorType });
       toast.error(
@@ -315,7 +326,7 @@ const ContactForm: FC<ContactFormProps> = ({
                 ref={sentRef}
                 role="status"
                 tabIndex={-1}
-                className="mb-6 rounded-md border border-emerald-600/40 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 outline-none dark:bg-emerald-950/40 dark:text-emerald-100"
+                className="mb-6 rounded-md border border-emerald-600/40 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 dark:bg-emerald-950/40 dark:text-emerald-100"
               >
                 {strings.toasts.success}
               </p>

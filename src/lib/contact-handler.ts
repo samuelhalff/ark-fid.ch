@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { attributionSchema } from "./agent/request-validation";
+import { attributionSchema, SUBMISSION_ID_PATTERN } from "./agent/request-validation";
 import { FOUND_VIA_LABELS_FR, normalizeFoundVia } from "./found-via";
 import { createFormGuard } from "./form-guard";
+import { createIdempotencyCache } from "./idempotency";
 import type { WebsiteLeadInput } from "./odoo/leads";
 
 /**
@@ -36,11 +37,16 @@ export const contactSchema = z.object({
   // Anti-abuse fields (src/lib/form-guard.ts): never sent to Odoo or Formspark.
   turnstileToken: z.string().max(4096).optional(),
   contactRef: z.unknown().optional(),
+  // One id per submission, kept by the page across retries: a retry never creates a second lead.
+  submissionId: z.string().regex(SUBMISSION_ID_PATTERN).optional().catch(undefined),
 });
 
 export type ContactPayload = z.infer<typeof contactSchema>;
 /** What Formspark receives: the visitor's fields, without attribution ids or anti-abuse fields. */
-export type FormsparkPayload = Omit<ContactPayload, "turnstileToken" | "contactRef" | "gaClientId" | "attribution">;
+export type FormsparkPayload = Omit<
+  ContactPayload,
+  "turnstileToken" | "contactRef" | "gaClientId" | "attribution" | "submissionId"
+>;
 
 export type ContactDeps = {
   guard: ReturnType<typeof createFormGuard>;
@@ -55,7 +61,11 @@ const respond = (body: Record<string, unknown>, status = 200, headers: Record<st
 
 const getEmailDomain = (email: string) => email.split("@")[1]?.toLowerCase().trim() || "";
 
+type Answer = { body: Record<string, unknown>; status: number };
+
 export function createContactHandler(deps: ContactDeps) {
+  // Answers already given, by submission: a retry of the same submission gets the same answer.
+  const submissions = createIdempotencyCache<Answer>();
   return async function handleContact(request: Request): Promise<Response> {
     const admission = deps.guard.admit(request);
     if (!admission.ok) {
@@ -88,53 +98,62 @@ export function createContactHandler(deps: ContactDeps) {
       );
     }
 
-    const { turnstileToken: _token, contactRef: _honeypot, gaClientId, attribution, ...fields } = payload;
+    const { turnstileToken: _token, contactRef: _honeypot, gaClientId, attribution, submissionId, ...fields } = payload;
     const { foundVia, foundViaDetail } = normalizeFoundVia(payload.foundVia, payload.foundViaDetail);
 
-    try {
-      const internal = INTERNAL_DOMAINS.has(getEmailDomain(payload.email));
-      const odooLeadId = await deps.createLead({
-        name: payload.firstName,
-        email: payload.email,
-        companyName: payload.companyName || undefined,
-        phone: payload.phone || undefined,
-        subject: payload.subject || "Contact form",
-        message: payload.message,
-        sourceDetail: "contact_form",
-        pageUrl: payload.pageUrl,
-        referrer: payload.referrer,
-        gaClientId: gaClientId || undefined,
-        utm: attribution?.utm,
-        landingPage: attribution?.landingPage || undefined,
-        gclid: attribution?.gclid || undefined,
-        pagesViewed: attribution?.pages,
-        foundVia,
-        foundViaDetail,
-      });
-      if (!internal && !odooLeadId) {
-        throw new Error("odoo_lead_missing");
-      }
-
-      if (!internal) {
-        try {
-          // Attribution ids are for Odoo/GA matching only — never disclose them
-          // to Formspark.
-          await deps.sendFormspark({
-            ...fields,
-            foundVia: foundVia ? FOUND_VIA_LABELS_FR[foundVia] : undefined,
-            foundViaDetail,
-          });
-        } catch (error) {
-          if (deps.debug) console.warn("[contact] Formspark submission failed", error);
+    const deliver = async (): Promise<Answer> => {
+      try {
+        const internal = INTERNAL_DOMAINS.has(getEmailDomain(payload.email));
+        const odooLeadId = await deps.createLead({
+          name: payload.firstName,
+          email: payload.email,
+          companyName: payload.companyName || undefined,
+          phone: payload.phone || undefined,
+          subject: payload.subject || "Contact form",
+          message: payload.message,
+          sourceDetail: "contact_form",
+          pageUrl: payload.pageUrl,
+          referrer: payload.referrer,
+          gaClientId: gaClientId || undefined,
+          utm: attribution?.utm,
+          landingPage: attribution?.landingPage || undefined,
+          gclid: attribution?.gclid || undefined,
+          pagesViewed: attribution?.pages,
+          foundVia,
+          foundViaDetail,
+        });
+        if (!internal && !odooLeadId) {
+          throw new Error("odoo_lead_missing");
         }
-      }
 
-      // `leadCreated` tells the page to count a conversion (generate_lead): only when Odoo
-      // created the lead, never for an internal address (src/lib/lead-conversion.ts).
-      return respond(internal ? { ok: true } : { ok: true, leadCreated: true });
-    } catch (error) {
-      if (deps.debug) console.warn("[contact] submission failed", error);
-      return respond({ error: "crm_unavailable" }, 502);
-    }
+        if (!internal) {
+          try {
+            // Attribution ids are for Odoo/GA matching only — never disclose them
+            // to Formspark.
+            await deps.sendFormspark({
+              ...fields,
+              foundVia: foundVia ? FOUND_VIA_LABELS_FR[foundVia] : undefined,
+              foundViaDetail,
+            });
+          } catch (error) {
+            if (deps.debug) console.warn("[contact] Formspark submission failed", error);
+          }
+        }
+
+        // `leadCreated` tells the page to count a conversion (generate_lead): only when Odoo
+        // created the lead, never for an internal address (src/lib/lead-conversion.ts).
+        return { body: internal ? { ok: true } : { ok: true, leadCreated: true }, status: 200 };
+      } catch (error) {
+        if (deps.debug) console.warn("[contact] submission failed", error);
+        return { body: { error: "crm_unavailable" }, status: 502 };
+      }
+    };
+
+    const key = submissionId ? `${payload.email.toLowerCase()}|${submissionId}` : undefined;
+    const answer = await submissions.run(key, async () => {
+      const result = await deliver();
+      return { value: result, keep: result.status === 200 };
+    });
+    return respond(answer.body, answer.status);
   };
 }
