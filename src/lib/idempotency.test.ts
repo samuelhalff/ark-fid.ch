@@ -35,14 +35,30 @@ test("bounded size: settled answers are dropped first, a request in flight never
   assert.equal(runs, 1, "the retry did not start a second creation");
 });
 
-test("an old failure never removes a newer entry for the same key", async () => {
+test("concurrent requests past the bound are trimmed once they settle", async () => {
+  const cache = createIdempotencyCache<number>({ ttlMs: 60_000, max: 1 });
+  await Promise.all([
+    cache.run("a", async () => ({ value: 1, keep: true }), 0),
+    cache.run("b", async () => ({ value: 2, keep: true }), 0),
+  ]);
+  assert.equal(cache.size(), 1);
+});
+
+test("a failure removes only its own entry, never a newer one for the same key", async () => {
   const cache = createIdempotencyCache<number>({ ttlMs: 10, max: 10 });
+  // An expired kept answer is replaced while the old request is still being awaited.
+  let release: (v: { value: number; keep: boolean }) => void = () => {};
+  const first = cache.run("k", () => new Promise((ok) => { release = ok; }), 0);
+  release({ value: 1, keep: true });
+  assert.equal(await first, 1);
   let fail: (e: Error) => void = () => {};
-  const failing = cache.run("k", () => new Promise((_, ko) => { fail = ko; }), 0);
+  const failing = cache.run("k", () => new Promise((_, ko) => { fail = ko; }), 100); // expired: new run
+  const overlapping = cache.run("k", async () => ({ value: 99, keep: true }), 100); // shares the failing one
   fail(new Error("down"));
   await assert.rejects(failing);
-  assert.equal(await cache.run("k", async () => ({ value: 7, keep: true }), 1), 7);
-  assert.equal(await cache.run("k", async () => ({ value: 8, keep: true }), 2), 7, "kept");
+  await assert.rejects(overlapping, "a retry during the failing request shares its outcome");
+  assert.equal(await cache.run("k", async () => ({ value: 7, keep: true }), 101), 7, "the failure was not kept");
+  assert.equal(await cache.run("k", async () => ({ value: 8, keep: true }), 102), 7, "the newer answer is kept");
 });
 
 test("submission ids match the accepted pattern", () => {

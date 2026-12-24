@@ -42,6 +42,8 @@ export function createIdempotencyCache<T>({ ttlMs = 15 * 60_000, max = 2_000 }: 
         (result) => {
           entry.settled = true;
           if (!result.keep) forget(key, entry);
+          // Requests that were in flight together may have gone past `max`: trim now.
+          prune(now, 0);
           return result;
         },
         (error) => {
