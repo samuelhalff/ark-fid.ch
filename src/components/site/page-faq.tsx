@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { Plus as PlusIcon } from "@phosphor-icons/react/dist/ssr";
 import SectionHeading from "@/src/components/site/section-heading";
 import StructuredData from "@/src/components/seo/StructuredData";
-import { getPageFaq } from "@/src/lib/page-faq";
+import { getPageFaq, type PageFaq as PageFaqData } from "@/src/lib/page-faq";
 import { buildFAQPage } from "@/src/lib/structuredData";
 import type { Locale } from "@/src/lib/i18n-locales";
 
@@ -13,11 +13,17 @@ import type { Locale } from "@/src/lib/i18n-locales";
 export default async function PageFaq({ locale, ns, memberSlug }: { locale: Locale; ns: string; memberSlug?: string }) {
   const faq = getPageFaq(locale, ns, memberSlug);
   if (!faq) return null;
+  return <FaqSection faq={faq} />;
+}
+
+/** Visible FAQ and its FAQPage JSON-LD from one list of entries. */
+export async function FaqSection({ faq, intro }: { faq: PageFaqData; intro?: string }) {
+  if (!faq.entries.length) return null;
   const nonce = (await headers()).get("x-nonce") || undefined;
   return (
     <section id="faq" className="mx-auto mb-10 w-full max-w-[1240px] px-5 py-8 sm:px-8 xs:py-16">
       <StructuredData nonce={nonce} data={buildFAQPage(faq.entries)} />
-      <SectionHeading eyebrow="FAQ" title={faq.title} className="max-w-4xl" />
+      <SectionHeading eyebrow="FAQ" title={faq.title} description={intro} className="max-w-4xl" />
       <div className="mx-auto mt-8 max-w-4xl space-y-4">
         {faq.entries.map(({ question, answer }) => (
           <details data-faq
