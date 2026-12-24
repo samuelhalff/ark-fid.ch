@@ -32,6 +32,15 @@ function getInitialOffset(from: RevealOrigin, distance: number) {
   }
 }
 
+// Before paint on the client, after hydration; a no-op on the server.
+const useIsomorphicLayoutEffect =
+  typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+
+/**
+ * Fades its children in when they scroll into view. Content already on the first
+ * screen when the page hydrates stays as rendered by the server: hiding it again
+ * (opacity 0 + blur) and fading it back delayed the LCP on mobile.
+ */
 export default function Reveal({
   children,
   className,
@@ -43,14 +52,22 @@ export default function Reveal({
   from = "bottom",
 }: RevealProps) {
   const shouldReduceMotion = useReducedMotion();
-  const [mounted, setMounted] = React.useState(false);
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [animate, setAnimate] = React.useState(false);
 
-  React.useEffect(() => {
-    setMounted(true);
+  useIsomorphicLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    // Only content below the first screen animates; above it, nothing moves.
+    if (node.getBoundingClientRect().top >= window.innerHeight) setAnimate(true);
   }, []);
 
-  if (shouldReduceMotion || !mounted) {
-    return <div className={className}>{children}</div>;
+  if (shouldReduceMotion || !animate) {
+    return (
+      <div ref={ref} className={className}>
+        {children}
+      </div>
+    );
   }
 
   const { x, y } = getInitialOffset(from, distance);

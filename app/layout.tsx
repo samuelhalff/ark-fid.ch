@@ -140,18 +140,8 @@ export default async function RootLayout({
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        <link
-          rel="preload"
-          href="/assets/abstract-background-light.avif"
-          as="image"
-          fetchPriority="high"
-        />
-        <link
-          rel="preload"
-          href="/assets/abstract-background-dark.avif"
-          as="image"
-          fetchPriority="high"
-        />
+        {/* No image preload here: the abstract backgrounds were preloaded at high priority on
+            every page but no page uses them, and they competed with the first screen. */}
       </head>
 
       <body className={inter.className}>
