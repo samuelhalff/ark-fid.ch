@@ -399,6 +399,10 @@ export function buildConsentBootstrap(measurementId: string, gtmId?: string): st
     `try{var m=document.cookie.match(/(?:^|; )${CONSENT_KEY}=([^;]*)/);if(m)c=m[1];var n=document.cookie.match(/(?:^|; )${SHARED_CONSENT_COOKIE}=([^;]*)/);if(n)k=n[1];}catch(e){}`,
     "try{ce=navigator.cookieEnabled!==false;}catch(e){}",
     "if(ok(k)){c=k;}else if(!ok(c)){c=(!ce&&ok(l))?l:null;}",
+    // A visitor who already chose: the server-rendered cookie banner stays
+    // hidden until React confirms the stored choice (no flash, and the banner
+    // text is no longer the first large paint of the page).
+    "if(c){try{document.documentElement.setAttribute('data-consent-stored','');}catch(e){}}",
     `if(c==='accepted'){both('consent','update',${JSON.stringify(granted)});}`,
     `else if(c==='minimal'||c==='declined'){both('consent','update',${JSON.stringify(denied)});}`,
     // Client-side consent (same rule as hasEffectiveConsent) only decides

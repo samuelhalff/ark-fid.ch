@@ -29,6 +29,12 @@
   font-display: swap;
 }
 
+/* Visitor who already chose (set by the consent bootstrap in <head>): the
+   server-rendered cookie banner is not painted before React reads the choice. */
+html[data-consent-stored] .cookie-banner-prehydration {
+  display: none;
+}
+
 /* Tailwind already generates hover:brightness-[1.15] via safelist */
 
 @layer base {

@@ -1,4 +1,3 @@
-import Defer from "@/src/components/Defer";
 import AccountingAccordion from "./sections/AccountingAccordion";
 import ServicesListSection from "./sections/ServicesListSection";
 import ServiceLongForm from "@/src/components/ui/service-longform";
@@ -65,17 +64,9 @@ const AccountingPresentation = async ({ t }: { t: (key: string) => string }) => 
             </Suspense>
           </div>
           <div className="space-y-16">
-            {/* Detailed sections using Accordion (deferred island) */}
+            {/* Detailed sections, rendered on the server (in the HTML without JS) */}
             <section>
-              <Defer
-                rootMargin="200px"
-                idle={150}
-                placeholder={
-                  <div className="h-40 w-full rounded-lg bg-muted/40" />
-                }
-              >
-                <AccountingAccordion />
-              </Defer>
+              <AccountingAccordion />
             </section>
             {/* Custom services as highlighted cards */}
             <section>
@@ -122,18 +113,10 @@ const AccountingPresentation = async ({ t }: { t: (key: string) => string }) => 
             </section>
             {/* Services list (deferred island) */}
             <section>
-              <Defer
-                rootMargin="200px"
-                idle={150}
-                placeholder={
-                  <div className="h-48 w-full rounded-lg bg-muted/40" />
-                }
-              >
-                <ServicesListSection />
-              </Defer>
+              <ServicesListSection />
             </section>
             <ServiceTypicalSituations locale={locale} ns="accounting" />
-            <ServiceLongForm t={t} locale={locale} />
+            <ServiceLongForm t={t} locale={locale} service="accounting" />
             <ServiceRelatedArticles locale={locale} servicePath="/services/accounting" />
             <CaseStudiesSection
               title={caseStudies.title}
@@ -144,7 +127,7 @@ const AccountingPresentation = async ({ t }: { t: (key: string) => string }) => 
             <div className="flex justify-center">
               <GoogleReviewsBadge locale={locale} />
             </div>
-            <ServiceExpertBanner locale={locale} />
+            <ServiceExpertBanner locale={locale} service="accounting" />
           </div>
         </div>
       </div>

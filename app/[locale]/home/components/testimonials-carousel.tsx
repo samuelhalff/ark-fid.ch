@@ -59,12 +59,16 @@ function getEffectiveRating(testimonial: Testimonial): number {
   return testimonial.rating ?? 5;
 }
 
-// Interleave named and anonymous testimonials
+// The dated Google reviews quoted word for word (Pierre S., Mathis L.) lead
+// the carousel in their listed order (docs/DECISIONS.md); the others follow,
+// named and anonymous interleaved.
 function interleaveTestimonials(testimonials: Testimonial[]): Testimonial[] {
-  const named = testimonials.filter((t) => !!t.name);
-  const anonymous = testimonials.filter((t) => !t.name);
+  const lead = testimonials.filter((t) => !!t.name && !!t.dateLabel);
+  const rest = testimonials.filter((t) => !lead.includes(t));
+  const named = rest.filter((t) => !!t.name);
+  const anonymous = rest.filter((t) => !t.name);
 
-  const result: Testimonial[] = [];
+  const result: Testimonial[] = [...lead];
   let namedIdx = 0;
   let anonIdx = 0;
 

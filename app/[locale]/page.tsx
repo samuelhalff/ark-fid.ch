@@ -257,9 +257,8 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
           </ul>
         </div>
       </section>
-      <section id="services">
-        <Services locale={activeLocale} />
-      </section>
+      {/* Services, FAQ and Testimonials carry their own section id. */}
+      <Services locale={activeLocale} />
       <section
         id="instant-quote"
         className="mx-auto w-full max-w-[900px] px-5 py-10 sm:px-8"
@@ -284,36 +283,13 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
           }}
         />
       </section>
+      {/* Rendered on the server (#14): the text, the FAQ answers matching the
+          FAQPage JSON-LD and the reviews are in the HTML, without JavaScript. */}
       <section id="about">
-        <Defer
-          rootMargin="300px"
-          idle={200}
-          maxDelay={8000}
-          placeholder={<div className="h-40 w-full rounded-lg bg-muted/40" />}
-        >
-          <About />
-        </Defer>
+        <About />
       </section>
-      <section id="faq">
-        <Defer
-          rootMargin="300px"
-          idle={200}
-          maxDelay={8000}
-          placeholder={<div className="h-40 w-full rounded-lg bg-muted/40" />}
-        >
-          <FAQ />
-        </Defer>
-      </section>
-      <section id="testimonials">
-        <Defer
-          rootMargin="400px"
-          idle={300}
-          maxDelay={8000}
-          placeholder={<div className="h-64 w-full rounded-lg bg-muted/40" />}
-        >
-          <Testimonials />
-        </Defer>
-      </section>
+      <FAQ />
+      <Testimonials />
       <section id="contact" className="px-5 py-10 sm:px-8">
         <Defer
           rootMargin="300px"

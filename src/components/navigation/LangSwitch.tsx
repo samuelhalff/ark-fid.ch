@@ -1,10 +1,7 @@
 "use client";
-import {
-  NavigationMenuItem,
-  NavigationMenuContent,
-  NavigationMenuTrigger,
-  NavigationMenuLink,
-} from "@/src/components/navigation/NavigationComponents";
+import NavDisclosure, {
+  navDisclosureItemClasses,
+} from "@/src/components/navigation/NavDisclosure";
 import React, { useMemo } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { withTrailingSlash } from "@/src/lib/paths";
@@ -16,14 +13,6 @@ const VALID_LOCALES = ["en", "fr", "de", "es", "pt"] as const;
 
 const isValidLocale = (value: string): value is Locale =>
   VALID_LOCALES.includes(value as Locale);
-
-function ListItem({ children }: { children: React.ReactNode }) {
-  return (
-    <NavigationMenuLink asChild className="text-md">
-      {children}
-    </NavigationMenuLink>
-  );
-}
 
 export default function LangSwitch(): React.ReactElement {
   const pathname = usePathname() || "/";
@@ -62,31 +51,36 @@ export default function LangSwitch(): React.ReactElement {
   }
 
   return (
-    <NavigationMenuItem className="lang-switcher md:ml-30">
-      <NavigationMenuTrigger className="lang-switcher-trigger flex items-center gap-1 px-2 min-w-[56px] justify-center">
-        <GlobeIcon className="h-4 w-4 mx-1" />
-        <span className="inline-block w-8 text-center">
-          {activeLang.toUpperCase()}
-        </span>
-      </NavigationMenuTrigger>
-      <NavigationMenuContent>
-        {options.map((opt) => {
+    <NavDisclosure
+      className="lang-switcher md:ml-30"
+      triggerClassName="lang-switcher-trigger flex items-center gap-1 px-2 min-w-[56px] justify-center"
+      trigger={
+        <>
+          <GlobeIcon className="h-4 w-4 mx-1" aria-hidden="true" />
+          <span className="inline-block w-8 text-center">
+            {activeLang.toUpperCase()}
+          </span>
+        </>
+      }
+    >
+      {() =>
+        options.map((opt) => {
           const href = buildHref(opt.code);
           return (
-            <ListItem key={opt.code}>
+            <li key={opt.code}>
               <a
                 href={href}
                 hrefLang={opt.code}
                 rel="alternate"
                 aria-label={`Switch language to ${opt.label}`}
-                className="cursor-pointer block py-3 px-4 text-left w-full"
+                className={`${navDisclosureItemClasses} text-md block w-full cursor-pointer px-4 py-3 text-left`}
               >
                 {opt.label}
               </a>
-            </ListItem>
+            </li>
           );
-        })}
-      </NavigationMenuContent>
-    </NavigationMenuItem>
+        })
+      }
+    </NavDisclosure>
   );
 }

@@ -1,0 +1,86 @@
+"use client";
+
+import * as React from "react";
+import { CaretDown } from "@phosphor-icons/react";
+
+import { cn } from "@/src/lib/utils";
+
+// Small disclosure menu for the desktop header (language, theme). It replaces
+// the Radix navigation menu, about 26 KB of compressed JS loaded on every page
+// for two short lists: a button with aria-expanded and a list of links or
+// buttons is enough here.
+
+const triggerClasses =
+  "group inline-flex h-9 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent/50 data-[state=open]:text-accent-foreground data-[state=open]:hover:bg-accent focus-visible:ring-ring/50 outline-none transition-colors focus-visible:ring-[3px] focus-visible:outline-1";
+
+export const navDisclosureItemClasses =
+  "flex flex-col gap-1 rounded-sm p-2 text-sm transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-1";
+
+type NavDisclosureProps = {
+  /** Content of the trigger button (icon, current value, screen-reader text). */
+  trigger: React.ReactNode;
+  triggerClassName?: string;
+  className?: string;
+  /** Items; call close() after an action that keeps the page. */
+  children: (close: () => void) => React.ReactNode;
+};
+
+export default function NavDisclosure({
+  trigger,
+  triggerClassName,
+  className,
+  children,
+}: NavDisclosureProps) {
+  const [open, setOpen] = React.useState(false);
+  const id = React.useId();
+  const buttonRef = React.useRef<HTMLButtonElement>(null);
+  const close = React.useCallback(() => setOpen(false), []);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <li
+      className={cn("relative", className)}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={close}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close();
+      }}
+    >
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        data-state={open ? "open" : "closed"}
+        className={cn(triggerClasses, triggerClassName)}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {trigger}{" "}
+        <CaretDown
+          className="relative top-px ml-1 size-3 transition duration-300 group-data-[state=open]:rotate-180"
+          aria-hidden="true"
+        />
+      </button>
+      <div
+        id={id}
+        hidden={!open}
+        className="absolute left-0 top-full z-50 pt-1.5"
+      >
+        <ul className="w-max min-w-full overflow-hidden rounded-md bg-popover p-2 text-popover-foreground shadow">
+          {children(close)}
+        </ul>
+      </div>
+    </li>
+  );
+}

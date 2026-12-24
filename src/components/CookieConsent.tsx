@@ -42,6 +42,9 @@ function setConsent(value: ConsentValue) {
 
 export default function CookieConsent({ locale = "fr", labels }: Props) {
   const [consent, setConsentState] = useState<ConsentValue | null>(null);
+  // Until the stored choice is read, the banner carries a class that CSS hides
+  // when the consent bootstrap found a stored choice (html[data-consent-stored]).
+  const [hydrated, setHydrated] = useState(false);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const manageBtnRef = useRef<HTMLButtonElement | null>(null);
   const pathname = usePathname();
@@ -76,6 +79,7 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
   };
 
   useEffect(() => {
+    setHydrated(true);
     const stored = getStoredConsent();
     if (stored === "declined") {
       setConsent("minimal");
@@ -203,7 +207,10 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
       {/* Banner */}
       {consent === null && (
         <div
-          className="fixed inset-x-0 bottom-0 z-50"
+          className={cn(
+            "fixed inset-x-0 bottom-0 z-50",
+            !hydrated && "cookie-banner-prehydration",
+          )}
           role="dialog"
           aria-modal="true"
           aria-labelledby="cookie-consent-title"

@@ -1,7 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { NavData } from "@/src/components/navigation/types";
-import MobileMenu from "@/src/components/navigation/MobileMenu";
+import dynamic from "next/dynamic";
+
+// The menu (Radix dialog) is fetched only on small screens, once the island
+// mounts: it is not part of the JS every page loads before its first paint.
+const MobileMenu = dynamic(
+  () => import("@/src/components/navigation/MobileMenu"),
+  { ssr: false },
+);
 
 export default function MobileMenuIsland({
   locale,
