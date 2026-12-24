@@ -35,6 +35,7 @@ export default function NavDisclosure({
   const id = React.useId();
   const buttonRef = React.useRef<HTMLButtonElement>(null);
   const liRef = React.useRef<HTMLLIElement>(null);
+  const panelRef = React.useRef<HTMLDivElement>(null);
   const close = React.useCallback(() => setOpen(false), []);
   // After an action inside the menu (theme chosen), focus goes back to the
   // trigger instead of falling to <body> when the items unmount.
@@ -68,8 +69,9 @@ export default function NavDisclosure({
         setOpen(true);
       }}
       onMouseLeave={() => {
-        // A keyboard user inside the menu keeps it open when the mouse leaves.
-        if (!liRef.current?.contains(document.activeElement)) close();
+        // A keyboard user on the menu's items keeps it open when the mouse
+        // leaves (a focused trigger alone does not, or two menus could overlap).
+        if (!panelRef.current?.contains(document.activeElement)) close();
       }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close();
@@ -94,6 +96,7 @@ export default function NavDisclosure({
         />
       </button>
       <div
+        ref={panelRef}
         id={id}
         hidden={!open}
         className="absolute left-0 top-full z-50 pt-1.5"

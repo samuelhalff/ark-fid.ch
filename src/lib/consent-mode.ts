@@ -128,6 +128,7 @@ export function clearAiSource(): void {
       __aiSource?: string;
       gtag?: (...args: unknown[]) => void;
       dataLayer?: unknown[];
+      gtmDataLayer?: unknown[];
     };
     delete w.__aiSource;
     try {
@@ -137,6 +138,8 @@ export function clearAiSource(): void {
       w.gtag("set", "user_properties", { ai_source: null });
       w.gtag("set", { ai_source: null });
     }
+    // GTM keeps its own data layer: overwrite the value its tags would read.
+    if (Array.isArray(w.gtmDataLayer)) w.gtmDataLayer.push({ ai_source: undefined });
   } catch {}
 }
 
