@@ -189,7 +189,7 @@
                 "Prestadores de serviços profissionais (auditores, assessoria jurídica, suporte de TI)",
                 "Odoo, o nosso software de gestão: cada pedido enviado pelo formulário de contacto ou pelo assistente é aí registado como potencial cliente, e a conversa com o assistente é acrescentada a essa ficha",
                 "Formspark, que nos envia por e-mail uma cópia do seu pedido (os campos que preencheu, sem dados de proveniência nem identificadores)",
-                "Microsoft (Azure AI Foundry), que gera as respostas do assistente a partir das suas mensagens, e Microsoft 365 (SharePoint), onde a sessão do assistente (nome, e-mail, mensagens) é conservada para continuar a conversa",
+                "Microsoft (Azure AI Foundry), que gera as respostas do assistente apenas a partir das suas mensagens, sem o seu nome, e-mail, telefone ou empresa (recebe apenas uma impressão do seu e-mail obtida por hash, como identificador de segurança), e Microsoft 365 (SharePoint), onde a sessão do assistente (nome, e-mail, mensagens) é conservada para continuar a conversa",
                 "Cloudflare (Turnstile), que verifica que um envio do formulário ou do assistente não vem de um robô",
                 "PostHog, que só recebe do assistente medições técnicas (tempo de resposta, volume tratado), nunca o conteúdo das mensagens",
                 "Odoo SA e os seus parceiros, para os serviços ERP que prestamos aos nossos clientes"

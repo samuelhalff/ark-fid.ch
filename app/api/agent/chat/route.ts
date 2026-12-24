@@ -18,7 +18,7 @@ import {
   type FoundryAgentReferenceCacheEntry,
 } from "@/src/lib/ai/foundryAgent";
 import { isFreshCacheEntry, runWithTimeout } from "@/src/lib/agent/resilience";
-import { offerFactsForAssistant } from "@/src/lib/offers";
+import { buildAgentSystemPrompt } from "@/src/lib/agent/system-prompt";
 import { turnstileForeignHostname } from "@/src/lib/form-guard";
 import {
   parseAgentChatRequest,
@@ -223,33 +223,9 @@ const graphTokenCache: GraphTokenCache = { token: "", expiresAt: 0 };
 const graphSiteCache = { id: "", expiresAt: 0 };
 const graphListCache = new Map<string, { id: string; expiresAt: number }>();
 
-const buildSystemPrompt = (data: AgentChatRequest) => {
-  const profile = [
-    data.name ? `Name: ${data.name}` : null,
-    data.email ? `Email: ${data.email}` : null,
-    data.companyName ? `Company: ${data.companyName}` : null,
-    data.phone ? `Phone: ${data.phone}` : null,
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  return [
-    "You are Ark Fiduciaire's assistant.",
-    "Always answer in the user's language and do not mix languages.",
-    "Use the language of the latest user message in the conversation.",
-    // Published prices, from src/lib/offers.ts (same facts as the site).
-    offerFactsForAssistant(),
-    profile ? `Client details:\n${profile}` : null,
-  ]
-    .filter(Boolean)
-    .join("\n");
-};
-
-const buildConversationItems = (
-  data: AgentChatRequest,
-  messages: AgentChatMessage[]
-) => {
-  const systemPrompt = buildSystemPrompt(data);
+// Sans coordonnées du visiteur : src/lib/agent/system-prompt.ts (minimisation des données).
+const buildConversationItems = (messages: AgentChatMessage[]) => {
+  const systemPrompt = buildAgentSystemPrompt();
   return [
     {
       type: "message",
@@ -1087,7 +1063,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const aiInput = buildConversationItems(payload, messages).map(
+    const aiInput = buildConversationItems(messages).map(
       (message) => ({
         role: message.role as AiChatMessage["role"],
         content: message.content,
