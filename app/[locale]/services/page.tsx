@@ -9,6 +9,7 @@ import { buildBreadcrumbList, buildFAQPage } from "@/src/lib/structuredData";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import Defer from "@/src/components/Defer";
+import DirectAnswer from "@/src/components/site/direct-answer";
 
 export const revalidate = false; // fully static; updates on redeploy
 
@@ -154,6 +155,7 @@ export default async function ServicesPage(
             </li>
           </ol>
         </nav>
+        <DirectAnswer locale={locale} withStart className="mb-2" />
       </header>
       <Service showSubtitle={true} showHeading={false} locale={locale} flush />
       <div className="mt-8 max-w-3xl text-sm leading-6 text-muted-foreground">

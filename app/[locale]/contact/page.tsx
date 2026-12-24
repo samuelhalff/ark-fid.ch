@@ -18,6 +18,7 @@ import {
 } from "@/src/lib/whatsapp";
 import { headers } from "next/headers";
 import PageHero from "@/src/components/site/page-hero";
+import DirectAnswer from "@/src/components/site/direct-answer";
 import Reveal from "@/src/components/motion/reveal";
 import services from "@/app/[locale]/home/components/services-items";
 import { ActionCard } from "@/src/components/ui/surface";
@@ -238,6 +239,7 @@ export default async function ContactPage(
             {strings.subtitle}
           </p>
         ) : null}
+        <DirectAnswer locale={locale} className="mt-3" />
       </Reveal>
       {/* Below lg the direct channels come before the form; from lg they sit in the side column. */}
       <ul

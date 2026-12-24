@@ -7,6 +7,7 @@ const OutsourcingHero = ({ params }: { params: { locale: string } }) => {
       imageSrc="/assets/hero/services/outsourcing-hero.optimized.webp"
       imageAlt="Aerial view of lush forest meeting turquoise Swiss lake"
       locale={params.locale}
+      directAnswer
       badge1Key="Hero.Badge"
       badge1Fallback="Swiss Quality"
       badge2Key="Hero.BadgeTwo"
