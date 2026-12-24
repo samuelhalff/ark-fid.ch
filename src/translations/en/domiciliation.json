@@ -37,7 +37,7 @@
       },
       {
         "Title": "Compliance and security",
-        "Desc": "We ensure your company meets all legal requirements for domiciliation."
+        "Desc": "We check the legal requirements of domiciliation with you: contract, attestation and commercial register entry."
       },
       {
         "Title": "Flexibility and services",
@@ -101,6 +101,7 @@
     ]
   },
   "TypicalSituations": {
+    "PriceNote": "[[offer.domiciliation.summary]]",
     "Cases": [
       {
         "Situation": "A foreign company wants a Geneva subsidiary with a stable registered office, without renting offices straight away.",

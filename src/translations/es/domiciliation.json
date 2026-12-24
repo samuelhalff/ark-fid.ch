@@ -37,7 +37,7 @@
       },
       {
         "Title": "Cumplimiento y seguridad",
-        "Desc": "Aseguramos que su empresa cumpla con todos los requisitos legales para domiciliación."
+        "Desc": "Revisamos con usted los requisitos legales de la domiciliación: contrato, certificado e inscripción en el registro mercantil."
       },
       {
         "Title": "Flexibilidad y servicios",
@@ -101,6 +101,7 @@
     ]
   },
   "TypicalSituations": {
+    "PriceNote": "[[offer.domiciliation.summary]]",
     "Cases": [
       {
         "Situation": "Una sociedad extranjera quiere una filial en Ginebra con un domicilio estable, sin alquilar oficinas de inmediato.",

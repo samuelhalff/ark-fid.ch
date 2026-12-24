@@ -56,8 +56,8 @@
         "Eyebrow": "Acerca de",
         "Title": "¿Por qué elegir Ark Fiduciaire?",
         "Content": [
-            "Ark Fiduciaire se basa en una profunda experiencia local y herramientas tecnológicas de vanguardia para apoyar a emprendedores, empresas familiares, ONG y grupos internacionales en la seguridad de su contabilidad y cumplimiento suizo. Actuamos como un equipo fiduciario integrado que comprende las realidades operativas de la Romandía mientras coordina con las partes interesadas en el extranjero.",
-            "Nuestros especialistas multidisciplinarios cubren contabilidad, fiscalidad, nóminas, administración de RR. HH., gobernanza y secretaría corporativa. Usted se beneficia de contadores certificados, asesores fiscales y consultores que transforman reglas complejas en planes de acción pragmáticos para su organización.",
+            "Ark Fiduciaire acompaña a emprendedores, empresas familiares, ONG y grupos internacionales en su contabilidad, su fiscalidad y sus obligaciones en Suiza, con herramientas digitales (Odoo, tratamiento de documentos asistido por IA). Actuamos como un equipo fiduciario integrado que conoce la realidad de la Suiza francófona y coordina a los intervinientes en el extranjero.",
+            "Nuestros especialistas multidisciplinarios cubren contabilidad, fiscalidad, nóminas, administración de RR. HH., gobernanza y secretaría corporativa. Trabaja con contables, asesores fiscales y consultores que transforman reglas complejas en planes de acción pragmáticos para su organización.",
             "Cada mandato comienza con una fase de análisis durante la cual mapeamos sus objetivos, procesos internos y apetito por el riesgo. Luego diseñamos un plan de servicios evolutivo, desde la formación y mantenimiento contable hasta el reporte consolidado, estrategia de IVA o externalización de RR. HH.",
             "El marco regulatorio suizo evoluciona rápidamente. Seguimos las actualizaciones de los OAR / SRO, del AVS y de los cantones, implementamos los ajustes requeridos y documentamos los controles necesarios para que esté preparado para una auditoría. Nuestros clientes confían en nosotros para anticipar plazos, evitar penalizaciones y mantener una documentación impecable.",
             "La tecnología está en el corazón de nuestro modelo. Combinando procesamiento documental asistido por IA e integraciones ERP de Odoo, acortamos los tiempos de cierre, automatizamos conciliaciones repetitivas y producimos paneles para impulsar sus decisiones en tiempo real, sin comprometer la seguridad de los datos.",
@@ -66,12 +66,12 @@
             "Elegir Ark Fiduciaire significa asociarse con una firma fiduciaria que combina precisión suiza, herramientas innovadoras y apoyo humano. Nos encargamos de la contabilidad, fiscalidad, nóminas y administración corporativa para que pueda concentrarse en la estrategia, sus clientes y un crecimiento sostenible."
         ],
         "Quality": {
-            "Title": "Estándares suizos de calidad",
-            "Content": "Trabajamos bajo los principios contables Swiss GAAP FER, mantenemos controles internos robustos y documentamos cada proceso para que auditores y autoridades dispongan de información completa y puntual. Formación continua, revisiones cruzadas y checklists inspiradas en ISO garantizan la precisión y fiabilidad esperadas."
+            "Title": "Método de trabajo",
+            "Content": "Llevamos la contabilidad según el Código de obligaciones y, cuando su sociedad las aplica, según Swiss GAAP FER o IFRS. Cada expediente está documentado para que el órgano de revisión y las autoridades reciban los justificantes a tiempo. Un segundo miembro del equipo revisa los trabajos antes de su entrega."
         },
         "Innovation": {
             "Title": "Soluciones impulsadas por tecnología",
-            "Content": "Integrar herramientas con IA y sistemas ERP modernos nos permite ofrecer servicios más rápidos y precisos sin perder el trato personal que exige la relación fiduciaria. Portales seguros, flujos automatizados y analítica avanzada brindan visibilidad instantánea sin alterar su gobernanza."
+            "Content": "Usamos Odoo y herramientas de IA para las tareas repetitivas: registro de documentos, conciliaciones bancarias, cuadros de mando. Su expediente lo sigue llevando una persona del equipo que usted conoce."
         }
     },
     "FAQ": {

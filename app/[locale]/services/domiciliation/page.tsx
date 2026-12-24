@@ -5,6 +5,7 @@ import { generateMetadataForPage } from "@/src/lib/metadata";
 import {
   buildHowTo,
   buildServiceSchema,
+  buildOfferNode,
 } from "@/src/lib/structuredData";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { localizePath } from "@/src/lib/paths";
@@ -101,6 +102,8 @@ const Domiciliation = async (props: { params: Promise<{ locale: string }> }) => 
       url: baseUrl,
       logo: `${baseUrl}/assets/arkfid--color.svg`,
     },
+    // Price shown on this page (hero decision facts): src/lib/offers.ts.
+    offers: buildOfferNode("domiciliation", params.locale as Locale),
   });
 
   return (

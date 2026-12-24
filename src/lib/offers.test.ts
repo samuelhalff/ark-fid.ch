@@ -151,6 +151,8 @@ test("no price literal outside offers.ts", () => {
 
 /** Superseded commercial figures (formation packs, set-up fees, fiduciary "from" prices) that contradict the registry. */
 const RANGE = `${SP}[–-]${SP}`;
+/** A range written with a dash or a word ("90 à 180", "2,000 to 4,000", "zwischen 2'500 und 8'000"). */
+const ALT = `(?:${SP}[–-]${SP}|${SP}(?:à|a|to|bis|und|et|and|y|e)${SP})(?:CHF${SP})?`;
 const STALE_OFFER_FIGURES = [
   new RegExp(`1${SEP}?250${RANGE}1${SEP}?900`), // old Sàrl formation pack
   new RegExp(`1${SEP}?800${RANGE}2${SEP}?800`), // old SA formation pack
@@ -161,10 +163,17 @@ const STALE_OFFER_FIGURES = [
     `(services fiduciaires|fiduciary services|Treuhanddienstleistungen|servicios fiduciarios|serviços fiduciários)[^.\\n]{0,60}(CHF${SP})?2${SEP}500`,
     "i",
   ),
+  // Unsourced market ranges removed on 24.12.2026: domiciliation per month (the
+  // registry's yearly price replaces it), ANobAG support, permit coordination,
+  // on-demand CFO retainer. Only a dated, cited market estimate could bring one back.
+  new RegExp(`\\b90${ALT}180\\b`),
+  new RegExp(`\\b2${SEP}?000${ALT}4${SEP}?000\\b`),
+  new RegExp(`\\b2${SEP}?500${ALT}4${SEP}?000\\b`),
+  new RegExp(`\\b2${SEP}?500${ALT}8${SEP}?000\\b`),
 ];
 
 test("articles and pages carry no superseded offer figure", () => {
-  for (const s of ["dès CHF 1’250–1’900 HT", "CHF 1,800–2,800", "CHF 450–900", "CHF 200-400", "CHF 80 à CHF 150", "services fiduciaires dès CHF 2'500", "Servicios fiduciarios (x): desde 2.500 CHF"]) {
+  for (const s of ["dès CHF 1’250–1’900 HT", "CHF 1,800–2,800", "CHF 450–900", "CHF 200-400", "CHF 80 à CHF 150", "services fiduciaires dès CHF 2'500", "Servicios fiduciarios (x): desde 2.500 CHF", "dès CHF 90–180 HT / mois", "CHF 90 to 180", "entre 2'000 et 4'000 CHF", "CHF 2,000 to 4,000", "2.500–4.000 CHF", "**2’500 et 8’000 CHF**", "CHF 2'000 bis 4'000"]) {
     assert.ok(STALE_OFFER_FIGURES.some((re) => re.test(s)), `not caught: ${s}`);
   }
   for (const l of LOCALES) {
@@ -172,6 +181,12 @@ test("articles and pages carry no superseded offer figure", () => {
       const text = JSON.stringify(fillOfferTokens(JSON.parse(fs.readFileSync(f, "utf8")), l));
       const hits = STALE_OFFER_FIGURES.flatMap((re) => text.match(re)?.[0] ?? []);
       assert.deepEqual(hits, [], `${l}/${path.basename(f)}: superseded offer figure`);
+    }
+    // The domiciliation guides quote the registry's yearly price, not a monthly range.
+    const articles = readRaw(l, "ressources").Articles as { slug: string; content: string }[];
+    for (const slug of ["domiciliation-entreprise-geneve", "creer-succursale-suisse"]) {
+      const a = articles.find((x) => x.slug === slug);
+      assert.ok(a?.content.includes("[[offer.domiciliation.price]]"), `${l}/ressources ${slug}: domiciliation price token missing`);
     }
     // The formation guide states the registry's prices and scope, as the incorporation page does.
     const guide = (readRaw(l, "ressources").Articles as { slug: string; content: string }[]).find((a) => a.slug === "creer-entreprise-suisse");

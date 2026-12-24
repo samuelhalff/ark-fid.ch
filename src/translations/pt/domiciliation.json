@@ -37,7 +37,7 @@
       },
       {
         "Title": "Conformidade e segurança",
-        "Desc": "Garantimos que sua empresa atenda a todos os requisitos legais para domiciliação."
+        "Desc": "Verificamos consigo os requisitos legais da domiciliação: contrato, atestado e inscrição no registo comercial."
       },
       {
         "Title": "Flexibilidade e serviços",
@@ -101,6 +101,7 @@
     ]
   },
   "TypicalSituations": {
+    "PriceNote": "[[offer.domiciliation.summary]]",
     "Cases": [
       {
         "Situation": "Uma sociedade estrangeira quer uma filial em Genebra com uma sede estável, sem alugar escritórios de imediato.",

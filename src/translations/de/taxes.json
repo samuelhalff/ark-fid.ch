@@ -13,7 +13,7 @@
         "Subtitle": "Expertise und Compliance",
         "Intro": [
             "Unsere Steuerexperten unterstützen Sie bei allen Ihren Steuerverpflichtungen, von Erklärungen bis zur strategischen Planung.",
-            "Wir gewährleisten Compliance mit dem schweizerischen Steuerrecht und helfen Ihnen, Ihre Steuersituation zu optimieren.",
+            "Wir achten auf die Einhaltung des schweizerischen Steuerrechts und helfen Ihnen, Ihre Steuersituation zu optimieren.",
             "Wir führen einen Fristenkalender, bereiten bei Bedarf Rulings vor und begleiten Prüfungen gelassen."
         ],
         "StrengthsTitle": "Unsere Stärken für Ihre Steuerbedürfnisse",
@@ -28,7 +28,7 @@
             },
             {
                 "Title": "Compliance und Sicherheit",
-                "Desc": "Wir garantieren Compliance mit allen rechtlichen Verpflichtungen und sichern Ihre Steuersituation."
+                "Desc": "Wir erstellen Ihre Erklärungen und Abrechnungen nach den geltenden Steuerregeln und weisen Sie auf die einzuhaltenden Fristen hin."
             },
             {
                 "Title": "Vertretung und Verhandlung",
@@ -47,7 +47,7 @@
             "Questions": [
                 {
                     "Question": "Wie funktioniert die Mehrwertsteuer für kleine Unternehmen in Genf?",
-                    "Answer": "Schweizer Unternehmen müssen sich für die Mehrwertsteuer registrieren, wenn der Jahresumsatz CHF 100'000 übersteigt. Nach der Registrierung stellen Sie MWST auf steuerpflichtige Verkäufe in Rechnung (8.1% Standardsatz, 2.6% reduziert, 3.8% Beherbergung) und können Vorsteuer auf Geschäftsausgaben zurückfordern. Die Abrechnung erfolgt vierteljährlich oder halbjährlich bei der Eidgenössischen Steuerverwaltung. Wir bearbeiten MWST-Registrierung, bereiten genaue Abrechnungen vor, verwalten Ihr MWST-Konto und gewährleisten Compliance mit schweizerischen Vorschriften. Für Genfer Unternehmen koordinieren wir mit lokalen Geschäftsvorgängen und stellen sicher, dass die MWST korrekt auf Rechnungen und Quittungen erscheint, während wir maximale zulässige Abzüge geltend machen und alle Schweizer MWST-Anforderungen erfüllen."
+                    "Answer": "Schweizer Unternehmen müssen sich für die Mehrwertsteuer registrieren, ab CHF 100'000 Jahresumsatz (im In- und Ausland, Art. 10 MWSTG). Nach der Registrierung stellen Sie MWST auf steuerpflichtige Verkäufe in Rechnung (8.1% Standardsatz, 2.6% reduziert, 3.8% Beherbergung) und können Vorsteuer auf Geschäftsausgaben zurückfordern. Die Abrechnung erfolgt vierteljährlich oder halbjährlich bei der Eidgenössischen Steuerverwaltung. Wir bearbeiten MWST-Registrierung, bereiten genaue Abrechnungen vor, verwalten Ihr MWST-Konto und gewährleisten Compliance mit schweizerischen Vorschriften. Für Genfer Unternehmen koordinieren wir mit lokalen Geschäftsvorgängen und stellen sicher, dass die MWST korrekt auf Rechnungen und Quittungen erscheint, während wir maximale zulässige Abzüge geltend machen und alle Schweizer MWST-Anforderungen erfüllen."
                 },
                 {
                     "Question": "Was sind die wichtigsten Steuerüberlegungen bei der Gründung einer Gesellschaft in Genf oder Lausanne?",
@@ -105,24 +105,6 @@
                 {
                     "Title": "Prüfungsunterstützung und Behördenvertretung (Bei Bedarf)",
                     "Description": "Wenn Steuerbehörden Prüfungen einleiten oder Fragen zu Ihren Einreichungen stellen, bieten wir umfassende Unterstützung. Wir bereiten detaillierte Dokumentation vor, beantworten Informationsanfragen, erklären Buchhaltungsbehandlungen und Steuerpositionen und vertreten Sie in Besprechungen mit Genfer oder Waadtländer Steuerbeamten. Unsere Erfahrung mit schweizerischen Steuerbehörden hilft, Prüfungen effizient zu navigieren, legitime Steuerpositionen zu verteidigen und günstige Lösungen bei Streitigkeiten auszuhandeln. Wir bearbeiten alle Kommunikationen, schützen Ihre Interessen und arbeiten daran, Angelegenheiten schnell zu lösen, während wir positive Beziehungen zu Steuerverwaltungen aufrechterhalten."
-                }
-            ]
-        },
-        "UseCases": {
-            "Title": "Wie wir Unternehmen wie Ihrem bei der Besteuerung helfen",
-            "Description": "Reale Beispiele, wie unsere Steuerexpertise Genfer und Lausanner Unternehmen geholfen hat, ihre Steuerpositionen zu optimieren und gleichzeitig vollständige Compliance aufrechtzuerhalten.",
-            "Cases": [
-                {
-                    "Title": "Internationaler Berater navigiert schweizerische Steueransässigkeit und -verpflichtungen",
-                    "Description": "Ein französischer Unternehmensberater, der nach Genf umzog, benötigte Anleitung zur schweizerischen Steueransässigkeit, Quellensteuerbefreiungen und grenzüberschreitenden Einkommensbesteuerung. Herausforderung: Der Kunde arbeitete mit schweizerischen und internationalen Kunden, was komplexe Herkunftsfragen und potenzielle Doppelbesteuerung schuf. Unsere Lösung: Wir analysierten seinen Ansässigkeitsstatus nach schweizerischem Recht und dem Frankreich-Schweiz-Steuerabkommen, strukturierten seine Beratungsentität als Sàrl, bearbeiteten MWST-Registrierung und koordinierten mit seinem französischen Steuerberater zur Beseitigung der Doppelbesteuerung. Ergebnis: Der Kunde erreichte klare Steueransässigkeit, reduzierte seinen gesamten Steuersatz um 18% im Vergleich zu Anfangsprojektionen und etablierte konforme vierteljährliche MWST- und jährliche Steuererklärungsprozesse mit laufender Unterstützung."
-                },
-                {
-                    "Title": "E-Commerce-Startup verwaltet MWST in der Schweiz und der Europäischen Union",
-                    "Description": "Ein in Genf ansässiges Online-Retail-Startup, das sowohl an schweizerische als auch an EU-Kunden verkaufte, stand vor komplexen MWST-Compliance-Anforderungen über mehrere Jurisdiktionen hinweg. Herausforderung: Unterschiedliche MWST-Schwellen, Sätze und Registrierungsanforderungen in der Schweiz gegenüber EU-Ländern, plus Reverse-Charge-Mechanismen und Versandhandelsregeln. Unsere Lösung: Wir registrierten das Unternehmen für schweizerische MWST, bewerteten EU-Versandhandelsschwellen, implementierten ordnungsgemässe Rechnungssysteme für B2B- und B2C-Transaktionen und etablierten vierteljährliche MWST-Einreichungsverfahren für die Schweiz mit ordnungsgemässer EU-Dokumentation. Ergebnis: Das Startup erreichte vollständige MWST-Compliance, vermied Strafen aus falscher MWST-Behandlung, automatisierte seine MWST-Berechnungssysteme und erhielt klare Anleitung, wann EU-Registrierung notwendig wäre, wenn Verkäufe skalierten. Umsatzwachstum setzte sich ohne Compliance-Hindernisse fort."
-                },
-                {
-                    "Title": "Holdinggesellschaft optimiert kantonale Steuervorteile in der Schweiz",
-                    "Description": "Eine familiengeführte Holdinggesellschaft mit Tochtergesellschaften in mehreren Ländern wollte in die Schweiz umziehen, um von der Beteiligungsabzugsregelung zu profitieren und ihre internationale Steuerstruktur zu optimieren. Herausforderung: Navigation kantonaler Steuerunterschiede, Verständnis von Beteiligungsabzugsanforderungen, Verwaltung von Quellensteuern auf Dividenden und Sicherstellung der Compliance mit Anti-Treaty-Shopping-Bestimmungen. Unsere Lösung: Wir verglichen Steuerbehandlungen in den Kantonen Genf, Waadt und Zug, strukturierten die Verlagerung zur Maximierung der Beteiligungsabzugsvorteile, bearbeiteten alle Registrierungs- und Ruling-Prozesse und etablierten steuereffiziente Dividenden- und Lizenzgebührenzahlungsstrukturen. Ergebnis: Die Holdinggesellschaft erreichte eine 65%ige Reduktion des effektiven Steuersatzes auf Dividenden ausländischer Tochtergesellschaften, erhielt günstige Steuerrulings von Genfer Behörden, sicherte Vertragszugang für alle Investitionen und etablierte laufende Compliance-Prozesse für jährliche Einreichungen und Substanzanforderungen."
                 }
             ]
         },

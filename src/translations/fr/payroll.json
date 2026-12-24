@@ -13,7 +13,7 @@
     "Subtitle": "Vos employés, notre priorité",
     "Intro": [
       "Nous nous occupons de toutes les tâches administratives de paie et RH, des calculs de salaire aux déclarations d'assurances sociales.",
-      "Nos experts assurent la conformité et fournissent des conseils pour une gestion RH optimale.",
+      "Nous calculons les salaires selon les règles des assurances sociales et du droit du travail, et répondons à vos questions RH courantes.",
       "Nous livrons des sorties compatibles swissdec et des fiches de paie claires, avec une checklist mensuelle pour les RH."
     ],
     "ServicesTitle": "Nos Services Paie et RH",
@@ -28,7 +28,7 @@
     "Strengths": [
       {
         "Title": "Confidentialité et sécurité",
-        "Desc": "Nous garantissons la confidentialité de vos données et la conformité avec toutes les exigences légales."
+        "Desc": "Nous traitons vos données de salaire de manière confidentielle, selon la loi fédérale sur la protection des données (LPD)."
       },
       {
         "Title": "Expertise en droit du travail suisse",
@@ -52,7 +52,7 @@
         },
         {
           "Question": "Quelles sont les obligations d'assurances sociales pour les employeurs suisses (AVS, LPP, LAA) ?",
-          "Answer": "Les employeurs suisses doivent gérer plusieurs cotisations d'assurances sociales obligatoires : AVS (assurance-vieillesse et survivants) à environ 10,6% répartis entre employeur et employé, LPP (prévoyance professionnelle) requise pour les salaires supérieurs à CHF 22'050 annuellement avec des cotisations variant selon l'âge et le plan, LAA (assurance-accidents) couvrant les accidents professionnels et non professionnels avec des taux dépendant du risque sectoriel, APG (allocations pour perte de gain), et allocations familiales variant selon le canton. Les employeurs genevois paient aussi des cotisations de solidarité et autres prélèvements cantonaux. Nous gérons tous les calculs, inscriptions auprès des caisses de compensation, déclarations mensuelles et assurons des taux de cotisation corrects lors des changements réglementaires. Nos systèmes génèrent automatiquement des décomptes de salaires conformes et maintiennent une documentation prête pour les audits."
+          "Answer": "Les employeurs suisses doivent gérer plusieurs cotisations d'assurances sociales obligatoires : AVS (assurance-vieillesse et survivants) à environ 10,6% répartis entre employeur et employé, LPP (prévoyance professionnelle) requise pour les salaires supérieurs à CHF 22'680 (seuil d'accès 2026 ; CHF 23'040 dès 2027, selon l'OFAS) annuellement avec des cotisations variant selon l'âge et le plan, LAA (assurance-accidents) couvrant les accidents professionnels et non professionnels avec des taux dépendant du risque sectoriel, APG (allocations pour perte de gain), et allocations familiales variant selon le canton. Les employeurs genevois paient aussi des cotisations de solidarité et autres prélèvements cantonaux. Nous gérons tous les calculs, inscriptions auprès des caisses de compensation, déclarations mensuelles et assurons des taux de cotisation corrects lors des changements réglementaires. Nos systèmes génèrent automatiquement des décomptes de salaires conformes et maintiennent une documentation prête pour les audits."
         },
         {
           "Question": "Comment fonctionne la conformité Swissdec et quelles sont les exigences de distribution électronique des bulletins ?",
@@ -64,7 +64,7 @@
         },
         {
           "Question": "Qu'implique la paie pour les employés à temps partiel et les freelances indépendants ?",
-          "Answer": "Les employés à temps partiel en Suisse nécessitent le même traitement de paie que le personnel à plein temps, avec des cotisations et avantages d'assurances sociales proportionnels. Les seuils d'assurances sociales s'appliquent toujours : les cotisations AVS sont obligatoires dès le premier franc, tandis que la LPP (prévoyance professionnelle) ne s'applique que si le salaire annuel dépasse CHF 22'050. Les freelances indépendants (travailleurs indépendants) facturent généralement votre entreprise directement et gèrent leurs propres assurances sociales en tant qu'indépendants, mais des risques de mauvaise classification existent. Les autorités suisses scrutent attentivement les relations d'emploi, examinant le contrôle, l'exclusivité et la dépendance économique. Nous aidons à structurer correctement l'emploi, traitons la paie pour le personnel à temps partiel avec des calculs horaires ou basés sur pourcentage précis, conseillons sur la classification entrepreneur versus employé, et assurons que vous évitez les pénalités des autorités d'assurances sociales pour catégorisation incorrecte des travailleurs."
+          "Answer": "Les employés à temps partiel en Suisse nécessitent le même traitement de paie que le personnel à plein temps, avec des cotisations et avantages d'assurances sociales proportionnels. Les seuils d'assurances sociales s'appliquent toujours : les cotisations AVS sont obligatoires dès le premier franc, tandis que la LPP (prévoyance professionnelle) ne s'applique que si le salaire annuel dépasse CHF 22'680 (seuil d'accès 2026 ; CHF 23'040 dès 2027, selon l'OFAS). Les freelances indépendants (travailleurs indépendants) facturent généralement votre entreprise directement et gèrent leurs propres assurances sociales en tant qu'indépendants, mais des risques de mauvaise classification existent. Les autorités suisses scrutent attentivement les relations d'emploi, examinant le contrôle, l'exclusivité et la dépendance économique. Nous aidons à structurer correctement l'emploi, traitons la paie pour le personnel à temps partiel avec des calculs horaires ou basés sur pourcentage précis, conseillons sur la classification entrepreneur versus employé, et assurons que vous évitez les pénalités des autorités d'assurances sociales pour catégorisation incorrecte des travailleurs."
         },
         {
           "Question": "Comment préparez-vous les certificats de salaire de fin d'année (certificat de salaire) pour les employés ?",

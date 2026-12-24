@@ -224,10 +224,11 @@ export function buildOfferNode(id: OfferId, locale: Locale) {
       : {
           price: amount,
           priceSpecification: {
-            "@type": "PriceSpecification",
+            "@type": offer.period ? "UnitPriceSpecification" : "PriceSpecification",
             price: amount,
             priceCurrency: "CHF",
             valueAddedTaxIncluded: false,
+            ...(offer.period ? { unitText: offer.period } : {}),
           },
         }),
     seller: { "@id": arkEntityIds.organization },

@@ -37,7 +37,7 @@
       },
       {
         "Title": "Compliance und Sicherheit",
-        "Desc": "Wir stellen sicher, dass Ihr Unternehmen alle rechtlichen Anforderungen für die Domizilierung erfüllt."
+        "Desc": "Wir prüfen mit Ihnen die rechtlichen Anforderungen der Domizilierung: Vertrag, Bescheinigung und Handelsregistereintrag."
       },
       {
         "Title": "Flexibilität und Dienstleistungen",
@@ -101,6 +101,7 @@
     ]
   },
   "TypicalSituations": {
+    "PriceNote": "[[offer.domiciliation.summary]]",
     "Cases": [
       {
         "Situation": "Ein ausländisches Unternehmen möchte eine Tochtergesellschaft in Genf mit stabilem Sitz gründen, ohne sofort Büros zu mieten.",

@@ -132,7 +132,7 @@
                     "Nutzungsdaten (besuchte Seiten, Verweildauer, Verweisquellen)",
                     "Cookies und ähnliche Tracking-Technologien",
                     "Kontaktformular-Übermittlungen und Kommunikation",
-                    "Inhalte des KI-Chats und Kontaktdaten (E-Mail, Name, Firma, Telefon), gespeichert in unserem Lead-Management-System (Microsoft 365/SharePoint) zur Bearbeitung Ihrer Anfrage",
+                    "Anfragen über das Kontaktformular oder den KI-Assistenten: Ihre Kontaktdaten (Name, E-Mail, Firma, Telefon), Ihre Nachricht und beim Assistenten der Inhalt des Gesprächs, als Interessent in unserer Verwaltungssoftware Odoo gespeichert, um Ihre Anfrage zu beantworten",
                     "Wie Sie auf unsere Website gekommen sind (erste besuchte Seite und verweisende Domain; sofern Sie Cookies nicht abgelehnt haben, auch Kampagnenparameter und während des Besuchs angesehene Seiten), nur zusammen mit Ihrer Anfrage übermittelt"
                 ]
             }
@@ -187,8 +187,12 @@
                 "Schweizerische Steuerbehörden und Regulierungsbehörden (rechtlich erforderlich)",
                 "Banken und Finanzinstitute (für Zahlungsabwicklung)",
                 "Professionelle Dienstleister (Wirtschaftsprüfer, Rechtsberater, IT-Support)",
-                "Odoo SA und zertifizierte Partner (für ERP-Dienstleistungen)",
-                "Cloud-Dienstanbieter mit angemessenen Schutzmassnahmen, darunter Microsoft 365/SharePoint für Lead-Management"
+                "Odoo, unsere Verwaltungssoftware: Jede Anfrage über das Kontaktformular oder den Assistenten wird dort als Interessent gespeichert, und das Gespräch mit dem Assistenten wird diesem Eintrag hinzugefügt",
+                "Formspark, das uns eine Kopie Ihrer Anfrage per E-Mail sendet (die ausgefüllten Felder, ohne Herkunftsdaten oder Kennungen)",
+                "Microsoft (Azure AI Foundry), das die Antworten des Assistenten aus Ihren Nachrichten erzeugt, und Microsoft 365 (SharePoint), wo die Sitzung des Assistenten (Name, E-Mail, Nachrichten) gespeichert wird, um das Gespräch fortzusetzen",
+                "Cloudflare (Turnstile), das prüft, dass eine Übermittlung über das Formular oder den Assistenten nicht von einem Bot stammt",
+                "PostHog, das vom Assistenten nur technische Messwerte erhält (Antwortzeit, verarbeitetes Volumen), nie den Inhalt der Nachrichten",
+                "Odoo SA und ihre Partner, für die ERP-Dienstleistungen, die wir für unsere Kunden erbringen"
             ],
             "NoSelling": "Wir verkaufen keine persönlichen Daten an Dritte. Alle Weitergaben erfolgen mit angemessenen Vertraulichkeitsvereinbarungen und Datenschutzmassnahmen."
         },
