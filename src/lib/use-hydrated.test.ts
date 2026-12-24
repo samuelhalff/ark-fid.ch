@@ -29,7 +29,7 @@ test("assistant : envoi et confirmation désactivés jusqu'à l'hydratation", ()
   const chat = src("../components/agent/AgentChat.tsx");
   assert.match(chat, /const hydrated = useHydrated\(\);/);
   assert.match(chat, /onClick=\{\(\) => void sendMessage\(\)\}\s+disabled=\{[^}]*!hydrated\}\s+aria-busy=\{!hydrated \|\| undefined\}/);
-  assert.match(chat, /onClick=\{handleStart\}\s+disabled=\{[^}]*!hydrated\}\s+aria-busy=\{leadSubmitting \|\| !hydrated \|\| undefined\}/);
+  assert.match(chat, /onClick=\{\(\) => void handleStart\(\)\}\s+disabled=\{[^}]*!hydrated\}\s+aria-busy=\{leadSubmitting \|\| !hydrated \|\| undefined\}/);
 });
 
 test("aucune capture ni rejeu d'événements dans le chargeur différé", () => {
