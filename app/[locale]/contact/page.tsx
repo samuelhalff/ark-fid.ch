@@ -16,6 +16,7 @@ import {
   WHATSAPP_URL,
 } from "@/src/lib/whatsapp";
 import { headers } from "next/headers";
+import { arkEntityIds } from "@/src/lib/structuredData";
 import PageHero from "@/src/components/site/page-hero";
 import DirectAnswer from "@/src/components/site/direct-answer";
 import Reveal from "@/src/components/motion/reveal";
@@ -78,7 +79,9 @@ export default async function ContactPage(
   const localePrefix = params?.locale ? `/${params.locale}` : "/fr";
   const placeJsonLd = {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
+    // The site-wide business entity (app/layout.tsx graph), completed with its map and WhatsApp.
+    "@type": ["Organization", "ProfessionalService", "AccountingService"],
+    "@id": arkEntityIds.organization,
     name: "Ark Fiduciaire SA",
     url: "https://ark-fid.ch",
     geo: {

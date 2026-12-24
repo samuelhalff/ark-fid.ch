@@ -28,11 +28,10 @@ describe("canonical service URLs", () => {
 
   it("uses the shared localizer for Organization Offer and Service URLs", () => {
     const source = read("src/lib/structuredData.ts");
-    for (const pathName of ["accounting", "incorporation", "odoo"]) {
-      assert.match(
-        source,
-        new RegExp(`localizePath\\(\"/services/${pathName}\", locale as Locale\\)`),
-      );
+    // Service entities: one table of base paths, localized by the shared localizer (arkServiceUrl).
+    assert.match(source, /localizePath\(ARK_SERVICES\[key\]\.path, asLocale\(locale\)\)/);
+    for (const pathName of ["accounting", "incorporation", "domiciliation", "odoo"]) {
+      assert.match(source, new RegExp(`path: "/services/${pathName}",`));
     }
     assert.doesNotMatch(source, /url:\s*`[^`]*\/services\/(accounting|incorporation)\//);
   });

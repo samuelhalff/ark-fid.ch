@@ -4,12 +4,8 @@ import { Metadata } from "next";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import {
-  arkEntityIds,
-  buildOfferNode,
-  buildServiceSchema,
-  getArkServiceEntityId,
+  buildArkServicePageSchema,
 } from "@/src/lib/structuredData";
-import { localizePath } from "@/src/lib/paths";
 
 export const runtime = "nodejs";
 export const revalidate = false; // fully static; updates on redeploy
@@ -33,34 +29,15 @@ export async function generateMetadata(
 
 const Accounting = async (props: { params: Promise<{ locale: string }> }) => {
   const params = await props.params;
-  const baseUrl = "https://ark-fid.ch";
   const tNav = await getTranslations(params.locale as Locale, "navbar");
   const tService = await getTranslations(params.locale as Locale, "accounting");
-  const serviceJsonLd = buildServiceSchema({
-    id: getArkServiceEntityId("accounting"),
-    name:
-      (tService("Hero.Title") as string) ||
-      (tNav("Accounting.Title") as string) ||
-      "Accounting",
-    description:
-      (tService("Hero.Description") as string) ||
+  // Service entity (same @id as the site-wide graph) with the offers shown on this page.
+  const serviceJsonLd = buildArkServicePageSchema(
+    "accounting",
+    params.locale,
+    (tService("Hero.Description") as string) ||
       "Accounting and reporting services for SMEs in Geneva and French-speaking Switzerland.",
-    serviceType: "Accounting",
-    url: `${baseUrl}/${params.locale}${localizePath(
-      "/services/accounting",
-      params.locale as Locale
-    )}/`,
-    schemaType: "AccountingService",
-    areaServed: [
-      { "@id": arkEntityIds.areaGeneva },
-      { "@type": "Country", name: "Switzerland" },
-    ],
-    provider: {
-      "@id": arkEntityIds.organization,
-    },
-    // Price shown on this page (hero, price scope block): src/lib/offers.ts.
-    offers: buildOfferNode("accountingStarter", params.locale as Locale),
-  });
+  );
 
   return (
     <ServicePageTemplate
