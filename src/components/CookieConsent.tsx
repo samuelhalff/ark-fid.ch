@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { CookieIcon } from "@/src/components/icons/CookieIcon";
 import { cn } from "@/src/lib/utils";
 import {
+  clearAiSource,
   CONSENT_KEY,
   normaliseStoredConsent,
   readStoredConsentValue,
@@ -167,6 +168,8 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
       );
     } catch {}
     updateConsentMode("refused");
+    // Here and not only in AttributionTracker, which may not be mounted yet.
+    clearAiSource();
     setTimeout(() => focusWithoutScroll(manageBtnRef.current), 0);
   };
 
