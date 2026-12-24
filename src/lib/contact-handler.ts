@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { CONTACT_LIMITS } from "./contact-limits";
 import { attributionSchema } from "./agent/request-validation";
+import { createLeadDedupe, submissionKey } from "./lead-contract";
+import { leadFields, submissionIdField } from "./lead-schema";
 import { FOUND_VIA_LABELS_FR, normalizeFoundVia } from "./found-via";
 import { createFormGuard, readBodyCapped } from "./form-guard";
 import type { WebsiteLeadInput } from "./odoo/leads";
@@ -13,14 +14,17 @@ import type { WebsiteLeadInput } from "./odoo/leads";
 const INTERNAL_DOMAINS = new Set(["ark-fid.ch", "pbm.law"]);
 const MAX_BODY_BYTES = 20_000;
 
+// Lead fields and limits: the same builder as the browser schema (src/lib/contact-form-schema.ts).
+const fields = leadFields();
+
 export const contactSchema = z.object({
-  firstName: z.string().trim().min(1).max(CONTACT_LIMITS.firstName),
-  email: z.string().trim().email(),
-  message: z.string().trim().min(1).max(CONTACT_LIMITS.message),
+  firstName: fields.name,
+  email: fields.email,
+  message: fields.message,
   consent: z.literal(true),
-  companyName: z.string().trim().max(CONTACT_LIMITS.companyName).optional().or(z.literal("")),
-  phone: z.string().trim().max(CONTACT_LIMITS.phone).optional().or(z.literal("")),
-  subject: z.string().trim().max(CONTACT_LIMITS.subject).optional().or(z.literal("")),
+  companyName: fields.companyName,
+  phone: fields.phone,
+  subject: fields.subject,
   pageUrl: z.string().trim().max(600).optional().or(z.literal("")),
   referrer: z.string().trim().max(600).optional().or(z.literal("")),
   gaClientId: z
@@ -34,6 +38,8 @@ export const contactSchema = z.object({
   // normalised below, so it can never turn a valid lead into a 400.
   foundVia: z.unknown().optional(),
   foundViaDetail: z.unknown().optional(),
+  // Idempotency key (src/lib/lead-contract.ts): a retry of the same submission replays its result.
+  submissionId: submissionIdField,
   // Anti-abuse fields (src/lib/form-guard.ts): never sent to Odoo or Formspark.
   turnstileToken: z.string().max(4096).optional(),
   contactRef: z.unknown().optional(),
@@ -41,14 +47,19 @@ export const contactSchema = z.object({
 
 export type ContactPayload = z.infer<typeof contactSchema>;
 /** What Formspark receives: the visitor's fields, without attribution ids or anti-abuse fields. */
-export type FormsparkPayload = Omit<ContactPayload, "turnstileToken" | "contactRef" | "gaClientId" | "attribution">;
+export type FormsparkPayload = Omit<ContactPayload, "turnstileToken" | "contactRef" | "gaClientId" | "attribution" | "submissionId">;
 
 export type ContactDeps = {
   guard: ReturnType<typeof createFormGuard>;
   createLead: (input: WebsiteLeadInput) => Promise<number | null | undefined>;
   sendFormspark: (payload: FormsparkPayload) => Promise<void>;
   debug?: boolean;
+  /** Replay store for retried submissions; one per handler by default. */
+  dedupe?: ReturnType<typeof createLeadDedupe<LeadResult>>;
 };
+
+/** What the handler answers once the submission passed the guard: kept for a retry of the same id. */
+type LeadResult = { status: number; body: Record<string, unknown> };
 
 const NO_STORE = { "Cache-Control": "no-store, no-cache, must-revalidate" };
 const respond = (body: Record<string, unknown>, status = 200, headers: Record<string, string> = {}) =>
@@ -57,6 +68,7 @@ const respond = (body: Record<string, unknown>, status = 200, headers: Record<st
 const getEmailDomain = (email: string) => email.split("@")[1]?.toLowerCase().trim() || "";
 
 export function createContactHandler(deps: ContactDeps) {
+  const dedupe = deps.dedupe ?? createLeadDedupe<LeadResult>();
   return async function handleContact(request: Request): Promise<Response> {
     const admission = deps.guard.admit(request);
     if (!admission.ok) {
@@ -89,54 +101,74 @@ export function createContactHandler(deps: ContactDeps) {
       );
     }
 
-    const { turnstileToken: _token, contactRef: _honeypot, gaClientId, attribution, ...fields } = payload;
+    const { turnstileToken: _token, contactRef: _honeypot, submissionId, gaClientId, attribution, ...fields } = payload;
     const { foundVia, foundViaDetail } = normalizeFoundVia(payload.foundVia, payload.foundViaDetail);
 
-    try {
-      const internal = INTERNAL_DOMAINS.has(getEmailDomain(payload.email));
-      const odooLeadId = await deps.createLead({
+    // A retry of the same submission (same id and same fields) gets the first result back: one lead,
+    // one notification. Only a success is kept, so a retry after a failure tries again.
+    const { value } = await dedupe.run(
+      submissionKey("contact", submissionId, {
         name: payload.firstName,
         email: payload.email,
-        companyName: payload.companyName || undefined,
-        phone: payload.phone || undefined,
-        subject: payload.subject || "Contact form",
+        companyName: payload.companyName,
+        phone: payload.phone,
+        subject: payload.subject,
         message: payload.message,
-        sourceDetail: "contact_form",
-        pageUrl: payload.pageUrl,
-        referrer: payload.referrer,
-        gaClientId: gaClientId || undefined,
-        utm: attribution?.utm,
-        landingPage: attribution?.landingPage || undefined,
-        gclid: attribution?.gclid || undefined,
-        pagesViewed: attribution?.pages,
         foundVia,
         foundViaDetail,
-      });
-      if (!internal && !odooLeadId) {
-        throw new Error("odoo_lead_missing");
-      }
+      }),
+      () => createLead(),
+      (result) => result.status === 200,
+    );
+    return respond(value.body, value.status);
 
-      if (!internal) {
-        try {
-          // Attribution ids are for Odoo/GA matching only — never disclose them
-          // to Formspark.
-          await deps.sendFormspark({
-            ...fields,
-            foundVia: foundVia ? FOUND_VIA_LABELS_FR[foundVia] : undefined,
-            foundViaDetail,
-          });
-        } catch (error) {
-          if (deps.debug) console.warn("[contact] Formspark submission failed", error);
+    async function createLead(): Promise<LeadResult> {
+      try {
+        const internal = INTERNAL_DOMAINS.has(getEmailDomain(payload.email));
+        const odooLeadId = await deps.createLead({
+          name: payload.firstName,
+          email: payload.email,
+          companyName: payload.companyName || undefined,
+          phone: payload.phone || undefined,
+          subject: payload.subject || "Contact form",
+          message: payload.message,
+          sourceDetail: "contact_form",
+          pageUrl: payload.pageUrl,
+          referrer: payload.referrer,
+          gaClientId: gaClientId || undefined,
+          utm: attribution?.utm,
+          landingPage: attribution?.landingPage || undefined,
+          gclid: attribution?.gclid || undefined,
+          pagesViewed: attribution?.pages,
+          foundVia,
+          foundViaDetail,
+        });
+        if (!internal && !odooLeadId) {
+          throw new Error("odoo_lead_missing");
         }
-      }
 
-      // `leadCreated`: Odoo returned the new lead (checked above). The page shows its
-      // success confirmation and counts generate_lead only then; never for an internal
-      // address nor for a submission the anti-abuse guard dropped silently.
-      return respond(internal ? { ok: true } : { ok: true, leadCreated: true });
-    } catch (error) {
-      if (deps.debug) console.warn("[contact] submission failed", error);
-      return respond({ error: "crm_unavailable" }, 502);
+        if (!internal) {
+          try {
+            // Attribution ids are for Odoo/GA matching only — never disclose them
+            // to Formspark.
+            await deps.sendFormspark({
+              ...fields,
+              foundVia: foundVia ? FOUND_VIA_LABELS_FR[foundVia] : undefined,
+              foundViaDetail,
+            });
+          } catch (error) {
+            if (deps.debug) console.warn("[contact] Formspark submission failed", error);
+          }
+        }
+
+        // `leadCreated`: Odoo returned the new lead (checked above). The page shows its
+        // success confirmation and counts generate_lead only then; never for an internal
+        // address nor for a submission the anti-abuse guard dropped silently.
+        return { status: 200, body: internal ? { ok: true } : { ok: true, leadCreated: true } };
+      } catch (error) {
+        if (deps.debug) console.warn("[contact] submission failed", error);
+        return { status: 502, body: { error: "crm_unavailable" } };
+      }
     }
   };
 }

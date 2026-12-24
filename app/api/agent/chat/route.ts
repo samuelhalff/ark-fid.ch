@@ -32,6 +32,7 @@ import {
   verifyOdooLeadToken,
   verifySyntheticLeadToken,
 } from "@/src/lib/lead-session";
+import { createLeadDedupe, submissionKey } from "@/src/lib/lead-contract";
 import {
   createOdooWebsiteLead,
   postOdooLeadNote,
@@ -768,6 +769,69 @@ const submitLead = async (
   }
 };
 
+type LeadConfirmation = { status: number; body: Record<string, unknown> };
+
+// Replay store of lead confirmations, by submission id (src/lib/lead-contract.ts).
+const leadDedupe = createLeadDedupe<LeadConfirmation>();
+
+/**
+ * Lead-only confirmation, after the Turnstile check: an internal address gets a
+ * signed synthetic session and no prospect record; anyone else gets an Odoo lead
+ * first (no lead, no session), then the SharePoint session and the Formspark copy.
+ * `leadCreated: true` is the same confirmation as /api/contact.
+ */
+const confirmLead = async (
+  payload: AgentChatRequest,
+  leadMessage: string,
+  sharePointSession: boolean,
+): Promise<LeadConfirmation> => {
+  // Internal company domains (ark-fid.ch, pbm.law) use the chat but must
+  // NOT create prospect records; return a synthetic signed session.
+  if (isInternalEmail(payload.email)) {
+    const syntheticLead = buildSyntheticLeadSession(LEAD_TOKEN_SECRET);
+    return {
+      status: 200,
+      body: { ok: true, leadId: syntheticLead.leadId, leadToken: syntheticLead.leadToken },
+    };
+  }
+
+  const odooLeadId = await createOdooLeadSafe(payload, leadMessage);
+  if (!odooLeadId) {
+    console.error("[agent] Lead lost: CRM unavailable during lead-only confirmation");
+    return { status: 502, body: { error: "crm_unavailable" } };
+  }
+  let lead = buildSyntheticLeadSession(LEAD_TOKEN_SECRET);
+  if (sharePointSession) {
+    try {
+      lead = await createSharePointLead(payload);
+    } catch (error) {
+      if (DEBUG_VALIDATION) {
+        console.warn("[agent] SharePoint lead creation failed", error);
+      }
+    }
+  }
+  if (FORMSPARK_ACTION_URL) {
+    try {
+      await submitLead(payload, leadMessage);
+    } catch (error) {
+      if (DEBUG_VALIDATION) {
+        console.warn("[agent] Formspark submission failed", error);
+      }
+    }
+  }
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      leadCreated: true,
+      leadId: lead.leadId,
+      leadToken: lead.leadToken,
+      odooLeadId,
+      odooLeadToken: signOdooLeadToken(LEAD_TOKEN_SECRET, lead.leadId, odooLeadId),
+    },
+  };
+};
+
 const postJson = async (
   url: string,
   headers: Record<string, string>,
@@ -911,60 +975,25 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "missing_configuration" }, { status: 500 });
       }
 
-      // Internal company domains (ark-fid.ch, pbm.law) use the chat but must
-      // NOT create prospect records; return a synthetic signed session.
-      if (isInternalEmail(payload.email)) {
-        const syntheticLead = buildSyntheticLeadSession(LEAD_TOKEN_SECRET);
-        return NextResponse.json(
-          {
-            ok: true,
-            leadId: syntheticLead.leadId,
-            leadToken: syntheticLead.leadToken,
-          },
-          { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
-        );
-      }
-
-      const odooLeadId = await createOdooLeadSafe(payload, leadMessage);
-      if (!odooLeadId) {
-        console.error(
-          "[agent] Lead lost: CRM unavailable during lead-only confirmation",
-        );
-        return NextResponse.json({ error: "crm_unavailable" }, { status: 502 });
-      }
-      let lead = buildSyntheticLeadSession(LEAD_TOKEN_SECRET);
-      if (sharePointEnabled && !missingLeadTokenField) {
-        try {
-          lead = await createSharePointLead(payload);
-        } catch (error) {
-          if (DEBUG_VALIDATION) {
-            console.warn("[agent] SharePoint lead creation failed", error);
-          }
-        }
-      }
-      if (FORMSPARK_ACTION_URL) {
-        try {
-          await submitLead(payload, leadMessage);
-        } catch (error) {
-          if (DEBUG_VALIDATION) {
-            console.warn("[agent] Formspark submission failed", error);
-          }
-        }
-      }
-      return NextResponse.json(
-        {
-          ok: true,
-          leadId: lead.leadId,
-          leadToken: lead.leadToken,
-          odooLeadId,
-          odooLeadToken: signOdooLeadToken(
-            LEAD_TOKEN_SECRET,
-            lead.leadId,
-            odooLeadId,
-          ),
-        },
-        { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
+      // A retry of the same confirmation (same submission id, fields and chat session, after a
+      // lost answer) gets the first result back: one Odoo lead, one notification
+      // (src/lib/lead-contract.ts). Only a success is kept.
+      const { value: leadResult } = await leadDedupe.run(
+        submissionKey("agent_lead", payload.submissionId, {
+          email: payload.email,
+          name: payload.name,
+          companyName: payload.companyName,
+          phone: payload.phone,
+          leadMessage,
+          sessionId: payload.sessionId,
+        }),
+        () => confirmLead(payload, leadMessage, sharePointEnabled && !missingLeadTokenField),
+        (result) => result.status === 200,
       );
+      return NextResponse.json(leadResult.body, {
+        status: leadResult.status,
+        headers: { "Cache-Control": "no-store, no-cache, must-revalidate" },
+      });
     }
 
     // Synthetic sessions (SharePoint unavailable, or internal testers) skip
