@@ -2,7 +2,6 @@ import Image from "next/image";
 import { Button } from "@/src/components/ui/button";
 import TrackedLink from "@/src/components/ui/tracked-link";
 import GoogleRating from "@/src/components/ui/google-rating";
-import DirectAnswer from "@/src/components/site/direct-answer";
 import { tidyTitle, splitTitle } from "@/src/lib/typography";
 import { contactHref } from "@/src/lib/contact-service";
 import type { Locale } from "@/src/lib/i18n";
@@ -14,14 +13,17 @@ export type HeroFacts = {
   audience?: { label: string; text: string };
   /** Price line of the registry (src/lib/offers.ts), with its conditions. */
   price?: string;
+  /** What the price leaves out (registry sentence) and a link to the full scope block. */
+  priceScope?: { text: string; linkLabel: string; href: string };
   /** What happens after the first contact. */
   nextStep?: string;
 };
 
 /**
- * Hero of a service page: H1, description, direct answer, the two actions
- * (contact with the service preselected, instant quote) and, right under
- * them, the facts that decide (audience, price where published, next step).
+ * Hero of a service page: H1, description, then, before the two actions, the
+ * published price with what it leaves out and a link to the full scope (offer
+ * pages); the actions (contact with the service preselected, instant quote);
+ * then who it is for and the next step.
  */
 export default function ServiceHero({
   config,
@@ -40,7 +42,7 @@ export default function ServiceHero({
   const localePrefix = `/${locale}`;
   const { title, subtitle } = splitTitle(text(t, "Hero.Title") || hero.titleFallback);
   const altText = text(t, "ImageAlt") || hero.imageAlt;
-  const hasFacts = Boolean(facts.audience || facts.price || facts.nextStep);
+  const hasFacts = Boolean(facts.audience || facts.nextStep);
 
   return (
     <section className="relative w-full bg-background px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
@@ -57,8 +59,23 @@ export default function ServiceHero({
           <p className="mt-7 max-w-[58ch] text-base leading-8 text-muted-foreground sm:text-lg">
             {text(t, "Hero.Description") || hero.descriptionFallback}
           </p>
-          <DirectAnswer locale={locale} className="mt-4" />
-          <div className="mt-10 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
+          {facts.price ? (
+            <div data-price-facts className="mt-6 max-w-[58ch] border-l-2 border-primary pl-4">
+              <p className="text-base font-semibold leading-7 text-foreground">{facts.price}</p>
+              {facts.priceScope ? (
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                  {facts.priceScope.text}{" "}
+                  <a
+                    href={facts.priceScope.href}
+                    className="font-medium text-foreground underline underline-offset-4 hover:no-underline"
+                  >
+                    {facts.priceScope.linkLabel}
+                  </a>
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          <div className="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
             <Button
               asChild
               size="lg"
@@ -91,9 +108,6 @@ export default function ServiceHero({
           </div>
           {hasFacts ? (
             <div data-decision-facts className="mt-5 max-w-[58ch] space-y-2">
-              {facts.price ? (
-                <p className="text-base font-medium leading-7 text-foreground">{facts.price}</p>
-              ) : null}
               {facts.audience ? (
                 <p className="text-sm leading-6 text-muted-foreground">
                   <span className="font-semibold text-foreground">
@@ -132,7 +146,7 @@ export default function ServiceHero({
             </div>
           ) : null}
         </div>
-        <div className="relative min-h-[320px] w-full overflow-hidden rounded-[28px] bg-muted/30 shadow-sm sm:min-h-[420px] lg:min-h-[520px]">
+        <div className="relative h-44 w-full overflow-hidden rounded-[28px] bg-muted/30 shadow-sm sm:h-auto sm:min-h-[420px] lg:min-h-[520px]">
           <Image
             src={hero.imageSrc}
             alt={altText}

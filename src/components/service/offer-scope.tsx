@@ -4,6 +4,9 @@ import { getOfferScope, offerSummary, offersOfNamespace } from "@/src/lib/offers
 import type { Locale } from "@/src/lib/i18n";
 import { blockTitleClass } from "./service-scope";
 
+/** Anchor of the scope block, linked from the hero price line. */
+export const offerScopeId = (ns: string) => `offer-scope-${ns}`;
+
 /**
  * Published price of the page and what it includes or leaves out, from the
  * registry (src/lib/offers.ts): the price lines are the descriptions of the
@@ -13,10 +16,11 @@ export default function OfferScope({ ns, locale }: { ns: string; locale: Locale 
   const scope = getOfferScope(ns, locale);
   const offers = offersOfNamespace(ns);
   if (!scope || !offers.length) return null;
-  const headingId = `offer-scope-${ns}`;
+  const id = offerScopeId(ns);
+  const headingId = `${id}-title`;
 
   return (
-    <section aria-labelledby={headingId} className="rounded-lg bg-surface-warm p-6 sm:p-8 dark:bg-card">
+    <section id={id} aria-labelledby={headingId} className="scroll-mt-24 rounded-lg bg-surface-warm p-6 sm:p-8 dark:bg-card">
       <h2 id={headingId} className={`mb-6 ${blockTitleClass}`}>
         {tidyTitle(scope.title)}
       </h2>

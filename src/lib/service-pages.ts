@@ -236,11 +236,18 @@ export function dedupeLongForm(sections: LongFormSection[], seen: string[] = [])
 /** Long-form section that says who the service is for (title match, all locales). */
 export const AUDIENCE_TITLE = /^(pour qui|qui nous accompagnons|who (it is for|we support)|für wen|para quién|para quem)\b/i;
 
-/** Long-form sections from the raw "Presentation.LongFormSections" value. */
+/**
+ * Keyword blocks ("search intent" sections written by scripts/ai-update-service-seo.js)
+ * are never shown: they describe what people search for, not the service.
+ */
+export const SEARCH_INTENT_TITLE = /^(intentions? de recherche|search intent|suchintention|intenci[oó]n de b[uú]squeda|inten[cç][aã]o de pesquisa)/i;
+
+/** Long-form sections from the raw "Presentation.LongFormSections" value (keyword blocks dropped). */
 export function readLongFormSections(raw: unknown): LongFormSection[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((s) => {
     const title = typeof s?.Title === "string" ? s.Title.trim() : "";
+    if (SEARCH_INTENT_TITLE.test(title)) return [];
     const paragraphs = Array.isArray(s?.Body)
       ? (s.Body as unknown[]).filter((p): p is string => typeof p === "string" && p.trim() !== "")
       : [];
