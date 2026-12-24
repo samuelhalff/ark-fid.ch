@@ -42,6 +42,17 @@ const ServiceHero = async ({
   const instantQuoteRaw = tServices(instantQuoteKey) as string;
   const instantQuote =
     instantQuoteRaw === instantQuoteKey ? "Get an instant quote" : instantQuoteRaw;
+  // Decision facts next to the first CTA, reusing visible wording only: the
+  // service's price line (TypicalSituations.PriceNote, accounting today) and
+  // the reply time stated on the contact page.
+  const priceNoteKey = "TypicalSituations.PriceNote";
+  const priceNoteRaw = t(priceNoteKey);
+  const priceNote =
+    typeof priceNoteRaw === "string" && priceNoteRaw !== priceNoteKey ? priceNoteRaw : "";
+  const tContact = await getTranslations(currentLocale, "contact");
+  const nextStepRaw = tContact("Subtitle");
+  const nextStep =
+    typeof nextStepRaw === "string" && nextStepRaw !== "Subtitle" ? nextStepRaw : "";
 
   return (
     <section className="relative w-full bg-background px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
@@ -72,38 +83,46 @@ const ServiceHero = async ({
             {t(descriptionKey) || descriptionFallback}
           </p>
           <div className="mt-10 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
-            <TrackedLink
-              cta="service_hero_primary"
-              href={`${localePrefix}/contact/`}
-              className="w-full sm:w-auto"
-              locale={locale}
-              prefetch={false}
+            <Button
+              asChild
+              size="lg"
+              className="btn-main-cta w-full rounded-full bg-foreground px-6 text-base text-background transition-colors hover:text-white sm:w-auto"
             >
-              <Button
-                size="lg"
-                className="btn-main-cta w-full rounded-full bg-foreground px-6 text-base text-background transition-colors hover:text-white sm:w-auto"
-                style={{ cursor: "pointer" }}
+              <TrackedLink
+                cta="service_hero_primary"
+                href={`${localePrefix}/contact/`}
+                locale={locale}
+                prefetch={false}
               >
                 <span>{t(ctaKey) || ctaFallback}</span>
-              </Button>
-            </TrackedLink>
-            <TrackedLink
-              cta="service_hero_secondary"
-              href={`${localePrefix}/agent/`}
-              className="w-full sm:w-auto"
-              locale={locale}
-              prefetch={false}
+              </TrackedLink>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="secondary"
+              className="btn-secondary-cta w-full rounded-full px-6 text-base sm:w-auto"
             >
-              <Button
-                size="lg"
-                variant="secondary"
-                className="btn-secondary-cta w-full rounded-full px-6 text-base sm:w-auto"
-                style={{ cursor: "pointer" }}
+              <TrackedLink
+                cta="service_hero_secondary"
+                href={`${localePrefix}/agent/`}
+                locale={locale}
+                prefetch={false}
               >
                 <span>{instantQuote}</span>
-              </Button>
-            </TrackedLink>
+              </TrackedLink>
+            </Button>
           </div>
+          {priceNote || nextStep ? (
+            <div className="mt-5 max-w-[58ch] space-y-1">
+              {priceNote ? (
+                <p className="text-base font-medium leading-7 text-foreground">{priceNote}</p>
+              ) : null}
+              {nextStep ? (
+                <p className="text-sm leading-6 text-muted-foreground">{nextStep}</p>
+              ) : null}
+            </div>
+          ) : null}
           <GoogleRating locale={currentLocale} className="mt-6" />
           {/* Inline Odoo partner branding for accounting only (reverted position) */}
           {namespace === "accounting" && (
