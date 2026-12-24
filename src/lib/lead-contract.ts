@@ -48,13 +48,25 @@ export const CONTACT_LIMITS = {
 } as const;
 
 /**
+ * The e-mail rule of every lead, browser and server: the pattern zod's
+ * `.email()` uses (zod 3.25), copied here so the assistant's bundle checks the
+ * same rule without the schema library. lead-schema.ts applies it with zod.
+ */
+export const LEAD_EMAIL_PATTERN = /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i;
+
+/** Trimmed, within the limit, and matching LEAD_EMAIL_PATTERN. */
+export const isLeadEmail = (value: string): boolean => {
+  const email = value.trim();
+  return email.length > 0 && email.length <= LEAD_LIMITS.email && LEAD_EMAIL_PATTERN.test(email);
+};
+
+/**
  * Light check for the assistant's lead dialog (no schema library in that
- * bundle): required name and e-mail within the same limits as the server.
+ * bundle): required name and e-mail with the same rules as the server.
  */
 export function agentLeadContactWithinLimits(contact: { name: string; email: string }): boolean {
   const name = contact.name.trim();
-  const email = contact.email.trim();
-  return name.length > 0 && name.length <= LEAD_LIMITS.name && email.length > 0 && email.length <= LEAD_LIMITS.email;
+  return name.length > 0 && name.length <= LEAD_LIMITS.name && isLeadEmail(contact.email);
 }
 
 // ---------------------------------------------------------------------------
@@ -189,7 +201,9 @@ export function getSubmissionId(form: LeadForm, fingerprint: string, store: KeyV
   const value = JSON.stringify({ id, fingerprint });
   try {
     store.setItem(key, value);
-    memoryStore.removeItem(key);
+    // The memory copy is stale only when the id went to real storage: when the
+    // browser store is the memory store itself, removing it would lose the id.
+    if (store !== memoryStore) memoryStore.removeItem(key);
   } catch {
     // Quota or blocked storage: keep it in memory, so a retry in this page still reuses it.
     memoryStore.setItem(key, value);
@@ -222,18 +236,27 @@ export function submissionKey(form: LeadForm, submissionId: unknown, fields: Rec
  * Node instance, as the form guard's counters). A retry while the first request
  * is still running waits for it; a retry after a kept result gets that result
  * back, and nothing is created twice. Failed results are not kept, so a retry
- * after a real failure tries again.
+ * after a real failure tries again, told by `retry: true` that an earlier
+ * attempt failed (the lead may exist anyway after a timeout: the caller looks
+ * it up in the CRM by submission id before creating it again).
  */
 export function createLeadDedupe<T>(options: { ttlMs?: number; max?: number; now?: () => number } = {}) {
   const ttlMs = options.ttlMs ?? 30 * 60_000;
   const max = options.max ?? 2000;
   const now = options.now ?? Date.now;
   const done = new Map<string, { value: T; expiresAt: number }>();
+  const failed = new Map<string, number>();
   const running = new Map<string, Promise<T>>();
 
   const prune = () => {
     const t = now();
     for (const [key, entry] of done) if (entry.expiresAt <= t) done.delete(key);
+    for (const [key, expiresAt] of failed) if (expiresAt <= t) failed.delete(key);
+    while (failed.size >= max) {
+      const oldest = failed.keys().next().value;
+      if (oldest === undefined) break;
+      failed.delete(oldest);
+    }
     while (done.size >= max) {
       const oldest = done.keys().next().value;
       if (oldest === undefined) break;
@@ -244,23 +267,30 @@ export function createLeadDedupe<T>(options: { ttlMs?: number; max?: number; now
   return {
     async run(
       key: string | null,
-      task: () => Promise<T>,
+      task: (attempt: { retry: boolean }) => Promise<T>,
       keep: (value: T) => boolean,
     ): Promise<{ value: T; replayed: boolean }> {
-      if (key === null) return { value: await task(), replayed: false };
+      if (key === null) return { value: await task({ retry: false }), replayed: false };
       const kept = done.get(key);
       if (kept && kept.expiresAt > now()) return { value: kept.value, replayed: true };
       const pending = running.get(key);
       if (pending) return { value: await pending, replayed: true };
-      const promise = task();
+      const previousFailure = failed.get(key);
+      const promise = task({ retry: previousFailure !== undefined && previousFailure > now() });
       running.set(key, promise);
       try {
         const value = await promise;
+        prune();
         if (keep(value)) {
-          prune();
+          failed.delete(key);
           done.set(key, { value, expiresAt: now() + ttlMs });
+        } else {
+          failed.set(key, now() + ttlMs);
         }
         return { value, replayed: false };
+      } catch (error) {
+        failed.set(key, now() + ttlMs);
+        throw error;
       } finally {
         running.delete(key);
       }

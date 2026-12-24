@@ -47,7 +47,21 @@ export const contactSchema = z.object({
 
 export type ContactPayload = z.infer<typeof contactSchema>;
 /** What Formspark receives: the visitor's fields, without attribution ids or anti-abuse fields. */
-export type FormsparkPayload = Omit<ContactPayload, "turnstileToken" | "contactRef" | "gaClientId" | "attribution" | "submissionId">;
+/**
+ * What Formspark receives: the visitor's own fields, listed one by one. Never the
+ * page, the referrer, attribution ids, the submission id nor anti-abuse fields.
+ */
+export type FormsparkPayload = {
+  firstName: string;
+  email: string;
+  companyName?: string;
+  phone?: string;
+  subject?: string;
+  message: string;
+  consent: true;
+  foundVia?: string;
+  foundViaDetail?: string;
+};
 
 export type ContactDeps = {
   guard: ReturnType<typeof createFormGuard>;
@@ -101,7 +115,7 @@ export function createContactHandler(deps: ContactDeps) {
       );
     }
 
-    const { turnstileToken: _token, contactRef: _honeypot, submissionId, gaClientId, attribution, ...fields } = payload;
+    const { submissionId, gaClientId, attribution } = payload;
     const { foundVia, foundViaDetail } = normalizeFoundVia(payload.foundVia, payload.foundViaDetail);
 
     // A retry of the same submission (same id and same fields) gets the first result back: one lead,
@@ -117,12 +131,12 @@ export function createContactHandler(deps: ContactDeps) {
         foundVia,
         foundViaDetail,
       }),
-      () => createLead(),
+      ({ retry }) => createLead(retry),
       (result) => result.status === 200,
     );
     return respond(value.body, value.status);
 
-    async function createLead(): Promise<LeadResult> {
+    async function createLead(retry: boolean): Promise<LeadResult> {
       try {
         const internal = INTERNAL_DOMAINS.has(getEmailDomain(payload.email));
         const odooLeadId = await deps.createLead({
@@ -133,6 +147,8 @@ export function createContactHandler(deps: ContactDeps) {
           subject: payload.subject || "Contact form",
           message: payload.message,
           sourceDetail: "contact_form",
+          submissionId,
+          recoverExisting: retry,
           pageUrl: payload.pageUrl,
           referrer: payload.referrer,
           gaClientId: gaClientId || undefined,
@@ -152,7 +168,13 @@ export function createContactHandler(deps: ContactDeps) {
             // Attribution ids are for Odoo/GA matching only — never disclose them
             // to Formspark.
             await deps.sendFormspark({
-              ...fields,
+              firstName: payload.firstName,
+              email: payload.email,
+              companyName: payload.companyName,
+              phone: payload.phone,
+              subject: payload.subject,
+              message: payload.message,
+              consent: payload.consent,
               foundVia: foundVia ? FOUND_VIA_LABELS_FR[foundVia] : undefined,
               foundViaDetail,
             });

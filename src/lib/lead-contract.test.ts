@@ -13,6 +13,7 @@ import {
   clearSubmissionId,
   createLeadDedupe,
   getSubmissionId,
+  isLeadEmail,
   leadFingerprint,
   projectLead,
   readLeadOutcome,
@@ -144,17 +145,19 @@ const quiet = () => {};
 const valid = { firstName: "Jeanne Martin", email: "jeanne@bluewin.ch", message: "Bonjour, je cherche une fiduciaire.", consent: true, contactRef: "" };
 
 function setup(leadIds: Array<number | null>, delayMs = 0) {
-  const calls = { odoo: 0, formspark: 0 };
+  const calls = { odoo: 0, formspark: 0, odooInputs: [] as Array<Record<string, unknown>>, mails: [] as Array<Record<string, unknown>> };
   const handler = createContactHandler({
     // Turnstile stub: every token "good" passes (a retry carries a fresh token).
     guard: createFormGuard({ name: "contact", turnstile: async (token) => (token === "good" ? "ok" : "failed"), log: quiet }),
-    createLead: async () => {
+    createLead: async (input) => {
       calls.odoo += 1;
+      calls.odooInputs.push(input as unknown as Record<string, unknown>);
       if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs));
       return leadIds.length > 1 ? leadIds.shift() ?? null : leadIds[0];
     },
-    sendFormspark: async () => {
+    sendFormspark: async (payload) => {
       calls.formspark += 1;
+      calls.mails.push(payload as unknown as Record<string, unknown>);
     },
   });
   let ip = 0;
@@ -239,4 +242,71 @@ test("confirmation: only a created lead is a success; errors map to their messag
   assert.deepEqual(readLeadOutcome(400, { error: "invalid_email_domain" }), { status: "failed", reason: "invalidEmailDomain" });
   assert.deepEqual(readLeadOutcome(429, { error: "rate_limited" }), { status: "failed", reason: "rateLimited" });
   assert.deepEqual(readLeadOutcome(400, { leadCreated: true }), { status: "failed", reason: "error" });
+});
+
+test("submission id: without browser storage the in-memory copy keeps the id across retries", () => {
+  // No window here: the default store is the module's memory store itself.
+  const fingerprint = leadFingerprint({ email: "jeanne@bluewin.ch", name: "Jeanne" });
+  const first = getSubmissionId("agent_lead", fingerprint);
+  assert.equal(getSubmissionId("agent_lead", fingerprint), first);
+  clearSubmissionId("agent_lead");
+  assert.notEqual(getSubmissionId("agent_lead", fingerprint), first);
+  clearSubmissionId("agent_lead");
+});
+
+test("submission id reaches Odoo; a retry after a failed attempt asks Odoo to look the lead up first", async () => {
+  const { calls, post } = setup([null, 4242]);
+  await post({ submissionId: ID });
+  await post({ submissionId: ID });
+  assert.deepEqual(
+    calls.odooInputs.map((input) => [input.submissionId, input.recoverExisting]),
+    [[ID, false], [ID, true]],
+  );
+});
+
+test("Formspark gets the visitor's fields only: no page, referrer, attribution nor ids, whatever the consent", async () => {
+  const { calls, post } = setup([4242]);
+  await post({
+    submissionId: ID,
+    pageUrl: "https://ark-fid.ch/fr/contact/",
+    referrer: "https://www.google.com",
+    gaClientId: "123.456",
+    attribution: { landingPage: "/fr/", referrer: "https://www.google.com", utm: { source: "google" }, gclid: "abc", pages: ["/fr/"] },
+    companyName: "Martin Sàrl",
+    foundVia: "google",
+  });
+  assert.equal(calls.mails.length, 1);
+  const mail = calls.mails[0];
+  for (const key of Object.keys(mail)) {
+    assert.ok(
+      ["firstName", "email", "companyName", "phone", "subject", "message", "consent", "foundVia", "foundViaDetail"].includes(key),
+      `unexpected Formspark field ${key}`,
+    );
+  }
+  assert.equal(mail.companyName, "Martin Sàrl");
+  assert.equal(JSON.stringify(mail).includes("google.com"), false);
+  // The page still reaches Odoo (CRM context, already projected by the browser).
+  assert.equal(calls.odooInputs[0].pageUrl, "https://ark-fid.ch/fr/contact/");
+});
+
+test("e-mail rule: the assistant's dialog and both servers accept and refuse the same addresses", () => {
+  const cases = [
+    "jeanne@bluewin.ch",
+    "jeanne.martin+devis@sub.example-domaine.ch",
+    "person..name@demo.ch",
+    ".jeanne@bluewin.ch",
+    "jeanne.@bluewin.ch",
+    "jeanne@bluewin",
+    "jeanne@-bluewin.ch",
+    "jeanne martin@bluewin.ch",
+    "jeanne@bluewin.c",
+    "  jeanne@bluewin.ch  ",
+  ];
+  for (const email of cases) {
+    const dialog = isLeadEmail(email) && agentLeadContactWithinLimits({ name: "Jeanne", email });
+    assert.equal(agentChatRequestSchema.safeParse({ ...agentBase, email }).success, dialog, `assistant server: ${email}`);
+    assert.equal(contactSchema.safeParse({ ...contactBase, email }).success, dialog, `contact server: ${email}`);
+    assert.equal(browser.safeParse({ ...contactBase, email }).success, dialog, `contact browser: ${email}`);
+  }
+  assert.equal(isLeadEmail("person..name@demo.ch"), false);
 });
