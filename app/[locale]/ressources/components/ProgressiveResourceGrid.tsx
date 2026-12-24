@@ -16,6 +16,8 @@ interface ArticleResource {
   description: string;
   author?: string;
   date?: string;
+  /** Explicit category, read by the filter (src/lib/resourceCategories.ts). */
+  category?: string;
 }
 
 interface ProgressiveResourceGridProps {

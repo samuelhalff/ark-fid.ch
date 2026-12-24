@@ -196,6 +196,18 @@ export default async function RessourcesPage(
     }))
     .filter((category) => category.articles.length > 0);
   const faqItems = ressources.FAQ?.Items || [];
+  // The client grid only needs what a card shows (and what its category filter reads):
+  // never the article bodies, which made the HTML ~500 KB.
+  const articleCards = articlesCanonical.map(
+    ({ slug, title, description, author, date, category }) => ({
+      slug,
+      title,
+      description,
+      author,
+      date,
+      category,
+    }),
+  );
 
   return (
     <main className="mx-auto max-w-[1240px] px-5 py-10 sm:px-8">
@@ -313,7 +325,7 @@ export default async function RessourcesPage(
           }
         >
           <ProgressiveResourceGrid
-            articles={articlesCanonical}
+            articles={articleCards}
             locale={locale}
             labels={labels}
             categoryLabels={categoryLabels}

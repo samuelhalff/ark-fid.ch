@@ -45,11 +45,6 @@ const ServiceHero = async ({
 
   return (
     <section className="relative w-full bg-background px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
-      <link
-        rel="preload"
-        as="image"
-        href={imageSrc || "/assets/hero/services/home-hero.avif"}
-      />
       <div className="mx-auto grid w-full max-w-[1240px] gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.8fr)] lg:items-center">
         <div className="min-w-0 max-w-3xl">
           {(() => {
