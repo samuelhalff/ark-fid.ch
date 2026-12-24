@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { readCookie, readSession, type SessionInfo } from "./access";
 import { ServiceError } from "./service";
 import { StorageError } from "./storage";
-import { checkTurnstile, clientIp, hit, type Counter } from "../../form-guard";
+import { checkTurnstile, clientIp, hit, readBodyCapped, type Counter } from "../../form-guard";
 
 // Address, limiter and Turnstile check: one implementation for every public route (src/lib/form-guard.ts).
 export { clientIp, hit, type Counter };
@@ -32,16 +32,15 @@ export function rateLimited(store: Map<string, Counter>, key: string, max: numbe
   return result.allowed ? null : json({ error: "rate_limited" }, 429, { "Retry-After": `${Math.ceil(result.retryAfterMs / 1000)}` });
 }
 
-/** Reads a JSON body with a hard size cap (before parsing). */
+/** Reads a JSON body with a hard size cap on the bytes actually received (reading stops at the cap). */
 export async function readJson(request: Request, maxBytes: number): Promise<{ ok: true; body: Record<string, unknown> } | { ok: false; response: NextResponse }> {
-  if (Number(request.headers.get("content-length") || 0) > maxBytes) return { ok: false, response: json({ error: "payload_too_large" }, 413) };
-  let raw: string;
+  let raw: string | null;
   try {
-    raw = await request.text();
+    raw = await readBodyCapped(request, maxBytes);
   } catch {
     return { ok: false, response: json({ error: "invalid_request" }, 400) };
   }
-  if (raw.length > maxBytes) return { ok: false, response: json({ error: "payload_too_large" }, 413) };
+  if (raw === null) return { ok: false, response: json({ error: "payload_too_large" }, 413) };
   try {
     const body = JSON.parse(raw);
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("not an object");

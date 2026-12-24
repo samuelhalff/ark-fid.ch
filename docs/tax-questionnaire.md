@@ -18,7 +18,7 @@ Formulaire adaptatif pour la déclaration d'impôt des particuliers (fr/en/de). 
 5. Écrans de détail, seulement pour ce qui a été coché : famille, travail, comptes et dettes, immobilier (une fiche complète par bien), autres, régularisation (route protégée), forfait.
 6. **documents** : la liste à fournir est calculée à partir des réponses (`documents.ts`), avec pour chaque document « où le trouver » et un texte pour le demander (`hints.ts`). Pour chaque document : déposer, « plus tard » ou « ne me concerne pas ».
 7. **review** : délai, remarques, rappel annuel, certification d'exactitude, puis envoi.
-8. **Page de suivi** (après l'envoi) : dates importantes (`deadlines.ts`), documents encore attendus avec dépôt, « j'ai terminé », « corriger mes réponses » (crée une nouvelle version), invitation du partenaire (couple non marié), provenance.
+8. **Page de suivi** (après l'envoi) : dates importantes (`deadlines.ts`), documents encore attendus avec dépôt, « j'ai terminé », « corriger mes réponses » (crée une nouvelle version), invitation du partenaire (couple non marié ; cinq invitations au plus par ménage), provenance.
 
 Le contenu est entièrement décrit par des données. `schema.ts` contient les questions, les conditions d'affichage et les libellés fr/en/de. `documents.ts` contient les règles de la liste de documents, `attention.ts` les points d'attention de l'Excel et `ui.ts` les textes d'interface. Les tests de scénarios (`scenarios.test.ts`) couvrent 13 cas types et doivent rester verts.
 
@@ -80,6 +80,7 @@ Le formulaire, l'Excel, le PDF et la campagne ne passent que par les interfaces 
 | `TAX_QF_PUBLIC_ORIGIN` | origine des liens envoyés par e-mail. |
 | `TAX_QF_ALLOWED_ORIGINS` | origines supplémentaires (préproduction). |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | déjà utilisées par le site. |
+| `TURNSTILE_ALLOWED_HOSTNAMES` | facultatif. En production, un jeton Turnstile n'est accepté que s'il a été résolu sur `ark-fid.ch` ou l'un de ses sous-domaines ; cette liste (séparée par des virgules) ajoute d'autres hôtes. |
 | `TAX_QF_CRON_SECRET`, `TAX_QF_STAFF_ALERT_TO`, `TAX_QF_CLEANUP_ENABLED` | campagne annuelle et nettoyage (voir plus bas). |
 | `TAX_QF_CLIENTS_SOURCE` | `cadence` : la campagne lit sa liste dans Cadence (voir « Registre clients ») ; vide : CRM SharePoint. Variable de dépôt GitHub (pas un secret) reportée par le déploiement ; la supprimer la retire du serveur. `TAX_QF_CADENCE_CLIENTS_URL` (facultatif) change l'adresse (défaut https://app.ark-fid.ch/api/tax-form/clients). |
 | `TAX_QF_API_KEYS` | clés de l'API bureau (Cadence), `cadence:<secret de 32 caractères ou plus>` ; deux paires séparées par une virgule pendant une rotation. Distinctes de `KYC_QF_API_KEYS`. Sans elles, l'API refuse tout. |

@@ -253,3 +253,42 @@ test("annual reminder: on by default, unticking it on submission turns the remin
   await service.finalizeSubmission(storage, await service.getCase(info.caseId), { locale: "fr", answers: off, docStatus: allLater(off), privacyAccepted: true, certified: true, submitKey: "remindkey1" });
   assert.equal((await mem.ports.prefs.get(key))?.optIn, false);
 });
+
+test("partner invitation: bounded per household in the tracker (deleted partner case, other years in the draft); the legitimate one goes through", async () => {
+  const email = "inviter@example.ch";
+  const info = await service.createCase(storage, { identity: { email, firstName: "In", lastName: "Viter" }, locale: "fr", answers: answers(email, { "start.household": "cohabiting" }) });
+  const before = storage.sent.length;
+  const max = service.PARTNER_INVITES_PER_HOUSEHOLD;
+  const invite = (n: number) => service.invitePartner(storage, info, { email: `partner${n}@example.ch`, firstName: "Pa", lastName: `Rtner${n}` });
+  await invite(1);
+  assert.equal(storage.sent.length, before + 1);
+  assert.deepEqual(storage.sent[storage.sent.length - 1].to, ["partner1@example.ch"]);
+  const partnerCases = () => new Set(mem.returns.filter((r) => r.householdId === info.householdId && r.source === "partner").map((r) => r.caseId));
+  assert.equal(partnerCases().size, 1);
+  // The years of the draft change (the partner's case takes them): the invitations still count.
+  const older = String(Number(YEAR) - 1);
+  const draft = await service.readDraft(storage, info);
+  await service.saveDraft(storage, info, { answers: { ...draft?.answers, "start.years": [older] }, stepId: "start", docStatus: {}, locale: "fr" });
+  for (let n = 2; n <= max; n++) await invite(n);
+  assert.ok(mem.returns.some((r) => r.source === "partner" && r.householdId === info.householdId && r.taxYear === Number(older)), "a partner case of the other year exists");
+  await assert.rejects(() => invite(max + 1), (error: unknown) => error instanceof service.ServiceError && error.code === "rate_limited" && error.status === 429);
+  assert.equal(storage.sent.length, before + max, "no further mail");
+  assert.equal(partnerCases().size, max, "no further case");
+  // The count is the tracker's: a partner case deleted by its holder does not give the slot back.
+  await service.deleteDraft(storage, await service.getCase([...partnerCases()][0]));
+  await assert.rejects(() => invite(max + 2), /rate_limited/);
+  // Another household is not affected.
+  const other = await service.createCase(storage, { identity: { email: "other-inviter@example.ch", firstName: "Ot", lastName: "Her" }, locale: "fr", answers: answers("other-inviter@example.ch", { "start.household": "cohabiting" }) });
+  await service.invitePartner(storage, other, { email: "partner-other@example.ch", firstName: "Pa", lastName: "Other" });
+  assert.equal(storage.sent.length, before + max + 1);
+});
+
+test("partner invitation: requests sent together cannot outrun the count", async () => {
+  const email = "burst@example.ch";
+  const info = await service.createCase(storage, { identity: { email, firstName: "Bu", lastName: "Rst" }, locale: "fr", answers: answers(email, { "start.household": "cohabiting" }) });
+  const before = storage.sent.length;
+  const results = await Promise.allSettled(Array.from({ length: 20 }, (_, i) => service.invitePartner(storage, info, { email: `burst-partner${i}@example.ch`, firstName: "Pa", lastName: `Burst${i}` })));
+  assert.equal(results.filter((r) => r.status === "fulfilled").length, service.PARTNER_INVITES_PER_HOUSEHOLD);
+  assert.equal(storage.sent.length, before + service.PARTNER_INVITES_PER_HOUSEHOLD);
+  assert.equal(new Set(mem.returns.filter((r) => r.householdId === info.householdId && r.source === "partner").map((r) => r.caseId)).size, service.PARTNER_INVITES_PER_HOUSEHOLD);
+});

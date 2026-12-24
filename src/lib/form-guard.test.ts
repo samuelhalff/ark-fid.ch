@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { checkTurnstile, clientIp, createFormGuard, hit, isImpossibleEmailDomain } from "./form-guard.ts";
+import { checkTurnstile, clientIp, createFormGuard, hit, isImpossibleEmailDomain, readBodyCapped, turnstileHostnameAllowed } from "./form-guard.ts";
 
 const req = (headers: Record<string, string> = {}) => new Request("https://ark-fid.ch/api/contact/", { method: "POST", headers });
 const quiet = () => {};
@@ -134,4 +134,49 @@ test("screen: hourly ceiling counts accepted submissions only, so junk cannot sp
   } finally {
     console.error = error;
   }
+});
+
+test("readBodyCapped: the cap is on the bytes received, not on the declared length, and reading stops there", async () => {
+  // No Content-Length (chunked): 1 000 chunks of 1 KiB offered, cap at 4 KiB.
+  let pulled = 0;
+  const endless = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      pulled += 1;
+      if (pulled > 1000) controller.close();
+      else controller.enqueue(new Uint8Array(1024).fill(97));
+    },
+  });
+  const big = new Request("https://ark-fid.ch/api/contact/", { method: "POST", body: endless, duplex: "half" } as RequestInit);
+  assert.equal(big.headers.get("content-length"), null);
+  assert.equal(await readBodyCapped(big, 4 * 1024), null);
+  assert.ok(pulled < 20, `reading stopped near the cap (${pulled} chunks pulled)`);
+  // A declared length under the cap does not vouch for the body.
+  const lying = new Request("https://ark-fid.ch/api/contact/", { method: "POST", headers: { "content-length": "10" }, body: "x".repeat(5000) });
+  assert.equal(await readBodyCapped(lying, 4 * 1024), null);
+  // Declared too large: refused without reading. Bytes, not characters: 2 000 « é » are 4 000 bytes.
+  assert.equal(await readBodyCapped(req({ "content-length": "5000" }), 4 * 1024), null);
+  assert.equal(await readBodyCapped(new Request("https://ark-fid.ch/", { method: "POST", body: "é".repeat(2000) }), 3999), null);
+  const text = JSON.stringify({ message: "Bonjour, déjà client à Genève" });
+  assert.equal(await readBodyCapped(new Request("https://ark-fid.ch/", { method: "POST", body: text }), 4 * 1024), text);
+  assert.equal(await readBodyCapped(new Request("https://ark-fid.ch/", { method: "POST", body: "é".repeat(2000) }), 4000), "é".repeat(2000));
+  assert.equal(await readBodyCapped(req(), 10), "");
+});
+
+test("Turnstile: a token solved on another site's hostname is refused in production; our hosts pass", async () => {
+  const prod = { NODE_ENV: "production" };
+  for (const host of ["ark-fid.ch", "tax.ark-fid.ch", "kyc.ark-fid.ch", "lba.ark-fid.ch", "www.ark-fid.ch", "ARK-FID.CH"]) assert.equal(turnstileHostnameAllowed(host, prod), true, host);
+  for (const host of ["evil.example", "ark-fid.ch.evil.example", "notark-fid.ch", "example.com", ""]) assert.equal(turnstileHostnameAllowed(host, prod), false, host);
+  assert.equal(turnstileHostnameAllowed("preview.example.net", { ...prod, TURNSTILE_ALLOWED_HOSTNAMES: "a.example.net, preview.example.net" }), true);
+  assert.equal(turnstileHostnameAllowed("localhost", { NODE_ENV: "development" }), true, "local development is not bound");
+  const answer = (body: unknown) => (async () => new Response(JSON.stringify(body), { status: 200 })) as unknown as typeof fetch;
+  const inProd = (host: string) => turnstileHostnameAllowed(host, prod);
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    assert.equal(await checkTurnstile("s", "t", "1.1.1.1", answer({ success: true, hostname: "evil.example" }), inProd), "failed");
+  } finally {
+    console.warn = warn;
+  }
+  assert.equal(await checkTurnstile("s", "t", "1.1.1.1", answer({ success: true, hostname: "tax.ark-fid.ch" }), inProd), "ok");
+  assert.equal(await checkTurnstile("s", "t", "1.1.1.1", answer({ success: true }), inProd), "ok", "an answer without a hostname is not held against the visitor");
 });

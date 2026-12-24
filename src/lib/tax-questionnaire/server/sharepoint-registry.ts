@@ -464,6 +464,9 @@ class SharePointTracker implements ReturnTracker {
   findByClientKey(clientKey: string) {
     return this.find(`fields/ClientKey eq ${quote(clientKey)}`);
   }
+  findByHousehold(householdId: string) {
+    return this.find(`fields/HouseholdId eq ${quote(householdId)}`);
+  }
   listByYear(taxYear: number) {
     return this.find(`fields/TaxYear eq ${taxYear}`);
   }
@@ -682,6 +685,9 @@ export function memoryPorts(seed: { crm?: MemoryCrmItem[] } = {}) {
     },
     async findByClientKey(clientKey) {
       return returns.filter((r) => r.clientKey === clientKey).map((r) => ({ ...r }));
+    },
+    async findByHousehold(householdId) {
+      return returns.filter((r) => r.householdId === householdId).map((r) => ({ ...r }));
     },
     async listByYear(taxYear) {
       return returns.filter((r) => r.taxYear === taxYear).map((r) => ({ ...r }));

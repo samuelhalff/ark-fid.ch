@@ -119,6 +119,8 @@ export interface ReturnTracker {
   findByCase(caseId: string): Promise<ReturnRecord[]>;
   findByEmailHash(emailHash: string): Promise<ReturnRecord[]>;
   findByClientKey(clientKey: string): Promise<ReturnRecord[]>;
+  /** Every return of a household (the person's own and the partners they invited). */
+  findByHousehold(householdId: string): Promise<ReturnRecord[]>;
   listByYear(taxYear: number): Promise<ReturnRecord[]>;
   /** Sets the staff status (the app only moves "Nouveau" ↔ "Documents manquants" → "Dossier complet"). */
   setStatus(trackerId: string, status: string): Promise<void>;

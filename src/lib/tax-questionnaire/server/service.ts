@@ -1081,12 +1081,38 @@ export async function sendLinksForEmail(storage: TaxStorage, email: string, orig
 
 const SHARED_FIELDS = ["start.years", "start.canton", "start.commune", "regime.residence", "regime.arrivalDate", "regime.departureDate"];
 
-/** Unmarried partners: a linked case (same household) pre-filled with the shared data. */
-export async function invitePartner(storage: TaxStorage, info: CaseInfo, partner: Identity, origin?: string) {
+/** Partner invitations a household may send (one partner, with room for a mistyped address and a later change). */
+export const PARTNER_INVITES_PER_HOUSEHOLD = 5;
+const partnerTurns = new Map<string, Promise<unknown>>();
+/** One invitation at a time per household: requests sent together are counted one after the other. */
+async function partnerTurn<T>(householdId: string, fn: () => Promise<T>): Promise<T> {
+  const run = (partnerTurns.get(householdId) || Promise.resolve()).catch(() => undefined).then(fn);
+  partnerTurns.set(householdId, run);
+  try {
+    return await run;
+  } finally {
+    if (partnerTurns.get(householdId) === run) partnerTurns.delete(householdId);
+  }
+}
+
+/**
+ * Unmarried partners: a linked case (same household) pre-filled with the shared data. The address is
+ * typed by the client and the invitation leaves from the firm's mailbox, so the number is bounded
+ * per household. It is counted in the tracker, whatever the year: it survives a restart, a deleted
+ * partner case and a change of the years in the draft.
+ */
+export function invitePartner(storage: TaxStorage, info: CaseInfo, partner: Identity, origin?: string) {
+  return partnerTurn(info.householdId, () => invitePartnerNow(storage, info, partner, origin));
+}
+
+async function invitePartnerNow(storage: TaxStorage, info: CaseInfo, partner: Identity, origin?: string) {
   if (normalise(partner.email) === normalise(info.email)) throw new ServiceError("invalid_request");
   const draft = await readDraft(storage, info);
   const from = draft?.answers || {};
   if (isCouple(from)) throw new ServiceError("invalid_request");
+  const household = await sharePointPorts().tracker.findByHousehold(info.householdId);
+  const invited = new Set(household.filter((r) => r.source === "partner").map((r) => r.caseId));
+  if (invited.size >= PARTNER_INVITES_PER_HOUSEHOLD) throw new ServiceError("rate_limited", 429);
   const answers: Answers = { "start.household": "cohabiting" };
   for (const id of SHARED_FIELDS) if (from[id] !== undefined) answers[id] = from[id];
   if (Array.isArray(from["family.children"])) answers["family.children"] = from["family.children"];

@@ -1,4 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { clientIp, hit, readBodyCapped, type Counter } from "../../form-guard";
 
 /**
  * Cadence → kyc.ark-fid.ch request signature (HMAC-SHA256, base64url) over
@@ -31,7 +32,39 @@ export function parseApiKeys(raw: string): Map<string, string> {
 }
 
 export type Verified = { ok: true; keyId: string; body: Record<string, unknown>; idempotencyKey: string; payloadHash: string };
-export type Refused = { ok: false; status: number; error: string; reason?: string };
+export type Refused = { ok: false; status: number; error: string; reason?: string; retryAfterSeconds?: number };
+
+const MAX_STAFF_BODY = 256 * 1024;
+const STAFF_WINDOW_MS = 10 * 60 * 1000;
+/** Signed requests per key and window (Cadence's quota). */
+export const STAFF_MAX_PER_KEY = 600;
+/** Requests per caller address and window before the signature is checked (signed or not). */
+export const STAFF_MAX_PER_ADDRESS = 1200;
+const staffCounters = new Map<string, Map<string, Counter>>();
+const staffCounter = (name: string) => {
+  let store = staffCounters.get(name);
+  if (!store) staffCounters.set(name, (store = new Map()));
+  return store;
+};
+const tooMany = (retryAfterMs: number): Refused => ({ ok: false, status: 429, error: "rate_limited", retryAfterSeconds: Math.max(1, Math.ceil(retryAfterMs / 1000)) });
+
+/**
+ * The staff routes' entry: limit, signature, quota. A key id is public and chosen by the caller, so
+ * it names a counter only once its signature is verified; before that the limit is per caller
+ * address (none when the address is unknown: every caller would share one counter). `api`
+ * separates the KYC and tax counters.
+ */
+export async function admitStaffRequest(request: Request, keys: Map<string, string>, api: string, now = Date.now()): Promise<Verified | Refused> {
+  const ip = clientIp(request);
+  if (ip !== "unknown") {
+    const perAddress = hit(staffCounter(`${api}:address`), ip, STAFF_MAX_PER_ADDRESS, STAFF_WINDOW_MS, now);
+    if (!perAddress.allowed) return tooMany(perAddress.retryAfterMs);
+  }
+  const verified = await verifyStaffRequest(request, keys, now);
+  if (!verified.ok) return verified;
+  const perKey = hit(staffCounter(`${api}:key`), verified.keyId, STAFF_MAX_PER_KEY, STAFF_WINDOW_MS, now);
+  return perKey.allowed ? verified : tooMany(perKey.retryAfterMs);
+}
 
 export async function verifyStaffRequest(request: Request, keys: Map<string, string>, now = Date.now()): Promise<Verified | Refused> {
   if (!keys.size) return { ok: false, status: 500, error: "missing_configuration" };
@@ -42,8 +75,10 @@ export async function verifyStaffRequest(request: Request, keys: Map<string, str
   const secret = keys.get(keyId);
   if (!secret || !/^\d{13}$/.test(timestamp) || !/^[A-Za-z0-9_-]{16,64}$/.test(nonce) || !signature) return { ok: false, status: 401, error: "unauthorized" };
   if (Math.abs(now - Number(timestamp)) > SIGNATURE_WINDOW_MS) return { ok: false, status: 401, error: "unauthorized", reason: "clock" };
-  const raw = request.method === "GET" ? "" : await request.text().catch(() => "");
-  if (raw.length > 256 * 1024) return { ok: false, status: 413, error: "payload_too_large" };
+  // Reading stops at the cap. It is counted in bytes, three per character at most, so every body the
+  // character limit below accepted before is still read in full.
+  const raw = request.method === "GET" ? "" : await readBodyCapped(request, MAX_STAFF_BODY * 3).catch(() => "");
+  if (raw === null || raw.length > MAX_STAFF_BODY) return { ok: false, status: 413, error: "payload_too_large" };
   const url = new URL(request.url);
   const expected = Buffer.from(signRequest(secret, request.method, `${url.pathname}${url.search}`, timestamp, nonce, raw));
   const given = Buffer.from(signature);

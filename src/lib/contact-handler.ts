@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { attributionSchema } from "./agent/request-validation";
 import { FOUND_VIA_LABELS_FR, normalizeFoundVia } from "./found-via";
-import { createFormGuard } from "./form-guard";
+import { createFormGuard, readBodyCapped } from "./form-guard";
 import type { WebsiteLeadInput } from "./odoo/leads";
 
 /**
@@ -64,8 +64,9 @@ export function createContactHandler(deps: ContactDeps) {
 
     let payload: ContactPayload;
     try {
-      const raw = await request.text();
-      if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) throw new Error("too large");
+      // The cap is on the bytes received: reading stops there, whatever Content-Length says.
+      const raw = await readBodyCapped(request, MAX_BODY_BYTES);
+      if (raw === null) throw new Error("too large");
       payload = contactSchema.parse(JSON.parse(raw));
     } catch {
       return respond({ error: "invalid_request" }, 400);

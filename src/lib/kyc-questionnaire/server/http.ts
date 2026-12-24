@@ -4,7 +4,7 @@ import { StorageError } from "../../tax-questionnaire/server/storage";
 import { readCookie, readSession } from "./access";
 import { ALLOWED_ORIGINS, apiKeys, extraOrigins, isProd, tokenSecret } from "./config";
 import { KycError, type Session } from "./service";
-import { verifyStaffRequest } from "./signature";
+import { admitStaffRequest } from "./signature";
 
 /** HTTP plumbing of /api/kyc-questionnaire/*. No request content is logged, nothing goes to analytics (PostHog included). */
 
@@ -84,10 +84,8 @@ export type StaffContext = { keyId: string; body: Record<string, unknown>; idemp
 
 export async function staffRoute(request: Request, handler: (ctx: StaffContext) => Promise<NextResponse>): Promise<NextResponse> {
   if (!tokenSecret()) return json({ error: "missing_configuration" }, 500);
-  const tooMany = limited("staff", request.headers.get("x-kyc-key-id") || clientIp(request), 600);
-  if (tooMany) return tooMany;
-  const verified = await verifyStaffRequest(request, apiKeys());
-  if (!verified.ok) return json({ error: verified.error, ...(verified.reason ? { reason: verified.reason } : {}) }, verified.status);
+  const verified = await admitStaffRequest(request, apiKeys(), "kyc");
+  if (!verified.ok) return json({ error: verified.error, ...(verified.reason ? { reason: verified.reason } : {}) }, verified.status, verified.retryAfterSeconds ? { "Retry-After": `${verified.retryAfterSeconds}` } : {});
   try {
     const response = await handler(verified);
     return response;

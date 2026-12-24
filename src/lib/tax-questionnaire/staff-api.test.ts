@@ -16,7 +16,7 @@ const { writeSystemFile } = await import("./server/system-files.ts");
 const { memoryPorts, setPortsForTests } = await import("./server/sharepoint-registry.ts");
 const staff = await import("./server/staff.ts");
 const access = await import("./server/access.ts");
-const { signRequest, verifyStaffRequest } = await import("../kyc-questionnaire/server/signature.ts");
+const { signRequest, verifyStaffRequest, admitStaffRequest, STAFF_MAX_PER_ADDRESS, STAFF_MAX_PER_KEY } = await import("../kyc-questionnaire/server/signature.ts");
 const { apiKeys } = await import("../kyc-questionnaire/server/config.ts");
 type MailMessage = import("./server/storage.ts").MailMessage;
 type StaffDeps = import("./server/staff.ts").StaffDeps;
@@ -805,4 +805,52 @@ test("remind with an empty document list: the invitation goes (with or without l
   const sent = await staff.staffAction(caseId, "remind", { taxYear: YEAR, listVersion: preview.extra?.version }, meta("empty-0002"), deps);
   assert.deepEqual([sent.extra?.sent, sent.extra?.kind], [true, "invitation"]);
   assert.equal(mails.length, n + 1);
+});
+
+test("staff limit: a stranger naming Cadence's key id cannot use up Cadence's quota", async () => {
+  const secret = "tax-secret-tax-secret-tax-secret-0123456";
+  const keys = new Map([["cadence", secret]]);
+  const pathname = "/api/tax-questionnaire/staff/returns";
+  let n = 0;
+  const request = (address: string, signed: boolean, now: number) => {
+    const ts = String(now);
+    const nonce = `limit${String(++n).padStart(12, "0")}`;
+    const signature = signed ? signRequest(secret, "GET", pathname, ts, nonce, "") : "forged";
+    return new Request(`https://tax.ark-fid.ch${pathname}`, { method: "GET", headers: { "x-forwarded-for": address, "x-kyc-key-id": "cadence", "x-kyc-timestamp": ts, "x-kyc-nonce": nonce, "x-kyc-signature": signature } });
+  };
+  const now = Date.now();
+  // More unsigned requests than either limit, all naming the real key id, from one address.
+  let last = await admitStaffRequest(request("198.51.100.9", false, now), keys, "limit-test", now);
+  assert.deepEqual(last, { ok: false, status: 401, error: "unauthorized" });
+  for (let i = 0; i < STAFF_MAX_PER_ADDRESS + 50; i++) last = await admitStaffRequest(request("198.51.100.9", false, now), keys, "limit-test", now);
+  assert.equal(last.ok, false);
+  assert.equal(!last.ok && last.status, 429, "the stranger's own address is limited");
+  assert.ok(!last.ok && (last.retryAfterSeconds || 0) > 0);
+  // Cadence, from its own address, is untouched: its whole quota is still there, then 429.
+  for (let i = 0; i < STAFF_MAX_PER_KEY; i++) {
+    const ok = await admitStaffRequest(request("203.0.113.20", true, now), keys, "limit-test", now);
+    assert.equal(ok.ok, true, `signed request ${i + 1}`);
+  }
+  const over = await admitStaffRequest(request("203.0.113.20", true, now), keys, "limit-test", now);
+  assert.equal(!over.ok && over.status, 429, "the quota counts signed requests");
+  // The KYC and tax APIs do not share counters.
+  assert.equal((await admitStaffRequest(request("203.0.113.20", true, now), keys, "limit-test-other", now)).ok, true);
+});
+
+test("staff body: reading stops at the cap, whatever the declared length", async () => {
+  const secret = "tax-secret-tax-secret-tax-secret-0123456";
+  const ts = String(Date.now());
+  let pulled = 0;
+  const endless = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      pulled += 1;
+      if (pulled > 4000) controller.close();
+      else controller.enqueue(new Uint8Array(64 * 1024).fill(97));
+    },
+  });
+  const pathname = "/api/tax-questionnaire/staff/returns";
+  const r = new Request(`https://tax.ark-fid.ch${pathname}`, { method: "POST", body: endless, duplex: "half", headers: { "x-kyc-key-id": "cadence", "x-kyc-timestamp": ts, "x-kyc-nonce": "bodycapnonce00001", "x-kyc-signature": "x" } } as RequestInit);
+  const refused = await verifyStaffRequest(r, new Map([["cadence", secret]]));
+  assert.equal(!refused.ok && refused.status, 413);
+  assert.ok(pulled < 40, `reading stopped near the cap (${pulled} chunks of 64 KiB pulled)`);
 });

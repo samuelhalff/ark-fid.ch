@@ -17,6 +17,7 @@ import {
   type FoundryAgentReferenceCacheEntry,
 } from "@/src/lib/ai/foundryAgent";
 import { runWithTimeout } from "@/src/lib/agent/resilience";
+import { readBodyCapped, turnstileForeignHostname } from "@/src/lib/form-guard";
 import { isUsableLeadTokenSecret } from "@/src/lib/lead-session";
 import { createOdooWebsiteLead, postOdooLeadNote } from "@/src/lib/odoo/leads";
 import {
@@ -100,8 +101,8 @@ async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
     "lba_turnstile_verify",
   );
   if (!res.ok) return false;
-  const payload = (await res.json()) as { success?: boolean };
-  return payload.success === true;
+  const payload = (await res.json()) as { success?: boolean; hostname?: unknown };
+  return payload.success === true && !turnstileForeignHostname(payload);
 }
 
 async function postJson(url: string, headers: Record<string, string>, body: Record<string, unknown>) {
@@ -231,16 +232,14 @@ export async function POST(request: Request) {
     return json({ error: "rate_limited" }, 429, { "Retry-After": `${Math.ceil(perIp.retryAfterMs / 1000)}` });
   }
 
-  if (Number(request.headers.get("content-length") || 0) > MAX_BODY_BYTES) {
-    return json({ error: "payload_too_large" }, 413);
-  }
-  let raw: string;
+  let raw: string | null;
   try {
-    raw = await request.text();
+    // The cap is on the bytes received: reading stops there, whatever Content-Length says.
+    raw = await readBodyCapped(request, MAX_BODY_BYTES);
   } catch {
     return json({ error: "invalid_request" }, 400);
   }
-  if (raw.length > MAX_BODY_BYTES) return json({ error: "payload_too_large" }, 413);
+  if (raw === null) return json({ error: "payload_too_large" }, 413);
   let body: unknown;
   try {
     body = JSON.parse(raw);

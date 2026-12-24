@@ -30,6 +30,53 @@ export const clientIp = (request: Request) => {
 };
 
 /**
+ * Reads the body as text and stops as soon as more than `maxBytes` were received: the declared
+ * Content-Length is only a shortcut, the cap is on the bytes actually read. null = too large.
+ */
+export async function readBodyCapped(request: Request, maxBytes: number): Promise<string | null> {
+  if (Number(request.headers.get("content-length") || 0) > maxBytes) return null;
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+const SITE_DOMAIN = "ark-fid.ch";
+
+/**
+ * Hosts our Turnstile widgets run on: ark-fid.ch and its subdomains (tax., kyc., lba.), plus the
+ * comma-separated TURNSTILE_ALLOWED_HOSTNAMES. Outside production every host passes (local
+ * development, and Cloudflare's test keys answer with a dummy hostname).
+ */
+export function turnstileHostnameAllowed(hostname: string, envVars: Record<string, string | undefined> = process.env): boolean {
+  if (envVars.NODE_ENV !== "production") return true;
+  const host = hostname.trim().toLowerCase().replace(/\.$/, "");
+  if (host === SITE_DOMAIN || host.endsWith(`.${SITE_DOMAIN}`)) return true;
+  return (envVars.TURNSTILE_ALLOWED_HOSTNAMES || "").split(",").map((v) => v.trim().toLowerCase()).filter(Boolean).includes(host);
+}
+
+/** True when a confirmed siteverify answer names a hostname that is not ours (a token solved on another site). */
+export const turnstileForeignHostname = (data: { hostname?: unknown }, allowed: (hostname: string) => boolean = turnstileHostnameAllowed) =>
+  typeof data.hostname === "string" && data.hostname !== "" && !allowed(data.hostname);
+
+/**
  * ok: Cloudflare confirmed the token. failed: Cloudflare refused it (or refused our request).
  * unavailable: no verdict on the token could be had — network, timeout, Cloudflare 5xx or internal
  * error, or our secret missing or refused (a broken secret must not close the form) — the caller decides.
@@ -44,6 +91,7 @@ export async function checkTurnstile(
   token: string,
   ip: string,
   fetchImpl: typeof fetch = fetch,
+  hostnameAllowed: (hostname: string) => boolean = turnstileHostnameAllowed,
 ): Promise<TurnstileResult> {
   if (!token) return "failed";
   if (!secret) return "unavailable";
@@ -57,8 +105,14 @@ export async function checkTurnstile(
       signal: AbortSignal.timeout(6_500),
     });
     if (!res.ok) return res.status >= 500 || res.status === 429 ? "unavailable" : "failed";
-    const data = (await res.json()) as { success?: boolean; "error-codes"?: string[] };
-    if (data.success === true) return "ok";
+    const data = (await res.json()) as { success?: boolean; hostname?: unknown; "error-codes"?: string[] };
+    if (data.success === true) {
+      if (turnstileForeignHostname(data, hostnameAllowed)) {
+        console.warn("[turnstile] refused: token issued for another hostname");
+        return "failed";
+      }
+      return "ok";
+    }
     return (data["error-codes"] || []).some((code) => TURNSTILE_OUTAGE_CODES.has(code)) ? "unavailable" : "failed";
   } catch {
     return "unavailable";

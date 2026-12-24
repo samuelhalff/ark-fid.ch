@@ -256,3 +256,26 @@ test("createOdooWebsiteLead still creates the lead when the tag lookup fails", a
   const vals = (bodies[1].vals_list as Record<string, unknown>[])[0];
   assert.equal("tag_ids" in vals, false);
 });
+
+test("formatLeadDescription: what the visitor typed is text in the HTML description, never markup", () => {
+  const description = formatLeadDescription({
+    name: 'Jean <b>Dupont</b>',
+    email: "jean@bluewin.ch",
+    companyName: "Dupont & Fils <img src=x onerror=alert(1)>",
+    phone: "<i>022</i>",
+    subject: '<a href="https://evil.example">devis</a>',
+    pageUrl: "https://ark-fid.ch/fr/contact?<script>",
+    referrer: "https://evil.example/<u>",
+    sourceDetail: "contact_form",
+    message: 'Bonjour <a href="https://evil.example">cliquez ici</a>\n<script>alert(1)</script> & merci, l\'équipe',
+    transcript: [{ role: "user", content: "<img src=x> ok" }],
+  });
+  assert.doesNotMatch(description, /[<>]/);
+  assert.match(description, /Name: Jean &lt;b&gt;Dupont&lt;\/b&gt;/);
+  assert.match(description, /Company: Dupont &amp; Fils &lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.match(description, /Subject: &lt;a href="https:\/\/evil.example"&gt;devis&lt;\/a&gt;/);
+  assert.match(description, /&lt;script&gt;alert\(1\)&lt;\/script&gt; &amp; merci, l'équipe/);
+  assert.match(description, /user: &lt;img src=x&gt; ok/);
+  // Ordinary text is unchanged.
+  assert.match(formatLeadDescription({ email: "a@b.ch", sourceDetail: "contact_form", name: "Anne O'Neil", message: "Création d'une Sàrl \"Horizon\"" }), /Name: Anne O'Neil\n\nEmail: a@b\.ch\n\nMessage:\nCréation d'une Sàrl "Horizon"$/);
+});

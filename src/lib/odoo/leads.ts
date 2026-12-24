@@ -95,19 +95,23 @@ function formatUtmLine(utm?: LeadUtmParams) {
   return parts.length ? `UTM: ${parts.join(" ")}` : null;
 }
 
+// crm.lead.description is an HTML field: what a visitor typed is text, never markup.
+const escapeText = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 export function formatLeadDescription(input: WebsiteLeadInput) {
   const lines = [
     `Source: ${WEBSITE_SOURCE}`,
-    `Source detail: ${input.sourceDetail}`,
-    input.name ? `Name: ${input.name}` : null,
-    `Email: ${input.email}`,
-    input.companyName ? `Company: ${input.companyName}` : null,
-    input.phone ? `Phone: ${input.phone}` : null,
-    input.subject ? `Subject: ${input.subject}` : null,
-    input.pageUrl ? `Page: ${input.pageUrl}` : null,
-    input.referrer ? `Referrer: ${input.referrer}` : null,
+    `Source detail: ${escapeText(input.sourceDetail)}`,
+    input.name ? `Name: ${escapeText(input.name)}` : null,
+    `Email: ${escapeText(input.email)}`,
+    input.companyName ? `Company: ${escapeText(input.companyName)}` : null,
+    input.phone ? `Phone: ${escapeText(input.phone)}` : null,
+    input.subject ? `Subject: ${escapeText(input.subject)}` : null,
+    input.pageUrl ? `Page: ${escapeText(input.pageUrl)}` : null,
+    input.referrer ? `Referrer: ${escapeText(input.referrer)}` : null,
     // Joins this lead to GA acquisition data for offline conversion import.
-    input.gaClientId ? `GA Client ID: ${input.gaClientId}` : null,
+    input.gaClientId ? `GA Client ID: ${escapeText(input.gaClientId)}` : null,
     formatUtmLine(input.utm),
     sanitizeAttributionValue(input.landingPage)
       ? `Landing page: ${sanitizeAttributionValue(input.landingPage)}`
@@ -129,14 +133,14 @@ export function formatLeadDescription(input: WebsiteLeadInput) {
             : ""
         }`
       : null,
-    input.message ? `Message:\n${input.message}` : null,
+    input.message ? `Message:\n${escapeText(input.message)}` : null,
   ].filter(Boolean);
 
   if (input.transcript?.length) {
     lines.push(
       "Conversation:",
       ...input.transcript.map(
-        (message) => `${message.role}: ${message.content.trim()}`,
+        (message) => `${message.role}: ${escapeText(message.content.trim())}`,
       ),
     );
   }

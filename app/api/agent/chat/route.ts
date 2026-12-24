@@ -18,6 +18,7 @@ import {
   type FoundryAgentReferenceCacheEntry,
 } from "@/src/lib/ai/foundryAgent";
 import { isFreshCacheEntry, runWithTimeout } from "@/src/lib/agent/resilience";
+import { turnstileForeignHostname } from "@/src/lib/form-guard";
 import {
   parseAgentChatRequest,
   type AgentChatMessage,
@@ -694,8 +695,8 @@ const verifyTurnstile = async (token: string, ip?: string) => {
     }
     return false;
   }
-  const payload = (await res.json()) as { success?: boolean };
-  return payload.success === true;
+  const payload = (await res.json()) as { success?: boolean; hostname?: unknown };
+  return payload.success === true && !turnstileForeignHostname(payload);
 };
 
 const createOdooLeadSafe = async (
