@@ -47,3 +47,29 @@ export function getPageFaq(locale: Locale, ns: string, memberSlug?: string): Pag
   return parseFaq(data.Faq);
 }
 
+/** Highest question number read from faq.json (Question1/Answer1 … Question16/Answer16). */
+const HOME_FAQ_MAX = 16;
+
+export type HomeFaq = PageFaq & { subtitle: string };
+
+/**
+ * Home page FAQ (faq.json: Title, Subtitle, QuestionN/AnswerN). The same
+ * entries feed the visible section and its FAQPage JSON-LD
+ * (app/[locale]/home/components/faq.tsx).
+ */
+export function parseHomeFaq(raw: Record<string, unknown> | null): HomeFaq | null {
+  if (!raw) return null;
+  const s = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const entries: FAQEntry[] = [];
+  for (let i = 1; i <= HOME_FAQ_MAX; i++) {
+    const question = s(raw[`Question${i}`]);
+    const answer = s(raw[`Answer${i}`]);
+    if (question && answer) entries.push({ question, answer });
+  }
+  if (!entries.length) return null;
+  return { title: s(raw.Title) || "FAQ", subtitle: s(raw.Subtitle), entries };
+}
+
+export function getHomeFaq(locale: Locale): HomeFaq | null {
+  return parseHomeFaq(readJson(locale, "faq") ?? readJson("en", "faq"));
+}

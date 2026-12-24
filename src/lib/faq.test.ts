@@ -8,7 +8,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
 import path from "node:path";
-import { parseFaq } from "./page-faq.ts";
+import { parseFaq, parseHomeFaq } from "./page-faq.ts";
+import { fillOfferTokens } from "./offers.ts";
 import { extractFaqFromContent } from "./articleFaq.ts";
 import { buildFAQPage } from "./structuredData.ts";
 
@@ -73,5 +74,17 @@ test("article FAQs give valid FAQPage JSON-LD", () => {
       const entries = extractFaqFromContent(a.content ?? "");
       if (entries.length >= 3) checkEntries(`${locale}/${a.slug}`, locale, entries, 3, 12, false);
     }
+  }
+});
+
+test("home FAQ: JSON-LD built from the visible entries", () => {
+  for (const locale of LOCALES) {
+    const raw = fillOfferTokens(read(locale, "faq"), locale);
+    const faq = parseHomeFaq(raw);
+    assert.ok(faq, `${locale}/faq: unreadable`);
+    // Every QuestionN with its AnswerN is shown (and marked up), none dropped.
+    const pairs = Object.keys(raw).filter((k) => /^Question\d+$/.test(k) && raw[k.replace("Question", "Answer")]);
+    assert.equal(faq.entries.length, pairs.length, `${locale}/faq: entries not all shown`);
+    checkEntries(`${locale}/faq`, locale, faq.entries, 3, 16, false);
   }
 });

@@ -9,10 +9,7 @@ import FAQ from "@/app/[locale]/home/components/faq";
 import Testimonials from "@/app/[locale]/home/components/testimonials";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import Defer from "@/src/components/Defer";
-import StructuredData from "@/src/components/seo/StructuredData";
-import { buildFAQPage } from "@/src/lib/structuredData";
 import { getTranslations, isValidLocale, type Locale } from "@/src/lib/i18n";
-import type { FAQEntry } from "@/src/lib/structuredData";
 import { CtaBanner } from "@/src/components/ui/surface";
 import { Lightning } from "@phosphor-icons/react/dist/ssr";
 import { TrustSignals } from "@/src/components/seo/TrustBlocks";
@@ -71,28 +68,6 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
     },
   ];
   const localePrefix = `/${activeLocale}`;
-  // Load FAQ texts for JSON-LD
-  const loadFaq = async (locale: Locale) => {
-    try {
-      const faqModule: { default: Record<string, string> } = await import(
-        `@/src/translations/${locale}/faq.json`
-      );
-      return faqModule.default;
-    } catch {
-      const fallbackModule: { default: Record<string, string> } = await import(
-        "@/src/translations/en/faq.json"
-      );
-      return fallbackModule.default;
-    }
-  };
-  const faq = await loadFaq(activeLocale);
-
-  const faqEntries: FAQEntry[] = Array.from({ length: 12 })
-    .map((_, i) => i + 1)
-    .filter((i) => faq[`Question${i}`] && faq[`Answer${i}`])
-    .map((i) => ({ question: faq[`Question${i}`], answer: faq[`Answer${i}`] }));
-  const faqJsonLd = buildFAQPage(faqEntries, 8);
-
   // Choose a stable hero image index per request to avoid hydration mismatch
   const indexSeed = (nonce || `${Date.now()}`)
     .split("")
@@ -190,7 +165,6 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
 
   return (
     <div className="mx-auto w-full pb-4">
-      <StructuredData nonce={nonce} data={faqJsonLd} />
       <section id="hero">
         <Hero
           locale={activeLocale}
