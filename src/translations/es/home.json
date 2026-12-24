@@ -80,5 +80,10 @@
     },
     "Testimonials": {
         "SectionTitle": "Testimonios"
+    },
+    "DirectAnswer": {
+        "Start": "Para empezar: {quote} o {contact}.",
+        "Quote": "obtenga un presupuesto instantáneo",
+        "Contact": "escríbanos"
     }
 }
