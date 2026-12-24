@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { attributionSchema } from "./agent/request-validation";
-import { createLeadDedupe, submissionKey } from "./lead-contract";
+import { createLeadDedupe, submissionKey, toLeadRef, type LeadRef } from "./lead-contract";
 import { leadFields, submissionIdField } from "./lead-schema";
 import { FOUND_VIA_LABELS_FR, normalizeFoundVia } from "./found-via";
 import { createFormGuard, readBodyCapped } from "./form-guard";
@@ -65,7 +65,8 @@ export type FormsparkPayload = {
 
 export type ContactDeps = {
   guard: ReturnType<typeof createFormGuard>;
-  createLead: (input: WebsiteLeadInput) => Promise<number | null | undefined>;
+  /** Odoo lead (found by submission identity or created); a bare id counts as created. */
+  createLead: (input: WebsiteLeadInput) => Promise<LeadRef | number | null | undefined>;
   sendFormspark: (payload: FormsparkPayload) => Promise<void>;
   debug?: boolean;
   /** Replay store for retried submissions; one per handler by default. */
@@ -120,8 +121,8 @@ export function createContactHandler(deps: ContactDeps) {
 
     // A retry of the same submission (same id and same fields) gets the first result back: one lead,
     // one notification. Only a success is kept, so a retry after a failure tries again.
-    // The same identity is written in the Odoo lead, so a recovery after an ambiguous failure
-    // returns only a lead with exactly these fields.
+    // The same identity is written in the Odoo lead and looked up before every create, so a retry
+    // after a restart (empty replay store) finds that lead, and only a lead with exactly these fields.
     const submission = submissionKey("contact", submissionId, {
       name: payload.firstName,
       email: payload.email,
@@ -134,15 +135,15 @@ export function createContactHandler(deps: ContactDeps) {
     });
     const { value } = await dedupe.run(
       submission,
-      ({ retry }) => createLead(retry),
+      () => createLead(),
       (result) => result.status === 200,
     );
     return respond(value.body, value.status);
 
-    async function createLead(retry: boolean): Promise<LeadResult> {
+    async function createLead(): Promise<LeadResult> {
       try {
         const internal = INTERNAL_DOMAINS.has(getEmailDomain(payload.email));
-        const odooLeadId = await deps.createLead({
+        const lead = toLeadRef(await deps.createLead({
           name: payload.firstName,
           email: payload.email,
           companyName: payload.companyName || undefined,
@@ -151,7 +152,6 @@ export function createContactHandler(deps: ContactDeps) {
           message: payload.message,
           sourceDetail: "contact_form",
           submission: submission ?? undefined,
-          recoverExisting: retry,
           pageUrl: payload.pageUrl,
           referrer: payload.referrer,
           gaClientId: gaClientId || undefined,
@@ -161,12 +161,14 @@ export function createContactHandler(deps: ContactDeps) {
           pagesViewed: attribution?.pages,
           foundVia,
           foundViaDetail,
-        });
-        if (!internal && !odooLeadId) {
+        }));
+        if (!internal && !lead) {
           throw new Error("odoo_lead_missing");
         }
 
-        if (!internal) {
+        // The notification goes with the lead's creation only: a lead found by its identity
+        // (an earlier attempt created it) was notified then.
+        if (!internal && !lead?.existing) {
           try {
             // Attribution ids are for Odoo/GA matching only — never disclose them
             // to Formspark.

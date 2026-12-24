@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { AGENT_LEAD_MESSAGE_MAX_LENGTH, agentChatRequestSchema } from "./agent/request-validation.ts";
+import { createAgentLeadConfirmer } from "./agent/lead-confirmation.ts";
+import { agentHref, contactHref } from "./contact-service.ts";
+import { findOrCreateOdooWebsiteLead } from "./odoo/leads.ts";
 import { createContactHandler } from "./contact-handler.ts";
 import { contactSchema } from "./contact-handler.ts";
 import { createContactFormSchema } from "./contact-form-schema.ts";
@@ -254,19 +257,17 @@ test("submission id: without browser storage the in-memory copy keeps the id acr
   clearSubmissionId("agent_lead");
 });
 
-test("submission id reaches Odoo; a retry after a failed attempt asks Odoo to look the lead up first", async () => {
+test("submission id reaches Odoo; a retry carries exactly the first attempt's identity", async () => {
   const { calls, post } = setup([null, 4242]);
   await post({ submissionId: ID });
   await post({ submissionId: ID });
   const identities = calls.odooInputs.map((input) => input.submission);
-  assert.deepEqual(calls.odooInputs.map((input) => input.recoverExisting), [false, true]);
   assert.match(String(identities[0]), new RegExp(`^${ID} \\| contact \\| [0-9a-f]{8}$`));
   assert.equal(identities[1], identities[0], "the retry looks for exactly the first attempt");
   // A revised message under the same id has another identity: it can never be acknowledged
   // against the first lead (src/lib/odoo/leads.ts matches the identity line exactly).
   await post({ submissionId: ID, message: "Bonjour, question corrigée." });
   assert.notEqual(calls.odooInputs[2].submission, identities[0]);
-  assert.equal(calls.odooInputs[2].recoverExisting, false);
 });
 
 test("Formspark gets the visitor's fields only: no page, referrer, attribution nor ids, whatever the consent", async () => {
@@ -314,4 +315,189 @@ test("e-mail rule: the assistant's dialog and both servers accept and refuse the
     assert.equal(browser.safeParse({ ...contactBase, email }).success, dialog, `contact browser: ${email}`);
   }
   assert.equal(isLeadEmail("person..name@demo.ch"), false);
+});
+
+// ---------------------------------------------------------------------------
+// Durable idempotency: the real Odoo client (src/lib/odoo/leads.ts) against a mock Odoo
+// that keeps its leads, so a restart of the site (fresh handlers, empty replay store)
+// is simulated by building the handlers again.
+// ---------------------------------------------------------------------------
+
+let mockOdooRuns = 0;
+function mockOdoo(t: test.TestContext) {
+  mockOdooRuns += 1;
+  process.env.ODOO_URL = `https://odoo-durable-${mockOdooRuns}.example.com`;
+  process.env.ODOO_DB = "db";
+  process.env.ODOO_TOKEN = "tok";
+  process.env.ODOO_LEAD_TAG_NAME = "";
+  t.after(() => {
+    for (const key of ["ODOO_URL", "ODOO_DB", "ODOO_TOKEN", "ODOO_LEAD_TAG_NAME"]) delete process.env[key];
+  });
+  const leads: Array<{ id: number; email_from: string; description: string; subject?: string }> = [];
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    if (url.endsWith("/crm.lead/fields_get")) return new Response(JSON.stringify({ name: {} }));
+    if (url.endsWith("/crm.lead/create")) {
+      const vals = body.vals_list[0];
+      const id = 500 + leads.length;
+      leads.push({ id, email_from: vals.email_from, description: vals.description });
+      return new Response(JSON.stringify([id]));
+    }
+    if (url.endsWith("/crm.lead/search_read") && Array.isArray(body.domain) && body.domain[1]?.[0] === "description") {
+      // Odoo's =ilike (case-insensitive equality) and ilike (case-insensitive substring).
+      const [[, , email], [, , line]] = body.domain as string[][];
+      const hits = leads.filter(
+        (lead) => lead.email_from.toLowerCase() === email.toLowerCase() && lead.description.toLowerCase().includes(line.toLowerCase()),
+      );
+      return new Response(JSON.stringify(hits));
+    }
+    if (url.endsWith("/search_read")) return new Response(JSON.stringify([]));
+    throw new Error(`unexpected ${url}`);
+  });
+  return leads;
+}
+
+function contactHandler(calls: { formspark: number }) {
+  return createContactHandler({
+    guard: createFormGuard({ name: "contact", turnstile: async () => "ok", log: quiet }),
+    createLead: findOrCreateOdooWebsiteLead,
+    sendFormspark: async () => {
+      calls.formspark += 1;
+    },
+  });
+}
+
+const contactPost = (handler: ReturnType<typeof createContactHandler>, ip: number, body: Record<string, unknown>) =>
+  handler(
+    new Request("https://ark-fid.ch/api/contact/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-forwarded-for": `198.51.100.${ip}` },
+      body: JSON.stringify({ ...valid, turnstileToken: "good", ...body }),
+    }),
+  ).then(async (res) => ({ status: res.status, body: await res.json() }));
+
+test("durable dedupe (contact): a restart then a retry with the same id gives one lead, one notification", async (t) => {
+  const leads = mockOdoo(t);
+  const calls = { formspark: 0 };
+  const first = await contactPost(contactHandler(calls), 1, { submissionId: ID });
+  assert.deepEqual(first, { status: 200, body: { ok: true, leadCreated: true } });
+
+  // Restart: new handler, empty in-memory store. The lookup in Odoo finds the first lead.
+  const retry = await contactPost(contactHandler(calls), 2, { submissionId: ID });
+  assert.deepEqual(retry, first, "the visitor still gets the confirmation");
+  assert.equal(leads.length, 1, "one Odoo lead");
+  assert.equal(calls.formspark, 1, "one notification");
+
+  // Another id (a new enquiry with the same text) is a new lead and a new notification.
+  await contactPost(contactHandler(calls), 3, { submissionId: "11111111-2222-4333-8444-555555555555" });
+  assert.equal(leads.length, 2);
+  assert.equal(calls.formspark, 2);
+  // Same id, revised content: a new lead too, never acknowledged against the first one.
+  await contactPost(contactHandler(calls), 4, { submissionId: ID, message: "Bonjour, question corrigée." });
+  assert.equal(leads.length, 3);
+});
+
+function agentConfirmer(calls: { notify: number; sessions: number }) {
+  let sessions = 0;
+  return createAgentLeadConfirmer({
+    isInternal: (email) => email.endsWith("@ark-fid.ch"),
+    syntheticSession: () => ({ leadId: `synthetic-${++sessions}`, leadToken: "t".repeat(32) }),
+    createLead: findOrCreateOdooWebsiteLead,
+    chatSession: async () => {
+      calls.sessions += 1;
+      return { leadId: `sp-${calls.sessions}`, leadToken: "s".repeat(32) };
+    },
+    notify: async () => {
+      calls.notify += 1;
+    },
+    signOdooLead: (leadId, odooLeadId) => `${leadId}:${odooLeadId}`,
+    log: quiet,
+  });
+}
+
+const agentPayload = (body: Record<string, unknown>) =>
+  agentChatRequestSchema.parse({ ...agentBase, submissionId: ID, sessionId: "session-1", ...body });
+
+test("durable dedupe (assistant): a restart then a retry with the same id gives one lead, one notification", async (t) => {
+  const leads = mockOdoo(t);
+  const calls = { notify: 0, sessions: 0 };
+  const first = await agentConfirmer(calls)(agentPayload({}), "", { persistentSession: true });
+  assert.equal(first.status, 200);
+  assert.equal(first.body.leadCreated, true);
+  assert.equal(first.body.odooLeadId, 500);
+
+  // Restart, then the same confirmation again (lost answer, reload with the stored id).
+  const retry = await agentConfirmer(calls)(agentPayload({}), "", { persistentSession: true });
+  assert.equal(retry.status, 200);
+  assert.equal(retry.body.leadCreated, true);
+  assert.equal(retry.body.odooLeadId, 500, "the first lead");
+  assert.equal(leads.length, 1, "one Odoo lead");
+  assert.equal(calls.notify, 1, "one notification");
+
+  // In the same process the replay store answers without asking Odoo again.
+  const confirm = agentConfirmer(calls);
+  await confirm(agentPayload({}), "");
+  const fetches = (globalThis.fetch as unknown as { mock: { callCount: () => number } }).mock.callCount();
+  await confirm(agentPayload({}), "");
+  assert.equal((globalThis.fetch as unknown as { mock: { callCount: () => number } }).mock.callCount(), fetches, "fast path");
+
+  // A new conversation (new id and session) is a new CRM identity.
+  const next = await agentConfirmer(calls)(
+    agentPayload({ submissionId: "11111111-2222-4333-8444-555555555555", sessionId: "session-2" }),
+    "",
+  );
+  assert.equal(next.body.odooLeadId, 501);
+  assert.equal(leads.length, 2);
+  assert.equal(calls.notify, 2);
+});
+
+test("assistant lead: the allowlisted service of the page reaches Odoo; anything else is dropped", async (t) => {
+  const leads = mockOdoo(t);
+  const calls = { notify: 0, sessions: 0 };
+  const payload = agentPayload({ service: "payroll" });
+  assert.equal(payload.service, "payroll");
+  await agentConfirmer(calls)(payload, "");
+  assert.match(leads[0].description, /\n\nSubject: payroll(\n|$)/);
+  // Same submission id, other service: other content, so another lead (never a silent success).
+  await agentConfirmer(calls)(agentPayload({ service: "taxes" }), "");
+  assert.equal(leads.length, 2);
+
+  for (const service of ["../contact", "<b>x</b>", "unknown", 12]) {
+    assert.equal(agentPayload({ service }).service, undefined, String(service));
+  }
+  // Alias of a hero namespace, as the contact form's preselect.
+  assert.equal(agentPayload({ service: "mna" }).service, "mergers-acquisitions");
+  // Internal address: a session, no prospect record.
+  const internal = await agentConfirmer(calls)(agentPayload({ email: "team@ark-fid.ch" }), "");
+  assert.equal(internal.status, 200);
+  assert.equal(internal.body.leadCreated, undefined);
+  assert.equal(leads.length, 2);
+});
+
+test("assistant lead: CRM unavailable is a failure, retried on the next attempt", async (t) => {
+  mockOdoo(t);
+  let attempts = 0;
+  const confirm = createAgentLeadConfirmer({
+    isInternal: () => false,
+    syntheticSession: () => ({ leadId: "synthetic-1", leadToken: "t".repeat(32) }),
+    createLead: async () => {
+      attempts += 1;
+      if (attempts === 1) throw new Error("odoo_crm.lead_create_timeout");
+      return 42;
+    },
+    signOdooLead: () => "sig",
+    log: quiet,
+  });
+  assert.deepEqual(await confirm(agentPayload({}), ""), { status: 502, body: { error: "crm_unavailable" } });
+  const second = await confirm(agentPayload({}), "");
+  assert.equal(second.status, 200);
+  assert.equal(second.body.odooLeadId, 42);
+});
+
+test("service links: contact and assistant carry only an allowlisted ?service=", () => {
+  assert.equal(agentHref("/fr", "payroll"), "/fr/agent/?service=payroll");
+  assert.equal(agentHref("/fr", "mna"), "/fr/agent/?service=mergers-acquisitions");
+  assert.equal(agentHref("/en", "nope"), "/en/agent/");
+  assert.equal(agentHref("/de"), "/de/agent/");
+  assert.equal(contactHref("/fr", "payroll"), "/fr/contact/?service=payroll");
 });

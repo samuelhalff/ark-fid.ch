@@ -39,3 +39,13 @@ export function contactHref(localePrefix: string, service?: string | null): stri
   const id = toContactServiceId(service);
   return `${localePrefix}/contact/${id ? `?service=${id}` : ""}`;
 }
+
+/**
+ * Instant-quote assistant link, with the same allowlisted ?service=<id>: the
+ * assistant adapts its suggestions and sends the service with the lead. Same
+ * route (/<lang>/agent/), the query string never changes its canonical.
+ */
+export function agentHref(localePrefix: string, service?: string | null): string {
+  const id = toContactServiceId(service);
+  return `${localePrefix}/agent/${id ? `?service=${id}` : ""}`;
+}
