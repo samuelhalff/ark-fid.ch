@@ -28,31 +28,9 @@ export async function generateMetadata(
 const Taxes = async (props: { params: Promise<{ locale: string }> }) => {
   const params = await props.params;
   const baseUrl = "https://ark-fid.ch";
-  const localePrefix = params.locale ? `/${params.locale}` : "";
   const tNav = await getTranslations(params.locale as Locale, "navbar");
   const tService = await getTranslations(params.locale as Locale, "taxes");
   const internationalTaxFaq = getInternationalTaxFaq(params.locale as Locale);
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: tNav("Services") as string,
-        item: `${baseUrl}${localePrefix}/services/`,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: (tNav("TaxesCompanyPersonal.Title") as string) || "Taxes",
-        item: `${baseUrl}/${params.locale}${localizePath(
-          "/services/taxes",
-          params.locale as Locale
-        )}/`,
-      },
-    ],
-  } as const;
   const serviceJsonLd = buildServiceSchema({
     name:
       (tService("Hero.Title") as string) ||
@@ -78,7 +56,7 @@ const Taxes = async (props: { params: Promise<{ locale: string }> }) => {
     <ServicePageTemplate
       config={SERVICE_PAGES["taxes"]}
       locale={params.locale as Locale}
-      jsonLd={[breadcrumbJsonLd, serviceJsonLd]}
+      jsonLd={[serviceJsonLd]}
       breadcrumbLabel={((tNav("TaxesCompanyPersonal.Title") as string) || "Taxes") as string}
       caseStudies={getTaxCaseStudies(params.locale as Locale)}
       faq={internationalTaxFaq}

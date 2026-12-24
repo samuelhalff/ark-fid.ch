@@ -29,33 +29,11 @@ export async function generateMetadata(
 const Outsourcing = async (props: { params: Promise<{ locale: string }> }) => {
   const params = await props.params;
   const baseUrl = "https://ark-fid.ch";
-  const localePrefix = params.locale ? `/${params.locale}` : "";
   const tNav = await getTranslations(params.locale as Locale, "navbar");
   const tService = await getTranslations(
     params.locale as Locale,
     "outsourcing"
   );
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: tNav("Services") as string,
-        item: `${baseUrl}${localePrefix}/services/`,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: (tNav("OutsourcingServices.Title") as string) || "Outsourcing",
-        item: `${baseUrl}/${params.locale}${localizePath(
-          "/services/outsourcing",
-          params.locale as Locale
-        )}/`,
-      },
-    ],
-  } as const;
   const serviceJsonLd = buildServiceSchema({
     name:
       (tService("Hero.Title") as string) ||
@@ -81,7 +59,7 @@ const Outsourcing = async (props: { params: Promise<{ locale: string }> }) => {
     <ServicePageTemplate
       config={SERVICE_PAGES["outsourcing"]}
       locale={params.locale as Locale}
-      jsonLd={[breadcrumbJsonLd, serviceJsonLd]}
+      jsonLd={[serviceJsonLd]}
       breadcrumbLabel={((tNav("OutsourcingServices.Title") as string) || "Outsourcing") as string}
     />
   );

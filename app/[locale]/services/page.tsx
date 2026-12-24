@@ -4,8 +4,7 @@ import { headers } from "next/headers";
 import { Metadata } from "next";
 import dynamic from "next/dynamic";
 import Service from "@/app/[locale]/home/components/services";
-import StructuredData from "@/src/components/seo/StructuredData";
-import { buildBreadcrumbList } from "@/src/lib/structuredData";
+import Breadcrumbs, { serviceCrumbs } from "@/src/components/site/breadcrumbs";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import Defer from "@/src/components/Defer";
@@ -61,15 +60,12 @@ export default async function ServicesPage(
   // No FAQ structured data here: this page shows no FAQ, and FAQ markup must match visible
   // questions (the home FAQ carries faq.json with its own JSON-LD).
 
-  // BreadcrumbList for /services with absolute URL
-  const baseUrl = "https://ark-fid.ch";
+  // Visible breadcrumb and BreadcrumbList from the same array (Home > Services).
   const localePrefix = locale ? `/${locale}` : "/fr";
-  const breadcrumbJsonLd = buildBreadcrumbList([
-    {
-      name: (tHome("Services.Title") as string) || "Services",
-      item: `${baseUrl}${localePrefix}/services/`,
-    },
-  ]);
+  const crumbs = serviceCrumbs(locale || "fr", {
+    home: (tNav("Home") as string) || "Home",
+    services: (tHome("Services.Title") as string) || "Services",
+  });
 
   const t = await getTranslations(locale, "contact");
   const contactStrings = {
@@ -122,26 +118,11 @@ export default async function ServicesPage(
       className="mx-auto w-full max-w-[1240px] px-5 pb-12 pt-10 sm:px-8 md:pt-14"
       role="main"
     >
-      <StructuredData nonce={nonce} data={breadcrumbJsonLd} />
       <header>
         <h1 className="mb-4 max-w-[14ch] text-balance text-5xl font-semibold leading-[0.98] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
           {(tHome("Services.Title") as string) || "Services"}
         </h1>
-        <nav aria-label="Breadcrumb" className="mb-6 mt-2">
-          <ol className="flex items-center gap-1 text-sm text-muted-foreground">
-            <li>
-              <a href={`${localePrefix}/`} className="hover:underline">
-                {(tNav("Home") as string) || "Home"}
-              </a>
-            </li>
-            <li className="flex items-center gap-1">
-              <span className="text-muted-foreground" aria-hidden="true">/</span>
-              <span aria-current="page" className="font-medium text-foreground">
-                {(tHome("Services.Title") as string) || "Services"}
-              </span>
-            </li>
-          </ol>
-        </nav>
+        <Breadcrumbs items={crumbs} nonce={nonce} className="mb-6 mt-2" />
         <DirectAnswer locale={locale} withStart className="mb-2" />
       </header>
       <Service showSubtitle={true} showHeading={false} locale={locale} flush />
