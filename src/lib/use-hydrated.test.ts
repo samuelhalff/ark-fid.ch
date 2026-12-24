@@ -32,6 +32,45 @@ test("assistant : envoi et confirmation désactivés jusqu'à l'hydratation", ()
   assert.match(chat, /onClick=\{\(\) => void handleStart\(\)\}\s+disabled=\{[^}]*!hydrated\}\s+aria-busy=\{leadSubmitting \|\| !hydrated \|\| undefined\}/);
 });
 
+test("useHydrated : champs en lecture seule dans le HTML du serveur (aucune saisie perdue avant l'hydratation)", () => {
+  const Probe = () => {
+    const hydrated = useHydrated();
+    return createElement("input", { readOnly: !hydrated, "aria-busy": !hydrated || undefined, value: "", onChange: () => {} });
+  };
+  assert.match(renderToString(createElement(Probe)), /<input readonly="" aria-busy="true" value=""\/>/);
+});
+
+/** Chaque balise de champ du fichier, avec ses attributs (jusqu'à la fermeture de la balise). */
+const fieldTags = (code: string, tag: string) =>
+  [...code.matchAll(new RegExp(`<${tag}\\b[\\s\\S]*?\\n\\s*\\/?>\\n`, "g"))].map((m) => m[0]);
+
+test("formulaire de contact : champs texte en lecture seule et listes/case désactivées jusqu'à l'hydratation", () => {
+  const form = src("../components/ui/contact-form.tsx");
+  const texts = [...fieldTags(form, "Input"), ...fieldTags(form, "Textarea")];
+  assert.equal(texts.length, 6);
+  for (const tag of texts) {
+    assert.match(tag, /readOnly=\{!hydrated\}/, tag);
+    assert.match(tag, /aria-busy=\{!hydrated \|\| undefined\}/, tag);
+  }
+  const others = [...fieldTags(form, "select"), ...fieldTags(form, "Checkbox")];
+  assert.equal(others.length, 3);
+  for (const tag of others) {
+    assert.match(tag, /disabled=\{sending \|\| !hydrated\}/, tag);
+    assert.match(tag, /aria-busy=\{!hydrated \|\| undefined\}/, tag);
+  }
+  assert.match(form, /id="contact-form"[\s\S]{0,200}aria-busy=\{sending \|\| !hydrated \|\| undefined\}/);
+});
+
+test("assistant : message, e-mail et nom en lecture seule jusqu'à l'hydratation", () => {
+  const chat = src("../components/agent/AgentChat.tsx");
+  const texts = [...fieldTags(chat, "Input"), ...fieldTags(chat, "Textarea")];
+  assert.equal(texts.length, 3);
+  for (const tag of texts) {
+    assert.match(tag, /readOnly=\{!hydrated\}/, tag);
+    assert.match(tag, /aria-busy=\{!hydrated \|\| undefined\}/, tag);
+  }
+});
+
 test("aucune capture ni rejeu d'événements dans le chargeur différé", () => {
   const loader = src("./defer-next-scripts.ts");
   assert.doesNotMatch(loader, /addEventListener|preventDefault|requestSubmit|dispatchEvent/);

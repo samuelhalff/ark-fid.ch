@@ -1393,6 +1393,8 @@ export default function AgentChat({
               rows={1}
               className="resize-none overflow-hidden min-h-[40px] border-0 bg-background px-1 py-2 text-base leading-6 text-foreground placeholder:text-muted-foreground shadow-none !outline-none !ring-0 !ring-offset-0 !shadow-none focus:!outline-none focus:!ring-0 focus:!ring-offset-0 focus:!shadow-none focus-visible:!outline-none focus-visible:!ring-0 focus-visible:!ring-offset-0 focus-visible:!shadow-none"
               disabled={sending}
+              readOnly={!hydrated}
+              aria-busy={!hydrated || undefined}
             />
             <Button
               type="button"
@@ -1459,6 +1461,8 @@ export default function AgentChat({
                     aria-required="true"
                     aria-invalid={fieldErrors.email ? true : undefined}
                     aria-describedby={fieldErrors.email ? "agent-lead-email-error" : undefined}
+                    readOnly={!hydrated}
+                    aria-busy={!hydrated || undefined}
                     className="bg-background/80 focus-visible:ring-0"
                   />
                   {fieldErrors.email && (
@@ -1489,6 +1493,8 @@ export default function AgentChat({
                     aria-required="true"
                     aria-invalid={fieldErrors.name ? true : undefined}
                     aria-describedby={fieldErrors.name ? "agent-lead-name-error" : undefined}
+                    readOnly={!hydrated}
+                    aria-busy={!hydrated || undefined}
                     className="bg-background/80 focus-visible:ring-0"
                   />
                   {fieldErrors.name && (

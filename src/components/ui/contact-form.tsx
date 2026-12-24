@@ -319,6 +319,8 @@ const ContactForm: FC<ContactFormProps> = ({
                 autoComplete="organization"
                 placeholder={strings.placeholders.companyName}
                 disabled={sending}
+                readOnly={!hydrated}
+                aria-busy={!hydrated || undefined}
               />
             </FormControl>
             <FormMessage className="place-self-start text-primary-red m-1!" />
@@ -340,6 +342,8 @@ const ContactForm: FC<ContactFormProps> = ({
                 autoComplete="tel"
                 placeholder={strings.placeholders.phone}
                 disabled={sending}
+                readOnly={!hydrated}
+                aria-busy={!hydrated || undefined}
               />
             </FormControl>
             <FormMessage className="place-self-start text-primary-red m-1!" />
@@ -360,7 +364,8 @@ const ContactForm: FC<ContactFormProps> = ({
                   <FormControl>
                     <select
                       {...field}
-                      disabled={sending}
+                      disabled={sending || !hydrated}
+                      aria-busy={!hydrated || undefined}
                       className={cn(
                         "flex h-10 w-full appearance-none rounded-md bg-surface-warm px-3 py-2 pr-9 text-base shadow-[inset_0_0_0_1px_rgba(20,16,14,0.06),0_1px_2px_rgba(20,16,14,0.04)] outline-none transition-[background-color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-card dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.22)]",
                         !field.value && "text-muted-foreground"
@@ -407,6 +412,8 @@ const ContactForm: FC<ContactFormProps> = ({
                           : strings.foundVia!.detailPlaceholderOther
                       }
                       disabled={sending}
+                      readOnly={!hydrated}
+                      aria-busy={!hydrated || undefined}
                     />
                   </FormControl>
                 </FormItem>
@@ -449,7 +456,7 @@ const ContactForm: FC<ContactFormProps> = ({
                 id="contact-form"
                 onSubmit={form.handleSubmit(onSubmit, openDetailsOnOptionalError)}
                 onFocusCapture={handleFormFocus}
-                aria-busy={sending}
+                aria-busy={sending || !hydrated || undefined}
               >
                 {/* Honeypot: invisible to people and to screen readers; a value means a robot filled it. */}
                 <div
@@ -482,6 +489,8 @@ const ContactForm: FC<ContactFormProps> = ({
                             autoComplete="name"
                             placeholder={strings.placeholders.name}
                             disabled={sending}
+                            readOnly={!hydrated}
+                            aria-busy={!hydrated || undefined}
                           />
                         </FormControl>
                         <FormMessage className="place-self-start text-primary-red m-1!" />
@@ -505,6 +514,8 @@ const ContactForm: FC<ContactFormProps> = ({
                           autoComplete="email"
                           placeholder={strings.placeholders.email}
                           disabled={sending}
+                          readOnly={!hydrated}
+                          aria-busy={!hydrated || undefined}
                         />
                       </FormControl>
                       <FormMessage className="place-self-start text-primary-red m-1!" />
@@ -529,7 +540,8 @@ const ContactForm: FC<ContactFormProps> = ({
                             <FormControl>
                               <select
                                 {...field}
-                                disabled={sending}
+                                disabled={sending || !hydrated}
+                                aria-busy={!hydrated || undefined}
                                 className={cn(
                                   "flex h-10 w-full appearance-none rounded-md bg-surface-warm px-3 py-2 pr-9 text-base shadow-[inset_0_0_0_1px_rgba(20,16,14,0.06),0_1px_2px_rgba(20,16,14,0.04)] outline-none transition-[background-color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-card dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.22)]",
                                   !selected && "text-muted-foreground"
@@ -575,6 +587,8 @@ const ContactForm: FC<ContactFormProps> = ({
                           rows={8}
                           placeholder={strings.placeholders.message}
                           disabled={sending}
+                          readOnly={!hydrated}
+                          aria-busy={!hydrated || undefined}
                         />
                       </FormControl>
                       <FormMessage className="place-self-start text-primary-red m-1!" />
@@ -613,7 +627,8 @@ const ContactForm: FC<ContactFormProps> = ({
                           <Checkbox
                             checked={field.value}
                             onCheckedChange={field.onChange}
-                            disabled={sending}
+                            disabled={sending || !hydrated}
+                            aria-busy={!hydrated || undefined}
                             className="h-4 w-4 rounded-sm bg-background text-brand-hover focus-visible:ring-2 focus-visible:ring-brand dark:bg-muted"
                           />
                         </FormControl>
