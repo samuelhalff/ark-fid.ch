@@ -17,6 +17,7 @@
         "CompanyName": "Nom de l'entreprise (optionnel)",
         "Phone": "Numéro de téléphone (optionnel)",
         "Message": "Message",
+        "MoreDetails": "Ajouter des précisions (facultatif)",
         "Placeholders": {
             "Name": "Votre nom",
             "Email": "votre@email.com",

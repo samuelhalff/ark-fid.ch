@@ -98,6 +98,7 @@ export default async function ServicesPage(
       submit: (t("Form.Submit") as string) || "Submit",
       sending: (t("Form.Sending") as string) || "Sending...",
       attributionNotice: t("Form.AttributionNotice") as string,
+      moreDetails: t("Form.MoreDetails") as string,
     },
     placeholders: {
       name: (t("Form.Placeholders.Name") as string) || "Your name",
