@@ -81,12 +81,12 @@ const OdooPresentation = async () => {
                 />
               </Suspense>
             </section>
-            <ServiceLongForm t={t} locale={locale} />
+            <ServiceLongForm t={t} locale={locale} service="odoo" />
             <ServiceRelatedArticles locale={locale} servicePath="/services/odoo" />
             <div className="flex justify-center">
               <GoogleReviewsBadge locale={locale} />
             </div>
-            <ServiceExpertBanner locale={locale} />
+            <ServiceExpertBanner locale={locale} service="odoo" />
           </div>
         </div>
       </div>

@@ -131,12 +131,12 @@ const MAPresentation = async () => {
                 />
               </Suspense>
             </section>
-            <ServiceLongForm t={t} locale={locale} />
+            <ServiceLongForm t={t} locale={locale} service="mergers-acquisitions" />
             <ServiceRelatedArticles locale={locale} servicePath="/services/mergers-acquisitions" />
             <div className="flex justify-center">
               <GoogleReviewsBadge locale={locale} />
             </div>
-            <ServiceExpertBanner locale={locale} />
+            <ServiceExpertBanner locale={locale} service="mergers-acquisitions" />
           </div>
         </div>
       </div>

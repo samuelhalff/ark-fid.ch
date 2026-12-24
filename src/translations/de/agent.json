@@ -2,6 +2,7 @@
     "Title": "Sofortangebot",
     "Subtitle": "Erhalten Sie eine schnelle Schätzung für Ihre Anfrage.",
     "Intro": "Beschreiben Sie Ihr Anliegen und erhalten Sie die nächsten Schritte.",
+    "EstimateTips": "Für eine brauchbare Schätzung nennen Sie die Dienstleistung, Ihre Rechtsform und die Grösse Ihres Unternehmens (Buchungen oder Rechnungen pro Monat, Anzahl Mitarbeitende). Die Antwort bleibt indikativ.",
     "Lead": {
         "Title": "Chat freischalten",
         "Description": "Geben Sie Ihren Namen und Ihre E-Mail ein, um den Chat zu nutzen.",
@@ -23,6 +24,7 @@
     },
     "Chat": {
         "Placeholder": "Beschreiben Sie Ihre Anfrage...",
+        "InputLabel": "Ihre Nachricht an den Assistenten",
         "Send": "Senden",
         "Thinking": "Einen Moment...",
         "Error": "Der Assistent ist derzeit nicht erreichbar. Bitte versuchen Sie es erneut.",

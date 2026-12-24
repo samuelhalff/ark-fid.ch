@@ -100,12 +100,12 @@ const OutsourcingPresentation = async () => {
               </p>
             </section>
             <ServiceTypicalSituations locale={locale} ns="outsourcing" />
-            <ServiceLongForm t={t} locale={locale} />
+            <ServiceLongForm t={t} locale={locale} service="outsourcing" />
             <ServiceRelatedArticles locale={locale} servicePath="/services/outsourcing" />
             <div className="flex justify-center">
               <GoogleReviewsBadge locale={locale} />
             </div>
-            <ServiceExpertBanner locale={locale} />
+            <ServiceExpertBanner locale={locale} service="outsourcing" />
           </div>
         </div>
       </div>

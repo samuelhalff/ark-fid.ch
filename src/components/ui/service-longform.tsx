@@ -11,6 +11,8 @@ type ServiceLongFormProps = {
   fallbackBody?: string[];
   className?: string;
   locale?: string;
+  /** Service id carried to the contact form subject (src/lib/contact-service.ts). */
+  service?: string;
 };
 
 const ServiceLongForm = ({
@@ -22,6 +24,7 @@ const ServiceLongForm = ({
   fallbackBody = [],
   className = "",
   locale,
+  service,
 }: ServiceLongFormProps) => {
   const title = (t(titleKey) as string) || fallbackTitle;
   const sections = t(sectionsKey) as unknown as Array<{
@@ -64,6 +67,7 @@ const ServiceLongForm = ({
                 <ServiceContactForm
                   key="service-mid-cta"
                   locale={locale}
+                  service={service}
                   compact
                 />
               ) : null}
@@ -79,6 +83,7 @@ const ServiceLongForm = ({
                 <ServiceContactForm
                   key="service-mid-cta"
                   locale={locale}
+                  service={service}
                   compact
                 />
               ) : null}

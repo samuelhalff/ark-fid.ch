@@ -2,6 +2,7 @@
     "Title": "Presupuesto instantáneo",
     "Subtitle": "Obtén una estimación rápida para tu solicitud.",
     "Intro": "Describe tu necesidad y recibe los próximos pasos.",
+    "EstimateTips": "Para una estimación útil, indica el servicio, la forma jurídica y el tamaño de tu actividad (transacciones o facturas al mes, número de empleados). La respuesta es orientativa.",
     "Lead": {
         "Title": "Abrir el chat",
         "Description": "Introduce tu nombre y tu correo para acceder al chat.",
@@ -23,6 +24,7 @@
     },
     "Chat": {
         "Placeholder": "Describe tu solicitud...",
+        "InputLabel": "Tu mensaje al asistente",
         "Send": "Enviar",
         "Thinking": "Pensando...",
         "Error": "No pudimos contactar al asistente. Inténtalo de nuevo.",

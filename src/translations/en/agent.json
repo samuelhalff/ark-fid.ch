@@ -2,6 +2,7 @@
     "Title": "Instant quote",
     "Subtitle": "Get a quick estimate for your request.",
     "Intro": "Describe what you need and receive the next steps.",
+    "EstimateTips": "For a useful estimate, mention the service, your legal form and the size of your business (transactions or invoices per month, number of employees). The answer stays indicative.",
     "Lead": {
         "Title": "Speak to our agent",
         "Description": "Add your name and email to speak to our agent.",
@@ -23,6 +24,7 @@
     },
     "Chat": {
         "Placeholder": "Describe your request...",
+        "InputLabel": "Your message to the assistant",
         "Send": "Send",
         "Thinking": "Thinking...",
         "Error": "We couldn't reach the assistant. Please try again.",

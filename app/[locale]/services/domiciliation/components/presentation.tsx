@@ -82,12 +82,12 @@ const DomiciliationPresentation = async () => {
               </Suspense>
             </section>
             <ServiceTypicalSituations locale={locale} ns="domiciliation" />
-            <ServiceLongForm t={t} locale={locale} />
+            <ServiceLongForm t={t} locale={locale} service="domiciliation" />
             <ServiceRelatedArticles locale={locale} servicePath="/services/domiciliation" />
             <div className="flex justify-center">
               <GoogleReviewsBadge locale={locale} />
             </div>
-            <ServiceExpertBanner locale={locale} />
+            <ServiceExpertBanner locale={locale} service="domiciliation" />
           </div>
         </div>
       </div>

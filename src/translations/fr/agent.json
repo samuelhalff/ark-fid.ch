@@ -2,6 +2,7 @@
     "Title": "Devis instantané",
     "Subtitle": "Obtenez une estimation rapide pour votre demande.",
     "Intro": "Décrivez votre besoin et recevez les prochaines étapes.",
+    "EstimateTips": "Pour une estimation utile, précisez le service, votre forme juridique et la taille de votre activité (transactions ou factures par mois, nombre d'employés). La réponse reste indicative.",
     "Lead": {
         "Title": "Parler à notre agent",
         "Description": "Indiquez votre nom et votre email pour parler à notre agent.",
@@ -23,6 +24,7 @@
     },
     "Chat": {
         "Placeholder": "Décrivez votre demande...",
+        "InputLabel": "Votre message à l'assistant",
         "Send": "Envoyer",
         "Thinking": "En cours...",
         "Error": "Impossible de joindre l'assistant. Réessayez.",

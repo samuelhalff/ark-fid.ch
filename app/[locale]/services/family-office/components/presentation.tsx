@@ -106,7 +106,7 @@ const FamilyOfficePresentation = ({
             })}
           </div>
         </section>
-        <ServiceLongForm t={t} locale={locale} />
+        <ServiceLongForm t={t} locale={locale} service="family-office" />
         <ServiceRelatedArticles locale={locale} servicePath="/services/family-office" />
         <CtaBanner
           variant="warm"
@@ -121,7 +121,7 @@ const FamilyOfficePresentation = ({
         <div className="flex justify-center">
           <GoogleReviewsBadge locale={locale} />
         </div>
-        <ServiceExpertBanner locale={locale} />
+        <ServiceExpertBanner locale={locale} service="family-office" />
       </div>
     </section>
   );

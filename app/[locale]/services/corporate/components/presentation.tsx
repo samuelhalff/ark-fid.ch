@@ -106,12 +106,12 @@ const CorporatePresentation = async () => {
                 />
               </Suspense>
             </section>
-            <ServiceLongForm t={t} locale={locale} />
+            <ServiceLongForm t={t} locale={locale} service="corporate" />
             <ServiceRelatedArticles locale={locale} servicePath="/services/corporate" />
             <div className="flex justify-center">
               <GoogleReviewsBadge locale={locale} />
             </div>
-            <ServiceExpertBanner locale={locale} />
+            <ServiceExpertBanner locale={locale} service="corporate" />
           </div>
         </div>
       </div>

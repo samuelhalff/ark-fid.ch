@@ -85,7 +85,7 @@ const PayrollPresentation = async () => {
               </Suspense>
             </section>
             <ServiceTypicalSituations locale={locale} ns="payroll" />
-            <ServiceLongForm t={t} locale={locale} />
+            <ServiceLongForm t={t} locale={locale} service="payroll" />
             <ServiceRelatedArticles locale={locale} servicePath="/services/payroll" />
             <CaseStudiesSection
               title={caseStudies.title}
@@ -96,7 +96,7 @@ const PayrollPresentation = async () => {
             <div className="flex justify-center">
               <GoogleReviewsBadge locale={locale} />
             </div>
-            <ServiceExpertBanner locale={locale} />
+            <ServiceExpertBanner locale={locale} service="payroll" />
           </div>
         </div>
       </div>

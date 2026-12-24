@@ -129,6 +129,7 @@ export default async function AgentPage(
     },
     chat: {
       placeholder: text("Chat.Placeholder", "Describe your request..."),
+      inputLabel: text("Chat.InputLabel", "Your message to the assistant"),
       send: text("Chat.Send", "Send"),
       thinking: text("Chat.Thinking", "Thinking..."),
       error: text(
@@ -190,6 +191,15 @@ export default async function AgentPage(
                 {text(
                   "Intro",
                   "Describe what you need and receive the next steps.",
+                )}
+              </p>
+              <p
+                data-agent-estimate-tips
+                className="max-w-2xl text-sm leading-7 text-muted-foreground"
+              >
+                {text(
+                  "EstimateTips",
+                  "For a useful estimate, mention the service, your legal form and the size of your business (transactions or invoices per month, number of employees). The answer stays indicative.",
                 )}
               </p>
             </PageHero>
