@@ -129,7 +129,7 @@
                 "WhatWeDo": "Escolha da estrutura, sede social, conta de consignação do capital, escritura notarial e inscrição no registo comercial, e depois contabilidade e secretariado jurídico após o registo."
             }
         ],
-        "PriceNote": "Constituição de uma Sàrl: CHF 2.750, honorários notariais incluídos."
+        "PriceNote": "[[offer.sarlFormation.summary]]"
     },
     "Faq": {
         "Title": "Perguntas frequentes",

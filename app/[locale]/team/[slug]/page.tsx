@@ -214,13 +214,13 @@ export default async function TeamMemberPage(props: { params: Promise<Params> })
             </a>
           </li>
           <li className="flex items-center gap-1">
-            <span className="text-muted-foreground/60">/</span>
+            <span className="text-muted-foreground">/</span>
             <a href={`${localePrefix}/team/`} className="hover:underline">
               {(t("Title") as string) || "Team"}
             </a>
           </li>
           <li className="flex items-center gap-1">
-            <span className="text-muted-foreground/60">/</span>
+            <span className="text-muted-foreground">/</span>
             <span aria-current="page" className="font-medium text-foreground">
               {title}
             </span>
@@ -350,7 +350,7 @@ export default async function TeamMemberPage(props: { params: Promise<Params> })
 
       {/* PBM attribution note at the very bottom */}
       {isPartnerRole(member.role) ? (
-        <p className="mt-10 text-center text-xs text-muted-foreground/80">
+        <p className="mt-10 text-center text-xs text-muted-foreground">
           {(t("PBM.Note") as string) || "Senior partner at PBM law firm."}{" "}
           <a
             className="underline hover:no-underline"

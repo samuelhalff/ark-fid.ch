@@ -6,6 +6,7 @@
 
 import type { Locale } from "./i18n-locales";
 import { localizePath } from "./paths";
+import { OFFERS, offerName, offerSummary, organizationPriceRange, type OfferId } from "./offers";
 
 export interface FAQEntry {
   question: string;
@@ -175,7 +176,6 @@ export const arkEntityIds = {
   website: `${arkOrganization.url}/#website`,
   place: `${arkOrganization.url}/#place-geneva-office`,
   areaGeneva: `${arkOrganization.url}/#area-geneve`,
-  offerAccounting: `${arkOrganization.url}/#offer-monthly-accounting-subscription`,
   serviceAccounting: `${arkOrganization.url}/#service-accounting`,
   serviceOdoo: `${arkOrganization.url}/#service-odoo`,
   serviceIncorporation: `${arkOrganization.url}/#service-incorporation`,
@@ -198,55 +198,31 @@ function buildAdministrativeAreaGeneva() {
   } as const;
 }
 
-// Only offers whose price is shown on the site. The accounting page shows the
-// Pack Compta Starter "from CHF 149 per month, limited number of accounting
-// entries": a minimum price and the same wording, no list of inclusions. The
-// Sàrl formation price is shown on the incorporation page only, so its offer is
-// in that page's Service markup (incorporationOffer), not in this site graph.
-function buildArkOfferNodes(locale: string) {
-  const accountingDescription =
-    locale === "fr"
-      ? "Pack Compta Starter : dès CHF 149 par mois, nombre d'écritures limité. Prix fixe lorsque la mission est bien définie."
-      : "Pack Compta Starter: from CHF 149 per month, limited number of accounting entries. Fixed price once the scope is well defined.";
-
-  return [
-    {
-      "@type": "Offer",
-      "@id": arkEntityIds.offerAccounting,
-      name: "Pack Compta Starter",
-      description: accountingDescription,
-      priceCurrency: "CHF",
-      priceSpecification: {
-        "@type": "UnitPriceSpecification",
-        minPrice: "149",
-        priceCurrency: "CHF",
-        unitText: "month",
-      },
-      category: locale === "fr" ? "Comptabilité PME" : "SME accounting",
-      itemOffered: {
-        "@id": arkEntityIds.serviceAccounting,
-      },
-      seller: {
-        "@id": arkEntityIds.organization,
-      },
-      url: `${arkOrganization.url}/${locale}${localizePath("/services/accounting", locale as Locale)}/`,
-    },
-  ] as const;
-}
-
 /**
- * Sàrl formation at CHF 2'750, notary fees included, as shown on the
- * incorporation page (TypicalSituations.PriceNote). Used only there.
+ * Offer of a published price (src/lib/offers.ts), for the Service markup of
+ * the one page that shows it (OFFERS[id].page): its description is the price
+ * line shown there (TypicalSituations.PriceNote). Never in the site-wide graph.
  */
-export function incorporationOffer(locale: string, description: string) {
+export function buildOfferNode(id: OfferId, locale: Locale) {
+  const offer = OFFERS[id];
+  const amount = String(offer.amount);
   return {
     "@type": "Offer",
-    name: locale === "fr" ? "Création d'une Sàrl" : "Sàrl formation",
-    description,
-    price: "2750",
+    name: offerName(id, locale),
+    description: offerSummary(id, locale),
     priceCurrency: "CHF",
+    ...(offer.kind === "from"
+      ? {
+          priceSpecification: {
+            "@type": "UnitPriceSpecification",
+            minPrice: amount,
+            priceCurrency: "CHF",
+            ...(offer.period ? { unitText: offer.period } : {}),
+          },
+        }
+      : { price: amount }),
     seller: { "@id": arkEntityIds.organization },
-    url: `${arkOrganization.url}/${locale}${localizePath("/services/incorporation", locale as Locale)}/`,
+    url: `${arkOrganization.url}/${locale}${localizePath(offer.page, locale)}/`,
   } as const;
 }
 
@@ -265,7 +241,6 @@ function buildArkServiceNodes(locale: string) {
           : "Accounting, VAT, and reporting for SMEs",
       areaServed,
       provider: { "@id": arkEntityIds.organization },
-      offers: { "@id": arkEntityIds.offerAccounting },
       url: `${baseLocaleUrl}${localizePath("/services/accounting", locale as Locale)}/`,
     },
     {
@@ -335,7 +310,6 @@ export function buildOrganizationGraph(locale: string = "fr") {
           "M&A",
           "Immigration and permits",
         ];
-  const offerNodes = buildArkOfferNodes(locale);
   const serviceNodes = buildArkServiceNodes(locale);
   return {
     "@context": "https://schema.org",
@@ -403,16 +377,13 @@ export function buildOrganizationGraph(locale: string = "fr") {
           { "@type": "Country", name: "Switzerland" },
         ],
         knowsAbout: arkOrganization.knowsAbout,
-        priceRange: "From CHF 149 per month (Pack Compta Starter)",
+        priceRange: organizationPriceRange(),
         sameAs: arkOrganization.sameAs,
         knowsLanguage: arkOrganization.languages,
         description:
           locale === "fr"
             ? "Ark Fiduciaire est une fiduciaire genevoise qui tient la comptabilité, la fiscalité, les salaires et l'administration des PME, des fondateurs et des particuliers en Suisse."
             : "Ark Fiduciaire is a Geneva fiduciary firm that handles accounting, tax, payroll and administration for SMEs, founders and private individuals in Switzerland.",
-        makesOffer: offerNodes.map((offer) => ({
-          "@id": offer["@id"] as string,
-        })),
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name:
@@ -443,7 +414,6 @@ export function buildOrganizationGraph(locale: string = "fr") {
           { "@id": arkEntityIds.serviceIncorporation },
         ],
       },
-      ...offerNodes,
       ...serviceNodes,
     ],
   } as const;

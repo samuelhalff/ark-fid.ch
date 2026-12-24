@@ -3,10 +3,15 @@
 import { FC, useMemo } from "react";
 import { cn } from "@/src/lib/utils";
 import { getGaClientId, trackEvent } from "@/src/lib/analytics";
-import { isCreatedContactLead } from "@/src/lib/lead-conversion";
-import { newSubmissionId } from "@/src/lib/idempotency";
 import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
 import { hasEffectiveConsent } from "@/src/lib/consent-mode";
+import {
+  clearSubmissionId,
+  getSubmissionId,
+  leadFingerprint,
+  projectLead,
+  readLeadOutcome,
+} from "@/src/lib/lead-contract";
 import {
   FOUND_VIA_DETAIL_MAX,
   FOUND_VIA_WITH_DETAIL,
@@ -75,6 +80,8 @@ interface ContactFormProps {
       sending: string;
       /** One-line notice about the attribution sent with the message. */
       attributionNotice?: string;
+      /** Summary of the disclosure holding the optional fields; without it they show directly. */
+      moreDetails?: string;
     };
     placeholders: {
       name: string;
@@ -125,9 +132,6 @@ const ContactForm: FC<ContactFormProps> = ({
   const sentRef = React.useRef<HTMLParagraphElement>(null);
   // Blocks a second submission while one is in flight (double click, Enter pressed twice).
   const submittingRef = React.useRef(false);
-  // Same id for every retry of one submission (the server then never creates a second lead);
-  // a new one after a success or as soon as the visitor changes what they send.
-  const submissionRef = React.useRef({ id: "", content: "" });
 
   // Memoize schema based on provided error strings
   const formSchema = useMemo(
@@ -142,6 +146,22 @@ const ContactForm: FC<ContactFormProps> = ({
   });
 
   const foundViaValue = form.watch("foundVia");
+
+  // The optional fields start folded; an error on one of them unfolds them.
+  const [detailsOpen, setDetailsOpen] = React.useState(false);
+  const fieldErrors = form.formState.errors;
+  const optionalHasError = Boolean(
+    fieldErrors.companyName || fieldErrors.phone || fieldErrors.foundViaDetail
+  );
+  React.useEffect(() => {
+    if (optionalHasError) setDetailsOpen(true);
+  }, [optionalHasError]);
+  // Also on every refused submit, in case the visitor folded them again.
+  const openDetailsOnOptionalError = (errors: typeof fieldErrors) => {
+    if (errors.companyName || errors.phone || errors.foundViaDetail) {
+      setDetailsOpen(true);
+    }
+  };
 
   // ?service=<id> from a service page preselects the subject, only when the id is
   // allowlisted and is one of this form's subjects; the visitor can still change it.
@@ -199,10 +219,9 @@ const ContactForm: FC<ContactFormProps> = ({
     try {
       const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...fields } = data;
       const found = normalizeFoundVia(rawFoundVia, rawDetail);
-      const content = JSON.stringify({ ...fields, ...found });
-      if (!submissionRef.current.id || submissionRef.current.content !== content) {
-        submissionRef.current = { id: newSubmissionId(), content };
-      }
+      // Same id for every retry of this submission (src/lib/lead-contract.ts): the server
+      // replays its first result instead of creating a second lead.
+      const submissionId = getSubmissionId("contact", leadFingerprint({ ...fields, ...found }));
       let turnstileToken = "";
       if (TURNSTILE_SITE_KEY) {
         setCheckStarted(true);
@@ -217,7 +236,15 @@ const ContactForm: FC<ContactFormProps> = ({
         tokenSent = true;
       }
       // Read consent only now: a visitor may click Refuser while Turnstile runs.
-      const attribution = getAttributionPayload(hasEffectiveConsent());
+      const consented = hasEffectiveConsent();
+      const { crm, analytics } = projectLead({
+        consented,
+        attribution: getAttributionPayload(consented),
+        gaClientId: getGaClientId(),
+        pageUrl: currentPageUrl(),
+        form: "contact",
+        foundVia: found.foundVia,
+      });
       const res = await fetch("/api/contact/", {
         method: "POST",
         headers: {
@@ -227,48 +254,29 @@ const ContactForm: FC<ContactFormProps> = ({
         body: JSON.stringify({
           ...fields,
           ...found,
-          pageUrl: currentPageUrl(),
-          referrer: attribution.referrer,
-          gaClientId: getGaClientId() || "",
-          attribution,
+          ...crm,
+          submissionId,
           turnstileToken,
           contactRef: honeypotRef.current?.value || "",
-          submissionId: submissionRef.current.id,
         }),
       });
-      if (!res.ok) {
-        errorType = res.status >= 500 ? "http_5xx" : "http_4xx";
-        const code = await res
-          .json()
-          .then((body: { error?: string }) => body?.error || "")
-          .catch(() => "");
-        if (code === "turnstile_required" || code === "turnstile_failed") {
+      // Success only once Odoo confirmed the lead (src/lib/lead-contract.ts);
+      // anything else is shown as an error, never as "message sent".
+      const outcome = readLeadOutcome(res.status, await res.json().catch(() => null));
+      if (outcome.status !== "confirmed") {
+        errorType = res.ok ? "lead_not_created" : res.status >= 500 ? "http_5xx" : "http_4xx";
+        if (outcome.status === "failed" && outcome.reason === "verification") {
           errorType = "turnstile";
           failure = "verification";
-        } else if (res.status === 429) {
+        } else if (outcome.status === "failed" && outcome.reason === "rateLimited") {
           errorType = "rate_limited";
           failure = "rateLimited";
         }
-        throw new Error("Network response was not ok");
-      }
-      const body = await res.json().catch(() => null);
-      if (!body || (body as { ok?: unknown }).ok !== true) {
-        errorType = "invalid_response";
-        throw new Error("Unexpected response");
-      }
-      submissionRef.current = { id: "", content: "" };
-      // Success (and the conversion) only when Odoo created the lead: never for an internal
-      // address or a submission the anti-abuse guard dropped silently (src/lib/lead-conversion.ts).
-      if (!isCreatedContactLead(body)) {
-        errorType = "lead_not_created";
         throw new Error("Lead not confirmed");
       }
+      clearSubmissionId("contact");
       // Select value only: the free-text detail never goes to analytics.
-      trackEvent("generate_lead", {
-        method: "contact_form",
-        form_id: "contact",
-        ...(found.foundVia ? { found_via: found.foundVia } : {}),
-      });
+      trackEvent("generate_lead", analytics);
       form.reset(defaultValues);
       // One confirmation, on the page (announced once by role="status", focus moved to it).
       setSent(true);
@@ -290,6 +298,124 @@ const ContactForm: FC<ContactFormProps> = ({
       setSending(false);
     }
   };
+
+  // Company, phone and "how did you find us": optional, shown in the
+  // disclosure below the message when a summary label is given.
+  const optionalFields = (
+    <>
+      <FormField
+        control={form.control}
+        name="companyName"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel className="form-label">
+              {strings.labels.companyName}
+            </FormLabel>
+            <FormControl>
+              <Input
+                {...field}
+                type="text"
+                autoComplete="organization"
+                placeholder={strings.placeholders.companyName}
+                disabled={sending}
+              />
+            </FormControl>
+            <FormMessage className="place-self-start text-primary-red m-1!" />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={form.control}
+        name="phone"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel className="form-label">
+              {strings.labels.phone}
+            </FormLabel>
+            <FormControl>
+              <Input
+                {...field}
+                type="tel"
+                autoComplete="tel"
+                placeholder={strings.placeholders.phone}
+                disabled={sending}
+              />
+            </FormControl>
+            <FormMessage className="place-self-start text-primary-red m-1!" />
+          </FormItem>
+        )}
+      />
+      {strings.foundVia ? (
+        <div className="flex flex-col gap-3">
+          <FormField
+            control={form.control}
+            name="foundVia"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="form-label">
+                  {strings.foundVia!.label}
+                </FormLabel>
+                <div className="relative">
+                  <FormControl>
+                    <select
+                      {...field}
+                      disabled={sending}
+                      className={cn(
+                        "flex h-10 w-full appearance-none rounded-md bg-surface-warm px-3 py-2 pr-9 text-base shadow-[inset_0_0_0_1px_rgba(20,16,14,0.06),0_1px_2px_rgba(20,16,14,0.04)] outline-none transition-[background-color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-card dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.22)]",
+                        !field.value && "text-muted-foreground"
+                      )}
+                    >
+                      <option value="">{strings.foundVia!.placeholder}</option>
+                      {strings.foundVia!.options.map((option) => (
+                        <option
+                          key={option.value}
+                          value={option.value}
+                          className="text-foreground"
+                        >
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </FormControl>
+                  <ChevronDownIcon
+                    aria-hidden
+                    className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                  />
+                </div>
+              </FormItem>
+            )}
+          />
+          {foundViaValue && FOUND_VIA_WITH_DETAIL.has(foundViaValue) ? (
+            <FormField
+              control={form.control}
+              name="foundViaDetail"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="form-label">
+                    {strings.foundVia!.detailLabel}
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      type="text"
+                      autoComplete="off"
+                      maxLength={FOUND_VIA_DETAIL_MAX}
+                      placeholder={
+                        foundViaValue === "ai_assistant"
+                          ? strings.foundVia!.detailPlaceholderAi
+                          : strings.foundVia!.detailPlaceholderOther
+                      }
+                      disabled={sending}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+          ) : null}
+        </div>
+      ) : null}
+    </>
+  );
 
   return (
     <div className="w-full max-w-[var(--breakpoint-xl)] mx-auto">
@@ -330,7 +456,7 @@ const ContactForm: FC<ContactFormProps> = ({
               <form
                 className="ph-no-capture flex flex-col gap-6"
                 id="contact-form"
-                onSubmit={form.handleSubmit(onSubmit)}
+                onSubmit={form.handleSubmit(onSubmit, openDetailsOnOptionalError)}
                 onFocusCapture={handleFormFocus}
                 aria-busy={sending}
               >
@@ -374,39 +500,19 @@ const ContactForm: FC<ContactFormProps> = ({
                 </div>
                 <FormField
                   control={form.control}
-                  name="companyName"
+                  name="email"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="form-label">
-                        {strings.labels.companyName}
+                        {strings.labels.email}
+                        <span className="text-green-600">*</span>
                       </FormLabel>
                       <FormControl>
                         <Input
                           {...field}
-                          type="text"
-                          autoComplete="organization"
-                          placeholder={strings.placeholders.companyName}
-                          disabled={sending}
-                        />
-                      </FormControl>
-                      <FormMessage className="place-self-start text-primary-red m-1!" />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="phone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="form-label">
-                        {strings.labels.phone}
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type="tel"
-                          autoComplete="tel"
-                          placeholder={strings.placeholders.phone}
+                          type="email"
+                          autoComplete="email"
+                          placeholder={strings.placeholders.email}
                           disabled={sending}
                         />
                       </FormControl>
@@ -465,28 +571,6 @@ const ContactForm: FC<ContactFormProps> = ({
                 ) : null}
                 <FormField
                   control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="form-label">
-                        {strings.labels.email}
-                        <span className="text-green-600">*</span>
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type="email"
-                          autoComplete="email"
-                          placeholder={strings.placeholders.email}
-                          disabled={sending}
-                        />
-                      </FormControl>
-                      <FormMessage className="place-self-start text-primary-red m-1!" />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
                   name="message"
                   render={({ field }) => (
                     <FormItem>
@@ -506,75 +590,28 @@ const ContactForm: FC<ContactFormProps> = ({
                     </FormItem>
                   )}
                 />
-                {strings.foundVia ? (
-                  <div className="flex flex-col gap-3">
-                    <FormField
-                      control={form.control}
-                      name="foundVia"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="form-label">
-                            {strings.foundVia!.label}
-                          </FormLabel>
-                          <div className="relative">
-                            <FormControl>
-                              <select
-                                {...field}
-                                disabled={sending}
-                                className={cn(
-                                  "flex h-10 w-full appearance-none rounded-md bg-surface-warm px-3 py-2 pr-9 text-base shadow-[inset_0_0_0_1px_rgba(20,16,14,0.06),0_1px_2px_rgba(20,16,14,0.04)] outline-none transition-[background-color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-card dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.22)]",
-                                  !field.value && "text-muted-foreground"
-                                )}
-                              >
-                                <option value="">{strings.foundVia!.placeholder}</option>
-                                {strings.foundVia!.options.map((option) => (
-                                  <option
-                                    key={option.value}
-                                    value={option.value}
-                                    className="text-foreground"
-                                  >
-                                    {option.label}
-                                  </option>
-                                ))}
-                              </select>
-                            </FormControl>
-                            <ChevronDownIcon
-                              aria-hidden
-                              className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                            />
-                          </div>
-                        </FormItem>
-                      )}
-                    />
-                    {foundViaValue && FOUND_VIA_WITH_DETAIL.has(foundViaValue) ? (
-                      <FormField
-                        control={form.control}
-                        name="foundViaDetail"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="form-label">
-                              {strings.foundVia!.detailLabel}
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                type="text"
-                                autoComplete="off"
-                                maxLength={FOUND_VIA_DETAIL_MAX}
-                                placeholder={
-                                  foundViaValue === "ai_assistant"
-                                    ? strings.foundVia!.detailPlaceholderAi
-                                    : strings.foundVia!.detailPlaceholderOther
-                                }
-                                disabled={sending}
-                              />
-                            </FormControl>
-                          </FormItem>
-                        )}
+                {/* Optional fields behind a native disclosure: same fields, same
+                    values submitted and same validation; it opens by itself when
+                    one of them has an error. */}
+                {strings.labels.moreDetails ? (
+                  <details
+                    data-contact-more-details
+                    open={detailsOpen}
+                    onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
+                    className="group"
+                  >
+                    <summary className="flex w-fit list-none cursor-pointer select-none items-center gap-2 rounded-sm text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand [&::-webkit-details-marker]:hidden">
+                      <ChevronDownIcon
+                        aria-hidden
+                        className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
                       />
-                    ) : null}
-                  </div>
-                ) : null}
+                      {strings.labels.moreDetails}
+                    </summary>
+                    <div className="mt-4 flex flex-col gap-6">{optionalFields}</div>
+                  </details>
+                ) : (
+                  optionalFields
+                )}
                 <FormField
                   control={form.control}
                   name="consent"

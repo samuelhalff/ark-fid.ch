@@ -18,6 +18,7 @@ type ArticleSummary = {
   title: string;
   description?: string;
   date?: string;
+  series?: string;
 };
 
 type RessourcesContent = {
@@ -86,7 +87,10 @@ export default async function ArticlesIndex(
   const localizedMap = new Map(
     localArticles.map((article) => [article.slug, article])
   );
+  // Data reports (series) have no French fallback page in other locales:
+  // list them only where they are published.
   const articlesAll = [...frArticles]
+    .filter((article) => !article.series || localizedMap.has(article.slug))
     .sort((a, b) => {
       const aPriority = a.slug === prioritySlug ? 1 : 0;
       const bPriority = b.slug === prioritySlug ? 1 : 0;
@@ -131,7 +135,7 @@ export default async function ArticlesIndex(
               </a>
             </li>
             <li className="flex items-center gap-1">
-              <span className="text-muted-foreground/60">/</span>
+              <span className="text-muted-foreground">/</span>
               <a
                 href={`${localePrefix}/ressources/`}
                 className="hover:underline focus:outline-none focus:ring-2 focus:ring-primary rounded-sm"
@@ -140,7 +144,7 @@ export default async function ArticlesIndex(
               </a>
             </li>
             <li className="flex items-center gap-1">
-              <span className="text-muted-foreground/60">/</span>
+              <span className="text-muted-foreground">/</span>
               <span aria-current="page" className="font-medium text-foreground">
                 {ressources.ArticlesTitle || "Articles"}
               </span>

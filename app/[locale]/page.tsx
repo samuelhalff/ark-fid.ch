@@ -9,13 +9,10 @@ import FAQ from "@/app/[locale]/home/components/faq";
 import Testimonials from "@/app/[locale]/home/components/testimonials";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import Defer from "@/src/components/Defer";
-import StructuredData from "@/src/components/seo/StructuredData";
-import { buildFAQPage } from "@/src/lib/structuredData";
 import { getTranslations, isValidLocale, type Locale } from "@/src/lib/i18n";
-import type { FAQEntry } from "@/src/lib/structuredData";
 import { CtaBanner } from "@/src/components/ui/surface";
 import { Lightning } from "@phosphor-icons/react/dist/ssr";
-import { TrustSignals } from "@/src/components/seo/TrustBlocks";
+import { homeDirectAnswer } from "@/src/lib/home-content";
 
 export async function generateMetadata(
   props: {
@@ -45,7 +42,6 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
   const agentT = await getTranslations(activeLocale, "agent");
   const heroTranslations = {
     "Hero.Title": homeT("Hero.Title"),
-    "Hero.Description": homeT("Hero.Description"),
     "Hero.CTA": homeT("Hero.CTA"),
     "Hero.SecondaryCTA": homeT("Hero.SecondaryCTA"),
     "Hero.ImageAlt": homeT("Hero.ImageAlt"),
@@ -71,28 +67,6 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
     },
   ];
   const localePrefix = `/${activeLocale}`;
-  // Load FAQ texts for JSON-LD
-  const loadFaq = async (locale: Locale) => {
-    try {
-      const faqModule: { default: Record<string, string> } = await import(
-        `@/src/translations/${locale}/faq.json`
-      );
-      return faqModule.default;
-    } catch {
-      const fallbackModule: { default: Record<string, string> } = await import(
-        "@/src/translations/en/faq.json"
-      );
-      return fallbackModule.default;
-    }
-  };
-  const faq = await loadFaq(activeLocale);
-
-  const faqEntries: FAQEntry[] = Array.from({ length: 12 })
-    .map((_, i) => i + 1)
-    .filter((i) => faq[`Question${i}`] && faq[`Answer${i}`])
-    .map((i) => ({ question: faq[`Question${i}`], answer: faq[`Answer${i}`] }));
-  const faqJsonLd = buildFAQPage(faqEntries, 8);
-
   // Choose a stable hero image index per request to avoid hydration mismatch
   const indexSeed = (nonce || `${Date.now()}`)
     .split("")
@@ -113,6 +87,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
       submit: (t("Form.Submit") as string) || "Submit",
       sending: (t("Form.Sending") as string) || "Sending...",
       attributionNotice: t("Form.AttributionNotice") as string,
+      moreDetails: t("Form.MoreDetails") as string,
     },
     placeholders: {
       name: (t("Form.Placeholders.Name") as string) || "Your name",
@@ -159,70 +134,20 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
       description: homeT("Trust.Gaap.Description") as string,
     },
   ];
-  // Approved identity sentence (docs/principes-seo-geo.md), same wording as
-  // the JSON-LD, llms.txt and the about page.
-  const entitySummaryByLocale: Record<string, string> = {
-    fr: "Ark Fiduciaire est une fiduciaire genevoise qui tient la comptabilité, la fiscalité, les salaires et l'administration des PME, des fondateurs et des particuliers en Suisse.",
-    en: "Ark Fiduciaire is a Geneva fiduciary firm that handles accounting, tax, payroll and administration for SMEs, founders and private individuals in Switzerland.",
-    de: "Ark Fiduciaire ist ein Genfer Treuhandunternehmen, das die Buchhaltung, die Steuern, die Löhne und die Administration von KMU, Gründern und Privatpersonen in der Schweiz übernimmt.",
-    es: "Ark Fiduciaire es una fiduciaria ginebrina que lleva la contabilidad, la fiscalidad, las nóminas y la administración de pymes, fundadores y particulares en Suiza.",
-    pt: "A Ark Fiduciaire é uma fiduciária de Genebra que cuida da contabilidade, da fiscalidade, dos salários e da administração de PMEs, fundadores e particulares na Suíça.",
-  };
-  const entitySummary = entitySummaryByLocale[activeLocale] ?? entitySummaryByLocale.en;
-  const entityFacts =
-    activeLocale === "fr"
-      ? [
-          { title: "Genève", description: "26 Boulevard Georges-Favon, 1204 Genève" },
-          { title: "SO-FIT", description: "Membre d’un organisme d’autorégulation reconnu pour les activités soumises à la LBA" },
-          { title: "Odoo", description: "Intégration et automatisation des processus comptables et administratifs" },
-          { title: "Expertises", description: "Comptabilité, fiscalité, salaires, corporate, domiciliation et pilotage financier" },
-          { title: "Clients", description: "PME, entrepreneurs, familles et sociétés internationales actives en Suisse" },
-          { title: "Équipe", description: "Des profils comptables, fiscaux, juridiques et digitaux réunis autour de vos dossiers" },
-        ]
-      : [
-          { title: "Geneva", description: "26 Boulevard Georges-Favon, 1204 Geneva" },
-          { title: "SO-FIT", description: "Member of a recognized self-regulatory organization for activities subject to AML rules" },
-          { title: "Odoo", description: "Implementation and automation for accounting and administrative workflows" },
-          { title: "Expertise", description: "Accounting, tax, payroll, corporate administration, domiciliation and financial steering" },
-          { title: "Clients", description: "SMEs, entrepreneurs, families and international companies active in Switzerland" },
-          { title: "Team", description: "Accounting, tax, legal and digital profiles working together on your files" },
-        ];
+  // Direct answer under the H1: the approved identity sentence
+  // (src/lib/entity-summary.ts), followed by the two hero CTAs.
+  const directAnswer = homeDirectAnswer(activeLocale);
 
   return (
     <div className="mx-auto w-full pb-4">
-      <StructuredData nonce={nonce} data={faqJsonLd} />
       <section id="hero">
         <Hero
           locale={activeLocale}
           heroIndex={heroIndex}
           translations={heroTranslations}
           facts={heroFacts}
+          directAnswer={directAnswer}
         />
-      </section>
-      <section
-        id="entity-clarity"
-        className="mx-auto w-full max-w-[1240px] px-5 py-8 sm:px-8 sm:py-10"
-        aria-labelledby="entity-clarity-title"
-      >
-        <div className="grid gap-6 border-b border-border/50 pb-8 md:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.9fr)] md:items-start">
-          <div className="space-y-3">
-            <p className="font-mono text-[10px] uppercase leading-5 tracking-[0.14em] text-muted-foreground/70">
-              {activeLocale === "fr" ? "Pourquoi Ark Fiduciaire" : "Why Ark Fiduciaire"}
-            </p>
-            <h2
-              id="entity-clarity-title"
-              className="max-w-[16ch] text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl"
-            >
-              {activeLocale === "fr"
-                ? "Fiduciaire à Genève pour décisions concrètes"
-                : "A Geneva fiduciary firm for practical decisions"}
-            </h2>
-            <p className="max-w-3xl text-base leading-7 text-muted-foreground">
-              {entitySummary}
-            </p>
-          </div>
-          <TrustSignals items={entityFacts} />
-        </div>
       </section>
       <section
         id="affiliations"
@@ -232,7 +157,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
         <div className="grid items-start gap-8 sm:grid-cols-[auto_repeat(3,1fr)] sm:items-center sm:gap-10">
           <p
             id="affiliations-title"
-            className="font-mono text-[10px] uppercase leading-5 tracking-[0.14em] text-muted-foreground/70 sm:max-w-[100px]"
+            className="font-mono text-[10px] uppercase leading-5 tracking-[0.14em] text-muted-foreground sm:max-w-[100px]"
           >
             {homeT("Trust.Eyebrow") as string}
           </p>
@@ -241,11 +166,12 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
               <li key={item.title} className="flex flex-col gap-1.5">
                 <p
                   className={`text-[17px] font-semibold tracking-[-0.02em] leading-tight ${
-                    item.featured
-                      ? "text-brand-hover dark:text-brand"
-                      : "text-foreground"
+                    item.odoo
+                      ? "text-odoo"
+                      : item.featured
+                        ? "text-brand-hover dark:text-brand"
+                        : "text-foreground"
                   }`}
-                  style={item.odoo ? { color: "#714B67" } : undefined}
                 >
                   {item.title}
                 </p>

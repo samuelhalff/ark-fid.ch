@@ -52,7 +52,7 @@ const Services = async ({
             ) : null}
           </Reveal>
         )}
-        <div className="mt-8 grid w-full grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 lg:grid-cols-6 lg:auto-rows-[minmax(180px,auto)]">
+        <div className="mt-8 grid w-full grid-cols-1 gap-3 sm:mt-12 sm:gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:auto-rows-[minmax(180px,auto)]">
           {services.map((service, index) => {
             const headingId = `service-card-${service.titleKey.replace(
               /\./g,
@@ -88,9 +88,9 @@ const Services = async ({
                   prefetch={false}
                   locale={locale}
                   data-service-card
-                  className={`relative flex h-full min-h-[220px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-5 text-left shadow-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:p-6 ${surfaceClass} ${hoverClass}`}
+                  className={`relative flex h-full min-w-0 flex-row items-center gap-4 overflow-hidden rounded-2xl p-4 text-left sm:min-h-[220px] sm:flex-col sm:items-stretch sm:justify-between sm:gap-0 sm:p-6 shadow-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:p-6 ${surfaceClass} ${hoverClass}`}
                 >
-                  <span className="flex items-start justify-between gap-4">
+                  <span className="flex shrink-0 items-start justify-between gap-4">
                     <span
                       className={`inline-flex size-11 shrink-0 items-center justify-center rounded-2xl shadow-sm transition-colors duration-200 ${
                         isHero
@@ -102,7 +102,7 @@ const Services = async ({
                       {service.icon}
                     </span>
                     <span
-                      className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full shadow-sm transition-colors ${
+                      className={`hidden size-9 shrink-0 items-center justify-center rounded-full shadow-sm transition-colors sm:inline-flex ${
                         isHero
                           ? "bg-white/12 text-white group-hover:bg-brand dark:bg-background/75 dark:text-foreground dark:group-hover:bg-brand dark:group-hover:text-white"
                           : "bg-background text-foreground group-hover:bg-foreground group-hover:text-background dark:bg-background/10 dark:text-foreground dark:group-hover:bg-background dark:group-hover:text-foreground"
@@ -112,22 +112,24 @@ const Services = async ({
                       <ArrowUpRightIcon className="h-4 w-4" />
                     </span>
                   </span>
-                  <div className="mt-8 sm:mt-10">
+                  <div className="min-w-0 sm:mt-10">
                     <CardHeading
                       id={headingId}
                       className={`text-balance font-semibold leading-[1.08] tracking-tight ${
                         isHero
-                          ? "max-w-[16ch] text-xl sm:text-2xl lg:text-4xl"
-                          : "text-xl sm:text-2xl"
+                          ? "text-lg sm:max-w-[16ch] sm:text-2xl lg:text-4xl"
+                          : "text-lg sm:text-2xl"
                       }`}
                     >
                       {tItems(service.titleKey)}
                     </CardHeading>
+                    {/* Below sm the cards list the titles only: each service page
+                        carries the description. */}
                     <p
-                      className={`mt-4 max-w-[42ch] text-sm leading-6 transition-colors duration-200 ${
+                      className={`mt-4 hidden max-w-[42ch] text-sm leading-6 transition-colors duration-200 sm:block ${
                         isHero
-                          ? "text-white/75 dark:text-foreground/80"
-                          : "text-foreground/80"
+                          ? "text-muted-inverse dark:text-muted-foreground"
+                          : "text-muted-foreground"
                       }`}
                     >
                       {description}

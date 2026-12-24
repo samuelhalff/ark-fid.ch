@@ -9,6 +9,7 @@ import { buildBreadcrumbList } from "@/src/lib/structuredData";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import Defer from "@/src/components/Defer";
+import DirectAnswer from "@/src/components/site/direct-answer";
 
 export const revalidate = false; // fully static; updates on redeploy
 
@@ -57,6 +58,9 @@ export default async function ServicesPage(
   const tHome = await getTranslations(locale, "home");
   const tNav = await getTranslations(locale, "navbar");
 
+  // No FAQ structured data here: this page shows no FAQ, and FAQ markup must match visible
+  // questions (the home FAQ carries faq.json with its own JSON-LD).
+
   // BreadcrumbList for /services with absolute URL
   const baseUrl = "https://ark-fid.ch";
   const localePrefix = locale ? `/${locale}` : "/fr";
@@ -82,6 +86,7 @@ export default async function ServicesPage(
       submit: (t("Form.Submit") as string) || "Submit",
       sending: (t("Form.Sending") as string) || "Sending...",
       attributionNotice: t("Form.AttributionNotice") as string,
+      moreDetails: t("Form.MoreDetails") as string,
     },
     placeholders: {
       name: (t("Form.Placeholders.Name") as string) || "Your name",
@@ -116,7 +121,7 @@ export default async function ServicesPage(
     <div
       className="mx-auto w-full max-w-[1240px] px-5 pb-12 pt-10 sm:px-8 md:pt-14 relative z-0"
     >
-      <StructuredData nonce={nonce} data={[breadcrumbJsonLd]} />
+      <StructuredData nonce={nonce} data={breadcrumbJsonLd} />
       <header>
         <h1 className="mb-4 max-w-[14ch] text-balance text-5xl font-semibold leading-[0.98] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
           {(tHome("Services.Title") as string) || "Services"}
@@ -129,13 +134,14 @@ export default async function ServicesPage(
               </a>
             </li>
             <li className="flex items-center gap-1">
-              <span className="text-muted-foreground/60">/</span>
+              <span className="text-muted-foreground" aria-hidden="true">/</span>
               <span aria-current="page" className="font-medium text-foreground">
                 {(tHome("Services.Title") as string) || "Services"}
               </span>
             </li>
           </ol>
         </nav>
+        <DirectAnswer locale={locale} withStart className="mb-2" />
       </header>
       <Service showSubtitle={true} showHeading={false} locale={locale} flush />
       <div className="mt-8 max-w-3xl text-sm leading-6 text-muted-foreground">

@@ -18,8 +18,8 @@ import {
   type FoundryAgentReferenceCacheEntry,
 } from "@/src/lib/ai/foundryAgent";
 import { isFreshCacheEntry, runWithTimeout } from "@/src/lib/agent/resilience";
+import { offerFactsForAssistant } from "@/src/lib/offers";
 import { turnstileForeignHostname } from "@/src/lib/form-guard";
-import { createIdempotencyCache } from "@/src/lib/idempotency";
 import {
   parseAgentChatRequest,
   resolveLeadMessage,
@@ -34,6 +34,7 @@ import {
   verifyOdooLeadToken,
   verifySyntheticLeadToken,
 } from "@/src/lib/lead-session";
+import { createLeadDedupe, submissionKey } from "@/src/lib/lead-contract";
 import {
   createOdooWebsiteLead,
   postOdooLeadNote,
@@ -55,11 +56,6 @@ const RATE_LIMIT_MAX = Number.parseInt(
 
 const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
 const agentReferenceCache = new Map<string, FoundryAgentReferenceCacheEntry>();
-// Lead-only answers by submission id: a retry never creates a second Odoo lead.
-const leadOnlySubmissions = createIdempotencyCache<{
-  status: number;
-  body: Record<string, unknown>;
-}>();
 
 const getEnv = (key: string, fallback?: string) =>
   process.env[key] || fallback || "";
@@ -242,6 +238,8 @@ const buildSystemPrompt = (data: AgentChatRequest) => {
     "You are Ark Fiduciaire's assistant.",
     "Always answer in the user's language and do not mix languages.",
     "Use the language of the latest user message in the conversation.",
+    // Published prices, from src/lib/offers.ts (same facts as the site).
+    offerFactsForAssistant(),
     profile ? `Client details:\n${profile}` : null,
   ]
     .filter(Boolean)
@@ -709,6 +707,7 @@ const verifyTurnstile = async (token: string, ip?: string) => {
 const createOdooLeadSafe = async (
   payload: AgentChatRequest,
   message: string,
+  recoverExisting = false,
 ) => {
   try {
     return await createOdooWebsiteLead({
@@ -718,6 +717,8 @@ const createOdooLeadSafe = async (
       phone: payload.phone,
       message,
       sourceDetail: "instant_quote",
+      submissionId: payload.submissionId,
+      recoverExisting,
       pageUrl: payload.pageUrl,
       referrer: payload.referrer,
       gaClientId: payload.gaClientId,
@@ -773,6 +774,72 @@ const submitLead = async (
     }
     throw new Error("Lead submission failed");
   }
+};
+
+type LeadConfirmation = { status: number; body: Record<string, unknown> };
+
+// Replay store of lead confirmations, by submission id (src/lib/lead-contract.ts).
+const leadDedupe = createLeadDedupe<LeadConfirmation>();
+
+/**
+ * Lead-only confirmation, after the Turnstile check: an internal address gets a
+ * signed synthetic session and no prospect record; anyone else gets an Odoo lead
+ * first (no lead, no session), then the SharePoint session and the Formspark copy.
+ * `leadCreated: true` is the same confirmation as /api/contact.
+ */
+const confirmLead = async (
+  payload: AgentChatRequest,
+  leadMessage: string,
+  sharePointSession: boolean,
+  retry = false,
+): Promise<LeadConfirmation> => {
+  // Internal company domains (ark-fid.ch, pbm.law) use the chat but must
+  // NOT create prospect records; return a synthetic signed session.
+  if (isInternalEmail(payload.email)) {
+    const syntheticLead = buildSyntheticLeadSession(LEAD_TOKEN_SECRET);
+    return {
+      status: 200,
+      body: { ok: true, leadId: syntheticLead.leadId, leadToken: syntheticLead.leadToken },
+    };
+  }
+
+  const odooLeadId = await createOdooLeadSafe(payload, leadMessage, retry);
+  if (!odooLeadId) {
+    console.error("[agent] Lead lost: CRM unavailable during lead-only confirmation");
+    return { status: 502, body: { error: "crm_unavailable" } };
+  }
+  let lead = buildSyntheticLeadSession(LEAD_TOKEN_SECRET);
+  if (sharePointSession) {
+    try {
+      lead = await createSharePointLead(payload);
+    } catch (error) {
+      if (DEBUG_VALIDATION) {
+        console.warn("[agent] SharePoint lead creation failed", error);
+      }
+    }
+  }
+  if (FORMSPARK_ACTION_URL) {
+    try {
+      // Formspark keeps its previous content: the visitor's question goes to Odoo
+      // only (no wider copy of free text to a third party without Sam's approval).
+      await submitLead(payload, payload.leadMessage);
+    } catch (error) {
+      if (DEBUG_VALIDATION) {
+        console.warn("[agent] Formspark submission failed", error);
+      }
+    }
+  }
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      leadCreated: true,
+      leadId: lead.leadId,
+      leadToken: lead.leadToken,
+      odooLeadId,
+      odooLeadToken: signOdooLeadToken(LEAD_TOKEN_SECRET, lead.leadId, odooLeadId),
+    },
+  };
 };
 
 const postJson = async (
@@ -918,74 +985,24 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "missing_configuration" }, { status: 500 });
       }
 
-      // Internal company domains (ark-fid.ch, pbm.law) use the chat but must
-      // NOT create prospect records; return a synthetic signed session.
-      if (isInternalEmail(payload.email)) {
-        const syntheticLead = buildSyntheticLeadSession(LEAD_TOKEN_SECRET);
-        return NextResponse.json(
-          {
-            ok: true,
-            leadId: syntheticLead.leadId,
-            leadToken: syntheticLead.leadToken,
-          },
-          { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
-        );
-      }
-
-      // A retry of the same lead request (timeout, lost answer) returns the first answer
-      // instead of creating a second Odoo lead (src/lib/idempotency.ts).
-      const leadKey = payload.submissionId
-        ? `${payload.email.toLowerCase()}|${payload.submissionId}`
-        : undefined;
-      const answer = await leadOnlySubmissions.run(leadKey, async () => {
-        const odooLeadId = await createOdooLeadSafe(payload, leadMessage);
-        if (!odooLeadId) {
-          console.error(
-            "[agent] Lead lost: CRM unavailable during lead-only confirmation",
-          );
-          return { value: { status: 502, body: { error: "crm_unavailable" } }, keep: false };
-        }
-        let lead = buildSyntheticLeadSession(LEAD_TOKEN_SECRET);
-        if (sharePointEnabled && !missingLeadTokenField) {
-          try {
-            lead = await createSharePointLead(payload);
-          } catch (error) {
-            if (DEBUG_VALIDATION) {
-              console.warn("[agent] SharePoint lead creation failed", error);
-            }
-          }
-        }
-        if (FORMSPARK_ACTION_URL) {
-          try {
-            // Formspark keeps its previous content: the visitor's question goes to Odoo
-            // only (no wider copy of free text to a third party without Sam's approval).
-            await submitLead(payload, payload.leadMessage);
-          } catch (error) {
-            if (DEBUG_VALIDATION) {
-              console.warn("[agent] Formspark submission failed", error);
-            }
-          }
-        }
-        return {
-          value: {
-            status: 200,
-            body: {
-              ok: true,
-              leadId: lead.leadId,
-              leadToken: lead.leadToken,
-              odooLeadId,
-              odooLeadToken: signOdooLeadToken(
-                LEAD_TOKEN_SECRET,
-                lead.leadId,
-                odooLeadId,
-              ),
-            } as Record<string, unknown>,
-          },
-          keep: true,
-        };
-      });
-      return NextResponse.json(answer.body, {
-        status: answer.status,
+      // A retry of the same confirmation (same submission id, fields and chat session, after a
+      // lost answer) gets the first result back: one Odoo lead, one notification
+      // (src/lib/lead-contract.ts). Only a success is kept.
+      const { value: leadResult } = await leadDedupe.run(
+        submissionKey("agent_lead", payload.submissionId, {
+          email: payload.email,
+          name: payload.name,
+          companyName: payload.companyName,
+          phone: payload.phone,
+          leadMessage,
+          sessionId: payload.sessionId,
+        }),
+        ({ retry }) =>
+          confirmLead(payload, leadMessage, sharePointEnabled && !missingLeadTokenField, retry),
+        (result) => result.status === 200,
+      );
+      return NextResponse.json(leadResult.body, {
+        status: leadResult.status,
         headers: { "Cache-Control": "no-store, no-cache, must-revalidate" },
       });
     }

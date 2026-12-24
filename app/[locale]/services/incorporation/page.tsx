@@ -1,17 +1,14 @@
-import PageFaq from "@/src/components/site/page-faq";
+import ServicePageTemplate from "@/src/components/service/service-page-template";
+import { SERVICE_PAGES } from "@/src/lib/service-pages";
 import { Metadata } from "next";
-import { headers } from "next/headers";
-import Hero from "./components/hero";
-import Presentation from "./components/presentation";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { localizePath } from "@/src/lib/paths";
-import StructuredData from "@/src/components/seo/StructuredData";
 import {
   arkEntityIds,
   buildHowTo,
   buildServiceSchema,
-  incorporationOffer,
+  buildOfferNode,
   getArkServiceEntityId,
 } from "@/src/lib/structuredData";
 
@@ -36,7 +33,6 @@ export async function generateMetadata(
 
 const Incorporation = async (props: { params: Promise<{ locale: string }> }) => {
   const params = await props.params;
-  const nonce = (await headers()).get("x-nonce") || undefined;
   const baseUrl = "https://ark-fid.ch";
   const localePrefix = params.locale ? `/${params.locale}` : "";
   const tNav = await getTranslations(params.locale as Locale, "navbar");
@@ -115,11 +111,6 @@ const Incorporation = async (props: { params: Promise<{ locale: string }> }) => 
     ],
   });
 
-  const priceNoteRaw = tService("TypicalSituations.PriceNote");
-  const incorporationPriceNote =
-    typeof priceNoteRaw === "string" && priceNoteRaw !== "TypicalSituations.PriceNote"
-      ? priceNoteRaw
-      : "";
   const serviceJsonLd = buildServiceSchema({
     id: getArkServiceEntityId("incorporation"),
     name:
@@ -142,48 +133,17 @@ const Incorporation = async (props: { params: Promise<{ locale: string }> }) => 
     provider: {
       "@id": arkEntityIds.organization,
     },
-    // Price shown on this page (hero and typical situations).
-    ...(incorporationPriceNote
-      ? { offers: incorporationOffer(params.locale, incorporationPriceNote) }
-      : {}),
+    // Price shown on this page (hero and typical situations): src/lib/offers.ts.
+    offers: buildOfferNode("sarlFormation", params.locale as Locale),
   });
 
   return (
-    <div>
-      <script
-        type="application/ld+json"
-        nonce={nonce}
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-      <StructuredData nonce={nonce} data={[howToJsonLd, serviceJsonLd]} />
-      <Hero locale={params.locale} />
-      <nav
-        aria-label="Breadcrumb"
-        className="mx-auto mb-6 mt-4 w-full max-w-[1240px] px-5 sm:px-8"
-      >
-        <ol className="flex items-center gap-1 text-sm text-muted-foreground">
-          <li>
-            <a href={`${localePrefix}/`} className="hover:underline">
-              {tNav("Home") as string}
-            </a>
-          </li>
-          <li className="flex items-center gap-1">
-            <span className="text-muted-foreground/60">/</span>
-            <a href={`${localePrefix}/services/`} className="hover:underline">
-              {tNav("Services") as string}
-            </a>
-          </li>
-          <li className="flex items-center gap-1">
-            <span className="text-muted-foreground/60">/</span>
-            <span aria-current="page" className="font-medium text-foreground">
-              {(tNav("Incorporation.Title") as string) || "Incorporation"}
-            </span>
-          </li>
-        </ol>
-      </nav>
-      <Presentation />
-      <PageFaq locale={params.locale as Locale} ns="incorporation" />
-    </div>
+    <ServicePageTemplate
+      config={SERVICE_PAGES["incorporation"]}
+      locale={params.locale as Locale}
+      jsonLd={[breadcrumbJsonLd, howToJsonLd, serviceJsonLd]}
+      breadcrumbLabel={((tNav("Incorporation.Title") as string) || "Incorporation") as string}
+    />
   );
 };
 

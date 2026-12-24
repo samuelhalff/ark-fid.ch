@@ -9,8 +9,17 @@ import { cn } from "@/src/lib/utils";
 import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
 import { hasEffectiveConsent } from "@/src/lib/consent-mode";
 import { getGaClientId, trackEvent } from "@/src/lib/analytics";
-import { isCreatedAgentLead, leadOnlyMessages } from "@/src/lib/lead-conversion";
-import { newSubmissionId } from "@/src/lib/idempotency";
+import { leadOnlyMessages } from "@/src/lib/lead-conversion";
+import {
+  LEAD_LIMITS,
+  agentLeadContactWithinLimits,
+  isLeadEmail,
+  clearSubmissionId,
+  getSubmissionId,
+  leadFingerprint,
+  projectLead,
+  readLeadOutcome,
+} from "@/src/lib/lead-contract";
 import { ArrowUp, CircleNotch } from "@phosphor-icons/react";
 
 // react-markdown and remark-gfm (about 46 KB of compressed JS) load with the
@@ -120,8 +129,8 @@ const createSessionId = () => {
   return window.crypto?.randomUUID?.() ?? createId();
 };
 
-const isValidEmail = (value: string) =>
-  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+// Same e-mail rule as the server (src/lib/lead-contract.ts).
+const isValidEmail = isLeadEmail;
 
 const fetchWithTimeout = async (
   input: RequestInfo | URL,
@@ -186,10 +195,6 @@ export default function AgentChat({
   // One lead request at a time (double click, Enter + click): a second call would create a
   // second Odoo lead.
   const leadRequestRef = useRef(false);
-  // Same id for every retry of one lead request (the server then never creates a second
-  // Odoo lead); a new one once a lead is confirmed, after « clear », or when the contact
-  // details or the pending question change.
-  const leadSubmissionRef = useRef({ id: "", content: "" });
 
   const TEXTAREA_MIN_HEIGHT = 40;
   const FALLBACK_TEXTAREA_MAX_HEIGHT = 360;
@@ -212,8 +217,10 @@ export default function AgentChat({
   const inputTooLarge = input.trim().length > AGENT_CHAT_MESSAGE_MAX_LENGTH;
 
   const canConfirmLead = useMemo(() => {
+    // Same limits as the server (src/lib/lead-contract.ts).
     return (
-      normalizedEmail.length > 0 && normalizedName.length > 0 && emailValid
+      emailValid &&
+      agentLeadContactWithinLimits({ name: normalizedName, email: normalizedEmail })
     );
   }, [emailValid, normalizedEmail, normalizedName]);
 
@@ -610,14 +617,6 @@ export default function AgentChat({
 
     if (leadRequestRef.current) return false;
     leadRequestRef.current = true;
-    const leadContent = JSON.stringify([
-      normalizedEmail,
-      normalizedName,
-      pendingAutoSendRef.current,
-    ]);
-    if (!leadSubmissionRef.current.id || leadSubmissionRef.current.content !== leadContent) {
-      leadSubmissionRef.current = { id: newSubmissionId(), content: leadContent };
-    }
 
     const resolvedSessionId = forceNewSession
       ? createSessionId()
@@ -634,7 +633,19 @@ export default function AgentChat({
     let requestUsedTurnstile = false;
     let connected = false;
     try {
-      const { pageUrl, referrer, utm, attribution } = getRequestContext();
+      const { pageUrl, referrer, utm, attribution, gaClientId, analytics } =
+        getRequestContext();
+      // Same id for every retry of this confirmation (src/lib/lead-contract.ts): the
+      // server replays its first result instead of creating a second lead.
+      const submissionId = getSubmissionId(
+        "agent_lead",
+        // A changed pending question is a new submission too (it goes to Odoo with the lead).
+        leadFingerprint({
+          email: normalizedEmail,
+          name: normalizedName,
+          question: pendingAutoSendRef.current ?? "",
+        }),
+      );
       requestUsedTurnstile = Boolean(turnstileToken);
       const res = await fetchWithTimeout(
         "/api/agent/chat/",
@@ -653,13 +664,13 @@ export default function AgentChat({
               AGENT_CHAT_MESSAGE_MAX_LENGTH,
             ),
             leadOnly: true,
-            submissionId: leadSubmissionRef.current.id,
+            submissionId,
             sessionId: resolvedSessionId,
             pageUrl,
             referrer,
             utm,
             attribution,
-            ...(getGaClientId() ? { gaClientId: getGaClientId() } : {}),
+            ...(gaClientId ? { gaClientId } : {}),
             ...(turnstileToken ? { turnstileToken } : {}),
           }),
         },
@@ -672,20 +683,22 @@ export default function AgentChat({
         odooLeadId?: number;
         odooLeadToken?: string;
       };
+      const outcome = readLeadOutcome(res.status, payload);
 
-      if (!res.ok) {
-        if (payload.error === "invalid_email_domain") {
+      if (outcome.status === "failed") {
+        if (outcome.reason === "invalidEmailDomain") {
           setDomainInvalid(true);
           setChatError(strings.chat.invalidEmailDomain);
           setModalError(strings.chat.invalidEmailDomain);
           return false;
         }
-        if (
-          payload.error === "turnstile_required" ||
-          payload.error === "turnstile_failed"
-        ) {
+        if (outcome.reason === "verification") {
           resetTurnstile();
           setModalError(strings.lead.verificationRequired);
+          return false;
+        }
+        if (outcome.reason === "rateLimited") {
+          setModalError(strings.chat.rateLimit);
           return false;
         }
         setReconnectAvailable(true);
@@ -699,13 +712,13 @@ export default function AgentChat({
         return false;
       }
 
-      leadSubmissionRef.current = { id: "", content: "" };
+      clearSubmissionId("agent_lead");
       setLeadConfirmed(true);
       setConfirmedEmail(normalizedEmail);
-      // A conversion only when Odoo created the lead: internal testers get a synthetic
-      // session without odooLeadId (src/lib/lead-conversion.ts).
-      if (isCreatedAgentLead(payload)) {
-        trackEvent("generate_lead", { method: "instant_quote", form_id: "agent_lead" });
+      // Both conversion events only when the server created the lead (not for an
+      // internal address, which gets a session without a lead).
+      if (outcome.status === "confirmed") {
+        trackEvent("generate_lead", analytics);
         posthog.capture("agent_lead_confirmed", { form_id: "agent_lead" });
       }
       setLeadMeta({
@@ -736,7 +749,6 @@ export default function AgentChat({
 
   const handleClearHistory = () => {
     pendingAutoSendRef.current = null;
-    leadSubmissionRef.current = { id: "", content: "" };
     setContact({ ...defaultContact });
     setLeadConfirmed(false);
     setConfirmedEmail("");
@@ -745,6 +757,7 @@ export default function AgentChat({
     setLeadSubmitting(false);
     setLeadModalOpen(true);
     resetTurnstile();
+    clearSubmissionId("agent_lead");
     setMessages([]);
     setInput("");
     setSending(false);
@@ -771,13 +784,23 @@ export default function AgentChat({
   };
 
   const getRequestContext = () => {
-    // First-touch attribution (pathnames/origins only, see lib/attribution).
-    const attribution = getAttributionPayload(hasEffectiveConsent());
-    return {
+    // First-touch attribution (pathnames/origins only, see lib/attribution),
+    // projected by the lead contract: CRM context and analytics kept apart.
+    const consented = hasEffectiveConsent();
+    const { crm, analytics } = projectLead({
+      consented,
+      attribution: getAttributionPayload(consented),
+      gaClientId: getGaClientId(),
       pageUrl: currentPageUrl(),
-      referrer: attribution.referrer,
-      utm: attribution.utm,
-      attribution,
+      form: "agent_lead",
+    });
+    return {
+      pageUrl: crm.pageUrl,
+      referrer: crm.referrer,
+      utm: crm.attribution.utm,
+      attribution: crm.attribution,
+      gaClientId: crm.gaClientId,
+      analytics,
     };
   };
 
@@ -809,15 +832,18 @@ export default function AgentChat({
       setConfirmedEmail("");
       setLeadMeta({ id: "", token: "" });
 
+      // A new chat session only for a new lead (the confirmed one became invalid).
+      // A retry of an unconfirmed confirmation keeps the session: it is part of the
+      // server's replay key (src/lib/lead-contract.ts), so a lost answer never
+      // turns into a second lead.
       if (turnstileEnabled) {
-        const nextSessionId = createSessionId();
-        setSessionId(nextSessionId);
+        if (forceNewLead) setSessionId(createSessionId());
         resetTurnstile();
         setLeadModalOpen(true);
         return;
       }
 
-      const connected = await requestLeadAccess({ forceNewSession: true });
+      const connected = await requestLeadAccess({ forceNewSession: forceNewLead });
       if (!connected) {
         setLeadModalOpen(true);
       }
@@ -1105,7 +1131,7 @@ export default function AgentChat({
               size="sm"
               onClick={() => void handleReconnect()}
               disabled={reconnecting || sending || leadSubmitting}
-              className="mb-3 h-auto p-0 text-xs text-foreground hover:text-foreground/80"
+              className="mb-3 h-auto p-0 text-xs text-foreground hover:text-muted-foreground"
             >
               {reconnecting ? strings.chat.thinking : strings.chat.reconnect}
             </Button>
@@ -1148,7 +1174,7 @@ export default function AgentChat({
               onKeyDown={handleKeyDown}
               placeholder={strings.chat.placeholder}
               rows={1}
-              className="resize-none overflow-hidden min-h-[40px] border-0 bg-background px-1 py-2 text-base leading-6 text-foreground placeholder:text-foreground/60 shadow-none !outline-none !ring-0 !ring-offset-0 !shadow-none focus:!outline-none focus:!ring-0 focus:!ring-offset-0 focus:!shadow-none focus-visible:!outline-none focus-visible:!ring-0 focus-visible:!ring-offset-0 focus-visible:!shadow-none"
+              className="resize-none overflow-hidden min-h-[40px] border-0 bg-background px-1 py-2 text-base leading-6 text-foreground placeholder:text-muted-foreground shadow-none !outline-none !ring-0 !ring-offset-0 !shadow-none focus:!outline-none focus:!ring-0 focus:!ring-offset-0 focus:!shadow-none focus-visible:!outline-none focus-visible:!ring-0 focus-visible:!ring-offset-0 focus-visible:!shadow-none"
               disabled={sending}
             />
             <Button
@@ -1205,6 +1231,7 @@ export default function AgentChat({
                     onKeyDown={handleLeadKeyDown}
                     placeholder={strings.lead.placeholders.email}
                     type="email"
+                    maxLength={LEAD_LIMITS.email}
                     required
                     className="bg-background/80 focus-visible:ring-0"
                   />
@@ -1221,6 +1248,7 @@ export default function AgentChat({
                     }
                     onKeyDown={handleLeadKeyDown}
                     placeholder={strings.lead.placeholders.name}
+                    maxLength={LEAD_LIMITS.name}
                     required
                     className="bg-background/80 focus-visible:ring-0"
                   />
@@ -1241,7 +1269,9 @@ export default function AgentChat({
                 </div>
               )}
               {modalError && (
-                <p className="text-xs text-red-500 mt-3">{modalError}</p>
+                <p role="alert" className="text-xs text-red-500 mt-3">
+                  {modalError}
+                </p>
               )}
               {showModalClearHistory && (
                 <Button
@@ -1261,7 +1291,7 @@ export default function AgentChat({
                   size="sm"
                   onClick={() => void handleReconnect()}
                   disabled={reconnecting || sending || leadSubmitting}
-                  className="mt-2 h-auto p-0 text-xs text-foreground hover:text-foreground/80"
+                  className="mt-2 h-auto p-0 text-xs text-foreground hover:text-muted-foreground"
                 >
                   {reconnecting ? strings.chat.thinking : strings.chat.reconnect}
                 </Button>

@@ -113,9 +113,9 @@
       "keywords": "política de privacidade, proteção de dados, conformidade rgpd, dados pessoais"
     },
     "/legal/app-privacy": {
-      "title": "Cadence app: privacy policy - Ark Fiduciaire",
-      "description": "Privacy policy of the Cadence iPhone app: data processed, processors, retention and your rights.",
-      "keywords": "cadence, app, privacy policy, data protection"
+      "title": "App Cadence: política de privacidade - Ark Fiduciaire",
+      "description": "Política de privacidade da aplicação Cadence para iPhone: dados tratados, subcontratantes, prazo de conservação e os seus direitos.",
+      "keywords": "cadence, aplicação, política de privacidade, proteção de dados"
     },
     "/legal/terms": {
       "title": "Termos de serviço - Ark Fiduciaire",
@@ -123,7 +123,7 @@
       "keywords": "termos de serviço, termos legais, condições de uso, acordo de serviço"
     },
     "/legal/cookies": {
-      "title": "Política de cookies - Ark Fiduciaire",
+      "title": "Política de utilização de cookies - Ark Fiduciaire",
       "description": "Informações sobre como a Ark Fiduciaire utiliza cookies e tecnologias semelhantes no nosso site para uma melhor experiência do utilizador.",
       "keywords": "política de cookies, cookies do site, definições de privacidade, experiência do utilizador"
     },

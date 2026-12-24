@@ -4,7 +4,7 @@ import test from "node:test";
 import { createContactHandler } from "./contact-handler.ts";
 import { createFormGuard, type TurnstileResult } from "./form-guard.ts";
 import { createContactFormSchema } from "./contact-form-schema.ts";
-import { CONTACT_LIMITS } from "./contact-limits.ts";
+import { CONTACT_LIMITS } from "./lead-contract.ts";
 
 const quiet = () => {};
 const valid = { firstName: "Jeanne Martin", email: "jeanne@bluewin.ch", message: "Bonjour, je cherche une fiduciaire.", consent: true, turnstileToken: "good", contactRef: "" };

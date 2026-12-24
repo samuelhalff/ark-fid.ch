@@ -1,0 +1,312 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { AGENT_LEAD_MESSAGE_MAX_LENGTH, agentChatRequestSchema } from "./agent/request-validation.ts";
+import { createContactHandler } from "./contact-handler.ts";
+import { contactSchema } from "./contact-handler.ts";
+import { createContactFormSchema } from "./contact-form-schema.ts";
+import { createFormGuard } from "./form-guard.ts";
+import {
+  CONTACT_LIMITS,
+  LEAD_LIMITS,
+  agentLeadContactWithinLimits,
+  clearSubmissionId,
+  createLeadDedupe,
+  getSubmissionId,
+  isLeadEmail,
+  leadFingerprint,
+  projectLead,
+  readLeadOutcome,
+  submissionKey,
+} from "./lead-contract.ts";
+
+// No network in these tests: Odoo, Formspark and Turnstile are local stubs.
+
+const browser = createContactFormSchema({ required: "r", invalidEmail: "e", maxLength: "m", consent: "c" });
+const contactBase = { firstName: "Jeanne", email: "jeanne@bluewin.ch", message: "Bonjour", consent: true, companyName: "", phone: "", subject: "" };
+const agentBase = { email: "jeanne@bluewin.ch", name: "Jeanne", leadOnly: true, messages: [] };
+const emailOfLength = (length: number) => `${"a".repeat(length - "@bluewin.ch".length)}@bluewin.ch`;
+
+test("limits: the browser form, /api/contact and the assistant accept and refuse the same lengths", () => {
+  const fields: Array<[keyof typeof CONTACT_LIMITS, string | null, (n: number) => string]> = [
+    ["firstName", "name", (n) => "a".repeat(n)],
+    ["email", "email", emailOfLength],
+    ["companyName", "companyName", (n) => "a".repeat(n)],
+    ["phone", "phone", (n) => "1".repeat(n)],
+    ["subject", null, (n) => "a".repeat(n)],
+    ["message", null, (n) => "a".repeat(n)],
+  ];
+  for (const [field, agentField, make] of fields) {
+    const limit = CONTACT_LIMITS[field];
+    for (const [length, expected] of [[limit, true], [limit + 1, false]] as const) {
+      const value = make(length);
+      const label = `${field} at ${length} (limit ${limit})`;
+      assert.equal(browser.safeParse({ ...contactBase, [field]: value }).success, expected, `browser: ${label}`);
+      assert.equal(contactSchema.safeParse({ ...contactBase, [field]: value }).success, expected, `server: ${label}`);
+      // Padding is trimmed first on both sides.
+      assert.equal(browser.safeParse({ ...contactBase, [field]: `  ${value}  ` }).success, expected, `browser padded: ${label}`);
+      assert.equal(contactSchema.safeParse({ ...contactBase, [field]: `  ${value}  ` }).success, expected, `server padded: ${label}`);
+      if (agentField) {
+        assert.equal(agentChatRequestSchema.safeParse({ ...agentBase, [agentField]: value }).success, expected, `assistant: ${label}`);
+      }
+    }
+  }
+  // The assistant's dialog checks the same name and e-mail limits before sending.
+  assert.equal(agentLeadContactWithinLimits({ name: "a".repeat(LEAD_LIMITS.name), email: emailOfLength(LEAD_LIMITS.email) }), true);
+  assert.equal(agentLeadContactWithinLimits({ name: "a".repeat(LEAD_LIMITS.name + 1), email: "x@bluewin.ch" }), false);
+  assert.equal(agentLeadContactWithinLimits({ name: "Jeanne", email: emailOfLength(LEAD_LIMITS.email + 1) }), false);
+  assert.equal(agentLeadContactWithinLimits({ name: "   ", email: "x@bluewin.ch" }), false);
+  // The assistant's first question.
+  assert.equal(AGENT_LEAD_MESSAGE_MAX_LENGTH, LEAD_LIMITS.agentMessage);
+  assert.equal(agentChatRequestSchema.safeParse({ ...agentBase, leadMessage: "a".repeat(LEAD_LIMITS.agentMessage) }).success, true);
+  assert.equal(agentChatRequestSchema.safeParse({ ...agentBase, leadMessage: "a".repeat(LEAD_LIMITS.agentMessage + 1) }).success, false);
+});
+
+test("consent projection: a refusal strips the attribution ids from the CRM payload; analytics never gets it", () => {
+  const attribution = {
+    landingPage: "/fr/services/",
+    referrer: "https://www.google.com",
+    utm: { source: "google", medium: "cpc", campaign: "brand", term: "", content: "" },
+    gclid: "abc.123",
+    pages: ["/fr/services/", "/fr/contact/"],
+  };
+  const input = { attribution, gaClientId: "123.456", pageUrl: "https://ark-fid.ch/fr/contact/", form: "contact" as const, foundVia: "google" };
+
+  const refused = projectLead({ ...input, consented: false });
+  assert.deepEqual(refused.crm.attribution.utm, { source: "", medium: "", campaign: "", term: "", content: "" });
+  assert.equal(refused.crm.attribution.gclid, "");
+  assert.deepEqual(refused.crm.attribution.pages, []);
+  assert.equal(refused.crm.gaClientId, "");
+  assert.equal(JSON.stringify(refused.crm).includes("abc.123"), false);
+  assert.equal(JSON.stringify(refused.crm).includes("cpc"), false);
+
+  const granted = projectLead({ ...input, consented: true });
+  assert.equal(granted.crm.gaClientId, "123.456");
+  assert.equal(granted.crm.attribution.gclid, "abc.123");
+  assert.deepEqual(granted.crm.attribution.pages, ["/fr/services/", "/fr/contact/"]);
+  assert.equal(granted.crm.referrer, "https://www.google.com");
+  // The input is not mutated.
+  assert.equal(attribution.utm.source, "google");
+
+  // Analytics: the same three keys whatever the consent, no CRM context.
+  for (const projection of [refused, granted]) {
+    assert.deepEqual(projection.analytics, { method: "contact_form", form_id: "contact", found_via: "google" });
+  }
+  assert.deepEqual(projectLead({ ...input, consented: true, form: "agent_lead", foundVia: undefined }).analytics, {
+    method: "instant_quote",
+    form_id: "agent_lead",
+  });
+});
+
+const memoryStore = () => {
+  const values = new Map<string, string>();
+  return {
+    values,
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => void values.set(key, value),
+    removeItem: (key: string) => void values.delete(key),
+  };
+};
+
+test("submission id: the same submission keeps its id across retries; success or a change starts a new one", () => {
+  const store = memoryStore();
+  const fingerprint = leadFingerprint({ firstName: "Jeanne", email: "Jeanne@Bluewin.ch ", message: "Bonjour" });
+  const first = getSubmissionId("contact", fingerprint, store);
+  assert.match(first, /^[A-Za-z0-9-]{16,64}$/);
+  assert.equal(getSubmissionId("contact", fingerprint, store), first, "retry: same id");
+  // Same values, other spacing or e-mail case: still the same submission.
+  assert.equal(
+    getSubmissionId("contact", leadFingerprint({ message: " Bonjour", email: "jeanne@bluewin.ch", firstName: "Jeanne " }), store),
+    first,
+  );
+  // The assistant's submission is kept apart.
+  assert.notEqual(getSubmissionId("agent_lead", fingerprint, store), first);
+  // A corrected message is a new submission.
+  const changed = leadFingerprint({ firstName: "Jeanne", email: "jeanne@bluewin.ch", message: "Bonjour, autre question" });
+  const second = getSubmissionId("contact", changed, store);
+  assert.notEqual(second, first);
+  // After the confirmed lead the next submission gets a new id, even with the same text.
+  clearSubmissionId("contact", store);
+  assert.notEqual(getSubmissionId("contact", changed, store), second);
+  // Nothing the visitor typed is stored, only the id and a short hash.
+  assert.equal([...store.values.values()].some((value) => value.includes("jeanne") || value.includes("Bonjour")), false);
+  // Storage that refuses writes: the id is kept in memory, so a retry still reuses it.
+  const full = { getItem: () => null, setItem: () => { throw new Error("QuotaExceededError"); }, removeItem: () => {} };
+  const kept = getSubmissionId("agent_lead", fingerprint, full);
+  assert.equal(getSubmissionId("agent_lead", fingerprint, full), kept);
+  clearSubmissionId("agent_lead", full);
+  assert.notEqual(getSubmissionId("agent_lead", fingerprint, full), kept);
+  // Unreadable stored value: replaced, never thrown.
+  store.setItem("leadSubmission:contact", "{not json");
+  assert.match(getSubmissionId("contact", changed, store), /^[A-Za-z0-9-]{16,64}$/);
+});
+
+const quiet = () => {};
+const valid = { firstName: "Jeanne Martin", email: "jeanne@bluewin.ch", message: "Bonjour, je cherche une fiduciaire.", consent: true, contactRef: "" };
+
+function setup(leadIds: Array<number | null>, delayMs = 0) {
+  const calls = { odoo: 0, formspark: 0, odooInputs: [] as Array<Record<string, unknown>>, mails: [] as Array<Record<string, unknown>> };
+  const handler = createContactHandler({
+    // Turnstile stub: every token "good" passes (a retry carries a fresh token).
+    guard: createFormGuard({ name: "contact", turnstile: async (token) => (token === "good" ? "ok" : "failed"), log: quiet }),
+    createLead: async (input) => {
+      calls.odoo += 1;
+      calls.odooInputs.push(input as unknown as Record<string, unknown>);
+      if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs));
+      return leadIds.length > 1 ? leadIds.shift() ?? null : leadIds[0];
+    },
+    sendFormspark: async (payload) => {
+      calls.formspark += 1;
+      calls.mails.push(payload as unknown as Record<string, unknown>);
+    },
+  });
+  let ip = 0;
+  const post = async (body: Record<string, unknown>) => {
+    ip += 1;
+    const res = await handler(
+      new Request("https://ark-fid.ch/api/contact/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": `203.0.113.${ip}` },
+        body: JSON.stringify({ ...valid, turnstileToken: "good", ...body }),
+      }),
+    );
+    return { status: res.status, body: await res.json() };
+  };
+  return { calls, post };
+}
+
+const ID = "6f1c2a9e-3b7d-4c1a-9e2f-0a1b2c3d4e5f";
+
+test("dedupe: a retry with the same id returns the original result and creates nothing more", async () => {
+  const { calls, post } = setup([4242]);
+  const first = await post({ submissionId: ID });
+  const retry = await post({ submissionId: ID });
+  assert.deepEqual(first, { status: 200, body: { ok: true, leadCreated: true } });
+  assert.deepEqual(retry, first);
+  assert.equal(calls.odoo, 1, "one Odoo lead");
+  assert.equal(calls.formspark, 1, "one notification");
+
+  // Another submission (new id), or other content under the same id, is a new lead: never a
+  // success that silently drops what was typed.
+  await post({ submissionId: "11111111-2222-4333-8444-555555555555" });
+  await post({ submissionId: ID, email: "paul@bluewin.ch" });
+  await post({ submissionId: ID, message: "Autre question" });
+  assert.equal(calls.odoo, 4);
+});
+
+test("dedupe: a retry while the first request is running waits for it", async () => {
+  const { calls, post } = setup([4242], 30);
+  const [a, b] = await Promise.all([post({ submissionId: ID }), post({ submissionId: ID })]);
+  assert.deepEqual(a, b);
+  assert.equal(a.status, 200);
+  assert.equal(calls.odoo, 1);
+});
+
+test("dedupe: a failure is not kept, so the retry tries again; no id means no replay", async () => {
+  const { calls, post } = setup([null, 4242]);
+  assert.deepEqual(await post({ submissionId: ID }), { status: 502, body: { error: "crm_unavailable" } });
+  assert.deepEqual(await post({ submissionId: ID }), { status: 200, body: { ok: true, leadCreated: true } });
+  assert.equal(calls.odoo, 2);
+
+  const plain = setup([4242]);
+  await plain.post({});
+  await plain.post({ submissionId: "not an id" });
+  assert.equal(plain.calls.odoo, 2, "without a valid id every request is its own submission");
+});
+
+test("dedupe store: kept results expire, keys are scoped by form and address", async () => {
+  let now = 0;
+  const dedupe = createLeadDedupe<number>({ ttlMs: 1000, now: () => now });
+  let runs = 0;
+  const task = async () => ++runs;
+  const key = submissionKey("agent_lead", ID, { email: " Jeanne@Bluewin.ch", name: "Jeanne", sessionId: "s1" });
+  assert.equal(key, submissionKey("agent_lead", ID, { email: "jeanne@bluewin.ch", name: "Jeanne", sessionId: "s1" }));
+  assert.notEqual(key, submissionKey("contact", ID, { email: "jeanne@bluewin.ch", name: "Jeanne", sessionId: "s1" }));
+  // Another chat session or another name: the session tokens are never replayed to it.
+  assert.notEqual(key, submissionKey("agent_lead", ID, { email: "jeanne@bluewin.ch", name: "Jeanne", sessionId: "s2" }));
+  assert.notEqual(key, submissionKey("agent_lead", ID, { email: "jeanne@bluewin.ch", name: "Paul", sessionId: "s1" }));
+  assert.equal(submissionKey("contact", "x", { email: "jeanne@bluewin.ch" }), null);
+  assert.deepEqual(await dedupe.run(key, task, () => true), { value: 1, replayed: false });
+  assert.deepEqual(await dedupe.run(key, task, () => true), { value: 1, replayed: true });
+  now = 1001;
+  assert.deepEqual(await dedupe.run(key, task, () => true), { value: 2, replayed: false });
+});
+
+test("confirmation: only a created lead is a success; errors map to their message", () => {
+  assert.deepEqual(readLeadOutcome(200, { ok: true, leadCreated: true }), { status: "confirmed" });
+  assert.deepEqual(readLeadOutcome(200, { ok: true }), { status: "accepted" });
+  assert.deepEqual(readLeadOutcome(200, null), { status: "failed", reason: "error" });
+  assert.deepEqual(readLeadOutcome(502, { error: "crm_unavailable" }), { status: "failed", reason: "error" });
+  assert.deepEqual(readLeadOutcome(400, { error: "turnstile_failed" }), { status: "failed", reason: "verification" });
+  assert.deepEqual(readLeadOutcome(400, { error: "turnstile_required" }), { status: "failed", reason: "verification" });
+  assert.deepEqual(readLeadOutcome(400, { error: "invalid_email_domain" }), { status: "failed", reason: "invalidEmailDomain" });
+  assert.deepEqual(readLeadOutcome(429, { error: "rate_limited" }), { status: "failed", reason: "rateLimited" });
+  assert.deepEqual(readLeadOutcome(400, { leadCreated: true }), { status: "failed", reason: "error" });
+});
+
+test("submission id: without browser storage the in-memory copy keeps the id across retries", () => {
+  // No window here: the default store is the module's memory store itself.
+  const fingerprint = leadFingerprint({ email: "jeanne@bluewin.ch", name: "Jeanne" });
+  const first = getSubmissionId("agent_lead", fingerprint);
+  assert.equal(getSubmissionId("agent_lead", fingerprint), first);
+  clearSubmissionId("agent_lead");
+  assert.notEqual(getSubmissionId("agent_lead", fingerprint), first);
+  clearSubmissionId("agent_lead");
+});
+
+test("submission id reaches Odoo; a retry after a failed attempt asks Odoo to look the lead up first", async () => {
+  const { calls, post } = setup([null, 4242]);
+  await post({ submissionId: ID });
+  await post({ submissionId: ID });
+  assert.deepEqual(
+    calls.odooInputs.map((input) => [input.submissionId, input.recoverExisting]),
+    [[ID, false], [ID, true]],
+  );
+});
+
+test("Formspark gets the visitor's fields only: no page, referrer, attribution nor ids, whatever the consent", async () => {
+  const { calls, post } = setup([4242]);
+  await post({
+    submissionId: ID,
+    pageUrl: "https://ark-fid.ch/fr/contact/",
+    referrer: "https://www.google.com",
+    gaClientId: "123.456",
+    attribution: { landingPage: "/fr/", referrer: "https://www.google.com", utm: { source: "google" }, gclid: "abc", pages: ["/fr/"] },
+    companyName: "Martin Sàrl",
+    foundVia: "google",
+  });
+  assert.equal(calls.mails.length, 1);
+  const mail = calls.mails[0];
+  for (const key of Object.keys(mail)) {
+    assert.ok(
+      ["firstName", "email", "companyName", "phone", "subject", "message", "consent", "foundVia", "foundViaDetail"].includes(key),
+      `unexpected Formspark field ${key}`,
+    );
+  }
+  assert.equal(mail.companyName, "Martin Sàrl");
+  assert.equal(JSON.stringify(mail).includes("google.com"), false);
+  // The page still reaches Odoo (CRM context, already projected by the browser).
+  assert.equal(calls.odooInputs[0].pageUrl, "https://ark-fid.ch/fr/contact/");
+});
+
+test("e-mail rule: the assistant's dialog and both servers accept and refuse the same addresses", () => {
+  const cases = [
+    "jeanne@bluewin.ch",
+    "jeanne.martin+devis@sub.example-domaine.ch",
+    "person..name@demo.ch",
+    ".jeanne@bluewin.ch",
+    "jeanne.@bluewin.ch",
+    "jeanne@bluewin",
+    "jeanne@-bluewin.ch",
+    "jeanne martin@bluewin.ch",
+    "jeanne@bluewin.c",
+    "  jeanne@bluewin.ch  ",
+  ];
+  for (const email of cases) {
+    const dialog = isLeadEmail(email) && agentLeadContactWithinLimits({ name: "Jeanne", email });
+    assert.equal(agentChatRequestSchema.safeParse({ ...agentBase, email }).success, dialog, `assistant server: ${email}`);
+    assert.equal(contactSchema.safeParse({ ...contactBase, email }).success, dialog, `contact server: ${email}`);
+    assert.equal(browser.safeParse({ ...contactBase, email }).success, dialog, `contact browser: ${email}`);
+  }
+  assert.equal(isLeadEmail("person..name@demo.ch"), false);
+});

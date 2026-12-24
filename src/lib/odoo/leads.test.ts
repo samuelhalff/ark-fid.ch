@@ -279,3 +279,112 @@ test("formatLeadDescription: what the visitor typed is text in the HTML descript
   // Ordinary text is unchanged.
   assert.match(formatLeadDescription({ email: "a@b.ch", sourceDetail: "contact_form", name: "Anne O'Neil", message: "Création d'une Sàrl \"Horizon\"" }), /Name: Anne O'Neil\n\nEmail: a@b\.ch\n\nMessage:\nCréation d'une Sàrl "Horizon"$/);
 });
+
+// Submission id (src/lib/lead-contract.ts): a lead committed by Odoo before a timeout is found
+// again, never created twice. Network mocked: no real Odoo call.
+const SUBMISSION = "6f1c2a9e-3b7d-4c1a-9e2f-0a1b2c3d4e5f";
+
+async function runSubmission(
+  t: test.TestContext,
+  label: string,
+  handlers: { create: () => Response; search: () => Response },
+  input: Record<string, unknown> = {},
+) {
+  process.env.ODOO_URL = `https://odoo-submission-${label}.example.com`;
+  process.env.ODOO_DB = "db";
+  process.env.ODOO_TOKEN = "tok";
+  process.env.ODOO_LEAD_TAG_NAME = "";
+  const { createOdooWebsiteLead } = await import("./leads.ts");
+  const calls: Array<{ method: string; body: Record<string, unknown> }> = [];
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    if (url.endsWith("/crm.lead/fields_get")) return new Response(JSON.stringify({ name: {} }));
+    if (url.endsWith("/res.users/search_read") || url.endsWith("/utm.source/search_read") || url.endsWith("/crm.tag/search_read")) {
+      return new Response(JSON.stringify([]));
+    }
+    if (url.endsWith("/crm.lead/create")) {
+      calls.push({ method: "create", body });
+      return handlers.create();
+    }
+    if (url.endsWith("/crm.lead/search_read")) {
+      calls.push({ method: "search", body });
+      return handlers.search();
+    }
+    throw new Error(`unexpected ${url}`);
+  });
+  const run = () =>
+    createOdooWebsiteLead({ email: "jeanne@bluewin.ch", sourceDetail: "contact_form", submissionId: SUBMISSION, ...input });
+  return { run, calls };
+}
+
+const timeout = () => {
+  throw new Error("odoo_crm.lead_create_timeout");
+};
+
+test("formatLeadDescription carries the submission id, only when it is a valid id", () => {
+  assert.match(formatLeadDescription({ email: "a@b.ch", sourceDetail: "contact_form", submissionId: SUBMISSION }), new RegExp(`Submission ID: ${SUBMISSION}`));
+  assert.equal(formatLeadDescription({ email: "a@b.ch", sourceDetail: "contact_form", submissionId: "<b>x</b>" }).includes("Submission ID"), false);
+  assert.equal(formatLeadDescription({ email: "a@b.ch", sourceDetail: "contact_form" }).includes("Submission ID"), false);
+});
+
+test("createOdooWebsiteLead: a create that times out after Odoo committed returns the existing lead", async (t) => {
+  const { run, calls } = await runSubmission(t, "timeout-found", {
+    create: timeout,
+    search: () => new Response(JSON.stringify([{ id: 77 }])),
+  });
+  assert.equal(await run(), 77);
+  assert.deepEqual(calls.map((c) => c.method), ["create", "search"]);
+  const domain = calls[1].body.domain as unknown[][];
+  assert.deepEqual(domain[0], ["email_from", "=ilike", "jeanne@bluewin.ch"]);
+  assert.deepEqual(domain[1], ["description", "ilike", `Submission ID: ${SUBMISSION}`]);
+});
+
+test("createOdooWebsiteLead: a timeout with nothing in Odoo is still a failure", async (t) => {
+  const { run } = await runSubmission(t, "timeout-missing", {
+    create: timeout,
+    search: () => new Response(JSON.stringify([])),
+  });
+  await assert.rejects(run(), /_timeout/);
+});
+
+test("createOdooWebsiteLead: an error answered by Odoo (rolled back) is not looked up", async (t) => {
+  const { run, calls } = await runSubmission(t, "http-error", {
+    create: () => new Response(JSON.stringify({ name: "odoo.exceptions.ValidationError" }), { status: 500 }),
+    search: () => new Response(JSON.stringify([{ id: 77 }])),
+  });
+  await assert.rejects(run(), /failed \(500\)/);
+  assert.deepEqual(calls.map((c) => c.method), ["create"]);
+});
+
+test("createOdooWebsiteLead: a retry after a failed attempt finds the lead before creating it again", async (t) => {
+  const found = await runSubmission(
+    t,
+    "retry-found",
+    { create: () => new Response(JSON.stringify([99])), search: () => new Response(JSON.stringify([{ id: 77 }])) },
+    { recoverExisting: true },
+  );
+  assert.equal(await found.run(), 77);
+  assert.deepEqual(found.calls.map((c) => c.method), ["search"]);
+  t.mock.restoreAll();
+
+  const missing = await runSubmission(
+    t,
+    "retry-missing",
+    { create: () => new Response(JSON.stringify([99])), search: () => new Response(JSON.stringify([])) },
+    { recoverExisting: true },
+  );
+  assert.equal(await missing.run(), 99);
+  assert.deepEqual(missing.calls.map((c) => c.method), ["search", "create"]);
+  const vals = (missing.calls[1].body.vals_list as Record<string, unknown>[])[0];
+  assert.match(String(vals.description), new RegExp(`Submission ID: ${SUBMISSION}`));
+  t.mock.restoreAll();
+
+  // Lookup unavailable: the lead is created anyway (a duplicate beats a lost lead).
+  const down = await runSubmission(
+    t,
+    "retry-down",
+    { create: () => new Response(JSON.stringify([99])), search: () => new Response("{}", { status: 503 }) },
+    { recoverExisting: true },
+  );
+  assert.equal(await down.run(), 99);
+});

@@ -3,9 +3,9 @@ import { Separator } from "@/src/components/ui/separator";
 import { getPageMetadata } from "@/src/lib/metadata";
 import { getTranslations, isValidLocale, type Locale } from "@/src/lib/i18n";
 
-// The app privacy policy is written in French and English only (legal.json);
-// the other languages show the English text, so they are not indexed nor
-// listed as alternates (same rule as the sitemap and the AI profile).
+// The app privacy policy is authored in French and English (legal.json); the
+// de/es/pt pages carry a translation of it but stay out of the index and of
+// the alternates (same rule as the sitemap and the AI profile).
 const APP_PRIVACY_LOCALES = ["fr", "en"] as const satisfies readonly Locale[];
 
 export async function generateMetadata(

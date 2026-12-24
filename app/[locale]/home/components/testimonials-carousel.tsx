@@ -178,7 +178,7 @@ function TestimonialCard({
         </figcaption>
 
         {/* Testimonial quote */}
-        <blockquote className="text-[15px] leading-relaxed text-foreground/80">
+        <blockquote className="text-[15px] leading-relaxed text-muted-foreground">
           <p id={quoteId} className={isLong && !expanded ? "line-clamp-5" : undefined}>
             &quot;{testimonial.testimonial}&quot;
           </p>

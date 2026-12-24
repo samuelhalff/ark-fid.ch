@@ -80,5 +80,10 @@
     },
     "Testimonials": {
         "SectionTitle": "Erfahrungsberichte"
+    },
+    "DirectAnswer": {
+        "Start": "Für den Einstieg: {quote} oder {contact}.",
+        "Quote": "Sofortangebot erhalten",
+        "Contact": "Kontakt aufnehmen"
     }
 }

@@ -1,10 +1,13 @@
 import { z } from "zod";
+import { LEAD_LIMITS } from "../lead-contract";
+import { leadFields, submissionIdField } from "../lead-schema";
 
 export const AGENT_CHAT_MAX_MESSAGES = 12;
 export const AGENT_CHAT_MESSAGE_MAX_LENGTH = 2000;
-export const AGENT_LEAD_MESSAGE_MAX_LENGTH = 240;
-/** Client-generated id of one lead submission (src/lib/idempotency.ts): random, URL-safe, bounded. */
-export const SUBMISSION_ID_PATTERN = /^[A-Za-z0-9_-]{16,80}$/;
+export const AGENT_LEAD_MESSAGE_MAX_LENGTH = LEAD_LIMITS.agentMessage;
+
+// Lead fields and limits shared with the contact form (src/lib/lead-contract.ts).
+const lead = leadFields();
 
 const emptyToUndefined = (value: unknown) => {
   if (typeof value === "string" && value.trim() === "") return undefined;
@@ -14,11 +17,6 @@ const emptyToUndefined = (value: unknown) => {
 const optionalTrimmedString = (max: number) =>
   z.preprocess(emptyToUndefined, z.string().trim().max(max).optional());
 
-const trimmedEmail = () =>
-  z.preprocess(
-    (value) => (typeof value === "string" ? value.trim() : value),
-    z.string().email(),
-  );
 
 const utmSchema = z
   .object({
@@ -77,16 +75,18 @@ export const agentChatMessageSchema = z.object({
 
 export const agentChatRequestSchema = z
   .object({
-    email: trimmedEmail(),
-    name: optionalTrimmedString(120),
-    companyName: optionalTrimmedString(160),
-    phone: optionalTrimmedString(80),
+    email: lead.email,
+    name: z.preprocess(emptyToUndefined, lead.optionalName),
+    companyName: z.preprocess(emptyToUndefined, lead.companyName),
+    phone: z.preprocess(emptyToUndefined, lead.phone),
     messages: z
       .array(agentChatMessageSchema)
       .max(AGENT_CHAT_MAX_MESSAGES)
       .optional(),
     leadOnly: z.boolean().optional(),
-    leadMessage: optionalTrimmedString(AGENT_LEAD_MESSAGE_MAX_LENGTH),
+    leadMessage: z.preprocess(emptyToUndefined, lead.agentMessage),
+    // Idempotency key of the lead confirmation (src/lib/lead-contract.ts).
+    submissionId: submissionIdField,
     leadId: optionalTrimmedString(120),
     leadToken: optionalTrimmedString(240),
     odooLeadId: z.number().int().positive().optional(),
@@ -108,8 +108,6 @@ export const agentChatRequestSchema = z
       emptyToUndefined,
       z.string().trim().min(1).optional(),
     ),
-    // One id per lead request, kept across retries (src/lib/idempotency.ts); invalid = ignored.
-    submissionId: z.string().regex(SUBMISSION_ID_PATTERN).optional().catch(undefined),
   })
   .superRefine((value, ctx) => {
     const messages = value.messages ?? [];

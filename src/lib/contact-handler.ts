@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { CONTACT_LIMITS } from "./contact-limits";
-import { attributionSchema, SUBMISSION_ID_PATTERN } from "./agent/request-validation";
+import { attributionSchema } from "./agent/request-validation";
+import { createLeadDedupe, submissionKey } from "./lead-contract";
+import { leadFields, submissionIdField } from "./lead-schema";
 import { FOUND_VIA_LABELS_FR, normalizeFoundVia } from "./found-via";
 import { createFormGuard, readBodyCapped } from "./form-guard";
-import { createIdempotencyCache } from "./idempotency";
 import type { WebsiteLeadInput } from "./odoo/leads";
 
 /**
@@ -14,14 +14,17 @@ import type { WebsiteLeadInput } from "./odoo/leads";
 const INTERNAL_DOMAINS = new Set(["ark-fid.ch", "pbm.law"]);
 const MAX_BODY_BYTES = 20_000;
 
+// Lead fields and limits: the same builder as the browser schema (src/lib/contact-form-schema.ts).
+const fields = leadFields();
+
 export const contactSchema = z.object({
-  firstName: z.string().trim().min(1).max(CONTACT_LIMITS.firstName),
-  email: z.string().trim().email(),
-  message: z.string().trim().min(1).max(CONTACT_LIMITS.message),
+  firstName: fields.name,
+  email: fields.email,
+  message: fields.message,
   consent: z.literal(true),
-  companyName: z.string().trim().max(CONTACT_LIMITS.companyName).optional().or(z.literal("")),
-  phone: z.string().trim().max(CONTACT_LIMITS.phone).optional().or(z.literal("")),
-  subject: z.string().trim().max(CONTACT_LIMITS.subject).optional().or(z.literal("")),
+  companyName: fields.companyName,
+  phone: fields.phone,
+  subject: fields.subject,
   pageUrl: z.string().trim().max(600).optional().or(z.literal("")),
   referrer: z.string().trim().max(600).optional().or(z.literal("")),
   gaClientId: z
@@ -35,26 +38,42 @@ export const contactSchema = z.object({
   // normalised below, so it can never turn a valid lead into a 400.
   foundVia: z.unknown().optional(),
   foundViaDetail: z.unknown().optional(),
+  // Idempotency key (src/lib/lead-contract.ts): a retry of the same submission replays its result.
+  submissionId: submissionIdField,
   // Anti-abuse fields (src/lib/form-guard.ts): never sent to Odoo or Formspark.
   turnstileToken: z.string().max(4096).optional(),
   contactRef: z.unknown().optional(),
-  // One id per submission, kept by the page across retries: a retry never creates a second lead.
-  submissionId: z.string().regex(SUBMISSION_ID_PATTERN).optional().catch(undefined),
 });
 
 export type ContactPayload = z.infer<typeof contactSchema>;
 /** What Formspark receives: the visitor's fields, without attribution ids or anti-abuse fields. */
-export type FormsparkPayload = Omit<
-  ContactPayload,
-  "turnstileToken" | "contactRef" | "gaClientId" | "attribution" | "submissionId"
->;
+/**
+ * What Formspark receives: the visitor's own fields, listed one by one. Never the
+ * page, the referrer, attribution ids, the submission id nor anti-abuse fields.
+ */
+export type FormsparkPayload = {
+  firstName: string;
+  email: string;
+  companyName?: string;
+  phone?: string;
+  subject?: string;
+  message: string;
+  consent: true;
+  foundVia?: string;
+  foundViaDetail?: string;
+};
 
 export type ContactDeps = {
   guard: ReturnType<typeof createFormGuard>;
   createLead: (input: WebsiteLeadInput) => Promise<number | null | undefined>;
   sendFormspark: (payload: FormsparkPayload) => Promise<void>;
   debug?: boolean;
+  /** Replay store for retried submissions; one per handler by default. */
+  dedupe?: ReturnType<typeof createLeadDedupe<LeadResult>>;
 };
+
+/** What the handler answers once the submission passed the guard: kept for a retry of the same id. */
+type LeadResult = { status: number; body: Record<string, unknown> };
 
 const NO_STORE = { "Cache-Control": "no-store, no-cache, must-revalidate" };
 const respond = (body: Record<string, unknown>, status = 200, headers: Record<string, string> = {}) =>
@@ -62,11 +81,8 @@ const respond = (body: Record<string, unknown>, status = 200, headers: Record<st
 
 const getEmailDomain = (email: string) => email.split("@")[1]?.toLowerCase().trim() || "";
 
-type Answer = { body: Record<string, unknown>; status: number };
-
 export function createContactHandler(deps: ContactDeps) {
-  // Answers already given, by submission: a retry of the same submission gets the same answer.
-  const submissions = createIdempotencyCache<Answer>();
+  const dedupe = deps.dedupe ?? createLeadDedupe<LeadResult>();
   return async function handleContact(request: Request): Promise<Response> {
     const admission = deps.guard.admit(request);
     if (!admission.ok) {
@@ -90,8 +106,7 @@ export function createContactHandler(deps: ContactDeps) {
       turnstileToken: payload.turnstileToken,
     });
     if (!verdict.ok) {
-      // Honeypot without a confirmed Turnstile token: a success answer, nothing created
-      // (no `leadCreated`, so the page counts no conversion).
+      // Honeypot without a confirmed Turnstile token: same answer as a success, nothing created.
       if (verdict.silent) return respond({ ok: true });
       return respond(
         { error: verdict.error },
@@ -100,10 +115,28 @@ export function createContactHandler(deps: ContactDeps) {
       );
     }
 
-    const { turnstileToken: _token, contactRef: _honeypot, gaClientId, attribution, submissionId, ...fields } = payload;
+    const { submissionId, gaClientId, attribution } = payload;
     const { foundVia, foundViaDetail } = normalizeFoundVia(payload.foundVia, payload.foundViaDetail);
 
-    const deliver = async (): Promise<Answer> => {
+    // A retry of the same submission (same id and same fields) gets the first result back: one lead,
+    // one notification. Only a success is kept, so a retry after a failure tries again.
+    const { value } = await dedupe.run(
+      submissionKey("contact", submissionId, {
+        name: payload.firstName,
+        email: payload.email,
+        companyName: payload.companyName,
+        phone: payload.phone,
+        subject: payload.subject,
+        message: payload.message,
+        foundVia,
+        foundViaDetail,
+      }),
+      ({ retry }) => createLead(retry),
+      (result) => result.status === 200,
+    );
+    return respond(value.body, value.status);
+
+    async function createLead(retry: boolean): Promise<LeadResult> {
       try {
         const internal = INTERNAL_DOMAINS.has(getEmailDomain(payload.email));
         const odooLeadId = await deps.createLead({
@@ -114,6 +147,8 @@ export function createContactHandler(deps: ContactDeps) {
           subject: payload.subject || "Contact form",
           message: payload.message,
           sourceDetail: "contact_form",
+          submissionId,
+          recoverExisting: retry,
           pageUrl: payload.pageUrl,
           referrer: payload.referrer,
           gaClientId: gaClientId || undefined,
@@ -133,7 +168,13 @@ export function createContactHandler(deps: ContactDeps) {
             // Attribution ids are for Odoo/GA matching only — never disclose them
             // to Formspark.
             await deps.sendFormspark({
-              ...fields,
+              firstName: payload.firstName,
+              email: payload.email,
+              companyName: payload.companyName,
+              phone: payload.phone,
+              subject: payload.subject,
+              message: payload.message,
+              consent: payload.consent,
               foundVia: foundVia ? FOUND_VIA_LABELS_FR[foundVia] : undefined,
               foundViaDetail,
             });
@@ -142,20 +183,14 @@ export function createContactHandler(deps: ContactDeps) {
           }
         }
 
-        // `leadCreated` tells the page to count a conversion (generate_lead): only when Odoo
-        // created the lead, never for an internal address (src/lib/lead-conversion.ts).
-        return { body: internal ? { ok: true } : { ok: true, leadCreated: true }, status: 200 };
+        // `leadCreated`: Odoo returned the new lead (checked above). The page shows its
+        // success confirmation and counts generate_lead only then; never for an internal
+        // address nor for a submission the anti-abuse guard dropped silently.
+        return { status: 200, body: internal ? { ok: true } : { ok: true, leadCreated: true } };
       } catch (error) {
         if (deps.debug) console.warn("[contact] submission failed", error);
-        return { body: { error: "crm_unavailable" }, status: 502 };
+        return { status: 502, body: { error: "crm_unavailable" } };
       }
-    };
-
-    const key = submissionId ? `${payload.email.toLowerCase()}|${submissionId}` : undefined;
-    const answer = await submissions.run(key, async () => {
-      const result = await deliver();
-      return { value: result, keep: result.status === 200 };
-    });
-    return respond(answer.body, answer.status);
+    }
   };
 }

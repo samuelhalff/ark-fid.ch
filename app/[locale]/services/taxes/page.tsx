@@ -1,11 +1,10 @@
+import ServicePageTemplate from "@/src/components/service/service-page-template";
+import { SERVICE_PAGES } from "@/src/lib/service-pages";
+import { getTaxCaseStudies } from "./caseStudies";
 import { Metadata } from "next";
-import Hero from "./components/hero";
-import { headers } from "next/headers";
-import Presentation from "./components/presentation";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
-import StructuredData from "@/src/components/seo/StructuredData";
-import { buildFAQPage, buildServiceSchema } from "@/src/lib/structuredData";
+import { buildServiceSchema } from "@/src/lib/structuredData";
 import { localizePath } from "@/src/lib/paths";
 import { getInternationalTaxFaq } from "./internationalTaxFaq";
 
@@ -28,7 +27,6 @@ export async function generateMetadata(
 
 const Taxes = async (props: { params: Promise<{ locale: string }> }) => {
   const params = await props.params;
-  const nonce = (await headers()).get("x-nonce") || undefined;
   const baseUrl = "https://ark-fid.ch";
   const localePrefix = params.locale ? `/${params.locale}` : "";
   const tNav = await getTranslations(params.locale as Locale, "navbar");
@@ -75,41 +73,16 @@ const Taxes = async (props: { params: Promise<{ locale: string }> }) => {
       logo: `${baseUrl}/assets/arkfid--color.svg`,
     },
   });
-  const faqJsonLd = buildFAQPage(internationalTaxFaq.entries);
 
   return (
-    <div>
-      <StructuredData
-        nonce={nonce}
-        data={[breadcrumbJsonLd, serviceJsonLd, faqJsonLd]}
-      />
-      <Hero params={params} />
-      <nav
-        aria-label="Breadcrumb"
-        className="mx-auto mb-6 mt-4 w-full max-w-[1240px] px-5 sm:px-8"
-      >
-        <ol className="flex items-center gap-1 text-sm text-muted-foreground">
-          <li>
-            <a href={`${localePrefix}/`} className="hover:underline">
-              {tNav("Home") as string}
-            </a>
-          </li>
-          <li className="flex items-center gap-1">
-            <span className="text-muted-foreground/60">/</span>
-            <a href={`${localePrefix}/services/`} className="hover:underline">
-              {tNav("Services") as string}
-            </a>
-          </li>
-          <li className="flex items-center gap-1">
-            <span className="text-muted-foreground/60">/</span>
-            <span aria-current="page" className="font-medium text-foreground">
-              {(tNav("TaxesCompanyPersonal.Title") as string) || "Taxes"}
-            </span>
-          </li>
-        </ol>
-      </nav>
-      <Presentation />
-    </div>
+    <ServicePageTemplate
+      config={SERVICE_PAGES["taxes"]}
+      locale={params.locale as Locale}
+      jsonLd={[breadcrumbJsonLd, serviceJsonLd]}
+      breadcrumbLabel={((tNav("TaxesCompanyPersonal.Title") as string) || "Taxes") as string}
+      caseStudies={getTaxCaseStudies(params.locale as Locale)}
+      faq={internationalTaxFaq}
+    />
   );
 };
 

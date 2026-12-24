@@ -86,7 +86,7 @@ const ResourceCard: React.FC<ResourceCardProps> = ({
           <span />
         )}
         {formattedDate ? (
-          <span className="text-[0.68rem] font-medium uppercase tracking-[0.14em] text-muted-foreground/75">
+          <span className="text-[0.68rem] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             {formattedDate}
           </span>
         ) : null}

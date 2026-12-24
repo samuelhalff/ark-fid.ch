@@ -55,7 +55,7 @@
         },
         {
           "Question": "Quels sont les exigences de capital minimum et les coûts pour créer une société en Suisse en 2026 ?",
-          "Answer": "Les exigences de capital minimum en 2026 restent de CHF 20'000 pour la Sàrl (entièrement libéré à la constitution) et CHF 100'000 pour la SA (minimum CHF 50'000 libéré). Pour une Sàrl, notre prix de constitution est de CHF 2'750, frais de notaire inclus. Les coûts additionnels comprennent les services de domiciliation si nécessaire, l'assistance à l'ouverture du compte bancaire et les livres sociaux. Pour les fondateurs étrangers, la légalisation des documents peut ajouter CHF 200-400. Nous fournissons des estimations détaillées sans frais cachés, vous permettant de budgétiser précisément votre constitution d'entreprise suisse."
+          "Answer": "Les exigences de capital minimum en 2026 restent de CHF 20'000 pour la Sàrl (entièrement libéré à la constitution) et CHF 100'000 pour la SA (minimum CHF 50'000 libéré). Pour une Sàrl, notre prix de constitution est de [[offer.sarlFormation.price]], frais de notaire inclus. Les coûts additionnels comprennent les services de domiciliation si nécessaire, l'assistance à l'ouverture du compte bancaire et les livres sociaux. Pour les fondateurs étrangers, la légalisation des documents peut ajouter CHF 200-400. Nous fournissons des estimations détaillées sans frais cachés, vous permettant de budgétiser précisément votre constitution d'entreprise suisse."
         },
         {
           "Question": "Quel est le calendrier complet pour la création d'une société à Genève du début à la fin ?",
@@ -136,7 +136,7 @@
         "WhatWeDo": "Choix de la structure, domiciliation du siège, compte de consignation, acte notarié et inscription au registre du commerce, puis comptabilité et secrétariat juridique après l'immatriculation."
       }
     ],
-    "PriceNote": "Création d'une Sàrl : CHF 2'750, frais de notaire inclus."
+    "PriceNote": "[[offer.sarlFormation.summary]]"
   },
   "Faq": {
     "Title": "Questions fréquentes",

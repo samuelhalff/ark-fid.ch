@@ -1,12 +1,9 @@
-import PageFaq from "@/src/components/site/page-faq";
+import ServicePageTemplate from "@/src/components/service/service-page-template";
+import { SERVICE_PAGES } from "@/src/lib/service-pages";
 import { Metadata } from "next";
-import Hero from "./components/hero";
-import { headers } from "next/headers";
-import Presentation from "./components/presentation";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { localizePath } from "@/src/lib/paths";
-import StructuredData from "@/src/components/seo/StructuredData";
 import {
   arkEntityIds,
   buildServiceSchema,
@@ -32,7 +29,6 @@ export async function generateMetadata(
 
 const Odoo = async (props: { params: Promise<{ locale: string }> }) => {
   const params = await props.params;
-  const nonce = (await headers()).get("x-nonce") || undefined;
   const baseUrl = "https://ark-fid.ch";
   const localePrefix = params.locale ? `/${params.locale}` : "";
   const tNav = await getTranslations(params.locale as Locale, "navbar");
@@ -80,36 +76,12 @@ const Odoo = async (props: { params: Promise<{ locale: string }> }) => {
   });
 
   return (
-    <div>
-      <StructuredData nonce={nonce} data={[breadcrumbJsonLd, serviceJsonLd]} />
-      <Hero params={params} />
-      <nav
-        aria-label="Breadcrumb"
-        className="mx-auto mb-6 mt-4 w-full max-w-[1240px] px-5 sm:px-8"
-      >
-        <ol className="flex items-center gap-1 text-sm text-muted-foreground">
-          <li>
-            <a href={`${localePrefix}/`} className="hover:underline">
-              {tNav("Home") as string}
-            </a>
-          </li>
-          <li className="flex items-center gap-1">
-            <span className="text-muted-foreground/60">/</span>
-            <a href={`${localePrefix}/services/`} className="hover:underline">
-              {tNav("Services") as string}
-            </a>
-          </li>
-          <li className="flex items-center gap-1">
-            <span className="text-muted-foreground/60">/</span>
-            <span aria-current="page" className="font-medium text-foreground">
-              Odoo
-            </span>
-          </li>
-        </ol>
-      </nav>
-      <Presentation />
-      <PageFaq locale={params.locale as Locale} ns="odoo" />
-    </div>
+    <ServicePageTemplate
+      config={SERVICE_PAGES["odoo"]}
+      locale={params.locale as Locale}
+      jsonLd={[breadcrumbJsonLd, serviceJsonLd]}
+      breadcrumbLabel={("Odoo") as string}
+    />
   );
 };
 

@@ -74,7 +74,7 @@ export default function ProgressiveResourceGrid({
           className={cn(
             "rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] shadow-sm transition-colors",
             activeCategory === "all"
-              ? "bg-brand text-foreground"
+              ? "bg-brand text-brand-foreground"
               : "bg-surface-warm text-muted-foreground hover:text-foreground"
           )}
         >
@@ -88,7 +88,7 @@ export default function ProgressiveResourceGrid({
             className={cn(
               "rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] shadow-sm transition-colors",
               activeCategory === category.id
-                ? "bg-brand text-foreground"
+                ? "bg-brand text-brand-foreground"
                 : "bg-surface-warm text-muted-foreground hover:text-foreground"
             )}
           >
