@@ -19,6 +19,7 @@ import {
   type ResourceCategoryLabels,
 } from "@/src/lib/resourceCategories";
 import { loadRessourcesData } from "@/src/lib/ressources";
+import { isArticleRenderable } from "@/src/lib/articles";
 
 type ArticlesSearchParams = Record<string, string | string[] | undefined>;
 
@@ -162,8 +163,11 @@ export default async function RessourcesPage(
   const articlesMap = new Map(
     articlesLocale.map((article) => [article.slug, article])
   );
+  // Only articles whose page renders in this locale: a data report without a
+  // local version, or a copy identical to the French one, is a 404 there.
   const articlesCanonical = [...articlesFr]
     .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+    .filter((article) => isArticleRenderable(locale, article.slug))
     .map((article) => articlesMap.get(article.slug) ?? article);
 
   const labels = {
@@ -366,7 +370,7 @@ export default async function RessourcesPage(
           </div>
         </nav>
       </section>
-      <FAQSection faq={ressources.FAQ || {}} locale={locale} nonce={nonce} />
+      <FAQSection faq={ressources.FAQ || {}} locale={locale} />
 
       <ContactSection
         locale={locale}

@@ -175,7 +175,6 @@ export const arkEntityIds = {
   website: `${arkOrganization.url}/#website`,
   place: `${arkOrganization.url}/#place-geneva-office`,
   areaGeneva: `${arkOrganization.url}/#area-geneve`,
-  offerIncorporation: `${arkOrganization.url}/#offer-pack-creation-sarl-sa`,
   offerAccounting: `${arkOrganization.url}/#offer-monthly-accounting-subscription`,
   serviceAccounting: `${arkOrganization.url}/#service-accounting`,
   serviceOdoo: `${arkOrganization.url}/#service-odoo`,
@@ -199,46 +198,29 @@ function buildAdministrativeAreaGeneva() {
   } as const;
 }
 
+// Only offers whose price is shown on the site. The accounting page shows
+// "from CHF 149 per month" for simple digital bookkeeping, so the offer carries
+// a minimum price and the same wording, without a list of what is included.
+// No incorporation offer: the site shows no Ark fee for a company formation.
 function buildArkOfferNodes(locale: string) {
-  const incorporationDescription =
-    locale === "fr"
-      ? "Pack de création de société pour Sàrl et SA avec cadrage, coordination notariale et dépôt au registre du commerce."
-      : "Company formation package for Sàrl and SA structures with scoping, notary coordination, and commercial register filing.";
   const accountingDescription =
     locale === "fr"
-      ? "Abonnement mensuel de comptabilité pour PME avec tenue comptable, TVA, reporting et coordination digitale."
-      : "Monthly accounting subscription for SMEs with bookkeeping, VAT, reporting, and digital workflow coordination.";
+      ? "Suivi comptable digital simple : dès CHF 149 par mois. Prix fixe lorsque la mission est bien définie."
+      : "Simple digital bookkeeping: from CHF 149 per month. Fixed price once the scope is well defined.";
 
   return [
-    {
-      "@type": "Offer",
-      "@id": arkEntityIds.offerIncorporation,
-      name: locale === "fr" ? "Pack Création Sàrl/SA" : "Pack Creation Sàrl/SA",
-      description: incorporationDescription,
-      price: "2500",
-      priceCurrency: "CHF",
-      category: locale === "fr" ? "Constitution d'entreprise" : "Company incorporation",
-      itemOffered: {
-        "@id": arkEntityIds.serviceIncorporation,
-      },
-      seller: {
-        "@id": arkEntityIds.organization,
-      },
-      url: `${arkOrganization.url}/${locale}${localizePath("/services/incorporation", locale as Locale)}/`,
-    },
     {
       "@type": "Offer",
       "@id": arkEntityIds.offerAccounting,
       name:
         locale === "fr"
-          ? "Abonnement mensuel comptabilité"
-          : "Monthly Accounting Subscription",
+          ? "Suivi comptable digital simple"
+          : "Simple digital bookkeeping",
       description: accountingDescription,
-      price: "149",
       priceCurrency: "CHF",
       priceSpecification: {
         "@type": "UnitPriceSpecification",
-        price: "149",
+        minPrice: "149",
         priceCurrency: "CHF",
         unitText: "month",
       },
@@ -297,7 +279,6 @@ function buildArkServiceNodes(locale: string) {
           : "Sàrl and SA incorporation",
       areaServed,
       provider: { "@id": arkEntityIds.organization },
-      offers: { "@id": arkEntityIds.offerIncorporation },
       url: `${baseLocaleUrl}${localizePath("/services/incorporation", locale as Locale)}/`,
     },
   ] as const;

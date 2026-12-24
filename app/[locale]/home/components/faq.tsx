@@ -14,7 +14,6 @@ export default async function FAQ() {
   const t = await getTranslations(locale, "faq");
   const title = (t("Title") as string) || "FAQ";
   const subtitle = (t("Subtitle") as string) || "";
-  const lastUpdated = new Date();
 
   const items = faq
     .map(({ questionKey, answerKey }) => {
@@ -40,16 +39,8 @@ export default async function FAQ() {
           description={subtitle}
         />
       </Reveal>
-      <p className="mt-2 text-center text-sm text-muted-foreground">
-        <span>{(t("LastUpdated") as string) || "dernière mise à jour"}</span>{" "}
-        <span suppressHydrationWarning>
-          {new Intl.DateTimeFormat(undefined, {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-          }).format(lastUpdated)}
-        </span>
-      </p>
+      {/* No "last updated" date: none is recorded for these answers, and the
+          render date would claim a revision that did not happen. */}
 
       {/* Use CSS columns; add explicit columnGap to ensure spacing even if async CSS is delayed */}
       <div

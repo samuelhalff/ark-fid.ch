@@ -3,7 +3,7 @@ import { locales, type Locale } from "@/src/lib/i18n-locales";
 import { localizePath } from "@/src/lib/paths";
 import { hreflangFor } from "@/src/lib/hreflang";
 import { teamMembers, getMemberSlug } from "@/src/lib/team";
-import { getArticles, getIndexableLocalesForSlug } from "@/src/lib/articles";
+import { getArticle, getArticles, getIndexableLocalesForSlug } from "@/src/lib/articles";
 import lbaMeta from "@/src/lba/meta.json";
 
 const BASE = "https://ark-fid.ch";
@@ -58,7 +58,13 @@ const servicePaths: PathEntry[] = [
 // Team member pages
 const teamPaths = teamMembers.map((member) => `/team/${getMemberSlug(member)}`);
 
-type PathEntry = { path: string; date?: string; locales?: Locale[] } | string;
+type SitemapPath = {
+  path: string;
+  date?: string;
+  dates?: Partial<Record<Locale, string>>;
+  locales?: Locale[];
+};
+type PathEntry = SitemapPath | string;
 const toPathEntry = (p: PathEntry) => (typeof p === "string" ? { path: p } : p);
 
 function getSitemapLocales() {
@@ -72,6 +78,15 @@ function getSitemapPaths(sitemapLocales: readonly Locale[]) {
   const ressourcesArticles = articles.map((article) => ({
     path: `/ressources/articles/${article.slug}`,
     date: article.updated ?? article.date,
+    // Each translation has its own revision date (the page's dateModified);
+    // the French date is only the fallback.
+    dates: Object.fromEntries(
+      sitemapLocales.flatMap((locale) => {
+        const local = getArticle(locale, article.slug);
+        const date = local?.updated ?? local?.date;
+        return date ? [[locale, date]] : [];
+      }),
+    ) as Partial<Record<Locale, string>>,
     locales: getIndexableLocalesForSlug(article.slug).filter((locale) =>
       sitemapLocales.includes(locale),
     ),
@@ -82,7 +97,7 @@ function getSitemapPaths(sitemapLocales: readonly Locale[]) {
     ...servicePaths.map(toPathEntry),
     ...teamPaths.map(toPathEntry),
     ...ressourcesArticles,
-  ] as Array<{ path: string; date?: string; locales?: Locale[] }>;
+  ] as SitemapPath[];
 }
 
 function escapeXml(s: string) {
@@ -130,7 +145,7 @@ export async function GET(request: Request) {
       const localized = basePath ? localizePath(basePath, locale as any) : "";
       // Add trailing slash to match trailingSlash: true in next.config.js
       const loc = `${BASE}/${locale}${localized}/`;
-      const lastmod = pObj.date || STATIC_LASTMOD;
+      const lastmod = pObj.dates?.[locale as Locale] || pObj.date || STATIC_LASTMOD;
       // No changefreq/priority: Google ignores both; loc + lastmod + alternates only.
       // build alternates block
       const alternates = [

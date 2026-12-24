@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { AvailableLocales } from "@/src/components/navigation/available-locales";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import type { Components } from "react-markdown";
@@ -8,6 +9,7 @@ import ArticleContextualCTA from "@/src/components/ui/article-contextual-cta";
 import { generateMetadataForArticle } from "@/src/lib/metadata";
 import { headers } from "next/headers";
 import { getTranslations, isValidLocale, type Locale } from "@/src/lib/i18n";
+import { locales } from "@/src/lib/i18n-locales";
 import RelatedArticles from "@/src/components/ressources/RelatedArticles";
 import Breadcrumbs from "@/src/components/navigation/Breadcrumbs";
 import { estimateReadingTime } from "@/src/lib/readingTime";
@@ -22,7 +24,7 @@ import { getCategoryServicePath } from "@/src/lib/articleCta";
 import {
   getArticle,
   getIndexableLocalesForSlug,
-  isGenuineTranslation,
+  isArticleRenderable,
   isIndexableArticleLocale,
   type ResourceArticle,
 } from "@/src/lib/articles";
@@ -232,20 +234,12 @@ export default async function ArticlePage(props: Params) {
   const localArticle = getArticle(locale, params.slug);
   const frArticle = getArticle("fr", params.slug);
 
-  // If slug doesn't exist at all in this locale, return 404
-  if (locale !== "fr" && !localArticle && !frArticle) return notFound();
-  // Data reports (series) are published in selected locales only: no French
-  // fallback page for the others.
-  if (locale !== "fr" && !localArticle && frArticle?.series) return notFound();
-
+  // 404 when the slug does not exist, when a data report (series) has no
+  // version in this locale (no French fallback for those), or when the locale
+  // copy is identical to the French one (avoids "Soft 404" in GSC).
+  if (!isArticleRenderable(locale, params.slug)) return notFound();
   const article = localArticle ?? frArticle;
   if (!article) return notFound();
-
-  // If the locale article is just a copy of the FR version (not genuinely translated),
-  // return 404 to avoid "Crawled - currently not indexed" and "Soft 404" in GSC
-  if (locale !== "fr" && localArticle && frArticle && !isGenuineTranslation(locale, params.slug)) {
-    return notFound();
-  }
 
   const baseUrl = "https://ark-fid.ch";
   const articleUrl = `${baseUrl}/${locale}/ressources/articles/${params.slug}/`;
@@ -371,8 +365,15 @@ export default async function ArticlePage(props: Params) {
   const faqEntries = extractFaqFromContent(article.content ?? "");
   const faqJsonLd = faqEntries.length >= 3 ? buildFAQPage(faqEntries) : null;
 
+  // Locales this article renders in, for the language switchers.
+  const renderableLocales = locales.filter((l) => isArticleRenderable(l, params.slug));
+
   return (
     <div className="max-w-3xl mx-auto px-5 py-12 mt-8 sm:px-8 relative z-0">
+      <AvailableLocales
+        path={`/${locale}/ressources/articles/${params.slug}/`}
+        locales={renderableLocales}
+      />
       <Defer rootMargin="300px" idle={200}>
         <ReadingProgress targetSelector="#article-content" />
       </Defer>

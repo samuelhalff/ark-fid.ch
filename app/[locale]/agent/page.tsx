@@ -69,10 +69,7 @@ export default async function AgentPage(
     ),
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web Browser",
-    offers: {
-      price: "0",
-      priceCurrency: "CHF",
-    },
+    // No offers/price: the page shows no price for the assistant.
     author: {
       name: "Ark Fiduciaire",
       url: "https://ark-fid.ch",

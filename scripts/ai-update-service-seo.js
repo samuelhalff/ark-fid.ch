@@ -45,6 +45,10 @@ const SEO_SECTION_TITLES = {
   pt: "Intenção de pesquisa",
 };
 
+function isSeoIntentSection(section) {
+  return Object.values(SEO_SECTION_TITLES).includes(section?.Title);
+}
+
 const BASELINE_PATH = path.join(__dirname, "seo-suggest-baseline.json");
 const LATEST_PATH = path.join(__dirname, "seo-suggest-latest.json");
 
@@ -262,9 +266,7 @@ async function run() {
       translation?.Presentation?.Title || ""
     }\nCurrent keywords: ${currentKeywords}\nNew search suggestions: ${update.suggestions.join(
       ", ",
-    )}\n\nTask:\n1) Provide an updated comma-separated keywords string that keeps at least 4 existing keywords and adds up to 5 relevant suggestions.\n2) Provide 4 short paragraphs (90-120 words each) in the same language to refresh a section titled "${
-      SEO_SECTION_TITLES[update.locale]
-    }".\nReturn JSON: {"keywords":"...", "sectionBody":["...","...","...","..."]}`;
+    )}\n\nTask: provide an updated comma-separated keywords string that keeps at least 4 existing keywords and adds up to 5 relevant suggestions.\nReturn JSON: {"keywords":"..."}`;
 
     let response;
     try {
@@ -277,37 +279,22 @@ async function run() {
     }
 
     const newKeywords = (response?.keywords || "").trim();
-    const sectionBody = Array.isArray(response?.sectionBody)
-      ? response.sectionBody
-      : [];
 
-    if (!newKeywords || sectionBody.length < 2) {
+    if (!newKeywords) {
       console.log(
         `⚠️ Azure response incomplete for ${update.locale} ${update.serviceKey}. Skipping.`,
       );
       continue;
     }
 
-    if (!translation.Presentation) translation.Presentation = {};
-    if (!Array.isArray(translation.Presentation.LongFormSections)) {
-      translation.Presentation.LongFormSections = [];
-    }
-
-    const sectionTitle = SEO_SECTION_TITLES[update.locale];
-    const sections = translation.Presentation.LongFormSections;
-    const index = sections.findIndex(
-      (section) => section?.Title === sectionTitle,
-    );
-
-    const nextSection = {
-      Title: sectionTitle,
-      Body: sectionBody,
-    };
-
-    if (index >= 0) {
-      sections[index] = nextSection;
-    } else {
-      sections.push(nextSection);
+    // Visible "search intent" sections were keyword padding written by a
+    // model and published without review. They are no longer generated, and
+    // any left over is removed when the file is rewritten.
+    if (Array.isArray(translation?.Presentation?.LongFormSections)) {
+      translation.Presentation.LongFormSections =
+        translation.Presentation.LongFormSections.filter(
+          (section) => !isSeoIntentSection(section),
+        );
     }
 
     metadata.pages = metadata.pages || {};

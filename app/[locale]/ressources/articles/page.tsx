@@ -9,6 +9,7 @@ import {
   type Locale,
 } from "@/src/lib/i18n";
 import { loadRessourcesData } from "@/src/lib/ressources";
+import { isArticleRenderable } from "@/src/lib/articles";
 
 type ArticlesSearchParams = Record<string, string | string[] | undefined>;
 
@@ -92,6 +93,8 @@ export default async function ArticlesIndex(
       if (aPriority !== bPriority) return bPriority - aPriority;
       return (b.date || "").localeCompare(a.date || "");
     })
+    // Only articles whose page renders in this locale (no link to a 404).
+    .filter((article) => isArticleRenderable(locale, article.slug))
     .map((article) => localizedMap.get(article.slug) ?? article);
 
   const breadcrumb = buildBreadcrumbList([
