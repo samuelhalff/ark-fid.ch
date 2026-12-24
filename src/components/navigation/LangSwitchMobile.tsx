@@ -2,6 +2,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { withTrailingSlash } from "@/src/lib/paths";
+import { useAvailableLocales } from "@/src/components/navigation/available-locales";
 
 const LANGS = [
   { code: "en", label: "EN" },
@@ -25,7 +26,14 @@ export default function LangSwitchMobile({
   ).slice(0, 2);
   const searchParams = useSearchParams();
 
+  // A page that exists in fewer locales (data reports) declares them: the
+  // others go to that locale's resources hub instead of a 404.
+  const availableLocales = useAvailableLocales(pathname);
+
   function buildHref(targetLocale: string) {
+    if (availableLocales && !availableLocales.includes(targetLocale)) {
+      return `/${targetLocale}/ressources/`;
+    }
     const parts = pathname.replace(/^\/+|\/+$/g, "").split("/");
     const valid = ["en", "fr", "de", "es", "pt"];
     if (valid.includes(parts[0])) parts[0] = targetLocale;

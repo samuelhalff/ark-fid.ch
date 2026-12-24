@@ -8,6 +8,7 @@ import {
 import React, { useMemo } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { withTrailingSlash } from "@/src/lib/paths";
+import { useAvailableLocales } from "@/src/components/navigation/available-locales";
 // Use plain <a> for full document reload on language change
 import type { Locale } from "@/src/lib/i18n";
 import { Globe as GlobeIcon } from "@phosphor-icons/react";
@@ -46,7 +47,14 @@ export default function LangSwitch(): React.ReactElement {
     [activeLang]
   );
 
+  // A page that exists in fewer locales (data reports) declares them: the
+  // others go to that locale's resources hub instead of a 404.
+  const availableLocales = useAvailableLocales(pathname);
+
   function buildHref(targetLocale: string) {
+    if (availableLocales && !availableLocales.includes(targetLocale)) {
+      return `/${targetLocale}/ressources/`;
+    }
     const segments = pathname.replace(/^\/+|\/+$/g, "").split("/");
     let newSegments: string[];
     const firstSegment = segments[0];

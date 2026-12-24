@@ -1,7 +1,8 @@
 "use strict";
 
 // Guards for claims the site must not make again (PR fix/exactitude-sure):
-// - no visible "search intent" sections (model-written keyword padding);
+// - no visible "search intent" sections or keyword lists in service pages and
+//   articles (model-written keyword padding);
 // - no star rating invented for a testimonial that has none;
 // - no FAQPage JSON-LD on the services hub, which shows no FAQ.
 // The rendered-site counterpart is scripts/check-site-links.mjs.
@@ -40,6 +41,24 @@ test("no search-intent section in any translation", () => {
       for (const title of collectTitles(data, [])) {
         if (SEO_INTENT_TITLES.has(title)) offenders.push(`${locale}/${file}: ${title}`);
       }
+    }
+  }
+  assert.deepEqual(offenders, []);
+});
+
+// Keyword-padding headings and paragraphs found in articles (Dec. 2026).
+const ARTICLE_KEYWORD_BLOCK =
+  /^(#{1,6}\s*(Mots clés à surveiller|Trending keywords|Keywords to watch|Trend-Schlagwörter|Stichworte|Palabras clave tendencia|Palabras clave a vigilar|Palavras-chave em destaque|Palavras-chave a acompanhar)\b|\*\*(Key terms to highlight|Wichtige Schlüsselbegriffe|Palabras clave a valorar|Palavras-chave a valorizar|Trending keywords|Trendthemen|Palabras clave en tendencia|Palavras-chave em tendência):?\*\*|\*\*(Palabras clave|Palavras-chave)\s*$|Relevante Suchbegriffe)/im;
+
+test("no keyword-padding block in any article", () => {
+  const offenders = [];
+  for (const locale of fs.readdirSync(TRANSLATIONS)) {
+    const file = path.join(TRANSLATIONS, locale, "ressources.json");
+    if (!fs.existsSync(file)) continue;
+    const { Articles = [] } = JSON.parse(fs.readFileSync(file, "utf8"));
+    for (const article of Articles) {
+      const match = String(article.content || "").match(ARTICLE_KEYWORD_BLOCK);
+      if (match) offenders.push(`${locale}/${article.slug}: ${match[0]}`);
     }
   }
   assert.deepEqual(offenders, []);

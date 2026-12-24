@@ -84,6 +84,9 @@ jobs:
       - name: Fast safety checks (article guardrails)
         run: npm run test:guardrails
 
+      - name: Exactitude guards (no keyword padding, no default stars, no hidden FAQ schema)
+        run: node --test scripts/exactitude-guards.test.js
+
       - name: Check malformed internal markdown links (blocking)
         run: node scripts/fix-article-internal-links.js --check
 
@@ -808,6 +811,15 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         timeout-minutes: 3
         run: node scripts/check-rendered-seo.mjs https://ark-fid.ch
+
+      # Crawls the live site: internal links in 4xx/5xx, FAQPage questions
+      # missing from the HTML, Review/AggregateRating markup. Locally:
+      # `npm run build && npx next start -p 5055` then
+      # `node scripts/check-site-links.mjs http://127.0.0.1:5055`.
+      - name: Check internal links and JSON-LD on the live site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        timeout-minutes: 10
+        run: node scripts/check-site-links.mjs https://ark-fid.ch
 
       # Retained for manual/emergency access (nothing downloads it in CI:
       # the merged job deploys the local tarball directly). Runs last so the

@@ -40,13 +40,24 @@ const FAQ_VISIBILITY_EXCEPTIONS = [
   },
 ];
 
-/** Internal page path (no query, no hash), or null for anything else. */
-function toInternalPath(href) {
-  let raw = href.trim().replace(/&amp;/g, "&");
-  if (raw.startsWith(PROD)) raw = raw.slice(PROD.length) || "/";
-  else if (raw.startsWith(BASE)) raw = raw.slice(BASE.length) || "/";
-  if (!raw.startsWith("/") || raw.startsWith("//")) return null;
-  const path = raw.split(/[?#]/, 1)[0];
+const BASE_ORIGIN = new URL(BASE).origin;
+
+/**
+ * Internal page path (no query, no hash) of href as seen from fromPath, or
+ * null for anything else. Relative hrefs are resolved; absolute links to
+ * https://ark-fid.ch count as internal.
+ */
+function toInternalPath(href, fromPath = "/") {
+  const raw = href.trim().replace(/&amp;/g, "&");
+  if (!raw || raw.startsWith("#") || /^(mailto|tel|javascript|data):/i.test(raw)) return null;
+  let url;
+  try {
+    url = new URL(raw, `${BASE}${fromPath}`);
+  } catch {
+    return null;
+  }
+  if (url.origin !== BASE_ORIGIN && url.origin !== PROD) return null;
+  const path = url.pathname;
   if (!path || SKIP_PREFIXES.some((p) => path.startsWith(p))) return null;
   if (FILE_EXT_RE.test(path)) return null;
   return path;
@@ -61,7 +72,7 @@ async function fetchPath(path, redirects = 0) {
   if (res.status >= 300 && res.status < 400) {
     const location = res.headers.get("location") || "";
     await res.body?.cancel();
-    const next = toInternalPath(location);
+    const next = toInternalPath(location, path);
     if (!next) return { status: res.status, text: "", finalPath: path };
     if (redirects >= 5) return { status: 599, text: "", finalPath: path };
     return fetchPath(next, redirects + 1);
@@ -72,13 +83,13 @@ async function fetchPath(path, redirects = 0) {
   return { status: res.status, text, finalPath: path };
 }
 
-function extractLinks(html) {
+function extractLinks(html, fromPath) {
   const out = new Set();
   // Only <a href>, not <link rel="alternate"> (hreflang is covered elsewhere).
   const re = /<a\b[^>]*?\shref\s*=\s*"([^"]+)"/gi;
   let m;
   while ((m = re.exec(html))) {
-    const p = toInternalPath(m[1]);
+    const p = toInternalPath(m[1], fromPath);
     if (p) out.add(p);
   }
   return out;
@@ -124,6 +135,8 @@ function checkJsonLd(html, pagePath) {
       problems.push("JSON-LD block does not parse");
     }
   }
+  const faqPages = nodes.filter((n) => [].concat(n["@type"] || []).includes("FAQPage"));
+  if (faqPages.length > 1) problems.push(`${faqPages.length} FAQPage blocks on one page`);
   for (const node of nodes) {
     const types = [].concat(node["@type"] || []);
     if (types.some((t) => t === "Review" || t === "AggregateRating") || node.aggregateRating || node.review) {
@@ -140,13 +153,22 @@ function checkJsonLd(html, pagePath) {
 }
 
 async function main() {
-  const sitemap = await fetch(`${BASE}/sitemap.xml`, { signal: AbortSignal.timeout(30000) })
-    .then((r) => (r.ok ? r.text() : ""))
-    .catch(() => "");
+  const sitemapRes = await fetch(`${BASE}/sitemap.xml`, { signal: AbortSignal.timeout(30000) }).catch(
+    (error) => ({ ok: false, status: String(error) }),
+  );
+  if (!sitemapRes.ok) {
+    console.error(`FAIL sitemap.xml unavailable (${sitemapRes.status})`);
+    process.exit(1);
+  }
+  const sitemap = await sitemapRes.text();
   const seeds = new Set();
   for (const m of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
     const p = toInternalPath(m[1]);
     if (p) seeds.add(p);
+  }
+  if (seeds.size === 0) {
+    console.error("FAIL sitemap.xml lists no page of this site");
+    process.exit(1);
   }
   for (const l of LOCALES) {
     seeds.add(`/${l}/`);
@@ -160,6 +182,7 @@ async function main() {
   const queue = [...seeds];
   const queued = new Set(queue);
   let crawled = 0;
+  let skipped = 0; // links left unchecked because of --max-pages
 
   async function worker() {
     while (queue.length) {
@@ -175,13 +198,16 @@ async function main() {
       crawled++;
       const problems = checkJsonLd(result.text, path);
       if (problems.length) jsonLdProblems.set(path, problems);
-      for (const link of extractLinks(result.text)) {
+      for (const link of extractLinks(result.text, path)) {
         if (!sources.has(link)) sources.set(link, new Set());
         sources.get(link).add(path);
-        if (!queued.has(link) && queued.size < MAX_PAGES) {
-          queued.add(link);
-          queue.push(link);
+        if (queued.has(link)) continue;
+        if (queued.size >= MAX_PAGES) {
+          skipped++;
+          continue;
         }
+        queued.add(link);
+        queue.push(link);
       }
     }
   }
@@ -209,11 +235,12 @@ async function main() {
     for (const problem of problems) console.error(`FAIL ${p}: ${problem}`);
   }
   console.log(
-    `${crawled} pages crawled, ${status.size} URLs checked, ${broken.length} broken, ${jsonLdProblems.size} pages with JSON-LD problems${
-      queued.size >= MAX_PAGES ? ` (stopped at --max-pages ${MAX_PAGES})` : ""
-    }`,
+    `${crawled} pages crawled, ${status.size} URLs checked, ${broken.length} broken, ${jsonLdProblems.size} pages with JSON-LD problems`,
   );
-  process.exit(broken.length || jsonLdProblems.size ? 1 : 0);
+  if (skipped) {
+    console.error(`FAIL crawl incomplete: ${skipped} links not checked (raise --max-pages above ${MAX_PAGES})`);
+  }
+  process.exit(broken.length || jsonLdProblems.size || skipped ? 1 : 0);
 }
 
 main().catch((error) => {
