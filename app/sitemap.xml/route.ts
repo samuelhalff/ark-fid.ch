@@ -9,9 +9,11 @@ import lbaMeta from "@/src/lba/meta.json";
 const BASE = "https://ark-fid.ch";
 const LBA_BASE = "https://lba.ark-fid.ch";
 const canonicalLocale: Locale = "fr";
-// Bump manually when static-page content changes meaningfully; a build-time
-// date would falsely mark every static URL as modified on each deploy.
-const STATIC_LASTMOD = "2026-09-16";
+// lastmod = date of the last meaningful change of each page's content (its
+// French translation file, git history), never the build date. Update the
+// page's date in the same commit as a substantive content change.
+// Team member pages: src/translations/fr/team-bios.json and team-details.json.
+const TEAM_LASTMOD = "2026-10-24";
 
 function getPlaceholderLocales(): Set<string> {
   const raw = process.env.PLACEHOLDER_LOCALES || "";
@@ -23,40 +25,46 @@ function getPlaceholderLocales(): Set<string> {
   );
 }
 
-// static routes
-const staticPaths = [
-  "/",
-  "/about",
-  "/ai-profile",
-  "/services",
-  "/ressources",
-  "/contact",
-  "/team",
-  "/partners",
-  "/legal/terms",
-  "/legal/privacy",
-  "/legal/app-privacy",
-  "/legal/cookies",
+// static routes (content date in brackets: source translation file)
+const staticPaths: PathEntry[] = [
+  { path: "/", date: "2026-12-24" }, // home.json, faq.json (dividend withholding tax answer)
+  { path: "/about", date: "2026-12-05" }, // about-us.json
+  // Real profiles exist in French and English only (ai-profile.json); the other
+  // languages fall back to English, so they are not listed.
+  { path: "/ai-profile", date: "2026-12-07", locales: ["fr", "en"] },
+  { path: "/services", date: "2026-12-09" }, // servicesItems.json, services.json
+  { path: "/ressources", date: "2026-12-22" }, // ressources.json
+  { path: "/ressources/articles", date: "2026-12-22" }, // ressources.json (article index)
+  { path: "/contact", date: "2026-12-23" }, // contact.json
+  { path: "/agent", date: "2026-12-24" }, // agent.json (contact details announced)
+  { path: "/team", date: "2026-11-23" }, // team.json
+  { path: "/partners", date: "2026-11-23" }, // partners.json
+  { path: "/legal/terms", date: "2026-12-08" }, // legal.json
+  { path: "/legal/privacy", date: "2026-12-07" }, // privacy.json
+  { path: "/legal/app-privacy", date: "2026-12-08" }, // legal.json
+  { path: "/legal/cookies", date: "2026-11-23" }, // cookie.json
 ];
 
 // dynamic routes
 const servicePaths: PathEntry[] = [
-  "/services/accounting",
-  "/services/taxes",
-  "/services/payroll",
-  "/services/incorporation",
-  "/services/outsourcing",
-  "/services/corporate",
-  "/services/domiciliation",
-  // Per-page lastmod when one page changed meaningfully after STATIC_LASTMOD.
+  { path: "/services/accounting", date: "2026-12-22" },
+  { path: "/services/taxes", date: "2026-12-22" },
+  { path: "/services/payroll", date: "2026-12-22" },
+  { path: "/services/incorporation", date: "2026-12-22" },
+  { path: "/services/outsourcing", date: "2026-11-23" },
+  { path: "/services/corporate", date: "2026-12-22" },
+  { path: "/services/domiciliation", date: "2026-12-22" },
   { path: "/services/odoo", date: "2026-11-23" },
   { path: "/services/family-office", date: "2026-11-23" },
-  "/services/mergers-acquisitions",
-  "/services/immigration",
+  { path: "/services/mergers-acquisitions", date: "2026-11-23" }, // mna.json
+  { path: "/services/immigration", date: "2026-11-23" },
 ];
 
 // Team member pages
-const teamPaths = teamMembers.map((member) => `/team/${getMemberSlug(member)}`);
+const teamPaths: PathEntry[] = teamMembers.map((member) => ({
+  path: `/team/${getMemberSlug(member)}`,
+  date: TEAM_LASTMOD,
+}));
 
 type PathEntry = { path: string; date?: string; locales?: Locale[] } | string;
 const toPathEntry = (p: PathEntry) => (typeof p === "string" ? { path: p } : p);
@@ -130,7 +138,7 @@ export async function GET(request: Request) {
       const localized = basePath ? localizePath(basePath, locale as any) : "";
       // Add trailing slash to match trailingSlash: true in next.config.js
       const loc = `${BASE}/${locale}${localized}/`;
-      const lastmod = pObj.date || STATIC_LASTMOD;
+      const lastmod = pObj.date || TEAM_LASTMOD;
       // No changefreq/priority: Google ignores both; loc + lastmod + alternates only.
       // build alternates block
       const alternates = [
