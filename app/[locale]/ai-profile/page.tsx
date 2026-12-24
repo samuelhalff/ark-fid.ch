@@ -83,7 +83,7 @@ export default async function AiProfilePage(
             </a>
           </li>
           <li className="flex items-center gap-1">
-            <span className="text-muted-foreground/60">/</span>
+            <span className="text-muted-foreground">/</span>
             <span aria-current="page" className="font-medium text-foreground">
               AI profile
             </span>
@@ -92,7 +92,7 @@ export default async function AiProfilePage(
       </nav>
 
       <header className="space-y-5 border-b border-border/60 pb-8">
-        <p className="font-mono text-[10px] uppercase leading-5 tracking-[0.14em] text-muted-foreground/70">
+        <p className="font-mono text-[10px] uppercase leading-5 tracking-[0.14em] text-muted-foreground">
           Ark Fiduciaire SA
         </p>
         <h1 className="text-balance text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">

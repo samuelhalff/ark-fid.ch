@@ -52,7 +52,7 @@ export default async function FAQ() {
                 <h3 className="font-semibold tracking-tight text-lg leading-snug">
                   {question}
                 </h3>
-                <span className="faq-icon inline-flex h-7 w-7 items-center justify-center rounded-full bg-foreground/10 text-muted-foreground group-open:text-foreground/90 group-open:bg-foreground/15 transition-colors flex-none shrink-0">
+                <span className="faq-icon inline-flex h-7 w-7 items-center justify-center rounded-full bg-foreground/10 text-muted-foreground group-open:text-foreground group-open:bg-foreground/15 transition-colors flex-none shrink-0">
                   <PlusIcon className="transition-transform group-open:rotate-45" />
                 </span>
               </summary>

@@ -184,7 +184,7 @@ export default async function AgentPage(
               eyebrow={text("Lead.Title", "Parler à notre agent")}
               title={text("Title", "Instant quote")}
               description={text("Subtitle", "Get a quick estimate for your request.")}
-              eyebrowClassName="text-brand"
+              eyebrowClassName="text-brand-hover dark:text-brand"
               titleClassName="text-foreground"
               descriptionClassName="text-muted-foreground"
             >

@@ -44,7 +44,7 @@ const CaseStudiesSection = ({
       <p className="mb-3 max-w-3xl text-base leading-8 text-muted-foreground sm:text-lg">
         {intro}
       </p>
-      <p className="mb-8 max-w-3xl text-sm leading-7 text-muted-foreground/80">
+      <p className="mb-8 max-w-3xl text-sm leading-7 text-muted-foreground">
         {getDisclaimer(locale)}
       </p>
       <div className="grid gap-6 lg:grid-cols-3">
@@ -59,7 +59,7 @@ const CaseStudiesSection = ({
             <p className="mt-4 text-sm leading-7 text-muted-foreground">
               {item.description}
             </p>
-            <p className="mt-4 text-sm leading-7 text-foreground/85">
+            <p className="mt-4 text-sm leading-7 text-foreground">
               {item.outcome}
             </p>
           </article>
