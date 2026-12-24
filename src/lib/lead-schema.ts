@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LEAD_LIMITS, isSubmissionId } from "./lead-contract";
+import { LEAD_EMAIL_PATTERN, LEAD_LIMITS, isSubmissionId } from "./lead-contract";
 
 /**
  * Zod fields of a lead, built on LEAD_LIMITS (src/lib/lead-contract.ts) and
@@ -18,7 +18,8 @@ export function leadFields(messages: LeadFieldMessages = {}) {
       .string()
       .trim()
       .max(LEAD_LIMITS.email, { message: messages.invalidEmail })
-      .email({ message: messages.invalidEmail }),
+      // Same rule as the assistant's dialog (LEAD_EMAIL_PATTERN, the pattern of zod's .email()).
+      .regex(LEAD_EMAIL_PATTERN, { message: messages.invalidEmail }),
     companyName: max(LEAD_LIMITS.companyName).optional(),
     phone: max(LEAD_LIMITS.phone).optional(),
     subject: max(LEAD_LIMITS.subject).optional(),

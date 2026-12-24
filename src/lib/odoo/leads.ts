@@ -1,3 +1,5 @@
+import { isSubmissionId } from "../lead-contract";
+
 export type LeadTranscriptMessage = {
   role: "user" | "assistant";
   content: string;
@@ -31,6 +33,14 @@ export type WebsiteLeadInput = {
   foundVia?: string;
   foundViaDetail?: string;
   transcript?: LeadTranscriptMessage[];
+  /**
+   * Idempotency key of the website submission (src/lib/lead-contract.ts),
+   * written in the description so a lead committed by Odoo after a timeout can
+   * be found again instead of created twice.
+   */
+  submissionId?: string;
+  /** An earlier attempt of this submission failed: look the lead up before creating it. */
+  recoverExisting?: boolean;
   assignedUserId?: number;
   sourceId?: number;
   tagId?: number;
@@ -99,10 +109,13 @@ function formatUtmLine(utm?: LeadUtmParams) {
 const escapeText = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+const submissionLine = (submissionId: string) => `Submission ID: ${submissionId}`;
+
 export function formatLeadDescription(input: WebsiteLeadInput) {
   const lines = [
     `Source: ${WEBSITE_SOURCE}`,
     `Source detail: ${escapeText(input.sourceDetail)}`,
+    isSubmissionId(input.submissionId) ? submissionLine(input.submissionId) : null,
     input.name ? `Name: ${escapeText(input.name)}` : null,
     `Email: ${escapeText(input.email)}`,
     input.companyName ? `Company: ${escapeText(input.companyName)}` : null,
@@ -373,9 +386,50 @@ const getWebsiteTagId = async (config: OdooConfig) => {
   }
 };
 
+/**
+ * True when the request may have reached Odoo and been committed: a timeout or
+ * a network failure. An answer from Odoo with an error status rolled back.
+ */
+export const isAmbiguousOdooFailure = (error: unknown) => {
+  const message = error instanceof Error ? error.message : String(error);
+  return !/^Odoo \S+ failed \(\d{3}\)/.test(message);
+};
+
+/** Lead already created for this submission (same address and Submission ID line), or null. */
+async function findOdooLeadBySubmission(
+  config: OdooConfig,
+  email: string,
+  submissionId: string,
+): Promise<number | null> {
+  const payload = await odooJson2(config, "crm.lead", "search_read", {
+    domain: [
+      ["email_from", "=ilike", trim(email)],
+      ["description", "ilike", submissionLine(submissionId)],
+    ],
+    fields: ["id"],
+    limit: 1,
+    context: { active_test: false },
+  });
+  const result = unwrapOdooResult(payload);
+  const id = Array.isArray(result) ? Number((result[0] as { id?: unknown } | undefined)?.id) : NaN;
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
 export async function createOdooWebsiteLead(input: WebsiteLeadInput) {
   const config = getOdooConfig();
   if (!config || shouldSkipInternalLead(input.email, config)) return null;
+
+  const submissionId = isSubmissionId(input.submissionId) ? input.submissionId : null;
+  // A retry after a failed attempt: the first create may have been committed
+  // before its timeout. A failed lookup never blocks the lead (create below).
+  if (submissionId && input.recoverExisting) {
+    try {
+      const existing = await findOdooLeadBySubmission(config, input.email, submissionId);
+      if (existing) return existing;
+    } catch {
+      // Odoo unreachable for the lookup: try the create, a duplicate beats a lost lead.
+    }
+  }
 
   const fields = await getLeadFields(config);
   const assignedUserId = input.assignedUserId || (await getDefaultLeadUserId(config));
@@ -390,9 +444,20 @@ export async function createOdooWebsiteLead(input: WebsiteLeadInput) {
     },
     fields,
   );
-  const payload = await odooJson2(config, "crm.lead", "create", {
-    vals_list: [values],
-  });
+  let payload: unknown;
+  try {
+    payload = await odooJson2(config, "crm.lead", "create", {
+      vals_list: [values],
+    });
+  } catch (error) {
+    // Timeout or network failure after sending: Odoo may have created the
+    // lead. Look for it once before reporting a failure.
+    if (submissionId && isAmbiguousOdooFailure(error)) {
+      const existing = await findOdooLeadBySubmission(config, input.email, submissionId).catch(() => null);
+      if (existing) return existing;
+    }
+    throw error;
+  }
   const result = unwrapOdooResult(payload);
   if (Array.isArray(result) && result[0]) return Number(result[0]);
   if (typeof result === "number") return result;
