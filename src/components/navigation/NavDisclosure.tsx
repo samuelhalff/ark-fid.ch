@@ -78,7 +78,9 @@ export default function NavDisclosure({
         className="absolute left-0 top-full z-50 pt-1.5"
       >
         <ul className="w-max min-w-full overflow-hidden rounded-md bg-popover p-2 text-popover-foreground shadow">
-          {children(close)}
+          {/* Items exist only while open, as with the former Radix menu: the
+              language links read the page's hreflang tags, known in the browser. */}
+          {open ? children(close) : null}
         </ul>
       </div>
     </li>

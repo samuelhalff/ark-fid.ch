@@ -6,6 +6,7 @@ import React, { useMemo } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { withTrailingSlash } from "@/src/lib/paths";
 import { useAvailableLocales } from "@/src/components/navigation/available-locales";
+import { alternatePath } from "@/src/lib/alternate-href";
 // Use plain <a> for full document reload on language change
 import type { Locale } from "@/src/lib/i18n";
 import { Globe as GlobeIcon } from "@phosphor-icons/react";
@@ -44,6 +45,9 @@ export default function LangSwitch(): React.ReactElement {
     if (availableLocales && !availableLocales.includes(targetLocale)) {
       return `/${targetLocale}/ressources/`;
     }
+    const qs = searchParams?.toString();
+    const alternate = alternatePath(targetLocale);
+    if (alternate) return `${alternate}${qs ? `?${qs}` : ""}`;
     const segments = pathname.replace(/^\/+|\/+$/g, "").split("/");
     let newSegments: string[];
     const firstSegment = segments[0];
@@ -53,7 +57,6 @@ export default function LangSwitch(): React.ReactElement {
     } else {
       newSegments = [targetLocale, ...segments.filter(Boolean)];
     }
-    const qs = searchParams?.toString();
     const path = withTrailingSlash(`/${newSegments.join("/")}`);
     return `${path}${qs ? `?${qs}` : ""}`;
   }
