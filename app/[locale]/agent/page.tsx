@@ -120,6 +120,11 @@ export default async function AgentPage(
         email: text("Lead.Placeholders.Email", "email@example.com"),
       },
       button: text("Lead.Button", "Start chat"),
+      cancel: text("Lead.Cancel", "Cancel"),
+      notice: text(
+        "Lead.Notice",
+        "Before the first answer, we ask for your name and email.",
+      ),
       confirmed: text("Lead.Confirmed", "Chat ready"),
     },
     chat: {

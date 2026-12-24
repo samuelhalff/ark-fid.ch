@@ -4,7 +4,7 @@
     "Intro": "Décrivez votre besoin et recevez les prochaines étapes.",
     "Lead": {
         "Title": "Parler à notre agent",
-        "Description": "Indiquez votre email pour parler à notre agent.",
+        "Description": "Indiquez votre nom et votre email pour parler à notre agent.",
         "Helper": "Nous l'utilisons pour vous recontacter si besoin.",
         "VerificationLabel": "Vérification",
         "VerificationRequired": "Merci de compléter la vérification.",
@@ -17,6 +17,8 @@
             "Email": "email@exemple.com"
         },
         "Button": "Parler à notre agent",
+        "Cancel": "Annuler",
+        "Notice": "Avant la première réponse, nous vous demandons votre nom et votre email.",
         "Confirmed": "Chat prêt"
     },
     "Chat": {

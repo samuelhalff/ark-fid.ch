@@ -9,6 +9,7 @@ import { Textarea } from "@/src/components/ui/textarea";
 import { Button } from "@/src/components/ui/button";
 import { cn } from "@/src/lib/utils";
 import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
+import { hasEffectiveConsent } from "@/src/lib/consent-mode";
 import { getGaClientId, trackEvent } from "@/src/lib/analytics";
 import { ArrowUp, CircleNotch } from "@phosphor-icons/react";
 
@@ -67,6 +68,10 @@ export type AgentChatStrings = {
       email: string;
     };
     button: string;
+    /** Closes the contact dialog and keeps the typed question. */
+    cancel?: string;
+    /** Shown under the composer until the contact details are given. */
+    notice?: string;
     confirmed: string;
   };
   chat: {
@@ -512,6 +517,11 @@ export default function AgentChat({
     first?.focus();
 
     const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        cancelLeadModalRef.current();
+        return;
+      }
       if (event.key === "Tab" && focusable && first && last) {
         const active = document.activeElement;
         if (event.shiftKey && active === first) {
@@ -536,6 +546,17 @@ export default function AgentChat({
       setModalError(null);
     }
   }, [leadModalOpen]);
+
+  // Cancel / Escape: close the dialog without sending anything; the typed
+  // question stays in the composer so the visitor can come back to it.
+  const cancelLeadModal = () => {
+    if (leadSubmitting) return;
+    pendingAutoSendRef.current = null;
+    setModalError(null);
+    setLeadModalOpen(false);
+  };
+  const cancelLeadModalRef = useRef(cancelLeadModal);
+  cancelLeadModalRef.current = cancelLeadModal;
 
   const updateContact = (field: keyof ContactInfo) => (value: string) => {
     setContact((prev) => ({ ...prev, [field]: value }));
@@ -708,7 +729,7 @@ export default function AgentChat({
 
   const getRequestContext = () => {
     // First-touch attribution (pathnames/origins only, see lib/attribution).
-    const attribution = getAttributionPayload();
+    const attribution = getAttributionPayload(hasEffectiveConsent());
     return {
       pageUrl: currentPageUrl(),
       referrer: attribution.referrer,
@@ -1013,6 +1034,11 @@ export default function AgentChat({
                 </div>
               </div>
             )}
+          {!canChat && !domainInvalid && strings.lead.notice && (
+            <p className="mb-2 text-xs text-muted-foreground">
+              {strings.lead.notice}
+            </p>
+          )}
           {chatError && (
             <div
               className={cn(
@@ -1202,6 +1228,15 @@ export default function AgentChat({
                   ) : (
                     strings.lead.button
                   )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={cancelLeadModal}
+                  disabled={leadSubmitting}
+                  className="w-full"
+                >
+                  {strings.lead.cancel || "Annuler"}
                 </Button>
                 <p className="text-xs text-muted-foreground text-center">
                   {strings.disclaimer}
