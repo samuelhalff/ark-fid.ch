@@ -1,7 +1,7 @@
 import { Button } from "@/src/components/ui/button";
 import TrackedLink from "@/src/components/ui/tracked-link";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
-import { contactHref } from "@/src/lib/contact-service";
+import { agentHref, contactHref } from "@/src/lib/contact-service";
 import type { ContactServiceId } from "@/src/lib/contact-service";
 import { text } from "./text";
 
@@ -37,7 +37,7 @@ export default async function ServiceMidCta({ locale, service }: { locale: Local
           </TrackedLink>
         </Button>
         <Button asChild variant="secondary" className="btn-secondary-cta h-auto min-h-10 w-full whitespace-normal rounded-full px-5 text-center sm:w-auto">
-          <TrackedLink cta="service_mid_secondary" href={`${localePrefix}/agent/`} locale={locale} prefetch={false}>
+          <TrackedLink cta="service_mid_secondary" href={agentHref(localePrefix, service)} locale={locale} prefetch={false}>
             <span>{secondary}</span>
           </TrackedLink>
         </Button>

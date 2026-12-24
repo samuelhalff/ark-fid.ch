@@ -4,7 +4,7 @@ import TrackedLink from "@/src/components/ui/tracked-link";
 import GoogleRating from "@/src/components/ui/google-rating";
 import DirectAnswer from "@/src/components/site/direct-answer";
 import { tidyTitle, splitTitle } from "@/src/lib/typography";
-import { contactHref } from "@/src/lib/contact-service";
+import { agentHref, contactHref } from "@/src/lib/contact-service";
 import type { Locale } from "@/src/lib/i18n";
 import type { ServicePageConfig } from "@/src/lib/service-pages";
 import { text, type T } from "./text";
@@ -81,7 +81,7 @@ export default function ServiceHero({
             >
               <TrackedLink
                 cta="service_hero_secondary"
-                href={`${localePrefix}/agent/`}
+                href={agentHref(localePrefix, config.id)}
                 locale={locale}
                 prefetch={false}
               >
