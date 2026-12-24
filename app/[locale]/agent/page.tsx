@@ -6,6 +6,7 @@ import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import AgentChat from "@/src/components/agent/AgentChat";
 import PageHero from "@/src/components/site/page-hero";
+import DirectAnswer from "@/src/components/site/direct-answer";
 
 export const revalidate = false;
 
@@ -187,6 +188,7 @@ export default async function AgentPage(
               titleClassName="text-foreground"
               descriptionClassName="text-muted-foreground"
             >
+              <DirectAnswer locale={locale} className="mb-4 max-w-2xl text-sm" />
               <p className="max-w-2xl text-sm leading-7 text-muted-foreground">
                 {text(
                   "Intro",

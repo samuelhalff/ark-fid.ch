@@ -5,6 +5,7 @@ import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { tidyTitle, splitTitle } from "@/src/lib/typography";
 import GoogleRating from "@/src/components/ui/google-rating";
 import { contactHref } from "@/src/lib/contact-service";
+import DirectAnswer from "@/src/components/site/direct-answer";
 
 interface ServiceHeroProps {
   namespace: string;
@@ -21,6 +22,8 @@ interface ServiceHeroProps {
   ctaKey: string;
   ctaFallback: string;
   locale?: string;
+  /** Show the approved identity sentence under the description (direct answer). */
+  directAnswer?: boolean;
 }
 
 const ServiceHero = async ({
@@ -34,6 +37,7 @@ const ServiceHero = async ({
   ctaKey,
   ctaFallback,
   locale,
+  directAnswer = false,
 }: ServiceHeroProps) => {
   const currentLocale = (locale as Locale) || ("fr" as Locale);
   const t = await getTranslations(currentLocale, namespace);
@@ -83,6 +87,9 @@ const ServiceHero = async ({
           <p className="mt-7 max-w-[58ch] text-base leading-8 text-muted-foreground sm:text-lg">
             {t(descriptionKey) || descriptionFallback}
           </p>
+          {directAnswer ? (
+            <DirectAnswer locale={currentLocale} className="mt-4" />
+          ) : null}
           <div className="mt-10 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
             <Button
               asChild

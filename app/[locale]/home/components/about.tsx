@@ -9,7 +9,9 @@ export default async function About() {
   const locale: Locale = await getCurrentLocale();
   const t = await getTranslations(locale, "home");
 
-  const content = (t("About.Content") as unknown) as string[];
+  // Only the opening paragraph: the others repeated the service cards above
+  // and the about page (/about/), and made the mobile home page very long.
+  const content = ((t("About.Content") as unknown) as string[]).slice(0, 1);
 
   return (
     <section className="mx-auto flex w-full flex-col items-center bg-background px-5 py-14 sm:px-8 xs:py-20">
@@ -27,7 +29,7 @@ export default async function About() {
             <StructuredCopy paragraphs={content} locale={locale} />
           </Reveal>
 
-          <div className="mt-12 grid gap-4 md:grid-cols-2">
+          <div className="mt-8 grid gap-4 md:grid-cols-2 sm:mt-12">
             <Reveal className="space-y-4 rounded-2xl bg-surface-warm p-6 text-center shadow-sm sm:p-7">
               <h3 className="text-2xl font-semibold leading-tight tracking-tight">
                 {tidyTitle(t("About.Quality.Title") as string)}

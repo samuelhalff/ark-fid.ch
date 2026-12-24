@@ -12,7 +12,7 @@ import Defer from "@/src/components/Defer";
 import { getTranslations, isValidLocale, type Locale } from "@/src/lib/i18n";
 import { CtaBanner } from "@/src/components/ui/surface";
 import { Lightning } from "@phosphor-icons/react/dist/ssr";
-import { TrustSignals } from "@/src/components/seo/TrustBlocks";
+import { entitySummary } from "@/src/lib/entity-summary";
 
 export async function generateMetadata(
   props: {
@@ -42,7 +42,6 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
   const agentT = await getTranslations(activeLocale, "agent");
   const heroTranslations = {
     "Hero.Title": homeT("Hero.Title"),
-    "Hero.Description": homeT("Hero.Description"),
     "Hero.CTA": homeT("Hero.CTA"),
     "Hero.SecondaryCTA": homeT("Hero.SecondaryCTA"),
     "Hero.ImageAlt": homeT("Hero.ImageAlt"),
@@ -88,6 +87,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
       submit: (t("Form.Submit") as string) || "Submit",
       sending: (t("Form.Sending") as string) || "Sending...",
       attributionNotice: t("Form.AttributionNotice") as string,
+      moreDetails: t("Form.MoreDetails") as string,
     },
     placeholders: {
       name: (t("Form.Placeholders.Name") as string) || "Your name",
@@ -134,34 +134,9 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
       description: homeT("Trust.Gaap.Description") as string,
     },
   ];
-  // Approved identity sentence (docs/principes-seo-geo.md), same wording as
-  // the JSON-LD, llms.txt and the about page.
-  const entitySummaryByLocale: Record<string, string> = {
-    fr: "Ark Fiduciaire est une fiduciaire genevoise qui tient la comptabilité, la fiscalité, les salaires et l'administration des PME, des fondateurs et des particuliers en Suisse.",
-    en: "Ark Fiduciaire is a Geneva fiduciary firm that handles accounting, tax, payroll and administration for SMEs, founders and private individuals in Switzerland.",
-    de: "Ark Fiduciaire ist ein Genfer Treuhandunternehmen, das die Buchhaltung, die Steuern, die Löhne und die Administration von KMU, Gründern und Privatpersonen in der Schweiz übernimmt.",
-    es: "Ark Fiduciaire es una fiduciaria ginebrina que lleva la contabilidad, la fiscalidad, las nóminas y la administración de pymes, fundadores y particulares en Suiza.",
-    pt: "A Ark Fiduciaire é uma fiduciária de Genebra que cuida da contabilidade, da fiscalidade, dos salários e da administração de PMEs, fundadores e particulares na Suíça.",
-  };
-  const entitySummary = entitySummaryByLocale[activeLocale] ?? entitySummaryByLocale.en;
-  const entityFacts =
-    activeLocale === "fr"
-      ? [
-          { title: "Genève", description: "26 Boulevard Georges-Favon, 1204 Genève" },
-          { title: "SO-FIT", description: "Membre d’un organisme d’autorégulation reconnu pour les activités soumises à la LBA" },
-          { title: "Odoo", description: "Intégration et automatisation des processus comptables et administratifs" },
-          { title: "Expertises", description: "Comptabilité, fiscalité, salaires, corporate, domiciliation et pilotage financier" },
-          { title: "Clients", description: "PME, entrepreneurs, familles et sociétés internationales actives en Suisse" },
-          { title: "Équipe", description: "Des profils comptables, fiscaux, juridiques et digitaux réunis autour de vos dossiers" },
-        ]
-      : [
-          { title: "Geneva", description: "26 Boulevard Georges-Favon, 1204 Geneva" },
-          { title: "SO-FIT", description: "Member of a recognized self-regulatory organization for activities subject to AML rules" },
-          { title: "Odoo", description: "Implementation and automation for accounting and administrative workflows" },
-          { title: "Expertise", description: "Accounting, tax, payroll, corporate administration, domiciliation and financial steering" },
-          { title: "Clients", description: "SMEs, entrepreneurs, families and international companies active in Switzerland" },
-          { title: "Team", description: "Accounting, tax, legal and digital profiles working together on your files" },
-        ];
+  // Direct answer under the H1: the approved identity sentence
+  // (src/lib/entity-summary.ts), followed by the two hero CTAs.
+  const directAnswer = entitySummary(activeLocale);
 
   return (
     <div className="mx-auto w-full pb-4">
@@ -171,32 +146,8 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
           heroIndex={heroIndex}
           translations={heroTranslations}
           facts={heroFacts}
+          directAnswer={directAnswer}
         />
-      </section>
-      <section
-        id="entity-clarity"
-        className="mx-auto w-full max-w-[1240px] px-5 py-8 sm:px-8 sm:py-10"
-        aria-labelledby="entity-clarity-title"
-      >
-        <div className="grid gap-6 border-b border-border/50 pb-8 md:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.9fr)] md:items-start">
-          <div className="space-y-3">
-            <p className="font-mono text-[10px] uppercase leading-5 tracking-[0.14em] text-muted-foreground/70">
-              {activeLocale === "fr" ? "Pourquoi Ark Fiduciaire" : "Why Ark Fiduciaire"}
-            </p>
-            <h2
-              id="entity-clarity-title"
-              className="max-w-[16ch] text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl"
-            >
-              {activeLocale === "fr"
-                ? "Fiduciaire à Genève pour décisions concrètes"
-                : "A Geneva fiduciary firm for practical decisions"}
-            </h2>
-            <p className="max-w-3xl text-base leading-7 text-muted-foreground">
-              {entitySummary}
-            </p>
-          </div>
-          <TrustSignals items={entityFacts} />
-        </div>
       </section>
       <section
         id="affiliations"

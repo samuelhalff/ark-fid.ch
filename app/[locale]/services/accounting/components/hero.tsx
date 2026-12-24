@@ -7,6 +7,7 @@ const AccountingHero = ({ params }: { params: { locale: string } }) => {
       imageSrc="/assets/hero/services/accounting-hero.optimized.webp"
       imageAlt="Zurich old town and Lake Zurich at sunrise, Switzerland"
       locale={params.locale}
+      directAnswer
       badge1Key="Hero.Badge"
       badge1Fallback="Swiss excellence"
       badge2Key="Hero.BadgeTwo"

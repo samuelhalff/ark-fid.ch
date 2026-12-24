@@ -12,6 +12,8 @@ import { buildInternalUrl } from "@/src/lib/paths";
 import PageHero from "@/src/components/site/page-hero";
 import SectionHeading from "@/src/components/site/section-heading";
 import Reveal from "@/src/components/motion/reveal";
+import DirectAnswer from "@/src/components/site/direct-answer";
+import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import {
   buildResourceCategories,
   fallbackCategoryLabel,
@@ -271,6 +273,7 @@ export default async function RessourcesPage(
           title={ressources.IntroTitle || "Resources"}
           description={ressources.IntroText || "Helpful resources and documents"}
         >
+          <DirectAnswer locale={locale} withStart className="mb-6" />
           <div className="flex flex-wrap gap-2">
             {[
               {
@@ -330,15 +333,31 @@ export default async function RessourcesPage(
           aria-label={`${resourcesLabel} articles`}
           className="mt-12 border-t border-border/70 pt-8 text-sm"
         >
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {/* Full directory, one native disclosure per category: every
+              article link stays in the HTML without repeating the list above
+              at full length. */}
+          <div className="grid items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
             {articlesByCategory.map((category) => (
-              <div key={category.id}>
-                <h3 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  {category.label ||
-                    categoryLabels[category.id as ResourceCategoryId] ||
-                    fallbackCategoryLabel(category.id)}
-                </h3>
-                <ul className="space-y-2">
+              <details
+                key={category.id}
+                data-resource-directory
+                className="group rounded-2xl bg-surface-warm px-4 py-3 shadow-sm dark:bg-card"
+              >
+                <summary className="flex list-none cursor-pointer select-none items-center [&::-webkit-details-marker]:hidden justify-between gap-3 rounded-sm py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                  <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    {category.label ||
+                      categoryLabels[category.id as ResourceCategoryId] ||
+                      fallbackCategoryLabel(category.id)}
+                    <span className="ml-2 font-normal tabular-nums">
+                      ({category.articles.length})
+                    </span>
+                  </h3>
+                  <CaretDown
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                  />
+                </summary>
+                <ul className="mt-3 space-y-2 pb-2">
                   {category.articles.map((article) => (
                     <li key={article.slug}>
                       <a
@@ -353,7 +372,7 @@ export default async function RessourcesPage(
                     </li>
                   ))}
                 </ul>
-              </div>
+              </details>
             ))}
           </div>
         </nav>
