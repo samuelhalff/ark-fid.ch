@@ -34,14 +34,23 @@
         "PayloadTooLarge": "Please shorten your message before sending.",
         "ReadyHint": "Chat ready. You can start typing below.",
         "ClearHistory": "An error occurred. Clear history.",
-        "Reconnect": "Reconnect"
+        "Reconnect": "Reconnect",
+        "NewConversation": "New conversation",
+        "NewConversationConfirm": "Clear this conversation and your details on this device to start a new request?",
+        "NewConversationConfirmButton": "Clear and start again",
+        "NewConversationCancel": "Keep the conversation"
     },
     "Suggestions": {
-        "Title": "Try one of these questions",
+        "Title": "Examples to adapt before sending",
         "Items": [
             "Estimate the cost for domiciliation in Geneva",
             "What documents are needed to incorporate a company in Switzerland?",
             "We need payroll for 12 employees—what's the next step?"
+        ],
+        "ServiceContext": "Your request concerns: {service}",
+        "ServiceItems": [
+            "{service}: I would like an estimate for my situation",
+            "{service}: what information do you need for an estimate?"
         ]
     },
     "Disclaimer": "Responses are indicative and will be confirmed by a specialist.",

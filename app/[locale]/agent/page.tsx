@@ -7,6 +7,7 @@ import { generateMetadataForPage } from "@/src/lib/metadata";
 import AgentChat from "@/src/components/agent/AgentChat";
 import PageHero from "@/src/components/site/page-hero";
 import DirectAnswer from "@/src/components/site/direct-answer";
+import services from "@/app/[locale]/home/components/services-items";
 
 export const revalidate = false;
 
@@ -35,6 +36,10 @@ export default async function AgentPage(
   const localePrefix = locale ? `/${locale}` : "/fr";
   const t = await getTranslations(locale, "agent");
   const tNav = await getTranslations(locale, "navbar");
+  // Existing wording reused: the contact form's field errors and its confirmation,
+  // the service names of the contact form's subject list.
+  const tContact = await getTranslations(locale, "contact");
+  const tServices = await getTranslations(locale, "servicesItems");
 
   const text = (key: string, fallback: string) => {
     const value = t(key);
@@ -50,6 +55,22 @@ export default async function AgentPage(
   const suggestions = Array.isArray(suggestionsRaw)
     ? suggestionsRaw.filter((item) => typeof item === "string")
     : defaultSuggestions;
+
+  const serviceSuggestionsRaw = t("Suggestions.ServiceItems");
+  const serviceSuggestions = Array.isArray(serviceSuggestionsRaw)
+    ? serviceSuggestionsRaw.filter((item) => typeof item === "string")
+    : [];
+  // Service ids of ?service=<id> (allowlisted in AgentChat with src/lib/contact-service.ts) → names.
+  const serviceNames = Object.fromEntries(
+    services.map((service) => [
+      service.href.replace("/services/", ""),
+      tServices(service.titleKey) as string,
+    ]),
+  );
+  const contactText = (key: string, fallback: string) => {
+    const value = tContact(key);
+    return typeof value === "string" && value !== key ? value : fallback;
+  };
 
   const breadcrumbJsonLd = buildBreadcrumbList([
     {
@@ -127,6 +148,14 @@ export default async function AgentPage(
         "Before the first answer, we ask for your name and email.",
       ),
       confirmed: text("Lead.Confirmed", "Chat ready"),
+      errors: {
+        required: contactText("Errors.Required", "This field is required"),
+        invalidEmail: contactText("Errors.InvalidEmail", "Please enter a valid email address"),
+      },
+      received: contactText(
+        "Form.Success",
+        "Thank you, Ark Fiduciaire has received your message. We usually reply within 24 hours.",
+      ),
     },
     chat: {
       placeholder: text("Chat.Placeholder", "Describe your request..."),
@@ -155,13 +184,21 @@ export default async function AgentPage(
         "Chat ready. You can start typing below.",
       ),
       reconnect: text("Chat.Reconnect", "Reconnect"),
+      newConversation: text("Chat.NewConversation", "New conversation"),
+      newConversationConfirm: text(
+        "Chat.NewConversationConfirm",
+        "Clear this conversation and your details on this device to start a new request?",
+      ),
+      newConversationConfirmButton: text("Chat.NewConversationConfirmButton", "Clear and start again"),
+      newConversationCancel: text("Chat.NewConversationCancel", "Keep the conversation"),
       clearHistory: text(
         "Chat.ClearHistory",
         "An error occurred. Clear history.",
       ),
     },
     suggestions: {
-      title: text("Suggestions.Title", "Try one of these questions"),
+      title: text("Suggestions.Title", "Examples to adapt before sending"),
+      serviceContext: text("Suggestions.ServiceContext", "Your request concerns: {service}"),
     },
     disclaimer: text(
       "Disclaimer",
@@ -207,7 +244,12 @@ export default async function AgentPage(
             </PageHero>
           </div>
         </div>
-        <AgentChat strings={chatStrings} suggestions={suggestions} />
+        <AgentChat
+          strings={chatStrings}
+          suggestions={suggestions}
+          serviceSuggestions={serviceSuggestions}
+          serviceNames={serviceNames}
+        />
       </div>
     </div>
   );
