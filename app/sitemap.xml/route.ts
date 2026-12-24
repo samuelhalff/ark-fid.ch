@@ -59,7 +59,7 @@ const servicePaths: PathEntry[] = [
   { path: "/services/odoo", date: "2026-12-24" },
   { path: "/services/family-office", date: "2026-11-23" },
   { path: "/services/mergers-acquisitions", date: "2026-11-23" }, // mna.json
-  { path: "/services/immigration", date: "2026-11-23" },
+  { path: "/services/immigration", date: "2026-12-24" },
 ];
 
 // Team member pages
