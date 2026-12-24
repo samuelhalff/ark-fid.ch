@@ -34,6 +34,8 @@ import { Button } from "@/src/components/ui/button";
 import { Checkbox } from "@/src/components/ui/checkbox";
 import { Textarea } from "@/src/components/ui/textarea";
 import { Turnstile } from "@/src/components/tax-questionnaire/Turnstile";
+import { HydrationPending } from "@/src/components/ui/hydration-pending";
+import { useHydrated } from "@/src/lib/use-hydrated";
 import { createContactFormSchema } from "@/src/lib/contact-form-schema";
 import { toContactServiceId } from "@/src/lib/contact-service";
 import { toast, Toaster } from "sonner";
@@ -138,6 +140,7 @@ const ContactForm: FC<ContactFormProps> = ({
     [strings.errors]
   );
 
+  const hydrated = useHydrated();
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues,
@@ -638,9 +641,11 @@ const ContactForm: FC<ContactFormProps> = ({
                 <Button
                   type="submit"
                   name="submit"
-                  disabled={sending}
+                  disabled={sending || !hydrated}
+                  aria-busy={sending || !hydrated || undefined}
                   style={{ cursor: "pointer" }}
                 >
+                  <HydrationPending hydrated={hydrated} />
                   {sending ? (
                     <span className="inline-flex items-center gap-2">
                       <CircleNotch className="size-4 animate-spin" aria-hidden />

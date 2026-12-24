@@ -73,289 +73,79 @@ test("document sans script de Next : inchangé", () => {
 
 /* ---------- Chargeur dans un DOM minimal ---------- */
 
-type Listener = (ev: FakeEvent) => void;
-class FakeEvent {
-  defaultPrevented = false;
-  stopped = false;
-  type: string;
-  target: FakeEl;
-  constructor(type: string, target: FakeEl) {
-    this.type = type;
-    this.target = target;
-  }
-  preventDefault() { this.defaultPrevented = true; }
-  stopImmediatePropagation() { this.stopped = true; }
-}
-class FakeEl {
-  attrs: Record<string, string> = {};
-  dispatched: string[] = [];
-  clicked = 0;
-  submitted = 0;
-  isConnected = true;
-  type = "";
-  disabled = false;
-  value = "";
-  checked = false;
-  _valueTracker?: { setValue: (v: string) => void; last?: string };
-  tagName: string;
-  closestMatch: FakeEl | null;
-  constructor(tagName: string, closestMatch: FakeEl | null = null) {
-    this.tagName = tagName;
-    this.closestMatch = closestMatch;
-  }
-  parent: FakeEl | null = null;
-  closest(_sel: string) { return this.closestMatch; }
-  contains(el: FakeEl | null): boolean {
-    for (let x = el; x; x = x.parent) if (x === this) return true;
-    return false;
-  }
-  setAttribute(k: string, v: string) { this.attrs[k] = v; }
-  dispatchEvent(ev: { type: string }) { this.dispatched.push(ev.type); return true; }
-  onClick?: () => void;
-  click() {
-    this.clicked++;
-    this.onClick?.();
-  }
-  hasAttribute(k: string) { return k in this.attrs; }
-  requestSubmit() { this.submitted++; }
-}
-
-function loaderSandbox() {
-  const timers: { at: number; fn: () => void; every?: number }[] = [];
+function loaderSandbox(withPaintTiming: boolean) {
+  const timers: { at: number; fn: () => void }[] = [];
   let now = 0;
   const appended: Record<string, unknown>[] = [];
-  const listeners: Record<string, Listener[]> = {};
-  const winListeners: Record<string, Listener[]> = {};
-  const body = new FakeEl("BODY");
-  const html = new FakeEl("HTML");
-  const document = {
-    currentScript: { nonce: N },
-    head: { appendChild: (e: Record<string, unknown>) => appended.push(e) },
-    body,
-    documentElement: html,
-    createElement: () => ({}),
-    addEventListener: (t: string, fn: Listener) => { (listeners[t] ??= []).push(fn); },
+  const listened: string[] = [];
+  let paint: ((l: { getEntries: () => { name: string }[] }) => void) | null = null;
+  const self: Record<string, unknown> = {
+    requestAnimationFrame: (fn: () => void) => timers.push({ at: now + 16, fn }),
+    addEventListener: (t: string) => listened.push(t),
   };
   const ctx = {
-    self: {
-      addEventListener: (t: string, fn: Listener) => { (winListeners[t] ??= []).push(fn); },
-    } as Record<string, unknown>,
-    document,
-    Event: class {
-      type: string;
-      constructor(type: string) {
-        this.type = type;
-      }
+    self,
+    document: {
+      currentScript: { nonce: N },
+      head: { appendChild: (e: Record<string, unknown>) => appended.push(e) },
+      createElement: () => ({}),
+      addEventListener: (t: string) => listened.push(t),
     },
     setTimeout: (fn: () => void, ms: number) => timers.push({ at: now + ms, fn }),
-    setInterval: (fn: () => void, ms: number) => { const t = { at: now + ms, fn, every: ms }; timers.push(t); return t; },
-    clearInterval: (t: { every?: number }) => { const i = timers.indexOf(t as never); if (i >= 0) timers.splice(i, 1); },
+    PerformanceObserver: withPaintTiming
+      ? class {
+          constructor(cb: typeof paint) {
+            paint = cb;
+          }
+          observe() {}
+        }
+      : undefined,
   };
   vm.runInNewContext(DEFER_LOADER, ctx);
   const advance = (ms: number) => {
     const end = now + ms;
     for (;;) {
-      timers.sort((a, b) => a.at - b.at);
+      timers.sort((x, y) => x.at - y.at);
       const t = timers[0];
       if (!t || t.at > end) break;
       now = t.at;
-      if (t.every) t.at += t.every; else timers.shift();
+      timers.shift();
       t.fn();
     }
     now = end;
   };
-  /** Capture sur document, puis `react` (gestionnaire de la racine React), puis bulle sur window. */
-  const fire = (type: string, target: FakeEl, react?: (ev: FakeEvent) => void) => {
-    const ev = new FakeEvent(type, target);
-    for (const fn of listeners[type] ?? []) if (!ev.stopped) fn(ev);
-    if (!ev.stopped) react?.(ev);
-    for (const fn of winListeners[type] ?? []) if (!ev.stopped) fn(ev);
-    return ev;
-  };
-  const arkJs = ctx.self.__arkJs as { push: (...x: unknown[]) => void };
-  return { appended, advance, fire, body, html, arkJs };
+  const fcp = () => paint?.({ getEntries: () => [{ name: "first-contentful-paint" }] });
+  const arkJs = self.__arkJs as { push: (...x: unknown[]) => void };
+  return { appended, advance, fcp, arkJs, listened };
 }
 
-test("chargeur : rien avant le premier rendu, tout au plus tard à 3 s, ajouts tardifs chargés aussitôt", () => {
-  const s = loaderSandbox();
+test("chargeur : scripts lancés juste après le premier rendu, dans l'ordre, avec le nonce", () => {
+  const s = loaderSandbox(true);
   s.arkJs.push(["/_next/static/chunks/a.js", "", "", ""], ["/_next/static/chunks/webpack.js", "_R_", "", ""]);
-  s.advance(2900);
-  assert.equal(s.appended.length, 0, "aucun script avant 3 s sans rendu ni interaction");
-  s.advance(200);
+  s.advance(1000);
+  assert.equal(s.appended.length, 0, "rien avant le premier rendu");
+  s.fcp();
+  s.advance(10);
+  assert.equal(s.appended.length, 0, "pas dans l'image du premier rendu");
+  s.advance(30);
   assert.deepEqual(s.appended.map((e) => [e.src, e.id ?? "", e.async, e.nonce]), [
     ["/_next/static/chunks/a.js", "", true, N],
     ["/_next/static/chunks/webpack.js", "_R_", true, N],
   ]);
   s.arkJs.push(["/_next/static/chunks/late.js", "", "", ""]);
   assert.equal(s.appended.length, 3, "script arrivé plus tard dans le flux : chargé tout de suite");
+  s.advance(5000);
+  assert.equal(s.appended.length, 3, "chaque script une seule fois");
 });
 
-const hydrate = (el: FakeEl) => ((el as unknown as Record<string, unknown>)["__reactProps$x1"] = {});
-const button = (parent: FakeEl | null = null) => {
-  const b = new FakeEl("BUTTON");
-  b.closestMatch = b;
-  b.type = "button";
-  b.parent = parent;
-  return b;
-};
-
-test("chargeur : clic, saisie et envoi avant l'hydratation rejoués après, élément par élément", () => {
-  const s = loaderSandbox();
+test("chargeur : sans mesure du rendu, départ à 3 s ; aucun écouteur d'événement posé", () => {
+  const s = loaderSandbox(false);
   s.arkJs.push(["/_next/static/chunks/a.js", "", "", ""]);
-  const menu = button();
-  const click = s.fire("click", menu);
-  assert.ok(click.defaultPrevented && click.stopped, "clic retenu");
-  s.advance(1);
-  assert.equal(s.appended.length, 1, "la première interaction lance le chargement");
-  s.fire("click", menu);
-
-  const form = new FakeEl("FORM");
-  const field = new FakeEl("INPUT");
-  field.parent = form;
-  field.type = "email";
-  field._valueTracker = { setValue(v) { this.last = v; } };
-  field.value = "jean";
-  s.fire("input", field);
-  field.value = "jeanne@example.com";
-  s.fire("input", field);
-  const consent = button(form);
-  s.fire("click", consent);
-  assert.ok(s.fire("submit", form).defaultPrevented, "envoi retenu");
-  assert.ok(s.fire("submit", form).defaultPrevented, "second envoi retenu (une seule relance)");
-
-  s.advance(500);
-  assert.equal(menu.clicked, 0, "pas de rejeu avant l'hydratation");
-  hydrate(s.body);
-  s.advance(100);
-  assert.equal(s.html.attrs["data-ark-js"], "1");
-  assert.equal(menu.clicked + form.submitted + field.dispatched.length, 0, "éléments pas encore hydratés : rien de rejoué");
-  hydrate(menu);
-  hydrate(form);
-  s.advance(100);
-  assert.equal(menu.clicked, 2, "chaque clic rejoué, sans attendre le formulaire");
-  assert.equal(form.submitted, 0, "l'envoi attend le champ et la case du formulaire");
-  assert.ok(s.fire("submit", new FakeEl("FORM")).defaultPrevented, "autre formulaire non hydraté : toujours retenu après l'hydratation du body");
-  field.value = ""; // React remet la valeur contrôlée à l'état initial pendant l'hydratation
-  hydrate(field);
-  s.advance(100);
-  assert.equal(field.value, "jeanne@example.com", "dernière saisie restaurée");
-  assert.deepEqual(field.dispatched, ["input"], "saisie signalée à React une fois");
-  assert.equal(field._valueTracker.last, "\u0000");
-  assert.equal(form.submitted, 0, "la case cochée avant l'envoi passe d'abord");
-  hydrate(consent);
-  s.advance(100);
-  assert.equal(consent.clicked, 1);
-  assert.equal(form.submitted, 1, "envoi relancé une fois");
-  s.advance(1000);
-  assert.equal(menu.clicked + form.submitted, 3, "pas de second rejeu");
-  assert.ok(!s.fire("click", menu).defaultPrevented, "bouton hydraté : clic direct");
-});
-
-test("chargeur : une action directe sur un élément hydraté annule l'attente (ni valeur ancienne, ni double envoi)", () => {
-  const s = loaderSandbox();
-  s.arkJs.push(["/_next/static/chunks/a.js", "", "", ""]);
-  const form = new FakeEl("FORM");
-  const field = new FakeEl("INPUT");
-  field.parent = form;
-  field.type = "text";
-  field.value = "ancien";
-  s.fire("input", field);
-  s.fire("submit", form);
-  const toggle = button();
-  s.fire("click", toggle);
-  hydrate(field);
-  hydrate(form);
-  hydrate(toggle);
-  field.value = "nouveau";
-  assert.ok(!s.fire("input", field).defaultPrevented);
-  assert.ok(!s.fire("submit", form, (ev) => ev.preventDefault()).stopped, "envoi direct laissé à React");
-  assert.ok(!s.fire("click", toggle).defaultPrevented);
-  hydrate(s.body);
+  s.advance(2900);
+  assert.equal(s.appended.length, 0);
   s.advance(300);
-  assert.equal(field.value, "nouveau", "valeur récente conservée");
-  assert.equal(field.dispatched.length, 0);
-  assert.equal(form.submitted, 0, "pas de second envoi");
-  assert.equal(toggle.clicked, 0, "pas de clic ancien rejoué");
-});
-
-test("chargeur : formulaire jamais hydraté : aucun envoi natif, abandon après 20 s", () => {
-  const s = loaderSandbox();
-  s.arkJs.push(["/_next/static/chunks/a.js", "", "", ""]);
-  const form = new FakeEl("FORM");
-  assert.ok(s.fire("submit", form).defaultPrevented);
-  hydrate(s.body);
-  s.advance(25000);
-  assert.equal(form.submitted, 0);
-  hydrate(form);
-  s.advance(1000);
-  assert.equal(form.submitted, 0, "envoi abandonné, pas relancé tardivement");
-});
-
-test("chargeur : clics répétés tous rejoués, même quand le rejeu repasse par l'écouteur", () => {
-  const s = loaderSandbox();
-  s.arkJs.push(["/_next/static/chunks/a.js", "", "", ""]);
-  const more = button();
-  more.onClick = () => s.fire("click", more); // un vrai .click() redéclenche les écouteurs du document
-  for (let i = 0; i < 3; i++) s.fire("click", more);
-  hydrate(s.body);
-  hydrate(more);
-  s.advance(200);
-  assert.equal(more.clicked, 3);
-});
-
-test("chargeur : touche, pointeur ou toucher sur un champ n'effacent pas la saisie en attente", () => {
-  const s = loaderSandbox();
-  s.arkJs.push(["/_next/static/chunks/a.js", "", "", ""]);
-  const field = new FakeEl("INPUT");
-  field.type = "text";
-  field.value = "Jeanne";
-  s.fire("input", field);
-  for (const t of ["keydown", "pointerdown", "touchstart"]) s.fire(t, field);
-  field.value = "";
-  hydrate(s.body);
-  hydrate(field);
-  s.advance(200);
-  assert.equal(field.value, "Jeanne");
-  assert.deepEqual(field.dispatched, ["input"]);
-});
-
-test("chargeur : formulaire hydraté mais non pris en charge par React : envoi natif bloqué puis relancé", () => {
-  const s = loaderSandbox();
-  s.arkJs.push(["/_next/static/chunks/a.js", "", "", ""]);
-  hydrate(s.body);
-  s.advance(200);
-  const form = new FakeEl("FORM");
-  hydrate(form); // clé de props posée, gestionnaire React pas encore actif
-  assert.ok(s.fire("submit", form).defaultPrevented, "pas d'envoi GET avec les champs dans l'URL");
-  s.advance(100);
-  assert.equal(form.submitted, 1, "relancé (requestSubmit) pour React");
-  const handled = s.fire("submit", form, (ev) => ev.preventDefault());
-  assert.ok(handled.defaultPrevented);
-  s.advance(100);
-  assert.equal(form.submitted, 1, "envoi pris en charge par React : rien de plus");
-  const native = new FakeEl("FORM");
-  native.attrs.action = "/recherche/";
-  hydrate(native);
-  assert.ok(!s.fire("submit", native).defaultPrevented, "formulaire avec action : laissé au navigateur");
-});
-
-test("chargeur : après l'hydratation du body, un bouton hors React n'est jamais bloqué", () => {
-  const s = loaderSandbox();
-  s.arkJs.push(["/_next/static/chunks/a.js", "", "", ""]);
-  s.advance(3100); // premier rendu manqué : chargement à 3 s
-  hydrate(s.body);
-  s.advance(200);
-  assert.ok(!s.fire("click", button()).defaultPrevented);
-});
-
-test("chargeur : un bouton déjà hydraté et un bouton d'envoi ne sont pas retenus", () => {
-  const s = loaderSandbox();
-  const hydrated = button();
-  hydrate(hydrated);
-  assert.ok(!s.fire("click", hydrated).defaultPrevented);
-  const send = button();
-  send.type = "submit";
-  assert.ok(!s.fire("click", send).defaultPrevented, "l'envoi passe par l'événement submit");
+  assert.equal(s.appended.length, 1);
+  assert.deepEqual(s.listened, [], "pas de capture ni de rejeu d'événements");
 });
 
 /* ---------- Branchement serveur avec la compression de Next ---------- */

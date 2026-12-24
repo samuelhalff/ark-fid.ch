@@ -5,6 +5,8 @@ import posthog from "@/src/lib/posthog-lazy";
 import { Input } from "@/src/components/ui/input";
 import { Textarea } from "@/src/components/ui/textarea";
 import { Button } from "@/src/components/ui/button";
+import { HydrationPending } from "@/src/components/ui/hydration-pending";
+import { useHydrated } from "@/src/lib/use-hydrated";
 import { cn } from "@/src/lib/utils";
 import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
 import { hasEffectiveConsent } from "@/src/lib/consent-mode";
@@ -156,6 +158,7 @@ export default function AgentChat({
   strings: AgentChatStrings;
   suggestions: string[];
 }) {
+  const hydrated = useHydrated();
   const [contact, setContact] = useState<ContactInfo>(defaultContact);
   const [leadConfirmed, setLeadConfirmed] = useState(false);
   const [confirmedEmail, setConfirmedEmail] = useState("");
@@ -1161,7 +1164,8 @@ export default function AgentChat({
               type="button"
               size="icon"
               onClick={() => void sendMessage()}
-              disabled={sending || !input.trim() || inputTooLarge}
+              disabled={sending || !input.trim() || inputTooLarge || !hydrated}
+              aria-busy={!hydrated || undefined}
               aria-label={strings.chat.send}
               className="self-center !rounded-full bg-[#1f1b19] text-white shadow-sm hover:bg-[#2b2521] dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90"
             >
@@ -1280,9 +1284,11 @@ export default function AgentChat({
                 <Button
                   type="button"
                   onClick={handleStart}
-                  disabled={!canConfirmLead || leadSubmitting || leadConfirmed}
+                  disabled={!canConfirmLead || leadSubmitting || leadConfirmed || !hydrated}
+                  aria-busy={leadSubmitting || !hydrated || undefined}
                   className="w-full"
                 >
+                  <HydrationPending hydrated={hydrated} />
                   {leadSubmitting ? (
                     <span className="inline-flex items-center gap-2">
                       <CircleNotch className="size-4 animate-spin" aria-hidden />
