@@ -20,6 +20,16 @@ The Odoo token must stay server-side. Contact forms submit to `/api/contact`; th
 - Follow-up: successful quote-agent exchanges are appended to the Odoo lead chatter via `message_post`
 - Attribution: `Page` (origin + pathname), `Referrer` (external origin only), `UTM`, `Landing page`, `GCLID`, `Pages viewed` (max 20 pathnames) come from `src/lib/attribution.ts` (first touch, in memory; sessionStorage only after cookie acceptance). `GA Client ID` is added whenever a `_ga` cookie exists and the stored choice is not a refusal (so also for undecided visitors where the regional default grants analytics storage: Switzerland and rest of world; EEA/UK defaults set no `_ga` before "Accept"). Invalid attribution is dropped server-side and never blocks a lead. Formspark never receives attribution or the GA client id.
 
+## Lead submission contract
+
+Both journeys (contact form → `/api/contact`, assistant lead dialog → `/api/agent/chat` with `leadOnly`) follow `src/lib/lead-contract.ts`:
+
+- **Fields and limits:** `LEAD_LIMITS` (name 120, e-mail 254, company 160, phone 80, subject 160, message 500, assistant first question 240). The browser schema and both server schemas are built by `leadFields` (`src/lib/lead-schema.ts`); the assistant dialog checks the same name and e-mail limits.
+- **Consent projection:** `projectLead` returns the CRM context (page, referrer origin, attribution, GA client id) and the `generate_lead` parameters separately. After "Refuser": no utm_*, gclid, page trail nor GA client id in the CRM payload; analytics never receives the CRM payload.
+- **Submission id:** one id per submission (sessionStorage `leadSubmission:<form>`, with a short hash of the submitted values so a corrected submission gets a new id), sent as `submissionId`, cleared after a confirmed lead. The server replays the first successful result for the same form + id + submitted fields (and, for the assistant, the same chat session) (in memory, 30 min, per process) and waits for a request still running: a retry after a lost answer creates no second Odoo lead nor Formspark copy. Failures are not kept.
+- **Confirmation:** `leadCreated: true` (both routes) is the only success; `readLeadOutcome` maps the other answers to the verification, rate-limit, e-mail-domain or generic message, announced by the toaster's live region (contact form) or `role="alert"` (assistant dialog). `generate_lead` is sent only on `leadCreated`.
+- Tests: `src/lib/lead-contract.test.ts` (`npm run test:form-guard`).
+
 ## Analytics and consent
 
 - `app/layout.tsx` inlines the Consent Mode v2 bootstrap from `src/lib/consent-mode.ts` (nonced): one default, all four signals granted everywhere (Sam, 23.11.2026: ignoring the banner = accepting; see docs/DECISIONS.md), then the stored choice (`cookieConsent` / `ark_consent`) as an update, `ai_source` for AI-assistant referrers, then gtag.js and gtm.js after load + idle.
