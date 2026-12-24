@@ -9,6 +9,15 @@ import { cn } from "@/src/lib/utils";
 import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
 import { hasEffectiveConsent } from "@/src/lib/consent-mode";
 import { getGaClientId, trackEvent } from "@/src/lib/analytics";
+import {
+  LEAD_LIMITS,
+  agentLeadContactWithinLimits,
+  clearSubmissionId,
+  getSubmissionId,
+  leadFingerprint,
+  projectLead,
+  readLeadOutcome,
+} from "@/src/lib/lead-contract";
 import { ArrowUp, CircleNotch } from "@phosphor-icons/react";
 
 // react-markdown and remark-gfm (about 46 KB of compressed JS) load with the
@@ -203,8 +212,10 @@ export default function AgentChat({
   const inputTooLarge = input.trim().length > AGENT_CHAT_MESSAGE_MAX_LENGTH;
 
   const canConfirmLead = useMemo(() => {
+    // Same limits as the server (src/lib/lead-contract.ts).
     return (
-      normalizedEmail.length > 0 && normalizedName.length > 0 && emailValid
+      emailValid &&
+      agentLeadContactWithinLimits({ name: normalizedName, email: normalizedEmail })
     );
   }, [emailValid, normalizedEmail, normalizedName]);
 
@@ -614,7 +625,14 @@ export default function AgentChat({
     let requestUsedTurnstile = false;
     let connected = false;
     try {
-      const { pageUrl, referrer, utm, attribution } = getRequestContext();
+      const { pageUrl, referrer, utm, attribution, gaClientId, analytics } =
+        getRequestContext();
+      // Same id for every retry of this confirmation (src/lib/lead-contract.ts): the
+      // server replays its first result instead of creating a second lead.
+      const submissionId = getSubmissionId(
+        "agent_lead",
+        leadFingerprint({ email: normalizedEmail, name: normalizedName }),
+      );
       requestUsedTurnstile = Boolean(turnstileToken);
       const res = await fetchWithTimeout(
         "/api/agent/chat/",
@@ -628,12 +646,13 @@ export default function AgentChat({
             email: normalizedEmail,
             messages: [],
             leadOnly: true,
+            submissionId,
             sessionId: resolvedSessionId,
             pageUrl,
             referrer,
             utm,
             attribution,
-            ...(getGaClientId() ? { gaClientId: getGaClientId() } : {}),
+            ...(gaClientId ? { gaClientId } : {}),
             ...(turnstileToken ? { turnstileToken } : {}),
           }),
         },
@@ -646,20 +665,22 @@ export default function AgentChat({
         odooLeadId?: number;
         odooLeadToken?: string;
       };
+      const outcome = readLeadOutcome(res.status, payload);
 
-      if (!res.ok) {
-        if (payload.error === "invalid_email_domain") {
+      if (outcome.status === "failed") {
+        if (outcome.reason === "invalidEmailDomain") {
           setDomainInvalid(true);
           setChatError(strings.chat.invalidEmailDomain);
           setModalError(strings.chat.invalidEmailDomain);
           return false;
         }
-        if (
-          payload.error === "turnstile_required" ||
-          payload.error === "turnstile_failed"
-        ) {
+        if (outcome.reason === "verification") {
           resetTurnstile();
           setModalError(strings.lead.verificationRequired);
+          return false;
+        }
+        if (outcome.reason === "rateLimited") {
+          setModalError(strings.chat.rateLimit);
           return false;
         }
         setReconnectAvailable(true);
@@ -673,9 +694,11 @@ export default function AgentChat({
         return false;
       }
 
+      clearSubmissionId("agent_lead");
       setLeadConfirmed(true);
       setConfirmedEmail(normalizedEmail);
-      trackEvent("generate_lead", { method: "instant_quote", form_id: "agent_lead" });
+      // Counted only when the server created the lead (not for an internal address).
+      if (outcome.status === "confirmed") trackEvent("generate_lead", analytics);
       posthog.capture("agent_lead_confirmed", { form_id: "agent_lead" });
       setLeadMeta({
         id: payload.leadId,
@@ -712,6 +735,7 @@ export default function AgentChat({
     setLeadSubmitting(false);
     setLeadModalOpen(true);
     resetTurnstile();
+    clearSubmissionId("agent_lead");
     setMessages([]);
     setInput("");
     setSending(false);
@@ -738,13 +762,23 @@ export default function AgentChat({
   };
 
   const getRequestContext = () => {
-    // First-touch attribution (pathnames/origins only, see lib/attribution).
-    const attribution = getAttributionPayload(hasEffectiveConsent());
-    return {
+    // First-touch attribution (pathnames/origins only, see lib/attribution),
+    // projected by the lead contract: CRM context and analytics kept apart.
+    const consented = hasEffectiveConsent();
+    const { crm, analytics } = projectLead({
+      consented,
+      attribution: getAttributionPayload(consented),
+      gaClientId: getGaClientId(),
       pageUrl: currentPageUrl(),
-      referrer: attribution.referrer,
-      utm: attribution.utm,
-      attribution,
+      form: "agent_lead",
+    });
+    return {
+      pageUrl: crm.pageUrl,
+      referrer: crm.referrer,
+      utm: crm.attribution.utm,
+      attribution: crm.attribution,
+      gaClientId: crm.gaClientId,
+      analytics,
     };
   };
 
@@ -1170,6 +1204,7 @@ export default function AgentChat({
                     onKeyDown={handleLeadKeyDown}
                     placeholder={strings.lead.placeholders.email}
                     type="email"
+                    maxLength={LEAD_LIMITS.email}
                     required
                     className="bg-background/80 focus-visible:ring-0"
                   />
@@ -1186,6 +1221,7 @@ export default function AgentChat({
                     }
                     onKeyDown={handleLeadKeyDown}
                     placeholder={strings.lead.placeholders.name}
+                    maxLength={LEAD_LIMITS.name}
                     required
                     className="bg-background/80 focus-visible:ring-0"
                   />
@@ -1206,7 +1242,9 @@ export default function AgentChat({
                 </div>
               )}
               {modalError && (
-                <p className="text-xs text-red-500 mt-3">{modalError}</p>
+                <p role="alert" className="text-xs text-red-500 mt-3">
+                  {modalError}
+                </p>
               )}
               {showModalClearHistory && (
                 <Button
