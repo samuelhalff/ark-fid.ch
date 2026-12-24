@@ -37,6 +37,11 @@
       "description": "Guias e artigos sobre contabilidade, fiscalidade e folha salarial na Suíça Romanda com perspetivas práticas.",
       "keywords": "recursos fiduciários, suíça romanda, guias fiscais, genebra, lausana"
     },
+    "/ressources/articles": {
+      "title": "Artigos e guias práticos | Ark Fiduciaire",
+      "description": "Todos os nossos artigos e guias práticos sobre contabilidade, impostos, salários e direito societário na Suíça, organizados por tema para PME.",
+      "keywords": "artigos fiduciários, guias práticos, contabilidade suíça, impostos, salários"
+    },
     "/agent": {
       "title": "Orçamento instantâneo – Assistente IA | Ark Fiduciaire",
       "description": "Orçamento instantâneo para contabilidade, impostos e folha de pagamento em Genebra. Assistente IA com estimativas imediatas para o seu negócio.",
@@ -69,7 +74,7 @@
     },
     "/services/odoo": {
       "title": "Fiduciária com Odoo em Genebra | Ark Fiduciaire",
-      "description": "Fiduciária de Genebra que trabalha diretamente no seu ERP Odoo: contabilidade suíça, IVA, salários, migração de dados e contabilidade externalizada no Odoo.",
+      "description": "Fiduciária de Genebra que trabalha diretamente no seu ERP Odoo: contabilidade suíça, IVA, salários, migração de dados e contabilidade externalizada.",
       "keywords": "odoo genebra, implementação odoo suíça, integrador odoo genebra, odoo para PMEs suíças, odoo contabilidade suíça"
     },
     "/services/outsourcing": {
@@ -99,7 +104,7 @@
     },
     "/services/immigration": {
       "title": "Imigração e autorizações em Genebra | Ark Fiduciaire",
-      "description": "Imigração e autorizações de trabalho em genebra. Ajudamos empreendedores, executivos e famílias a instalar-se na Suíça com uma abordagem pragmática e conforme.",
+      "description": "Imigração e autorizações de trabalho em Genebra: ajudamos empreendedores, executivos e famílias a instalar-se na Suíça de forma pragmática e conforme.",
       "keywords": "imigração suíça, autorização de trabalho genebra, autorização de residência suíça, anobag suíça, imigração genebra"
     },
     "/legal/privacy": {

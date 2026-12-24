@@ -37,6 +37,11 @@
       "description": "Leitfäden und Artikel zu Buchhaltung, Steuern und Lohn in der Romandie mit praxisnahen Einblicken.",
       "keywords": "treuhand ressourcen, westschweiz, steuerleitfäden, genf, lausanne"
     },
+    "/ressources/articles": {
+      "title": "Artikel und Praxisleitfäden | Ark Fiduciaire",
+      "description": "Alle unsere Artikel und Praxisleitfäden zu Buchhaltung, Steuern, Lohn und Gesellschaftsrecht in der Schweiz, nach Thema geordnet für KMU und Gründer.",
+      "keywords": "treuhand artikel, praxisleitfäden, buchhaltung schweiz, steuern, lohn"
+    },
     "/agent": {
       "title": "Sofortangebot – KI-Assistent | Ark Fiduciaire Genf",
       "description": "Sofortangebot für Buchhaltung, Steuern, Lohn und Treuhandservices in Genf und Lausanne. Unser KI-Assistent liefert Schätzungen für Ihr Unternehmen.",
@@ -69,7 +74,7 @@
     },
     "/services/odoo": {
       "title": "Odoo-Treuhänder in Genf | Ark Fiduciaire",
-      "description": "Genfer Treuhandbüro, das direkt in Ihrem Odoo-ERP arbeitet: Schweizer Buchhaltung, MWST, QR-Rechnung, Löhne, Migration und ausgelagerte Buchhaltung in Odoo.",
+      "description": "Genfer Treuhandbüro, das direkt in Ihrem Odoo-ERP arbeitet: Schweizer Buchhaltung, MWST, QR-Rechnung, Löhne, Migration und ausgelagerte Buchhaltung.",
       "keywords": "odoo genf, odoo implementierung schweiz, odoo integrator genf, odoo für KMU schweiz, odoo buchhaltung schweiz"
     },
     "/services/outsourcing": {

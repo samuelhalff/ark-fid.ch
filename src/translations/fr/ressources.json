@@ -285,7 +285,7 @@
       "slug": "houle-ai",
       "title": "houle.ai : conseil en intelligence artificielle à Genève",
       "description": "houle.ai aide les entreprises à choisir ce qui vaut la peine d'être automatisé et le bon modèle d'IA pour chaque tâche, y compris des modèles hébergés en Suisse. Ark Fiduciaire fait partie de ses clients.",
-      "metaDescription": "houle.ai, cabinet genevois de conseil en IA : choix des cas d'usage, modèles hébergés en Suisse, agents et Microsoft 365. Ce qu'il a fait pour Ark Fiduciaire.",
+      "metaDescription": "houle.ai, conseil genevois en IA : choix des cas d'usage, modèles hébergés en Suisse, agents et Microsoft 365. Ce qu'il a fait pour Ark Fiduciaire.",
       "author": "Ark Fiduciaire",
       "image": "abstract-background-dark.avif",
       "date": "2025-09-10",
@@ -3030,6 +3030,7 @@
   "PublicationResponsible": "Responsable de la publication",
   "ReadingTime": "Temps de lecture",
   "Minutes": "min",
+  "ReadingTimeValue": "{minutes} min de lecture",
   "obligations_swissdec_suisse": "Obligations swissdec en Suisse",
   "fedlex_loi_travail": "Loi sur le travail (Fedlex)",
   "Links": {
