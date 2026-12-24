@@ -22,7 +22,7 @@ import { getCategoryServicePath } from "@/src/lib/articleCta";
 import {
   getArticle,
   getIndexableLocalesForSlug,
-  isGenuineTranslation,
+  isArticleRenderable,
   isIndexableArticleLocale,
   type ResourceArticle,
 } from "@/src/lib/articles";
@@ -232,20 +232,12 @@ export default async function ArticlePage(props: Params) {
   const localArticle = getArticle(locale, params.slug);
   const frArticle = getArticle("fr", params.slug);
 
-  // If slug doesn't exist at all in this locale, return 404
-  if (locale !== "fr" && !localArticle && !frArticle) return notFound();
-  // Data reports (series) are published in selected locales only: no French
-  // fallback page for the others.
-  if (locale !== "fr" && !localArticle && frArticle?.series) return notFound();
-
+  // 404 when the slug does not exist, when a data report (series) has no
+  // version in this locale (no French fallback for those), or when the locale
+  // copy is identical to the French one (avoids "Soft 404" in GSC).
+  if (!isArticleRenderable(locale, params.slug)) return notFound();
   const article = localArticle ?? frArticle;
   if (!article) return notFound();
-
-  // If the locale article is just a copy of the FR version (not genuinely translated),
-  // return 404 to avoid "Crawled - currently not indexed" and "Soft 404" in GSC
-  if (locale !== "fr" && localArticle && frArticle && !isGenuineTranslation(locale, params.slug)) {
-    return notFound();
-  }
 
   const baseUrl = "https://ark-fid.ch";
   const articleUrl = `${baseUrl}/${locale}/ressources/articles/${params.slug}/`;

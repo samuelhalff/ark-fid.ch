@@ -5,7 +5,7 @@ import { Metadata } from "next";
 import dynamic from "next/dynamic";
 import Service from "@/app/[locale]/home/components/services";
 import StructuredData from "@/src/components/seo/StructuredData";
-import { buildBreadcrumbList, buildFAQPage } from "@/src/lib/structuredData";
+import { buildBreadcrumbList } from "@/src/lib/structuredData";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import Defer from "@/src/components/Defer";
@@ -56,22 +56,6 @@ export default async function ServicesPage(
   const locale = params.locale as Locale;
   const tHome = await getTranslations(locale, "home");
   const tNav = await getTranslations(locale, "navbar");
-
-  // Load FAQ translations
-  let faqModule: { default: Record<string, string> };
-  try {
-    faqModule = await import(`@/src/translations/${locale}/faq.json`);
-  } catch {
-    faqModule = await import("@/src/translations/en/faq.json");
-  }
-  const faq = faqModule.default;
-
-  // Build FAQ entries 6..12 to avoid duplicating the home page set (1..5)
-  const faqEntries = Array.from({ length: 12 })
-    .map((_, i) => i + 1)
-    .filter((i) => i >= 6 && faq[`Question${i}`] && faq[`Answer${i}`])
-    .map((i) => ({ question: faq[`Question${i}`], answer: faq[`Answer${i}`] }));
-  const faqJsonLd = buildFAQPage(faqEntries, 5);
 
   // BreadcrumbList for /services with absolute URL
   const baseUrl = "https://ark-fid.ch";
@@ -133,7 +117,7 @@ export default async function ServicesPage(
       className="mx-auto w-full max-w-[1240px] px-5 pb-12 pt-10 sm:px-8 md:pt-14"
       role="main"
     >
-      <StructuredData nonce={nonce} data={[breadcrumbJsonLd, faqJsonLd]} />
+      <StructuredData nonce={nonce} data={[breadcrumbJsonLd]} />
       <header>
         <h1 className="mb-4 max-w-[14ch] text-balance text-5xl font-semibold leading-[0.98] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
           {(tHome("Services.Title") as string) || "Services"}

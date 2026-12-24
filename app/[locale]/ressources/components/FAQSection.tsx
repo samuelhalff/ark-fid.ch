@@ -8,34 +8,14 @@ interface FAQItem {
 export default function FAQSection({
   faq,
   locale: _locale,
-  nonce,
 }: {
   faq: { Title?: string; Items?: FAQItem[] };
   locale: string;
-  nonce?: string;
 }) {
   if (!faq?.Items || !faq.Items.length) return null;
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faq.Items.map((item) => ({
-      "@type": "Question",
-      name: item.q,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.a,
-      },
-    })),
-  };
-
   return (
     <section className="mt-20 mb-24" aria-labelledby="faq-heading">
-      <script
-        type="application/ld+json"
-        nonce={nonce}
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
       <h2 id="faq-heading" className="text-2xl font-semibold mb-8">
         {faq.Title || "Frequently asked questions"}
       </h2>

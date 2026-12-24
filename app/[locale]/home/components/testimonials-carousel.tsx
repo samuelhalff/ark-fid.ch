@@ -53,8 +53,10 @@ function StarRating({ rating }: { rating: number }) {
   );
 }
 
-function getEffectiveRating(testimonial: Testimonial): number {
-  return testimonial.rating ?? 5;
+// Stars only when the testimonial carries its own rating: never a default.
+function getRating(testimonial: Testimonial): number | null {
+  const { rating } = testimonial;
+  return typeof rating === "number" && rating >= 1 && rating <= 5 ? rating : null;
 }
 
 // Interleave named and anonymous testimonials
@@ -100,7 +102,7 @@ function TestimonialCard({
   const quoteId = React.useId();
   const isNamed = !!testimonial.name;
   const authorName = isNamed ? testimonial.name : anonymousLabel;
-  const effectiveRating = getEffectiveRating(testimonial);
+  const rating = getRating(testimonial);
 
   // Named testimonials use male avatar, anonymous alternate between male/female based on index
   const avatarPath = isNamed
@@ -161,7 +163,7 @@ function TestimonialCard({
               ) : null}
             </div>
           </div>
-          <StarRating rating={effectiveRating} />
+          {rating !== null ? <StarRating rating={rating} /> : null}
         </figcaption>
 
         {/* Testimonial quote */}

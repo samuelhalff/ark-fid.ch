@@ -16,6 +16,7 @@ interface ArticleData {
   description?: string;
   content?: string;
   date?: string;
+  updated?: string;
 }
 
 interface RessourcesData {
@@ -121,7 +122,11 @@ export default async function Image({
             {brand}
           </div>
           <div style={{ fontSize: 20, opacity: 0.85, display: "flex" }}>
-            {locale.toUpperCase()} · {new Date().getFullYear()}
+            {locale.toUpperCase()}
+            {/* Year of the article's own date, never the render date. */}
+            {/^\d{4}/.test(article.updated ?? article.date ?? "")
+              ? ` · ${(article.updated ?? article.date ?? "").slice(0, 4)}`
+              : ""}
           </div>
         </div>
       </div>
