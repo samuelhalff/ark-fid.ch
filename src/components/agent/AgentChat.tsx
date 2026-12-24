@@ -7,6 +7,7 @@ import { Textarea } from "@/src/components/ui/textarea";
 import { Button } from "@/src/components/ui/button";
 import { HydrationPending } from "@/src/components/ui/hydration-pending";
 import { useHydrated } from "@/src/lib/use-hydrated";
+import { receiptAfterAttempt, restoredReceipt, type RequestReceipt } from "@/src/lib/agent/request-receipt";
 import { cn } from "@/src/lib/utils";
 import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
 import { hasEffectiveConsent } from "@/src/lib/consent-mode";
@@ -214,7 +215,8 @@ export default function AgentChat({
   const [leadCreated, setLeadCreated] = useState(false);
   // The assistant failed after the lead was created: the visitor is told the request
   // was received, apart from the assistant's error, until a new conversation.
-  const [requestReceived, setRequestReceived] = useState(false);
+  // Accusé « demande reçue » lié au seul message confirmé enregistré (src/lib/agent/request-receipt.ts).
+  const [requestReceipt, setRequestReceipt] = useState<RequestReceipt>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [composerHeight, setComposerHeight] = useState(COMPOSER_FALLBACK_HEIGHT);
@@ -315,7 +317,7 @@ export default function AgentChat({
         odooLeadToken?: string;
         sessionId?: string;
         leadCreated?: boolean;
-        requestReceived?: boolean;
+        requestReceivedFor?: string | null;
         savedAt?: number;
       };
 
@@ -373,7 +375,7 @@ export default function AgentChat({
           setContact((prev) => ({ ...prev, email: normalizedEmail }));
         }
         if (saved.leadCreated === true) setLeadCreated(true);
-        if (saved.leadCreated === true && saved.requestReceived === true) setRequestReceived(true);
+        setRequestReceipt(restoredReceipt(saved));
       } else if (saved.leadConfirmed) {
         setLeadConfirmed(false);
         setConfirmedEmail("");
@@ -403,7 +405,7 @@ export default function AgentChat({
       odooLeadToken: leadMeta.odooLeadToken,
       sessionId,
       leadCreated,
-      requestReceived,
+      requestReceivedFor: requestReceipt,
     };
     try {
       const coreJson = JSON.stringify(corePayload);
@@ -426,7 +428,7 @@ export default function AgentChat({
     leadConfirmed,
     sessionId,
     leadCreated,
-    requestReceived,
+    requestReceipt,
   ]);
 
   useEffect(() => {
@@ -778,7 +780,7 @@ export default function AgentChat({
       // Both conversion events only when the server created the lead (not for an
       // internal address, which gets a session without a lead).
       setLeadCreated(outcome.status === "confirmed");
-      setRequestReceived(false);
+      setRequestReceipt(null);
       if (outcome.status === "confirmed") {
         trackEvent("generate_lead", analytics);
         posthog.capture("agent_lead_confirmed", { form_id: "agent_lead" });
@@ -815,7 +817,7 @@ export default function AgentChat({
     sendingRef.current = false;
     pendingAutoSendRef.current = null;
     setLeadCreated(false);
-    setRequestReceived(false);
+    setRequestReceipt(null);
     setFieldErrors({});
     setConfirmingReset(false);
     setContact({ ...defaultContact });
@@ -1010,6 +1012,8 @@ export default function AgentChat({
     setChatError(null);
     setRateLimited(false);
     setReconnectAvailable(false);
+    // L'accusé d'un envoi précédent ne vaut pas pour celui-ci.
+    setRequestReceipt(null);
     setSending(true);
     const nextMessage: Message = {
       id: createId(),
@@ -1066,7 +1070,14 @@ export default function AgentChat({
         restoreDraft();
         setRateLimited(true);
         setChatError(strings.chat.rateLimit);
-        if (leadCreated && limited.messageSaved === true) setRequestReceived(true);
+        setRequestReceipt(
+          receiptAfterAttempt({
+            messageId: nextMessage.id,
+            leadCreated,
+            messageSaved: limited.messageSaved === true,
+            replied: false,
+          }),
+        );
         return;
       }
 
@@ -1108,7 +1119,7 @@ export default function AgentChat({
       if (!res.ok || !reply) {
         throw new Error("Agent response invalid");
       }
-      setRequestReceived(false);
+      setRequestReceipt(null);
       if (!nextMessages.some((message) => message.role === "assistant")) {
         trackEvent("agent_first_message");
         posthog.capture("agent_first_response");
@@ -1124,7 +1135,9 @@ export default function AgentChat({
       setChatError(strings.chat.error);
       // Only when the server confirms the lead now holds this message (an Odoo note,
       // app/api/agent/chat/route.ts): said apart from the assistant's error.
-      if (leadCreated && messageSaved) setRequestReceived(true);
+      setRequestReceipt(
+        receiptAfterAttempt({ messageId: nextMessage.id, leadCreated, messageSaved, replied: false }),
+      );
     } finally {
       if (current()) {
         sendingRef.current = false;
@@ -1288,7 +1301,7 @@ export default function AgentChat({
         style={{ paddingBottom: keyboardOffset ? keyboardOffset + 20 : 20 }}
       >
         <div className="mx-auto max-w-4xl">
-          {requestReceived && strings.lead.received && (
+          {requestReceipt && strings.lead.received && (
             <p
               role="status"
               className="mb-2 rounded-[12px] bg-surface-warm px-3 py-2 text-xs leading-5 text-foreground dark:bg-card"
