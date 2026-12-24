@@ -64,7 +64,7 @@ const PartnersPage = async (props: { params: Promise<{ locale: string }> }) => {
               </a>
             </li>
             <li className="flex items-center gap-1">
-              <span className="text-muted-foreground/60">/</span>
+              <span className="text-muted-foreground">/</span>
               <span aria-current="page" className="font-medium text-foreground">
                 {t("IntroTitle")}
               </span>

@@ -147,7 +147,7 @@ const Footer = async ({ locale }: { locale?: string }) => {
           <p>
             <a
               href="mailto:info@ark-fid.ch"
-              className="text-[#b6542b] hover:underline dark:text-[#f2b294]"
+              className="text-brand-hover hover:underline"
               itemProp="email"
             >
               info@ark-fid.ch
@@ -156,7 +156,7 @@ const Footer = async ({ locale }: { locale?: string }) => {
           <p>
             <a
               href="tel:+41225125050"
-              className="text-[#b6542b] hover:underline dark:text-[#f2b294]"
+              className="text-brand-hover hover:underline"
               itemProp="telephone"
               aria-label="Call Ark Fiduciaire at +41 22 512 50 50"
             >
@@ -168,7 +168,7 @@ const Footer = async ({ locale }: { locale?: string }) => {
               href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-[#b6542b] hover:underline dark:text-[#f2b294]"
+              className="inline-flex items-center gap-2 text-brand-hover hover:underline"
               aria-label={tContact("WhatsApp.Open") as string}
             >
               <WhatsAppIcon className="size-4 text-[#1f9d55]" />
@@ -180,7 +180,7 @@ const Footer = async ({ locale }: { locale?: string }) => {
               href="https://maps.google.com/?cid=14946625157719331801"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#b6542b] hover:underline dark:text-[#f2b294]"
+              className="text-brand-hover hover:underline"
             >
               Google Maps
             </a>
@@ -193,7 +193,7 @@ const Footer = async ({ locale }: { locale?: string }) => {
             aria-label={tFooter(titleKey)}
             className="min-w-0 break-words"
           >
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#8f5f4a] dark:text-[#e1a488]">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-hover">
               {tFooter(titleKey)}
             </p>
             <ul className="mt-5 space-y-3">

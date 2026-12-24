@@ -17,7 +17,7 @@ export default function StructuredCopy({
 
   return (
     <div className="space-y-8">
-      <div className="max-w-4xl space-y-5 text-lg leading-8 text-foreground/90">
+      <div className="max-w-4xl space-y-5 text-lg leading-8 text-foreground">
         {lead.map((paragraph, index) => (
           <ContextualLinksServer
             key={`lead-${index}`}

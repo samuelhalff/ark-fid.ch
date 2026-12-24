@@ -106,7 +106,7 @@ export default function Breadcrumbs({
               className={last ? "flex min-w-0 items-baseline gap-1" : "flex shrink-0 items-center gap-1"}
             >
               {(showRoot || i > 0) && (
-                <span className="select-none text-muted-foreground/60">/</span>
+                <span className="select-none text-muted-foreground">/</span>
               )}
               {last ? (
                 <span

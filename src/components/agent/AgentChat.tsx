@@ -1104,7 +1104,7 @@ export default function AgentChat({
               size="sm"
               onClick={() => void handleReconnect()}
               disabled={reconnecting || sending || leadSubmitting}
-              className="mb-3 h-auto p-0 text-xs text-foreground hover:text-foreground/80"
+              className="mb-3 h-auto p-0 text-xs text-foreground hover:text-muted-foreground"
             >
               {reconnecting ? strings.chat.thinking : strings.chat.reconnect}
             </Button>
@@ -1147,7 +1147,7 @@ export default function AgentChat({
               onKeyDown={handleKeyDown}
               placeholder={strings.chat.placeholder}
               rows={1}
-              className="resize-none overflow-hidden min-h-[40px] border-0 bg-background px-1 py-2 text-base leading-6 text-foreground placeholder:text-foreground/60 shadow-none !outline-none !ring-0 !ring-offset-0 !shadow-none focus:!outline-none focus:!ring-0 focus:!ring-offset-0 focus:!shadow-none focus-visible:!outline-none focus-visible:!ring-0 focus-visible:!ring-offset-0 focus-visible:!shadow-none"
+              className="resize-none overflow-hidden min-h-[40px] border-0 bg-background px-1 py-2 text-base leading-6 text-foreground placeholder:text-muted-foreground shadow-none !outline-none !ring-0 !ring-offset-0 !shadow-none focus:!outline-none focus:!ring-0 focus:!ring-offset-0 focus:!shadow-none focus-visible:!outline-none focus-visible:!ring-0 focus-visible:!ring-offset-0 focus-visible:!shadow-none"
               disabled={sending}
             />
             <Button
@@ -1264,7 +1264,7 @@ export default function AgentChat({
                   size="sm"
                   onClick={() => void handleReconnect()}
                   disabled={reconnecting || sending || leadSubmitting}
-                  className="mt-2 h-auto p-0 text-xs text-foreground hover:text-foreground/80"
+                  className="mt-2 h-auto p-0 text-xs text-foreground hover:text-muted-foreground"
                 >
                   {reconnecting ? strings.chat.thinking : strings.chat.reconnect}
                 </Button>

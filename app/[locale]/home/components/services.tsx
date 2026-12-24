@@ -126,8 +126,8 @@ const Services = async ({
                     <p
                       className={`mt-4 hidden max-w-[42ch] text-sm leading-6 transition-colors duration-200 sm:block ${
                         isHero
-                          ? "text-white/75 dark:text-foreground/80"
-                          : "text-foreground/80"
+                          ? "text-muted-inverse dark:text-muted-foreground"
+                          : "text-muted-foreground"
                       }`}
                     >
                       {description}

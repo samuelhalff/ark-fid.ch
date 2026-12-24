@@ -93,7 +93,7 @@ const Hero = ({ locale, translations, facts, directAnswer }: HeroProps) => {
             <div className="mt-8 border-t border-border/50 pt-6 grid grid-cols-1 gap-8 sm:mt-16 sm:pt-10 sm:grid-cols-3 sm:gap-10">
               {facts.map((fact) => (
                 <div key={fact.label} className="flex flex-col gap-2">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground/60">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                     {fact.label}
                   </p>
                   <p className="text-[28px] font-semibold leading-none tracking-[-0.025em] text-foreground sm:text-[32px]">

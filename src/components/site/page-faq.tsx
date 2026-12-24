@@ -26,7 +26,7 @@ export default async function PageFaq({ locale, ns, memberSlug }: { locale: Loca
           >
             <summary className="faq-summary flex cursor-pointer select-none items-center justify-between gap-4 py-1 pr-2">
               <h3 className="text-lg font-semibold leading-snug tracking-tight">{question}</h3>
-              <span className="faq-icon inline-flex h-7 w-7 flex-none shrink-0 items-center justify-center rounded-full bg-foreground/10 text-muted-foreground transition-colors group-open:bg-foreground/15 group-open:text-foreground/90">
+              <span className="faq-icon inline-flex h-7 w-7 flex-none shrink-0 items-center justify-center rounded-full bg-foreground/10 text-muted-foreground transition-colors group-open:bg-foreground/15 group-open:text-foreground">
                 <PlusIcon className="transition-transform group-open:rotate-45" />
               </span>
             </summary>
