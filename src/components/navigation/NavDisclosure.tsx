@@ -35,6 +35,9 @@ export default function NavDisclosure({
   const id = React.useId();
   const buttonRef = React.useRef<HTMLButtonElement>(null);
   const close = React.useCallback(() => setOpen(false), []);
+  // Hover opens the menu just before the click lands: that click must not
+  // close it again (same rule as the former Radix menu).
+  const hoverOpenedAt = React.useRef(0);
 
   React.useEffect(() => {
     if (!open) return;
@@ -51,7 +54,10 @@ export default function NavDisclosure({
   return (
     <li
       className={cn("relative", className)}
-      onMouseEnter={() => setOpen(true)}
+      onMouseEnter={() => {
+        if (!open) hoverOpenedAt.current = Date.now();
+        setOpen(true);
+      }}
       onMouseLeave={close}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close();
@@ -64,7 +70,10 @@ export default function NavDisclosure({
         aria-controls={id}
         data-state={open ? "open" : "closed"}
         className={cn(triggerClasses, triggerClassName)}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (open && Date.now() - hoverOpenedAt.current < 600) return;
+          setOpen((v) => !v);
+        }}
       >
         {trigger}{" "}
         <CaretDown
