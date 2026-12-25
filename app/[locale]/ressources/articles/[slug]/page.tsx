@@ -1,3 +1,4 @@
+import { normalizeArticleUiLabels, type ArticleUiLabels } from "@/src/lib/article-labels";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
@@ -83,10 +84,16 @@ interface RessourcesDictionary {
   [key: string]: unknown;
 }
 
-const buildMarkdownComponents = (locale: Locale): Components => ({
+// Positions restart in the second Markdown fragment after the contextual CTA.
+// Original line numbers also distinguish repeated section headings.
+const buildMarkdownComponents = (locale: Locale, lineOffset = 0): Components => ({
+  h2({ node, ...props }) {
+    const line = node?.position?.start.line;
+    return <h2 id={line ? `section-${line + lineOffset}` : undefined} className="scroll-mt-24" {...props} />;
+  },
   table({ node: _node, className, ...props }) {
     return (
-      <div className="my-6 overflow-x-auto">
+      <div tabIndex={0} className="my-6 overflow-x-auto focus-visible:ring-2 focus-visible:ring-brand">
         <table className={["w-full", className].filter(Boolean).join(" ")} {...props} />
       </div>
     );
@@ -100,38 +107,6 @@ const buildMarkdownComponents = (locale: Locale): Components => ({
     );
   },
 });
-
-type ArticleUiLabels = {
-  relatedServices?: string;
-  contactUs?: string;
-  services?: Record<string, string>;
-};
-
-function normalizeArticleUiLabels(content: string, labels?: ArticleUiLabels) {
-  if (!labels) return content;
-  let normalized = content
-    .replace(
-      /^### Related Services$/gim,
-      `### ${labels.relatedServices || "Related services"}`,
-    )
-    .replace(
-      /^## Related Services$/gim,
-      `## ${labels.relatedServices || "Related services"}`,
-    )
-    .replace(
-      /\[Contact Us\]\(\/contact\)/g,
-      `[${labels.contactUs || "Contact us"}](/contact)`,
-    );
-
-  for (const [source, target] of Object.entries(labels.services || {})) {
-    normalized = normalized.replace(
-      new RegExp(`\\[${source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\]`, "g"),
-      `[${target}]`,
-    );
-  }
-
-  return normalized;
-}
 
 function getArticleImageUrl(article: ResourceArticle, locale: Locale) {
   if (article.image) {
@@ -158,9 +133,18 @@ function getArticleSection(
 function getArticleStructuredDataContext(
   article: ResourceArticle,
   locale: Locale,
+  section: string,
 ) {
   const serviceLocaleUrl = (path: string) =>
     `https://ark-fid.ch/${locale}${localizePath(path, locale)}/`;
+
+  if (article.category === "liquidation") {
+    return {
+      schemaType: "BlogPosting" as const,
+      about: [{ "@type": "Thing", name: section }],
+      isPartOf: { "@type": "CollectionPage", "@id": serviceLocaleUrl("/ressources/articles") },
+    };
+  }
 
   if (article.category === "odoo") {
     return {
@@ -250,6 +234,8 @@ export default async function ArticlePage(props: Params) {
 
   const baseUrl = "https://ark-fid.ch";
   const articleUrl = `${baseUrl}/${locale}/ressources/articles/${params.slug}/`;
+  const section = getArticleSection(article, ressources.Categories);
+  const crumbTitle = article.category === "liquidation" ? `${section} · ${article.title}` : article.title;
   const breadcrumbJsonLd = buildBreadcrumbList([
     {
       name: (tNav("Home") as string) || "Home",
@@ -264,7 +250,7 @@ export default async function ArticlePage(props: Params) {
       item: `${baseUrl}/${locale}/ressources/articles/`,
     },
     {
-      name: article.title,
+      name: crumbTitle,
       item: articleUrl,
     },
   ]);
@@ -277,6 +263,13 @@ export default async function ArticlePage(props: Params) {
 
   // Split content roughly at the midpoint (at a heading boundary) so we can
   // inject a contextual CTA in the middle of the article.
+  const contents = fullContent.split("\n").flatMap((line, index) => {
+    const heading = /^## +(.+)/.exec(line);
+    if (!heading) return [];
+    const title = heading[1].replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*`]/g, "");
+    return [{ id: `section-${index + 1}`, title }];
+  });
+  let secondOffset = 0;
   let articleFirstHalf = fullContent;
   let articleSecondHalf: string | null = null;
   {
@@ -300,6 +293,7 @@ export default async function ArticlePage(props: Params) {
       }
     }
     if (splitIdx > 0) {
+      secondOffset = splitIdx;
       articleFirstHalf = lines.slice(0, splitIdx).join("\n");
       articleSecondHalf = lines.slice(splitIdx).join("\n");
     }
@@ -344,7 +338,7 @@ export default async function ArticlePage(props: Params) {
   const authorMember = findMemberByName(article.author);
 
   const articleJsonLd = buildArticleSchema({
-    ...getArticleStructuredDataContext(article, locale),
+    ...getArticleStructuredDataContext(article, locale, section),
     headline: article.title,
     description: article.description,
     author: article.author,
@@ -363,7 +357,7 @@ export default async function ArticlePage(props: Params) {
     locale,
     image: imageUrl,
     keywords: article.tags,
-    section: getArticleSection(article, ressources.Categories),
+    section,
     timeRequired: reading?.timeRequiredISO,
   });
 
@@ -411,7 +405,7 @@ export default async function ArticlePage(props: Params) {
             segment: "articles",
             label: ressources.ArticlesShort || "Articles",
           },
-          { segment: params.slug, label: article.title },
+          { segment: params.slug, label: crumbTitle },
         ]}
         maxLabelChars={56}
         hideRootWhenDuplicate={false}
@@ -420,9 +414,21 @@ export default async function ArticlePage(props: Params) {
         {article.title}
       </h1>
       {/* Feature image intentionally not displayed to keep layout compact */}
-      <p className="text-lg mb-8 text-center">{article.description}</p>
+      <p className="mb-4 text-base sm:text-lg text-center">{article.description}</p>
+      {contents.length >= 3 && (
+        <details className="mb-5 rounded-xl bg-surface-warm px-5 py-3">
+          <summary className="cursor-pointer font-semibold">{tRessources("Contents") as string}</summary>
+          <nav aria-label={tRessources("Contents") as string}>
+            <ol className="mt-3 list-decimal space-y-2 pl-5">
+              {contents.map(({ id, title }) => (
+                <li key={id}><a className="underline underline-offset-4" href={`#${id}`}>{title}</a></li>
+              ))}
+            </ol>
+          </nav>
+        </details>
+      )}
 
-      <div className="text-center text-sm mb-6 space-y-1">
+      <div className="mb-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-center text-sm">
         <p>
           {ressources.By} {article.author}
         </p>
@@ -487,7 +493,7 @@ export default async function ArticlePage(props: Params) {
         )}
       </div>
 
-      <div className="flex justify-center mb-10 min-h-[40px]">
+      <div className="flex justify-center mb-4 min-h-[40px]">
         <Defer
           rootMargin="200px"
           idle={250}
@@ -576,7 +582,7 @@ export default async function ArticlePage(props: Params) {
         {articleSecondHalf && (
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
-            components={buildMarkdownComponents(locale)}
+            components={buildMarkdownComponents(locale, secondOffset)}
           >
             {articleSecondHalf}
           </ReactMarkdown>

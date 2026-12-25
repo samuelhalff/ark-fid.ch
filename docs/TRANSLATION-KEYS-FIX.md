@@ -454,3 +454,16 @@ Added in all locales (`fr`, `en`, `de`, `es`, `pt`):
 - `ressources:ReadingTimeValue` — reading-time line of an article page, with a `{minutes}` placeholder (« 7 min de lecture », "7 min read"…). Replaces the former « Temps de lecture: 7min (1455 words) » line, whose word count was always in English.
 - `footer:Resources.AiProfile` — footer link to `/ai-profile/`, shown on French and English pages only (the profile is noindex in the other languages).
 - `metadata:pages./ressources/articles` (`title`, `description`, `keywords`) — dedicated metadata for the article index, which used to fall back to the default company description.
+
+### Parcours et ressources (r7, 25.12.2026)
+
+Clés synchronisées en français, anglais, allemand, espagnol et portugais.
+
+| Fichier | Clés | Usage |
+| --- | --- | --- |
+| `agent.json` | `EstimateTitle`, `Suggestions.ServiceItems[2]` | Estimation indicative et question sur l’offre écrite |
+| `contact.json` | `Form.Subject`, `Form.ChooseSubject`, `Form.MessageHelp`, `Form.RequiredFields`, `Form.ExtraDetails`, `Form.DataUse` | Libellés du formulaire, aide, précisions et transmission des données |
+| `outsourcing.json` | `Presentation.Handover.Title`, `Presentation.Handover.Steps` | Étapes de la reprise comptable |
+| `ressources.json` | `Contents`, `Categories.liquidation` | Sommaire des articles et classement de la liquidation |
+
+Le formulaire réutilise `footer.Legal.Privacy` pour le lien vers la politique de confidentialité.

@@ -1,6 +1,7 @@
 {
   "IntroTitle": "Tax and accounting resources – Geneva & French-speaking Switzerland",
   "IntroShort": "Resources",
+  "Contents": "Contents",
   "ArticlesShort": "Articles",
   "IntroLead": "Practical articles on accounting, tax, payroll and company matters in Geneva and French-speaking Switzerland.",
   "IntroText": "These articles follow the federal, Geneva and Romandy framework. They do not constitute personalised advice; for an analysis of your situation, contact our team.",
@@ -1480,7 +1481,7 @@
           "url": "https://www.transpareg.admin.ch/fr/questions-reponses"
         }
       ],
-      "category": "incorporation",
+      "category": "liquidation",
       "tags": [
         "registre",
         "liquidation",
@@ -3538,6 +3539,7 @@
     "outsourcing": "Outsourcing",
     "ma": "Mergers and acquisitions",
     "family-office": "Family office",
+    "liquidation": "Liquidation",
     "incorporation": "Company incorporation",
     "immigration": "Immigration",
     "finance": "Finance",

@@ -9,6 +9,7 @@ export const categoryServicePath: Partial<Record<ResourceCategoryId, string>> =
     tax: "/services/taxes",
     payroll: "/services/payroll",
     audit: "/services/accounting",
+    liquidation: "/services/corporate",
     corporate: "/services/corporate",
     domiciliation: "/services/domiciliation",
     outsourcing: "/services/outsourcing",
@@ -28,8 +29,7 @@ export const getCategoryServicePath = (
     : undefined;
 
 // Articles whose category does not match the help a reader needs at the
-// mid-article CTA: a company liquidation guide is filed with incorporation
-// but must not invite readers to create a company.
+// mid-article CTA: use the existing corporate service copy for liquidation.
 export const articleCtaCategoryOverride: Record<string, ResourceCategoryId> = {
   "liquidation-societe-suisse": "corporate",
 };
