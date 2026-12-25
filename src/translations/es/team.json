@@ -3,12 +3,12 @@
     "Subtitle": "Conozca a nuestros cuatro socios y a los especialistas en fiscalidad, contabilidad y gestión de proyectos de Ginebra.",
     "Role": {
         "Partner": "Socio",
-        "ManagingPartner": "Socio Gerente",
+        "ManagingPartner": "Socio gerente",
         "Tax": "Impuestos",
-        "ProjectManager": "Project Manager",
-        "OfficeManager": "Office Manager",
-        "SeniorAccountant": "Contador Senior",
-        "Associate": "Asociado"
+        "ProjectManager": "Responsable de proyecto",
+        "OfficeManager": "Responsable de oficina",
+        "SeniorAccountant": "Contador sénior",
+        "Associate": "Colaboradora"
     },
     "Labels": {
         "Education": "Formación",

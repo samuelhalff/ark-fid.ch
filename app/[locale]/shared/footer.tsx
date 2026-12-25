@@ -46,6 +46,26 @@ const footerSections = [
         href: "/services/odoo/",
         ns: "servicesItems",
       },
+      {
+        titleKey: "Incorporation.Title",
+        href: "/services/incorporation/",
+        ns: "servicesItems",
+      },
+      {
+        titleKey: "DomiciliationServices.Title",
+        href: "/services/domiciliation/",
+        ns: "servicesItems",
+      },
+      {
+        titleKey: "ImmigrationServices.Title",
+        href: "/services/immigration/",
+        ns: "servicesItems",
+      },
+      {
+        titleKey: "FamilyOffice.Title",
+        href: "/services/family-office/",
+        ns: "servicesItems",
+      },
     ],
   },
   {
@@ -199,7 +219,8 @@ const Footer = async ({ locale }: { locale?: string }) => {
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-hover">
               {tFooter(titleKey)}
             </p>
-            <ul className="mt-5 space-y-3">
+            {/* All 11 services: tighter rhythm keeps the column compact. */}
+            <ul className={titleKey === "Services.Title" ? "mt-5 space-y-2" : "mt-5 space-y-3"}>
               {links
                 .filter(
                   (link) =>

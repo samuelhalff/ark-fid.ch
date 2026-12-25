@@ -55,13 +55,13 @@ test("héros des pages de service : une traduction d'alt ne peut pas réapparaî
   assert.match(heroImg(await render("incorporation", "fr", t)), /\salt=""/);
 });
 
-test("accounting heroes link to the Odoo accounting firm directory in every locale", async () => {
+test("accounting heroes show the Odoo Official Partner badge, linked, in every locale", async () => {
   for (const locale of LOCALES) {
     const t = await getTranslations(locale, "accounting");
     const html = await render("accounting", locale);
     assert.ok(html.includes(`href="${odooListing}"`), locale);
     assert.ok(html.includes(t("Hero.OdooListingBadge")), locale);
-    assert.doesNotMatch(html, /\b(?:partner|partenaire|socio|parceiro)\b/i, locale);
+    assert.equal(t("Hero.OdooListingBadge"), "Odoo Official Partner", locale);
   }
 });
 

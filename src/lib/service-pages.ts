@@ -25,7 +25,7 @@ export type ServicePageConfig = {
     titleFallback: string;
     descriptionFallback: string;
     ctaFallback: string;
-    /** Odoo accounting firm directory link under the hero CTAs. */
+    /** "Odoo Official Partner" badge under the hero CTAs, linked to the Odoo partner page. */
     odooBadge?: boolean;
   };
   /** Offer of the registry whose price line is shown (hero decision facts). */
@@ -137,7 +137,7 @@ export const SERVICE_PAGES = {
       imageSrc: "/assets/hero/services/odoo-hero.optimized.webp",
       titleFallback: "Professional Odoo implementation & Configuration",
       descriptionFallback:
-        "We implement and configure Odoo for Swiss accounting rules. Ark Fiduciaire SA is listed in Odoo’s accounting-firm directory.",
+        "We implement and configure Odoo for Swiss accounting rules. Ark Fiduciaire SA is an Odoo Official Partner.",
       ctaFallback: "Contact us",
     },
   },

@@ -479,23 +479,19 @@ html[data-consent-stored] .cookie-banner-prehydration {
 
   /* `:not(.not-prose *)` keeps these off embedded components (the mid-article
      CTA banner's buttons turned peach-on-peach, 09.12.2026).
-     Links in article prose must read as links: brand colour (same pair as
-     the footer links, AA on both themes), visible underline, thicker on hover. */
+     Article prose follows the service pages (25.12.2026): links are body text
+     with a brand underline, headings use the service block-title scale, all
+     colours come from the design tokens (two-colour palette). */
   .prose a:not(.not-prose *) {
-    @apply font-medium text-[#b6542b] underline decoration-[#b6542b]/50 decoration-1 underline-offset-4 transition-colors hover:decoration-2 hover:decoration-[#b6542b] dark:text-[#f2b294] dark:decoration-[#f2b294]/60 dark:hover:decoration-[#f2b294];
+    @apply font-medium text-foreground underline decoration-brand decoration-1 underline-offset-4 transition-colors hover:decoration-2 hover:text-brand-hover dark:hover:text-brand;
   }
 
   .prose h2:not(.not-prose *) {
-    @apply mb-4 mt-12 text-2xl font-semibold tracking-tight sm:text-3xl;
-  }
-
-  .prose h2:not(.not-prose *)::before {
-    content: "";
-    @apply mr-3 inline-block h-1 w-6 rounded-full bg-brand align-middle;
+    @apply mb-4 mt-12 text-xl font-bold tracking-tight xs:text-2xl md:leading-[2rem];
   }
 
   .prose h3:not(.not-prose *) {
-    @apply mb-3 mt-8 text-xl font-semibold tracking-tight;
+    @apply mb-3 mt-8 text-lg font-bold tracking-tight;
   }
 
   .prose blockquote {
@@ -549,11 +545,15 @@ html[data-consent-stored] .cookie-banner-prehydration {
   }
 
   .prose table thead {
-    @apply bg-muted/40;
+    @apply border-b border-border bg-surface-warm;
   }
 
   .prose table th {
     @apply font-semibold text-foreground;
+  }
+
+  .prose table tbody tr {
+    @apply border-b border-border;
   }
 
   .prose strong:not(.not-prose *) {

@@ -12,7 +12,7 @@ const BenefitsList = ({ benefits }: BenefitsListProps) => {
         {benefits.map((benefit, index) => (
           <div key={index} className="flex items-center gap-3">
             <div className="flex-shrink-0">
-              <CheckIcon className="w-5 h-5 text-green-500" />
+              <CheckIcon className="w-5 h-5 text-brand" />
             </div>
             <p className="leading-relaxed">{benefit}</p>
           </div>

@@ -3,6 +3,8 @@ import { CONTACT_PENDING_SCRIPT } from "@/src/lib/contact-pending";
 import { Providers } from "@/src/components/providers";
 import { Metadata, Viewport } from "next";
 import { buildOrganizationGraph } from "@/src/lib/structuredData";
+import { pageLanguages } from "@/src/lib/page-languages";
+import { getIndexableLocalesForSlug } from "@/src/lib/articles";
 import { inter } from "./fonts";
 import { headers } from "next/headers";
 import ErrorBoundary from "@/src/components/ErrorBoundary";
@@ -109,7 +111,10 @@ export default async function RootLayout({
     cta: (tContact("WhatsApp.Open") as string) || WHATSAPP_CTA_FALLBACK,
   } as const;
 
-  const organizationGraphJsonLd = buildOrganizationGraph(currentLocale);
+  const organizationGraphJsonLd = buildOrganizationGraph(
+    currentLocale,
+    pageLanguages(requestHeaders.get("x-pathname") || "", getIndexableLocalesForSlug),
+  );
 
   return (
     <html
