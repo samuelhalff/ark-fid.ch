@@ -2,9 +2,9 @@
 import { Button } from "@/src/components/ui/button";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetTitle,
-  SheetTrigger,
 } from "@/src/components/ui/sheet";
 import LangSwitchMobile from "@/src/components/navigation/LangSwitchMobile";
 import { Suspense } from "react";
@@ -14,64 +14,39 @@ import ServicesMobile, {
 } from "@/src/components/navigation/ServicesMobile";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { useState } from "react";
+import type { RefObject } from "react";
 import Link from "next/link";
 import TrackedLink from "@/src/components/ui/tracked-link";
-import { cn } from "@/src/lib/utils";
 import type { NavData } from "@/src/components/navigation/types";
-import { List, X } from "@phosphor-icons/react";
-
-const MobileMenuToggleIcon = ({
-  open,
-  className,
-}: {
-  open: boolean;
-  className?: string;
-}) => (
-  open ? (
-    <X aria-hidden className={cn("h-6 w-6", className)} />
-  ) : (
-    <List aria-hidden className={cn("h-6 w-6", className)} />
-  )
-);
+import { X } from "@/src/components/icons/lite-icons";
 
 const rowClass =
   "flex min-h-11 items-center border-b px-2 py-3 text-md font-bold transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:text-accent";
 
+// The open button lives in MobileMenuIsland (rendered before this code loads);
+// this module only holds the panel.
 const MobileMenu = ({
   locale,
   navData,
+  open,
+  onOpenChange,
+  returnFocusRef,
 }: {
   locale?: string;
   navData: NavData;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  returnFocusRef: RefObject<HTMLButtonElement | null>;
 }) => {
-  const [open, setOpen] = useState(false);
-
   const handleLinkClick = () => {
-    setOpen(false);
+    onOpenChange(false);
   };
   const localePrefix = locale ? `/${locale}` : "/fr";
   const pathname = normalizePath(usePathname() || "");
   const isCurrent = (href: string) => normalizePath(href) === pathname;
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          className={cn(
-            "p-2 text-foreground transition-colors",
-            open ? "text-primary" : "hover:text-primary",
-          )}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-controls="mobile-menu-panel"
-          aria-label={open ? "Close menu" : "Open menu"}
-        >
-          <MobileMenuToggleIcon open={open} />
-        </Button>
-      </SheetTrigger>
+    <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
         className="w-full max-w-[100vw] h-[100svh] sm:h-full overflow-hidden p-0 data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right"
@@ -79,6 +54,11 @@ const MobileMenu = ({
         id="mobile-menu-panel"
         aria-label="Mobile navigation"
         role="dialog"
+        onCloseAutoFocus={(event) => {
+          // Back to the menu button (there is no Radix trigger to return to).
+          event.preventDefault();
+          returnFocusRef.current?.focus();
+        }}
       >
         <SheetTitle className="sr-only">
           {navData.labels.mobileNavigation}
@@ -106,16 +86,16 @@ const MobileMenu = ({
               sizes="100px"
             />
           </div>
-          <SheetTrigger asChild>
+          <SheetClose asChild>
             <Button
               type="button"
               variant="ghost"
               className="ml-2 p-2 text-primary transition-colors hover:text-primary/90"
               aria-label="Close menu"
             >
-              <MobileMenuToggleIcon open className="scale-90" />
+              <X aria-hidden className="h-6 w-6 scale-90" />
             </Button>
-          </SheetTrigger>
+          </SheetClose>
         </div>
         <div
           className="h-[calc(100svh-64px)] md:h-[calc(100vh-64px)] overflow-y-auto pb-24 [&::-webkit-scrollbar]:w-2
