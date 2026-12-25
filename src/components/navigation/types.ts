@@ -1,6 +1,7 @@
 export type NavData = {
   labels: {
     home: string;
+    whatsapp: string;
     team: string;
     services: string;
     allServices: string;

@@ -1,5 +1,6 @@
 import { createLeadDedupe, leadFingerprint, submissionKey, toLeadRef, type LeadRef } from "../lead-contract";
 import { leadAttributionFields, type WebsiteLeadInput } from "../odoo/leads";
+import { checkedTranscript } from "./pricing";
 import type { AgentChatRequest, AgentLeadIntent } from "./request-validation";
 
 /**
@@ -153,8 +154,10 @@ export function createAgentLeadConfirmer(deps: AgentLeadDeps) {
   return async function confirmLead(
     payload: AgentChatRequest,
     leadMessage: string,
-    { persistentSession = false }: { persistentSession?: boolean } = {},
+    { persistentSession = false, pageLanguage = "en" }: { persistentSession?: boolean; pageLanguage?: string } = {},
   ): Promise<LeadConfirmation> {
+    // Check client-supplied history before any CRM write, notification or retry.
+    if (payload.messages) payload = { ...payload, messages: checkedTranscript(payload.messages, pageLanguage) };
     const submission = agentSubmissionKey(payload);
     const { value } = await dedupe.run(
       submission,

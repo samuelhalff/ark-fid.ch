@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 import { WhatsAppIcon } from "@/src/components/icons/WhatsAppIcon";
@@ -11,52 +11,94 @@ import {
   WHATSAPP_URL,
 } from "@/src/lib/whatsapp";
 
-// Observe the space occupied by the shortcut, with clearance on every side.
-// The browser handles scrolling and layout shifts without per-scroll layout reads.
-function watchClearance(link: HTMLAnchorElement) {
-  const { top, right, bottom, left } = link.getBoundingClientRect();
-  const { clientWidth, clientHeight } = document.documentElement;
-  const gap = 12;
-  const occupied = new Set<Element>();
-  const observer = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries) {
-      if (isIntersecting) occupied.add(target);
-      else occupied.delete(target);
-    }
-    link.toggleAttribute("data-clear", occupied.size === 0);
-  }, {
-    rootMargin: [gap - top, right + gap - clientWidth,
-      bottom + gap - clientHeight, gap - left].map(n => `${n}px`).join(" "),
-  });
+// Track viewport candidates once, including streamed footer links and portals.
+// Only test actual control boxes near the shortcut, never entire forms or footers.
+const panels = '[aria-labelledby="cookie-consent-title"],[data-agent-composer]';
+const endings = "footer > :last-child > span, main p:last-child, main li:last-child";
+const targets = `a[href],button,input,select,textarea,summary,[role=button],.fixed,.sticky,[style*="position: fixed"],[style*="position:fixed"],${panels},${endings}`;
 
-  // Include text containers as well as controls, even in streamed page sections.
-  const obstacles = "a,button,input,select,textarea,form,footer,[role=button],.fixed,.sticky";
-  const watchTree = (root: Element) => {
-    if (root.matches(obstacles)) observer.observe(root);
-    root.querySelectorAll(obstacles).forEach(el => observer.observe(el));
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const parent = node.parentElement;
-      if (parent && !parent.matches("script,style") && node.textContent?.trim()) {
-        observer.observe(parent);
+function watchClearance(link: HTMLAnchorElement) {
+  const visible = new Set<Element>();
+  const lines = document.createRange();
+  const fixed = new Set<Element>();
+  let frame = 0;
+  const check = () => {
+    frame = 0;
+    let bottom = 0;
+    for (const panel of fixed) {
+      if (panel.classList.contains("fixed") && panel.getClientRects().length) {
+        bottom = Math.max(bottom, innerHeight - panel.getBoundingClientRect().top + 12);
       }
+    }
+    const offset = `max(var(--floating-secondary-bottom), ${bottom}px)`;
+    if (link.style.bottom !== offset) link.style.bottom = offset;
+    const box = link.getBoundingClientRect();
+    const overlaps = (rect: DOMRect) => rect.width > 0 && rect.height > 0 &&
+      rect.left < box.right + 4 && rect.right > box.left - 4 &&
+      rect.top < box.bottom + 4 && rect.bottom > box.top - 4;
+    for (const el of visible) {
+      if (![...el.getClientRects()].some(overlaps)) continue;
+      const style = getComputedStyle(el);
+      if (style.visibility !== "visible" || style.opacity === "0") continue;
+      // Wide blocks often have clear space to the right of the last line.
+      if (el.matches(endings)) {
+        lines.selectNodeContents(el);
+        if (![...lines.getClientRects()].some(overlaps)) continue;
+      }
+      link.removeAttribute("data-clear");
+      return;
+    }
+    link.toggleAttribute("data-clear", box.top > 64);
+  };
+  const schedule = () => { frame ||= requestAnimationFrame(check); };
+  const resize = new ResizeObserver(schedule);
+  const viewport = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting && entry.target.isConnected) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
+    schedule();
+  }, { rootMargin: "0px 0px 0px -80%" });
+  const register = (el: Element) => {
+    if (el === link) return;
+    viewport.observe(el);
+    if (el.matches(panels)) {
+      fixed.add(el);
+      resize.observe(el);
     }
   };
-  const main = document.querySelector("main");
-  if (main) watchTree(main);
-  document.querySelectorAll("footer,[role=contentinfo]").forEach(el => observer.observe(el));
+  const scan = (root: Element, visit: (el: Element) => void) => {
+    if (root.matches(targets)) visit(root);
+    root.querySelectorAll(targets).forEach(visit);
+  };
   const additions = new MutationObserver(records => {
     for (const record of records) {
+      for (const node of record.removedNodes) {
+        if (!(node instanceof Element)) continue;
+        for (const el of visible) if (node.contains(el)) visible.delete(el);
+        for (const el of fixed) if (node.contains(el)) fixed.delete(el);
+        scan(node, el => {
+          viewport.unobserve(el);
+          resize.unobserve(el);
+        });
+      }
       for (const node of record.addedNodes) {
-        if (node instanceof Element) watchTree(node);
-        else if (node.parentElement) observer.observe(node.parentElement);
+        if (node instanceof Element) scan(node, register);
       }
     }
+    schedule();
   });
-  if (main) additions.observe(main, { childList: true, subtree: true });
+  scan(document.body, register);
+  additions.observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
   return () => {
+    cancelAnimationFrame(frame);
+    window.removeEventListener("scroll", schedule);
+    window.removeEventListener("resize", schedule);
     additions.disconnect();
-    observer.disconnect();
+    resize.disconnect();
+    viewport.disconnect();
     link.removeAttribute("data-clear");
   };
 }
@@ -76,35 +118,21 @@ export default function WhatsAppLink({
 }: WhatsAppLinkProps) {
   const pathname = usePathname();
   const floatingRef = useRef<HTMLAnchorElement>(null);
-  const isAgent = /(^|\/)agent(\/|$)/.test(pathname);
+  const [desktop, setDesktop] = useState(false);
+
+  useEffect(() => {
+    if (variant !== "floating") return;
+    const media = window.matchMedia("(min-width: 768px)");
+    const update = () => setDesktop(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [variant]);
 
   useEffect(() => {
     const link = floatingRef.current;
-    if (!link || !window.IntersectionObserver) return;
-    // Keep the first screen clear and defer observation until needed.
-    let stop: (() => void) | undefined;
-    const sync = () => {
-      if (window.scrollY > window.innerHeight * 0.9) {
-        stop ??= watchClearance(link);
-      } else if (stop) {
-        stop();
-        stop = undefined;
-      }
-    };
-    const resize = () => {
-      stop?.();
-      stop = undefined;
-      sync();
-    };
-    sync();
-    window.addEventListener("scroll", sync, { passive: true });
-    window.addEventListener("resize", resize);
-    return () => {
-      window.removeEventListener("scroll", sync);
-      window.removeEventListener("resize", resize);
-      stop?.();
-    };
-  }, [pathname, variant]);
+    if (link && window.IntersectionObserver && window.ResizeObserver) return watchClearance(link);
+  }, [desktop, pathname, variant]);
 
   if (variant === "badge") {
     return (
@@ -139,7 +167,7 @@ export default function WhatsAppLink({
     );
   }
 
-  if (isAgent) return null;
+  if (!desktop) return null;
 
   return (
     <a

@@ -18,8 +18,9 @@ import {
   type FoundryAgentReferenceCacheEntry,
 } from "@/src/lib/ai/foundryAgent";
 import { isFreshCacheEntry, runWithTimeout } from "@/src/lib/agent/resilience";
-import { hasUnpublishedPrice } from "@/src/lib/agent/pricing";
-import { getTranslations, isValidLocale } from "@/src/lib/i18n";
+import { renderReply } from "@/src/lib/agent/pricing";
+import { conversationLanguage } from "@/src/lib/agent/language";
+import type { Locale } from "@/src/lib/i18n-locales";
 import { buildAgentSystemPrompt } from "@/src/lib/agent/system-prompt";
 import { turnstileForeignHostname } from "@/src/lib/form-guard";
 import {
@@ -229,8 +230,8 @@ const graphSiteCache = { id: "", expiresAt: 0 };
 const graphListCache = new Map<string, { id: string; expiresAt: number }>();
 
 // Coordonnées de l'identification non ajoutées (src/lib/agent/system-prompt.ts) ; messages transmis tels qu'écrits.
-const buildConversationItems = (messages: AgentChatMessage[]) => {
-  const systemPrompt = buildAgentSystemPrompt();
+const buildConversationItems = (messages: AgentChatMessage[], language: Locale) => {
+  const systemPrompt = buildAgentSystemPrompt(language);
   return [
     {
       type: "message",
@@ -850,7 +851,8 @@ const askFoundryAgent = async (
     agentRef = parseAgentReference(agentName);
   }
 
-  const aiInput = buildConversationItems(messages).map(
+  const resolved = conversationLanguage(messages, language);
+  const aiInput = buildConversationItems(messages, resolved).map(
     (message) => ({
       role: message.role as AiChatMessage["role"],
       content: message.content,
@@ -910,11 +912,7 @@ const askFoundryAgent = async (
     throw error;
   }
   // Both anonymous and confirmed chats pass here before display or lead logging.
-  let reply = rawReply;
-  if (hasUnpublishedPrice(rawReply)) {
-    const t = await getTranslations(isValidLocale(language) ? language : "en", "agent");
-    reply = t("Chat.UnverifiedPrice");
-  }
+  const reply = renderReply(rawReply, resolved);
   const responseLatencyMs = Date.now() - responseStartedAt;
   await captureAiGeneration({
     distinctId: aiSessionId,
@@ -1060,6 +1058,7 @@ export async function POST(request: Request) {
       // after a lost answer or a restart) gets the first lead back: one Odoo lead, one notification.
       const leadResult = await confirmLead(payload, leadMessage, {
         persistentSession: sharePointEnabled && !missingLeadTokenField,
+        pageLanguage: language,
       });
       return NextResponse.json(leadResult.body, {
         status: leadResult.status,

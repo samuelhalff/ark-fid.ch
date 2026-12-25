@@ -51,10 +51,12 @@ export default async function LocaleLayout(
   // providers (ThemeProvider) and NavBar remain singletons in the root.
   // Prepare server-side translated navigation labels and services list to avoid SSR key leakage
   const tNavbar = await getTranslations(activeLocale, "navbar");
+  const tContact = await getTranslations(activeLocale, "contact");
   const tServices = await getTranslations(activeLocale, "servicesItems");
   const navData = {
     labels: {
       home: tNavbar("Home"),
+      whatsapp: tContact("WhatsApp.Open"),
       team: tNavbar("Team"),
       services: tNavbar("Services"),
       allServices: tNavbar("AllServices"),

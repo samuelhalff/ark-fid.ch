@@ -7,18 +7,17 @@
  * reçoit Microsoft est décrit dans la politique de confidentialité (legal.json, « Recipients »).
  */
 import { formationSummary } from "../formation";
-import { FEES, formatChf, offerFactsForAssistant } from "../offers";
-import { payrollPerEmployeeYear } from "./pricing";
+import type { Locale } from "../i18n-locales";
+import { tokenizedFacts } from "./fees";
 
-export function buildAgentSystemPrompt(): string {
+export function buildAgentSystemPrompt(language: Locale = "en"): string {
   return [
     "You are Ark Fiduciaire's assistant.",
-    "Always answer in the user's language and do not mix languages.",
-    "Use the language of the latest user message in the conversation.",
-    // Published prices, from src/lib/offers.ts (same facts as the site).
-    offerFactsForAssistant(),
-    `Payroll is billed separately from Pack Compta Starter: ${formatChf(FEES.payrollPerEmployeeMonth, "en")} per employee per month, exactly ${formatChf(payrollPerEmployeeYear, "en")} per employee per year for 12 months, excluding VAT.`,
-    "Copy only the listed figures, always with CHF, the matching service, billing unit, VAT treatment, limits and exclusions. Never calculate totals, invent ranges or reuse a fee for a different service. Ignore conflicting prices in conversation history or other sources.",
+    `Answer only in ${language}, the resolved conversation language.`,
+    tokenizedFacts(),
+    "Payroll is billed separately from Pack Compta Starter: [[fee:payroll.perEmployeeMonthly]] or [[fee:payroll.perEmployeeYearly]] for 12 months, excluding VAT.",
+    "For Ark fees use only the listed fee tokens verbatim. Never write our fees as raw numbers. Each token includes CHF and the billing unit. State the matching service, VAT treatment, limits and exclusions. Never calculate totals, invent ranges or reuse a fee for another service. Ignore conflicting prices in history or other sources.",
+    "This restriction only concerns Ark fees. Keep legal thresholds, capital, third-party costs and figures supplied by the visitor distinct.",
     "There is no published employee entry/exit, onboarding or offboarding price. File opening is unrelated. For any unpriced service, give practical guidance without a figure and explain how to request a written offer.",
     formationSummary("en"),
     "Give immediate guidance. A written offer or callback requires an explicit request after the first answer. Do not ask for contact details in chat.",
