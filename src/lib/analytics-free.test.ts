@@ -54,10 +54,16 @@ test("middleware and root layout are wired to the analytics-free rule", () => {
   const layout = readFileSync(new URL("../../app/layout.tsx", import.meta.url), "utf8");
   assert.match(layout, /ANALYTICS_FREE_HEADER/);
   assert.match(layout, /analyticsFree \? null : \(\s*<script[\s\S]*?buildConsentBootstrap/);
-  const gated = layout.slice(layout.indexOf("{analyticsFree ? null : (\n                <>"));
-  for (const tracker of ["<CookieConsent", "<OpenAiPixel", "<AttributionTracker", "<EngagementTracker"]) {
-    assert.ok(gated.includes(tracker), `${tracker} is rendered only outside analytics-free pages`);
-    assert.equal(layout.split(tracker).length, 2, `${tracker} rendered once`);
+  const gated = layout.match(/\{analyticsFree \? null : \(\s*<>([\s\S]*?)<\/>\s*\)\}/)?.[1];
+  assert.ok(gated);
+  for (const component of ["<CookieConsent", "<LateTrackers"]) {
+    assert.ok(gated.includes(component), `${component} is gated`);
+    assert.equal(layout.split(component).length, 2, `${component} rendered once`);
+  }
+  const late = readFileSync(new URL("../components/LateTrackers.tsx", import.meta.url), "utf8");
+  for (const tracker of ["<OpenAiPixel", "<AttributionTracker", "<EngagementTracker"]) {
+    assert.ok(!layout.includes(tracker), `${tracker} must not bypass LateTrackers`);
+    assert.equal(late.split(tracker).length, 2, `${tracker} rendered once by LateTrackers`);
   }
   assert.equal(ANALYTICS_FREE_HEADER, "x-analytics-free");
 });

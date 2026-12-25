@@ -1432,7 +1432,7 @@ export default function AgentChat({
         </div>
       )}
       {/* Messages — grow with page scroll */}
-      <div role="log" aria-live="polite" className="ph-no-capture">
+      <div role="log" aria-live="polite" className="ph-no-capture" hidden={!hasConversation && !sending}>
         <div className="mx-auto max-w-4xl space-y-5 px-5 py-5 sm:px-8 md:py-6">
           {messages.map((message) => (
             <div
@@ -1484,11 +1484,14 @@ export default function AgentChat({
         </div>
       </div>
 
-      {/* Input bar — fixed at viewport bottom, moves with mobile keyboard */}
+      {/* Keep the first draft in the page flow. Pin the composer once the conversation starts. */}
       <div
         ref={composerRef}
-        className="fixed bottom-0 left-0 right-0 z-10 bg-background/95 px-5 pt-3 shadow-[0_-16px_32px_rgba(20,16,14,0.06)] backdrop-blur-sm sm:px-8 dark:shadow-[0_-18px_34px_rgba(0,0,0,0.28)]"
-        style={{ paddingBottom: keyboardOffset ? keyboardOffset + 20 : 20 }}
+        className={cn(
+          "px-5 pt-3 sm:px-8",
+          hasConversation && "fixed inset-x-0 bottom-0 z-10 bg-background/95 shadow-lg backdrop-blur-sm",
+        )}
+        style={{ paddingBottom: hasConversation ? keyboardOffset + 20 : 20 }}
       >
         <div className="mx-auto max-w-4xl">
           {visibleReceipt(requestReceipt, messages) && strings.lead.received && (
@@ -1504,31 +1507,6 @@ export default function AgentChat({
               {strings.suggestions.serviceContext.replace("{service}", serviceName)}
             </p>
           )}
-          {/* Examples fill an editable draft (never sent as is). One scrolling row on
-              small screens, so the panel keeps a small share of the viewport. */}
-          {!domainInvalid &&
-            shownSuggestions.length > 0 &&
-            messages.length === 0 &&
-            !input.trim() && (
-              <div className="mb-3 space-y-2">
-                <p className="text-xs font-semibold text-foreground">
-                  {strings.suggestions.title}
-                </p>
-                <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
-                  {shownSuggestions.map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => applySuggestion(item)}
-                      className="shrink-0 whitespace-nowrap rounded-full bg-[#f7ebe5] px-3 py-1 text-xs text-[#8c4f39] shadow-sm transition-colors hover:bg-[#f3ddd4] hover:text-[#663628] sm:shrink sm:whitespace-normal dark:bg-[#34221c] dark:text-[#f2b294] dark:hover:bg-[#412721] dark:hover:text-[#f7c8b2]"
-                      disabled={sending}
-                    >
-                      {item}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
           {leadConfirmed && leadCreated && (
             <p
               role="status"
@@ -1658,6 +1636,29 @@ export default function AgentChat({
               <ArrowUp className="size-4" aria-hidden />
             </Button>
           </div>
+          {!domainInvalid &&
+            shownSuggestions.length > 0 &&
+            messages.length === 0 &&
+            !input.trim() && (
+              <div className="mt-5 space-y-2">
+                <p className="text-xs font-semibold text-foreground">
+                  {strings.suggestions.title}
+                </p>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {shownSuggestions.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => applySuggestion(item)}
+                      className="min-h-11 rounded-xl bg-surface-warm px-3 py-2 text-left text-sm hover:underline"
+                      disabled={sending}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
         </div>
       </div>
 

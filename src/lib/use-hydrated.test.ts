@@ -52,7 +52,12 @@ test("formulaire de contact : champs texte en lecture seule et listes/case désa
     assert.match(tag, /readOnly=\{!hydrated\}/, tag);
     assert.match(tag, /aria-busy=\{!hydrated \|\| undefined\}/, tag);
   }
-  const others = [...fieldTags(form, "select"), ...fieldTags(form, "Checkbox")];
+  const consent = fieldTags(form, "input").filter((tag) => tag.includes('type="checkbox"'));
+  assert.equal(consent.length, 1);
+  assert.match(consent[0], /required/);
+  assert.match(consent[0], /checked=\{field.value\}/);
+  assert.match(consent[0], /field.onChange\(event.target.checked\)/);
+  const others = [...fieldTags(form, "select"), ...consent];
   assert.equal(others.length, 3);
   for (const tag of others) {
     assert.match(tag, /disabled=\{sending \|\| !hydrated\}/, tag);

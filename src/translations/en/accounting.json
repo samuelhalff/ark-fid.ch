@@ -78,14 +78,14 @@
         "WhatWeDo": "Customised chart of accounts, interim closings, financial statements and management reports, dashboards adapted to the business."
       }
     ],
-    "PriceNote": "[[offer.accountingStarter.statement]] Fixed price once the scope is well defined."
+    "PriceNote": "[[offer.accountingStarter.statement]]"
   },
   "Faq": {
     "Title": "Frequently asked questions",
     "Questions": [
       {
-        "Question": "How much does outsourced accounting cost in Geneva?",
-        "Answer": "Our Pack Compta Starter starts at [[offer.accountingStarter.price]] per month ([[offer.accountingStarter.vat]]), [[offer.accountingStarter.terms]]. [[scope.accounting.excluded]] [[scope.accounting.note]] For a broader engagement, the price depends on the number of entities, the level of reporting, the tools used and the external coordination needed."
+        "Question": "How do you price work beyond the Pack Compta Starter?",
+        "Answer": "For a broader engagement, the price depends on the number of entities, the level of reporting, the tools used and the external coordination needed."
       },
       {
         "Question": "Can you work with the tools I already use?",

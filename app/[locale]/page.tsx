@@ -9,6 +9,7 @@ import { generateMetadataForPage } from "@/src/lib/metadata";
 import { getTranslations, isValidLocale, type Locale } from "@/src/lib/i18n";
 import { CtaBanner } from "@/src/components/ui/surface";
 import { Lightning } from "@phosphor-icons/react/dist/ssr";
+import { odooListing, zefixEntry, arkOrganization } from "@/src/lib/structuredData";
 import { homeDirectAnswer } from "@/src/lib/home-content";
 
 export async function generateMetadata(
@@ -37,7 +38,6 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
   const t = await getTranslations(activeLocale, "contact");
   const homeT = await getTranslations(activeLocale, "home");
   const agentT = await getTranslations(activeLocale, "agent");
-  const servicesT = await getTranslations(activeLocale, "services");
   const heroTranslations = {
     "Hero.Title": homeT("Hero.Title"),
     "Hero.CTA": homeT("Hero.CTA"),
@@ -126,7 +126,9 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
                         : "text-foreground"
                   }`}
                 >
-                  {item.title}
+                  {item.odoo ? (
+                    <a href={odooListing} className="underline underline-offset-4">{item.title} ↗</a>
+                  ) : item.title}
                 </p>
                 <p className="text-[13px] leading-[1.55] text-muted-foreground">
                   {item.description}
@@ -135,6 +137,9 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
             ))}
           </ul>
         </div>
+        <a className="mt-5 inline-block text-sm underline underline-offset-4" href={zefixEntry}>
+          {arkOrganization.legalName} · {arkOrganization.taxID} · Zefix
+        </a>
       </section>
       {/* Services, FAQ and Testimonials carry their own section id. */}
       <Services locale={activeLocale} />
@@ -147,9 +152,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
           className="rounded-[28px] p-6 sm:p-8"
           eyebrow={agentT("Title") as string}
           title={agentT("Lead.Title") as string}
-          description={`${agentT("Subtitle") as string} ${
-            agentT("Intro") as string
-          }`}
+          description={`${agentT("Subtitle") as string} ${agentT("Intro") as string}`}
           icon={
             <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
               <Lightning className="size-4" weight="fill" aria-hidden="true" />
@@ -157,7 +160,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
           }
           primary={{
             href: `${localePrefix}/agent/`,
-            label: agentT("Lead.Button") as string,
+            label: homeT("Hero.SecondaryCTA") as string,
             cta: "home_agent_banner",
           }}
         />
@@ -180,13 +183,13 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
           description={t("Subtitle") as string}
           primary={{
             href: `${localePrefix}/contact/`,
-            label: servicesT("ExpertBanner.PrimaryCTA") as string,
+            label: homeT("Hero.CTA") as string,
             locale: activeLocale,
             cta: "home_contact_primary",
           }}
           secondary={{
             href: `${localePrefix}/agent/`,
-            label: servicesT("ExpertBanner.SecondaryCTA") as string,
+            label: homeT("Hero.SecondaryCTA") as string,
             locale: activeLocale,
             cta: "home_contact_secondary",
           }}

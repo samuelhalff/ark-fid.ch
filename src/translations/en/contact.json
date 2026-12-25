@@ -17,6 +17,12 @@
         "CompanyName": "Company name (optional)",
         "Phone": "Phone number (optional)",
         "Message": "Message",
+        "Subject": "Subject (optional)",
+        "ChooseSubject": "Choose a subject",
+        "MessageHelp": "For a quote, include the legal structure and the number of invoices or payslips per month.",
+        "RequiredFields": "* Required fields",
+        "ExtraDetails": "Additional information",
+        "DataUse": "Data sent with your request",
         "MoreDetails": "Add more details (optional)",
         "Placeholders": {
             "Name": "Your name",

@@ -71,6 +71,7 @@ export default async function ContactPage(
   const params = await props.params;
   const locale = (params?.locale as Locale) || ("fr" as Locale);
   const t = await getTranslations(locale, "contact");
+  const tFooter = await getTranslations(locale, "footer");
   const tNav = await getTranslations(locale, "navbar");
   const tServices = await getTranslations(locale, "servicesItems");
   const nonce = (await headers()).get("x-nonce") || undefined;
@@ -120,7 +121,13 @@ export default async function ContactPage(
       companyName:
         (t("Form.CompanyName") as string) || "Company Name (Optional)",
       phone: (t("Form.Phone") as string) || "Phone Number (Optional)",
-      subject: locale === "fr" ? "Sujet" : "Subject",
+      subject: t("Form.Subject") as string,
+      messageHelp: t("Form.MessageHelp") as string,
+      requiredFields: t("Form.RequiredFields") as string,
+      extraDetails: t("Form.ExtraDetails") as string,
+      dataUse: t("Form.DataUse") as string,
+      privacy: tFooter("Legal.Privacy") as string,
+      privacyHref: `${localePrefix}/legal/privacy/`,
       email: (t("Form.Email") as string) || "Email",
       message: (t("Form.Message") as string) || "Message",
       consent: (t("Form.Consent") as string) || "I consent to being contacted",
@@ -134,7 +141,7 @@ export default async function ContactPage(
       companyName:
         (t("Form.Placeholders.CompanyName") as string) || "Company name",
       phone: (t("Form.Placeholders.Phone") as string) || "Phone number",
-      subject: locale === "fr" ? "Choisir un sujet" : "Choose a subject",
+      subject: t("Form.ChooseSubject") as string,
       email: (t("Form.Placeholders.Email") as string) || "email@example.com",
       message: (t("Form.Placeholders.Message") as string) || "How can we help?",
     },

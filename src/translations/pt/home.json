@@ -6,8 +6,8 @@
     "Hero": {
         "Title": "Serviços Fiduciários em Genebra – Parceiro de Confiança para PMEs",
         "Description": "Acompanhamento fiduciário com precisão suíça e eficiência digital para gerir contabilidade, fiscalidade, folha de pagamento e governação corporativa desde a criação até à expansão.",
-        "CTA": "Entre em contacto",
-        "SecondaryCTA": "Obtenha um orçamento instantâneo",
+        "CTA": "Contactar",
+        "SecondaryCTA": "Abrir o assistente de orçamentos",
         "Badge": "Fabricado na Suíça",
         "BadgeTwo": "Potenciado por IA",
         "OdooBadge": "Soluções digitais e ERP",
@@ -28,7 +28,7 @@
             "Solutions": {
                 "Label": "// Tecnologia",
                 "Value": "Odoo · IA",
-                "Sub": "Parceiro oficial Odoo e ferramentas digitais para acelerar a execução com precisão."
+                "Sub": "Usamos o Odoo e a IA para automatizar tarefas repetitivas."
             }
         }
     },
@@ -45,11 +45,11 @@
         },
         "Odoo": {
             "Title": "Odoo",
-            "Description": "Parceiro oficial para contabilidade, automações e reporting."
+            "Description": "Ficha da Ark Fiduciaire SA no diretório de parceiros Odoo."
         },
         "Gaap": {
             "Title": "Swiss GAAP FER",
-            "Description": "Demonstrações financeiras claras, coerentes e auditáveis."
+            "Description": "Contas anuais segundo as normas Swiss GAAP FER para empresas que as aplicam."
         }
     },
     "About": {

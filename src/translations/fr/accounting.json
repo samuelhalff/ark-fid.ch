@@ -57,14 +57,14 @@
         "WhatWeDo": "Plan comptable personnalisé, clôtures intermédiaires, états financiers et rapports de gestion, tableaux de bord adaptés à l'activité."
       }
     ],
-    "PriceNote": "[[offer.accountingStarter.statement]] Prix fixe lorsque la mission est bien définie."
+    "PriceNote": "[[offer.accountingStarter.statement]]"
   },
   "Faq": {
     "Title": "Questions fréquentes",
     "Questions": [
       {
-        "Question": "Combien coûte une comptabilité externalisée à Genève ?",
-        "Answer": "Notre Pack Compta Starter démarre à [[offer.accountingStarter.price]] par mois ([[offer.accountingStarter.vat]]), [[offer.accountingStarter.terms]]. [[scope.accounting.excluded]] [[scope.accounting.note]] Pour une mission plus large, le prix dépend du nombre d'entités, du niveau de reporting, des outils utilisés et du besoin de coordination externe."
+        "Question": "Comment fixez-vous le prix au-delà du Pack Compta Starter ?",
+        "Answer": "Pour une mission plus large, le prix dépend du nombre d'entités, du niveau de reporting, des outils utilisés et du besoin de coordination externe."
       },
       {
         "Question": "Pouvez-vous travailler avec mes outils actuels ?",

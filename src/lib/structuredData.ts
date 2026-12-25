@@ -114,6 +114,9 @@ export function buildBreadcrumbList(items: BreadcrumbItem[]) {
   } as const;
 }
 
+export const odooListing = "https://www.odoo.com/accounting-firms/ark-fiduciaire-sa-11606819";
+export const zefixEntry = "https://www.zefix.ch/fr/search/entity/list/firm/1498936";
+
 export const arkOrganization = {
   name: "Ark Fiduciaire SA",
   legalName: "Ark Fiduciaire SA",
@@ -143,9 +146,9 @@ export const arkOrganization = {
   hasMap: "https://maps.google.com/?cid=14946625157719331801",
   sameAs: [
     "https://www.linkedin.com/company/ark-fiduciaire/",
-    "https://www.odoo.com/accounting-firms/ark-fiduciaire-sa-11606819",
+    odooListing,
     "https://maps.google.com/?cid=14946625157719331801",
-    "https://www.zefix.ch/fr/search/entity/list/firm/1498936",
+    zefixEntry,
     "https://www.ax-fiduciaire.ch/",
     "https://www.facebook.com/profile.php?id=61591801622117",
     "https://www.wikidata.org/wiki/Q141877666",

@@ -5,8 +5,6 @@ import { buildBreadcrumbList, buildSoftwareApplication, buildServiceSchema } fro
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import AgentChat from "@/src/components/agent/AgentChat";
-import PageHero from "@/src/components/site/page-hero";
-import DirectAnswer from "@/src/components/site/direct-answer";
 import services from "@/app/[locale]/home/components/services-items";
 
 export const revalidate = false;
@@ -234,33 +232,22 @@ export default async function AgentPage(
       <div className="agent-page-content">
         <StructuredData nonce={nonce} data={[breadcrumbJsonLd, softwareAppJsonLd, serviceJsonLd]} />
         <div className="mx-auto w-full max-w-4xl px-5 sm:px-8">
-          <div className="pb-6 pt-8 sm:pt-10">
-            <PageHero
-              eyebrow={text("Lead.Title", "Parler à notre agent")}
-              title={text("Title", "Instant quote")}
-              description={text("Subtitle", "Get a quick estimate for your request.")}
-              eyebrowClassName="text-brand-hover dark:text-brand"
-              titleClassName="text-foreground"
-              descriptionClassName="text-muted-foreground"
-            >
-              <DirectAnswer locale={locale} className="mb-4 max-w-2xl text-sm" />
-              <p className="max-w-2xl text-sm leading-7 text-muted-foreground">
-                {text(
-                  "Intro",
-                  "Describe what you need and receive the next steps.",
-                )}
-              </p>
-              <p
-                data-agent-estimate-tips
-                className="max-w-2xl text-sm leading-7 text-muted-foreground"
-              >
-                {text(
-                  "EstimateTips",
-                  "For a useful estimate, mention the service, your legal form and the size of your business (transactions or invoices per month, number of employees). The answer stays indicative.",
-                )}
-              </p>
-            </PageHero>
+          <h1 className="pt-6 text-3xl font-semibold tracking-tight sm:pt-10 sm:text-5xl">
+            {text("Title", "Instant quote")}
+          </h1>
+          <div className="my-5 grid gap-4 text-sm leading-6 sm:grid-cols-2 sm:gap-8">
+            <section className="border-l-2 border-primary pl-4">
+              <h2 className="font-semibold">{text("EstimateTitle", "Indicative estimate")}</h2>
+              <p>{text("Subtitle", "")}</p>
+            </section>
+            <section className="border-l-2 border-border pl-4">
+              <h2 className="font-semibold">{text("Lead.OfferTitle", "Written offer")}</h2>
+              <p>{text("Intro", "")}</p>
+            </section>
           </div>
+          <p data-agent-estimate-tips className="text-sm leading-6 text-muted-foreground">
+            {text("EstimateTips", "")}
+          </p>
         </div>
         <AgentChat
           strings={chatStrings}

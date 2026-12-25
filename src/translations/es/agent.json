@@ -1,8 +1,9 @@
 {
     "Title": "Presupuesto instantáneo",
-    "Subtitle": "Obtén una estimación rápida para tu solicitud.",
-    "Intro": "Describe tu necesidad y recibe los próximos pasos.",
-    "EstimateTips": "Para una estimación útil, indica el servicio, la forma jurídica y el tamaño de tu actividad (transacciones o facturas al mes, número de empleados). La respuesta es orientativa.",
+    "Subtitle": "Obtenga una estimación orientativa sin dar sus datos de contacto.",
+    "Intro": "Tras la primera respuesta puede solicitar una oferta por escrito. Un especialista confirma el presupuesto.",
+    "EstimateTitle": "Estimación orientativa",
+    "EstimateTips": "Indique el servicio, la forma jurídica y el número mensual de facturas o nóminas.",
     "Lead": {
         "Title": "Hablar con nuestro asistente",
         "Description": "Indique su nombre y su correo para recibir una respuesta por escrito.",
@@ -38,7 +39,7 @@
         "Thinking": "Pensando...",
         "Error": "No pudimos contactar al asistente. Inténtalo de nuevo.",
         "RateLimit": "Demasiadas solicitudes. Espera un momento.",
-        "StartHint": "Introduce tu correo para empezar.",
+        "StartHint": "Complete los campos obligatorios para enviar su solicitud.",
         "InvalidEmailDomain": "Utiliza un dominio de correo profesional válido.",
         "PayloadTooLarge": "Acorta tu mensaje antes de enviarlo.",
         "ReadyHint": "Chat listo. Puedes empezar a escribir abajo.",
@@ -52,14 +53,15 @@
     "Suggestions": {
         "Title": "Ejemplos para adaptar antes de enviar",
         "Items": [
-            "Estimación del coste de una domiciliación en Ginebra",
-            "¿Qué documentos se necesitan para constituir una empresa en Suiza?",
-            "Necesitamos nóminas para 12 empleados: ¿cuál es el siguiente paso?"
+            "¿Cuánto cuesta una domiciliación en Ginebra?",
+            "¿Cómo constituyo una sociedad limitada?",
+            "¿Cuánto cuesta gestionar las nóminas?"
         ],
         "ServiceContext": "Tu solicitud se refiere a: {service}",
         "ServiceItems": [
             "{service}: quisiera una estimación para mi situación",
-            "{service}: ¿qué información necesitan para una estimación?"
+            "{service}: ¿qué información necesitan para una estimación?",
+            "{service}: ¿cómo solicito una oferta por escrito?"
         ]
     },
     "Disclaimer": "Las respuestas son orientativas y serán confirmadas por un especialista.",

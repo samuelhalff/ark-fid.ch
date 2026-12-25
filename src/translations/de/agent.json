@@ -1,8 +1,9 @@
 {
     "Title": "Sofortangebot",
-    "Subtitle": "Erhalten Sie eine schnelle Schätzung für Ihre Anfrage.",
-    "Intro": "Beschreiben Sie Ihr Anliegen und erhalten Sie die nächsten Schritte.",
-    "EstimateTips": "Für eine brauchbare Schätzung nennen Sie die Dienstleistung, Ihre Rechtsform und die Grösse Ihres Unternehmens (Buchungen oder Rechnungen pro Monat, Anzahl Mitarbeitende). Die Antwort bleibt indikativ.",
+    "Subtitle": "Sie erhalten eine unverbindliche Schätzung, ohne Kontaktdaten anzugeben.",
+    "Intro": "Nach der ersten Antwort können Sie eine schriftliche Offerte anfordern. Eine Fachperson bestätigt die Offerte.",
+    "EstimateTitle": "Unverbindliche Schätzung",
+    "EstimateTips": "Nennen Sie die Leistung, die Rechtsform und die monatliche Anzahl Rechnungen oder Lohnabrechnungen.",
     "Lead": {
         "Title": "Mit unserem Assistenten sprechen",
         "Description": "Geben Sie Ihren Namen und Ihre E-Mail ein, um eine schriftliche Antwort zu erhalten.",
@@ -38,7 +39,7 @@
         "Thinking": "Einen Moment...",
         "Error": "Der Assistent ist derzeit nicht erreichbar. Bitte versuchen Sie es erneut.",
         "RateLimit": "Zu viele Anfragen. Bitte kurz warten.",
-        "StartHint": "Geben Sie Ihre E-Mail ein, um zu starten.",
+        "StartHint": "Füllen Sie die Pflichtfelder aus, um die Anfrage zu senden.",
         "InvalidEmailDomain": "Bitte verwenden Sie eine gültige geschäftliche E-Mail-Domain.",
         "PayloadTooLarge": "Bitte kürzen Sie Ihre Nachricht vor dem Senden.",
         "ReadyHint": "Chat bereit. Sie können unten losschreiben.",
@@ -52,14 +53,15 @@
     "Suggestions": {
         "Title": "Beispiele zum Anpassen vor dem Senden",
         "Items": [
-            "Kosten für eine Domizilierung in Genf schätzen",
-            "Welche Dokumente braucht man für eine Firmengründung in der Schweiz?",
-            "Wir brauchen Lohnbuchhaltung für 12 Mitarbeitende – wie geht es weiter?"
+            "Was kostet ein Firmensitz in Genf?",
+            "Wie gründe ich eine GmbH?",
+            "Wie viel kostet die Lohnabrechnung?"
         ],
         "ServiceContext": "Ihre Anfrage betrifft: {service}",
         "ServiceItems": [
             "{service}: Ich möchte eine Schätzung für meine Situation",
-            "{service}: Welche Angaben brauchen Sie für eine Schätzung?"
+            "{service}: Welche Angaben brauchen Sie für eine Schätzung?",
+            "{service}: Wie fordere ich eine schriftliche Offerte an?"
         ]
     },
     "Disclaimer": "Antworten sind indikativ und werden von einem Spezialisten bestätigt.",
