@@ -3,7 +3,7 @@ import NavDisclosure, {
   navDisclosureItemClasses,
 } from "@/src/components/navigation/NavDisclosure";
 import { useTheme } from "next-themes";
-import { Moon, Sun } from "@phosphor-icons/react";
+import { Moon, Sun } from "@/src/components/icons/lite-icons";
 
 export default function ThemeToggle({
   labels,

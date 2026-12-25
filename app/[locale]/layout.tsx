@@ -4,18 +4,18 @@ import { Suspense, type ReactNode } from "react";
 import ServicesElements from "@/app/[locale]/navigation";
 import { getTranslations } from "@/src/lib/i18n";
 import { localizePath } from "@/src/lib/paths";
-import nextDynamic from "next/dynamic";
+import Navbar from "@/src/components/navigation/NavbarClient";
+import Footer from "@/app/[locale]/shared/footer";
 import ScrollToTop from "@/src/components/ScrollToTop";
 
 const locales = ["en", "fr", "de", "es", "pt"] as const;
 type Locale = (typeof locales)[number];
 const isLocale = (value: string): value is Locale =>
   locales.includes(value as Locale);
-const Navbar = nextDynamic(
-  () => import("@/src/components/navigation/NavbarClient"),
-  { ssr: true }
-);
-const Footer = nextDynamic(() => import("@/app/[locale]/shared/footer"));
+// Plain imports, not next/dynamic: a server-side dynamic() adds Next's
+// lazy-dynamic client modules to every page's RSC payload, and the client
+// reference manifest (merged from parent segments) resolves them to the home
+// page's chunks, which every page then downloaded.
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
