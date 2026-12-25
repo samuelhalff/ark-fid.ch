@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isImpossibleEmailDomain } from "./form-guard";
-import { LEAD_LIMITS } from "./lead-contract";
+import { LEAD_INTENTS, LEAD_LIMITS } from "./lead-contract";
 import { hasCallbackPhone, leadFields } from "./lead-schema";
 
 /**
@@ -15,6 +15,7 @@ export const createContactFormSchema = (errors: {
   invalidEmail: string;
   maxLength: string;
   nameTooLong?: string;
+  requestType?: string;
   consent: string;
 }) => {
   const fields = leadFields(errors);
@@ -28,7 +29,8 @@ export const createContactFormSchema = (errors: {
       message: errors.invalidEmail,
     }),
     companyName: fields.companyName,
-    leadIntent: fields.leadIntent,
+    // Browser only: an explicit choice is required; "general" is sent as no intent.
+    leadIntent: z.enum(["general", ...LEAD_INTENTS], { message: errors.requestType ?? errors.required }),
     phone: fields.phone,
     subject: fields.subject,
     // Optional, never validated: it must not block a submission.
@@ -44,7 +46,10 @@ export const createContactFormSchema = (errors: {
     .refine(({ firstName, lastName }) => !lastName || firstName.length + 1 + lastName.length <= LEAD_LIMITS.name, {
       path: ["lastName"], message: nameTooLong,
     })
-    .transform(({ firstName, lastName, ...rest }) => ({
-      ...rest, firstName: lastName ? `${firstName} ${lastName}` : firstName,
+    .transform(({ firstName, lastName, leadIntent, ...rest }) => ({
+      ...rest,
+      // A general enquiry is the existing no-intent path; omit the key (stable payload).
+      ...(leadIntent && leadIntent !== "general" ? { leadIntent } : {}),
+      firstName: lastName ? `${firstName} ${lastName}` : firstName,
     }));
 };

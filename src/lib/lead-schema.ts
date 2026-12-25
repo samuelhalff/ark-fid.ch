@@ -31,7 +31,7 @@ export function leadFields(messages: LeadFieldMessages = {}) {
 }
 
 /** Applied after trimming, including when the phone field is omitted. */
-export function hasCallbackPhone({ leadIntent, phone }: { leadIntent?: LeadIntent; phone?: string }) {
+export function hasCallbackPhone({ leadIntent, phone }: { leadIntent?: LeadIntent | "general"; phone?: string }) {
   return leadIntent !== "callback" || Boolean(phone);
 }
 

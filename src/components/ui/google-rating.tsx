@@ -10,7 +10,7 @@ const FALLBACK = {
 };
 
 /**
- * Real Google rating (stars, score; count left out on purpose, Sam 09.12.2026) linking to the firm's Google profile.
+ * Real Google rating (stars, score and review count, owner 25.12.2026) linking to the firm's Google profile.
  * Figures come from src/data/google-rating.json, refreshed weekly from the Places API;
  * renders nothing when that value is missing or older than 60 days.
  * No AggregateRating markup on purpose: Google treats reviews of a business shown on
@@ -39,7 +39,9 @@ export default async function GoogleRating({
   const score = formatRating(data.rating, activeLocale);
   // The accessible name starts with the visible text (score, label), then the details
   // (WCAG 2.5.3, label in name).
-  const label = `${score} ${tr("Label")}. ${tr("AriaLabel").replace("{rating}", score)}`;
+  // The count comes from the same record; resolveGoogleRating hides the badge without one.
+  const count = new Intl.NumberFormat(activeLocale === "de" ? "de-CH" : `${activeLocale}-CH`).format(data.count);
+  const label = `${score} ${count} ${tr("Label")}. ${tr("AriaLabel").replace("{rating}", score)}`;
   // Snap to half stars: a raw 4.9 shaved a 2px sliver off the 5th star, which read as a glitch.
   const stars = Math.max(0, Math.min(5, Math.round(data.rating * 2) / 2));
   const fill = `${(stars / 5) * 100}%`;
@@ -84,7 +86,7 @@ export default async function GoogleRating({
         aria-hidden="true"
         className="truncate py-0.5 leading-normal underline decoration-border underline-offset-4 transition-colors group-hover:decoration-current"
       >
-        {tr("Label")}
+        {count} {tr("Label")}
       </span>
       <ArrowUpRight
         aria-hidden="true"

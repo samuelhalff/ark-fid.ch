@@ -23,11 +23,14 @@ const ServiceRelatedArticles = async ({
   const slugs = serviceArticles[servicePath] ?? [];
   const bySlug = new Map(getArticles(activeLocale).map((a) => [a.slug, a]));
   const pillarSlug = servicePillarArticle[servicePath];
-  const pillar = pillarSlug ? bySlug.get(pillarSlug) : undefined;
+  // Year-dated guides ("… 2025") stay in Resources but are not promoted on service pages.
+  const current = (a?: { title: string }) => Boolean(a) && !/\b2025\b/.test(a!.title);
+  const pillarCandidate = pillarSlug ? bySlug.get(pillarSlug) : undefined;
+  const pillar = current(pillarCandidate) ? pillarCandidate : undefined;
   const items = slugs
-    .filter((slug) => slug !== pillar?.slug)
+    .filter((slug) => slug !== pillarSlug)
     .map((slug) => bySlug.get(slug))
-    .filter((a): a is NonNullable<typeof a> => Boolean(a));
+    .filter((a): a is NonNullable<typeof a> => current(a));
   if (items.length === 0 && !pillar) return null;
 
   const t = await getTranslations(activeLocale, "services");

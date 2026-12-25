@@ -74,6 +74,7 @@
         "InvalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
         "MaxLength": "Die Nachricht darf 500 Zeichen nicht überschreiten",
         "NameTooLong": "Der Name darf 120 Zeichen nicht überschreiten",
+        "RequestType": "Wählen Sie die Art der Anfrage: eine Frage, ein schriftliches Angebot oder ein Rückruf",
         "Consent": "Sie müssen zustimmen, kontaktiert zu werden"
     },
     "Contact": {

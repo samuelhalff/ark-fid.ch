@@ -89,19 +89,10 @@ const Hero = ({ locale, translations, facts, directAnswer, offer, estimate }: He
         <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">{offer}</div>
       </div>
       {facts && facts.length > 0 && (
-        <div className="mt-10 hidden border-t border-border/50 pt-6 sm:grid gap-8 sm:pt-7 sm:grid-cols-3 sm:gap-10">
-          {facts.map((fact) => (
-            <div key={fact.label} className="flex flex-col gap-2">
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                {fact.label}
-              </p>
-              <p className="text-[28px] font-semibold leading-none tracking-[-0.025em] text-foreground sm:text-[32px]">
-                {fact.value}
-              </p>
-              <p className="text-[13.5px] leading-[1.55] text-muted-foreground">{fact.sub}</p>
-            </div>
-          ))}
-        </div>
+        // One plain sentence instead of a three-figure row (fewer template motifs).
+        <p className="mt-10 hidden max-w-3xl border-t border-border/50 pt-6 text-[15px] leading-relaxed text-muted-foreground sm:block sm:pt-7">
+          {facts[0].sub}
+        </p>
       )}
     </section>
   );

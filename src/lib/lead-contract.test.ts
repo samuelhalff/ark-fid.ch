@@ -29,7 +29,12 @@ import {
 
 // No network in these tests: Odoo, Formspark and Turnstile are local stubs.
 
-const browser = createContactFormSchema({ required: "r", invalidEmail: "e", maxLength: "m", consent: "c" });
+const browserSchema = createContactFormSchema({ required: "r", invalidEmail: "e", maxLength: "m", consent: "c" });
+// The browser form requires an explicit request type; these parity checks use a general enquiry.
+const browser = {
+  safeParse: (value: Record<string, unknown>) => browserSchema.safeParse({ leadIntent: "general", ...value }),
+  parse: (value: Record<string, unknown>) => browserSchema.parse({ leadIntent: "general", ...value }),
+};
 const contactBase = { firstName: "Jeanne", email: "jeanne@bluewin.ch", message: "Bonjour", consent: true, companyName: "", phone: "", subject: "" };
 const agentBase = { email: "jeanne@bluewin.ch", name: "Jeanne", leadOnly: true, leadIntent: "offer", messages: [
   { role: "user" as const, content: "Combien pour une Sàrl ?" },

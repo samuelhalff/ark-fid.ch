@@ -16,6 +16,8 @@ import {
 } from "@/src/lib/whatsapp";
 import { headers } from "next/headers";
 import PageHero from "@/src/components/site/page-hero";
+import { arkOrganization } from "@/src/lib/structuredData";
+
 import DirectAnswer from "@/src/components/site/direct-answer";
 import { toContactIntent, toContactServiceId } from "@/src/lib/contact-service";
 import services from "@/app/[locale]/home/components/services-items";
@@ -46,6 +48,13 @@ export default async function ContactPage(
   const params = await props.params;
   const locale = (params?.locale as Locale) || ("fr" as Locale);
   const t = await getTranslations(locale, "contact");
+  // Same constant as the JSON-LD openingHoursSpecification.
+  const { opens, closes, dayOfWeek } = arkOrganization.openingHours;
+  const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const dayName = (day: string) => new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" })
+    .format(new Date(Date.UTC(2024, 0, 1 + DAYS.indexOf(day))));
+  const hoursLabel = { fr: "Horaires", en: "Opening hours", de: "Öffnungszeiten", es: "Horario", pt: "Horário" }[locale] ?? "Horaires";
+  const hours = `${dayName(dayOfWeek[0])} – ${dayName(dayOfWeek[dayOfWeek.length - 1])}, ${opens}–${closes}`;
   const tFooter = await getTranslations(locale, "footer");
   const agent = await getTranslations(locale, "agent");
   const tNav = await getTranslations(locale, "navbar");
@@ -112,6 +121,7 @@ export default async function ContactPage(
       <header className="mb-6">
         <PageHero title={strings.title} className="py-2 sm:py-2 lg:py-3" />
         <p data-contact-response-note className="mt-2 text-base text-muted-foreground">{strings.subtitle}</p>
+        <p data-contact-hours className="mt-1 text-sm text-muted-foreground">{hoursLabel}{locale === "fr" ? " : " : ": "}{hours}</p>
       </header>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 lg:hidden">
         <ContactChannels email={formStrings.fallback.email} whatsapp={strings.whatsappBadge} />

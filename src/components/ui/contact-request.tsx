@@ -18,16 +18,23 @@ export function ContactNoScript({ noScript, telephone, email }: ContactFallback)
 }
 
 export function ContactRequest({
-  labels, value = "general", disabled, onChange,
+  labels, value, disabled, onChange, error,
 }: {
   labels: Record<LeadIntent | "general" | "requestType", string>;
   value?: LeadIntent | "general";
   disabled: boolean;
-  onChange?: (intent?: LeadIntent) => void;
+  onChange?: (intent: LeadIntent | "general") => void;
+  error?: string;
 }) {
-  // A general enquiry uses the existing no-intent path in both contact schemas.
+  // No preselection unless the arrival page set one: the visitor must choose.
+  // "general" becomes the existing no-intent path in the form schema.
   return (
-    <fieldset disabled={disabled} className="grid min-w-0 gap-2 text-sm sm:grid-cols-3">
+    <fieldset
+      disabled={disabled}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? "leadIntent-error" : undefined}
+      className="grid min-w-0 gap-2 text-sm sm:grid-cols-3"
+    >
       <legend className="mb-2 font-medium">{labels.requestType}</legend>
       {(["general", "offer", "callback"] as const).map((intent) => (
         <label key={intent} className="contact-intent">
@@ -38,11 +45,13 @@ export function ContactRequest({
             value={intent}
             checked={value === intent}
             disabled={disabled}
-            onChange={onChange && (() => onChange(intent === "general" ? undefined : intent))}
+            required
+            onChange={onChange && (() => onChange(intent))}
           />
           {labels[intent]}
         </label>
       ))}
+      {error && <p id="leadIntent-error" role="alert" className="text-sm text-destructive sm:col-span-3">{error}</p>}
     </fieldset>
   );
 }

@@ -81,6 +81,7 @@
         "InvalidEmail": "Please enter a valid email address",
         "MaxLength": "Message cannot exceed 500 characters",
         "NameTooLong": "Name cannot exceed 120 characters",
+        "RequestType": "Choose the type of request: a question, a written offer or a callback",
         "Consent": "You must agree to be contacted"
     },
     "MapTitle": "Our location in Geneva",

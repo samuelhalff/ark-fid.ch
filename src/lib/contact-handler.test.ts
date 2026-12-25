@@ -205,7 +205,7 @@ test("browser and server agree: whitespace-only and over-long values are refused
   ];
   for (const [label, change] of cases) {
     const values = { ...form, ...change };
-    const browserOk = schema.safeParse(values).success;
+    const browserOk = schema.safeParse({ leadIntent: "general", ...values }).success;
     const { post } = setup();
     const res = await post({ ...values, turnstileToken: "good", contactRef: "" }, `198.51.100.${cases.findIndex(([l]) => l === label) + 1}`);
     assert.equal(browserOk, res.status === 200, `${label}: browser ${browserOk}, server ${res.status}`);
