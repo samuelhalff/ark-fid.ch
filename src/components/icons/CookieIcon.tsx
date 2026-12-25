@@ -1,3 +1,3 @@
-import { Cookie } from "@phosphor-icons/react/dist/ssr";
+import { Cookie } from "@/src/components/icons/lite-icons";
 
 export const CookieIcon = Cookie;

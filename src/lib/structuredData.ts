@@ -6,7 +6,8 @@
 
 import type { Locale } from "./i18n-locales";
 import { localizePath } from "./paths";
-import { OFFERS, offerName, offerSummary, organizationPriceRange, type OfferId } from "./offers";
+import { OFFERS, offerName, offerStatement, type OfferId } from "./offers";
+import { WHATSAPP_PHONE_E164, WHATSAPP_URL } from "./whatsapp";
 
 export interface FAQEntry {
   question: string;
@@ -139,6 +140,7 @@ export const arkOrganization = {
     closes: "17:30",
     dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
   },
+  hasMap: "https://maps.google.com/?cid=14946625157719331801",
   sameAs: [
     "https://www.linkedin.com/company/ark-fiduciaire/",
     "https://www.odoo.com/accounting-firms/ark-fiduciaire-sa-11606819",
@@ -179,6 +181,7 @@ export const arkEntityIds = {
   serviceAccounting: `${arkOrganization.url}/#service-accounting`,
   serviceOdoo: `${arkOrganization.url}/#service-odoo`,
   serviceIncorporation: `${arkOrganization.url}/#service-incorporation`,
+  serviceDomiciliation: `${arkOrganization.url}/#service-domiciliation`,
 } as const;
 
 function buildAdministrativeAreaGeneva() {
@@ -201,7 +204,8 @@ function buildAdministrativeAreaGeneva() {
 /**
  * Offer of a published price (src/lib/offers.ts), for the Service markup of
  * the one page that shows it (OFFERS[id].page): its description is the price
- * line shown there (TypicalSituations.PriceNote). Never in the site-wide graph.
+ * line shown there (TypicalSituations.PriceNote) followed by the conditions of
+ * the page's scope block (offerStatement). Never in the site-wide graph.
  */
 export function buildOfferNode(id: OfferId, locale: Locale) {
   const offer = OFFERS[id];
@@ -209,7 +213,7 @@ export function buildOfferNode(id: OfferId, locale: Locale) {
   return {
     "@type": "Offer",
     name: offerName(id, locale),
-    description: offerSummary(id, locale),
+    description: offerStatement(id, locale),
     priceCurrency: "CHF",
     ...(offer.kind === "from"
       ? {
@@ -236,58 +240,130 @@ export function buildOfferNode(id: OfferId, locale: Locale) {
   } as const;
 }
 
-function buildArkServiceNodes(locale: string) {
-  const baseLocaleUrl = `${arkOrganization.url}/${locale}`;
-  const areaServed = [{ "@id": arkEntityIds.areaGeneva }, { "@type": "Country", name: "Switzerland" }];
+type LocalizedText = Record<Locale, string>;
 
-  return [
-    {
-      "@type": "AccountingService",
-      "@id": arkEntityIds.serviceAccounting,
-      name: locale === "fr" ? "Comptabilité PME" : "SME accounting",
-      serviceType:
-        locale === "fr"
-          ? "Comptabilité, TVA et reporting pour PME"
-          : "Accounting, VAT, and reporting for SMEs",
-      areaServed,
-      provider: { "@id": arkEntityIds.organization },
-      url: `${baseLocaleUrl}${localizePath("/services/accounting", locale as Locale)}/`,
+/** Services modelled as schema.org `Service` entities (one @id each, provided by the Organization). */
+export type ArkServiceKey = "accounting" | "incorporation" | "domiciliation" | "odoo";
+
+const ARK_SERVICES: Record<
+  ArkServiceKey,
+  { path: string; name: LocalizedText; serviceType: LocalizedText; offers: readonly OfferId[] }
+> = {
+  accounting: {
+    path: "/services/accounting",
+    name: {
+      fr: "Comptabilité PME",
+      en: "SME accounting",
+      de: "KMU-Buchhaltung",
+      es: "Contabilidad para pymes",
+      pt: "Contabilidade para PME",
     },
-    {
-      "@type": "ProfessionalService",
-      "@id": arkEntityIds.serviceOdoo,
-      name: locale === "fr" ? "Expertise Odoo" : "Odoo expertise",
-      serviceType:
-        locale === "fr"
-          ? "Implémentation Odoo pour la comptabilité suisse"
-          : "Odoo implementation for Swiss accounting",
-      areaServed,
-      provider: { "@id": arkEntityIds.organization },
-      url: `${baseLocaleUrl}${localizePath("/services/odoo", locale as Locale)}/`,
+    serviceType: {
+      fr: "Comptabilité, TVA et reporting pour PME",
+      en: "Accounting, VAT and reporting for SMEs",
+      de: "Buchhaltung, MWST und Reporting für KMU",
+      es: "Contabilidad, IVA y reporting para pymes",
+      pt: "Contabilidade, IVA e reporting para PME",
     },
-    {
-      "@type": "ProfessionalService",
-      "@id": arkEntityIds.serviceIncorporation,
-      name:
-        locale === "fr"
-          ? "Création de société en Suisse"
-          : "Company incorporation in Switzerland",
-      serviceType:
-        locale === "fr"
-          ? "Constitution de Sàrl et SA"
-          : "Sàrl and SA incorporation",
-      areaServed,
-      provider: { "@id": arkEntityIds.organization },
-      url: `${baseLocaleUrl}${localizePath("/services/incorporation", locale as Locale)}/`,
+    offers: ["accountingStarter"],
+  },
+  incorporation: {
+    path: "/services/incorporation",
+    name: {
+      fr: "Création de société en Suisse",
+      en: "Company incorporation in Switzerland",
+      de: "Firmengründung in der Schweiz",
+      es: "Constitución de sociedades en Suiza",
+      pt: "Constituição de sociedades na Suíça",
     },
-  ] as const;
+    serviceType: {
+      fr: "Constitution de Sàrl et SA",
+      en: "Sàrl and SA incorporation",
+      de: "Gründung von GmbH (Sàrl) und AG (SA)",
+      es: "Constitución de Sàrl y SA",
+      pt: "Constituição de Sàrl e SA",
+    },
+    offers: ["sarlFormation", "saFormation"],
+  },
+  domiciliation: {
+    path: "/services/domiciliation",
+    name: {
+      fr: "Domiciliation d'entreprise à Genève",
+      en: "Business domiciliation in Geneva",
+      de: "Firmendomizil in Genf",
+      es: "Domiciliación de empresas en Ginebra",
+      pt: "Domiciliação de empresas em Genebra",
+    },
+    serviceType: {
+      fr: "Domiciliation du siège",
+      en: "Registered office domiciliation",
+      de: "Domizilierung des Firmensitzes",
+      es: "Domiciliación de la sede",
+      pt: "Domiciliação da sede",
+    },
+    offers: ["domiciliation"],
+  },
+  odoo: {
+    path: "/services/odoo",
+    name: {
+      fr: "Expertise Odoo",
+      en: "Odoo expertise",
+      de: "Odoo-Expertise",
+      es: "Experiencia en Odoo",
+      pt: "Especialização em Odoo",
+    },
+    serviceType: {
+      fr: "Implémentation Odoo pour la comptabilité suisse",
+      en: "Odoo implementation for Swiss accounting",
+      de: "Odoo-Einführung für die Schweizer Buchhaltung",
+      es: "Implementación de Odoo para la contabilidad suiza",
+      pt: "Implementação do Odoo para a contabilidade suíça",
+    },
+    offers: [],
+  },
+};
+
+export const ARK_SERVICE_KEYS = Object.keys(ARK_SERVICES) as ArkServiceKey[];
+
+const asLocale = (l: string): Locale =>
+  l === "fr" || l === "en" || l === "de" || l === "es" || l === "pt" ? l : "en";
+
+/** Canonical URL of a service page: https://ark-fid.ch/<locale>/<localized slug>/ */
+export const arkServiceUrl = (key: ArkServiceKey, locale: string) =>
+  `${arkOrganization.url}/${asLocale(locale)}${localizePath(ARK_SERVICES[key].path, asLocale(locale))}/`;
+
+/**
+ * The `Service` entity of an offering: same @id, name, type and URL in the
+ * site-wide graph and on its page. On its page (`page` set) it also carries the
+ * description and the published offers (src/lib/offers.ts), which are never in
+ * the site-wide graph.
+ */
+export function buildArkService(key: ArkServiceKey, locale: string, page?: { description?: string }) {
+  const loc = asLocale(locale);
+  const s = ARK_SERVICES[key];
+  const offers = page ? s.offers.map((id) => buildOfferNode(id, loc)) : [];
+  return {
+    "@type": "Service",
+    "@id": getArkServiceEntityId(key),
+    name: s.name[loc],
+    serviceType: s.serviceType[loc],
+    ...(page?.description ? { description: page.description } : {}),
+    areaServed: [{ "@id": arkEntityIds.areaGeneva }, { "@type": "Country", name: "Switzerland" }],
+    provider: { "@id": arkEntityIds.organization },
+    url: arkServiceUrl(key, loc),
+    ...(offers.length ? { offers: offers.length === 1 ? offers[0] : offers } : {}),
+  };
 }
 
-export function getArkServiceEntityId(
-  key: "accounting" | "odoo" | "incorporation",
-) {
+/** JSON-LD block of a service page: its Service entity with the page's offers. */
+export function buildArkServicePageSchema(key: ArkServiceKey, locale: string, description?: string) {
+  return { "@context": "https://schema.org", ...buildArkService(key, locale, { description }) };
+}
+
+export function getArkServiceEntityId(key: ArkServiceKey) {
   if (key === "odoo") return arkEntityIds.serviceOdoo;
   if (key === "incorporation") return arkEntityIds.serviceIncorporation;
+  if (key === "domiciliation") return arkEntityIds.serviceDomiciliation;
   return arkEntityIds.serviceAccounting;
 }
 
@@ -320,7 +396,21 @@ export function buildOrganizationGraph(locale: string = "fr") {
           "M&A",
           "Immigration and permits",
         ];
-  const serviceNodes = buildArkServiceNodes(locale);
+  const serviceNodes = ARK_SERVICE_KEYS.map((key) => buildArkService(key, locale));
+  // Catalogue entries that have their own Service entity point to it (same order in fr and en).
+  const catalogueKeys: (ArkServiceKey | null)[] = [
+    "accounting",
+    null,
+    null,
+    "domiciliation",
+    "incorporation",
+    null,
+    null,
+    "odoo",
+    null,
+    null,
+    null,
+  ];
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -353,7 +443,17 @@ export function buildOrganizationGraph(locale: string = "fr") {
         image: arkOrganization.logo,
         telephone: arkOrganization.telephone,
         email: arkOrganization.email,
-        contactPoint: arkOrganization.contactPoint,
+        contactPoint: [
+          arkOrganization.contactPoint,
+          {
+            "@type": "ContactPoint",
+            contactType: "customer service",
+            telephone: WHATSAPP_PHONE_E164,
+            url: WHATSAPP_URL,
+            availableLanguage: arkOrganization.contactPoint.availableLanguage,
+          },
+        ],
+        hasMap: arkOrganization.hasMap,
         taxID: arkOrganization.taxID,
         identifier: {
           "@type": "PropertyValue",
@@ -387,7 +487,6 @@ export function buildOrganizationGraph(locale: string = "fr") {
           { "@type": "Country", name: "Switzerland" },
         ],
         knowsAbout: arkOrganization.knowsAbout,
-        priceRange: organizationPriceRange(),
         sameAs: arkOrganization.sameAs,
         knowsLanguage: arkOrganization.languages,
         description:
@@ -400,13 +499,15 @@ export function buildOrganizationGraph(locale: string = "fr") {
             locale === "fr"
               ? "Services fiduciaires Ark Fiduciaire"
               : "Ark Fiduciaire services",
-          itemListElement: serviceNames.map((name) => ({
+          itemListElement: serviceNames.map((name, i) => ({
             "@type": "Offer",
-            itemOffered: {
-              "@type": "Service",
-              name,
-              provider: { "@id": arkEntityIds.organization },
-            },
+            itemOffered: catalogueKeys[i]
+              ? { "@id": getArkServiceEntityId(catalogueKeys[i]!) }
+              : {
+                  "@type": "Service",
+                  name,
+                  provider: { "@id": arkEntityIds.organization },
+                },
           })),
         },
       },
@@ -422,6 +523,7 @@ export function buildOrganizationGraph(locale: string = "fr") {
           { "@id": arkEntityIds.serviceAccounting },
           { "@id": arkEntityIds.serviceOdoo },
           { "@id": arkEntityIds.serviceIncorporation },
+          { "@id": arkEntityIds.serviceDomiciliation },
         ],
       },
       ...serviceNodes,

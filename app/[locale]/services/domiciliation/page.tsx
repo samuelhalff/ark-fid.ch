@@ -4,11 +4,9 @@ import { Metadata } from "next";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import {
   buildHowTo,
-  buildServiceSchema,
-  buildOfferNode,
+  buildArkServicePageSchema,
 } from "@/src/lib/structuredData";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
-import { localizePath } from "@/src/lib/paths";
 
 export const runtime = "nodejs";
 export const revalidate = false;
@@ -32,7 +30,6 @@ export async function generateMetadata(
 
 const Domiciliation = async (props: { params: Promise<{ locale: string }> }) => {
   const params = await props.params;
-  const baseUrl = "https://ark-fid.ch";
   const tNav = await getTranslations(params.locale as Locale, "navbar");
   const tService = await getTranslations(
     params.locale as Locale,
@@ -83,28 +80,13 @@ const Domiciliation = async (props: { params: Promise<{ locale: string }> }) => 
       },
     ],
   });
-  const serviceJsonLd = buildServiceSchema({
-    name:
-      (tService("Hero.Title") as string) ||
-      (tNav("DomiciliationServices.Title") as string) ||
-      "Domiciliation",
-    description:
-      (tService("Hero.Description") as string) ||
+  // Service entity (same @id as the site-wide graph) with the offers shown on this page.
+  const serviceJsonLd = buildArkServicePageSchema(
+    "domiciliation",
+    params.locale,
+    (tService("Hero.Description") as string) ||
       "Business domiciliation at our Geneva address for a Swiss presence.",
-    serviceType: "Domiciliation",
-    url: `${baseUrl}/${params.locale}${localizePath(
-      "/services/domiciliation",
-      params.locale as Locale
-    )}/`,
-    areaServed: ["Geneva", "Romandy", "Switzerland"],
-    provider: {
-      name: "Ark Fiduciaire",
-      url: baseUrl,
-      logo: `${baseUrl}/assets/arkfid--color.svg`,
-    },
-    // Price shown on this page (hero decision facts): src/lib/offers.ts.
-    offers: buildOfferNode("domiciliation", params.locale as Locale),
-  });
+  );
 
   return (
     <ServicePageTemplate

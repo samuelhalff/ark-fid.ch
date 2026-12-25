@@ -88,5 +88,7 @@
                 "Answer": "Sí, la página está abierta a oportunidades de colaboración: escríbanos a través de la página de contacto para hablarlo."
             }
         ]
-    }
+    },
+    "LogoAlt": "Logotipo de {name}",
+    "VisitWebsite": "Visitar el sitio web"
 }

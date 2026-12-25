@@ -124,7 +124,7 @@ export default async function ArticlesIndex(
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
       />
       <div className="mb-6">
-        <nav aria-label="Breadcrumb">
+        <nav aria-label={tNav("Breadcrumb") as string}>
           <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
             <li>
               <a

@@ -1,3 +1,3 @@
-import { WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
+import { WhatsappLogo } from "@/src/components/icons/lite-icons";
 
 export const WhatsAppIcon = WhatsappLogo;

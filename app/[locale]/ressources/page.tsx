@@ -12,7 +12,6 @@ import { buildInternalUrl } from "@/src/lib/paths";
 import PageHero from "@/src/components/site/page-hero";
 import SectionHeading from "@/src/components/site/section-heading";
 import Reveal from "@/src/components/motion/reveal";
-import DirectAnswer from "@/src/components/site/direct-answer";
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import {
   buildResourceCategories,
@@ -54,6 +53,7 @@ interface RessourcesLinks {
 
 interface RessourcesData {
   IntroTitle?: string;
+  IntroLead?: string;
   IntroText?: string;
   IntroShort?: string;
   ArticlesShort?: string;
@@ -118,6 +118,7 @@ async function loadRessources(locale: Locale): Promise<RessourcesData> {
 
     return {
       IntroTitle: data.IntroTitle,
+      IntroLead: data.IntroLead,
       IntroText: data.IntroText,
       IntroShort: data.IntroShort,
       ArticlesShort: data.ArticlesShort,
@@ -263,7 +264,7 @@ export default async function RessourcesPage(
           }}
         />
       )}
-      <nav aria-label="Breadcrumb" className="mt-8 mb-8">
+      <nav aria-label={(tNav("Breadcrumb") as string) || "Breadcrumb"} className="mt-8 mb-8">
         <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
           <li>
             <a
@@ -281,44 +282,19 @@ export default async function RessourcesPage(
           </li>
         </ol>
       </nav>
-      <Reveal className="mb-16">
+      {/* The articles come first (#11 of the round-5 reviews): a one-line
+          lead under the H1, then the list; the longer note follows it. */}
+      <Reveal className="mb-8">
         <PageHero
           eyebrow={ressources.IntroShort || "Ressources"}
           title={ressources.IntroTitle || "Resources"}
-          description={ressources.IntroText || "Helpful resources and documents"}
-        >
-          <DirectAnswer locale={locale} withStart className="mb-6" />
-          <div className="flex flex-wrap gap-2">
-            {[
-              {
-                label: links.Accounting || "accounting",
-                href: buildInternalUrl("/services/accounting", locale),
-              },
-              {
-                label: links.Tax || "tax",
-                href: buildInternalUrl("/services/taxes", locale),
-              },
-              {
-                label: links.Payroll || "payroll",
-                href: buildInternalUrl("/services/payroll", locale),
-              },
-            ].map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="inline-flex items-center rounded-full bg-surface-warm px-3 py-1.5 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground shadow-sm transition-colors hover:text-brand-hover"
-              >
-                {item.label}
-              </a>
-            ))}
-          </div>
-        </PageHero>
+          description={ressources.IntroLead || ressources.IntroText || ""}
+        />
       </Reveal>
 
       <section id="articles" className="mb-20">
-        <Reveal className="mb-8 max-w-3xl">
+        <Reveal className="mb-6 max-w-3xl">
           <SectionHeading
-            eyebrow={ressources.ArticlesShort || "Articles"}
             title={ressources.ArticlesTitle || "Articles"}
             align="left"
             titleClassName="text-3xl sm:text-4xl"
@@ -344,7 +320,7 @@ export default async function RessourcesPage(
           />
         </Suspense>
         <nav
-          aria-label={`${resourcesLabel} articles`}
+          aria-label={ressources.ArticlesTitle || resourcesLabel}
           className="mt-12 border-t border-border/70 pt-8 text-sm"
         >
           {/* Full directory, one native disclosure per category: every
@@ -390,6 +366,33 @@ export default async function RessourcesPage(
             ))}
           </div>
         </nav>
+        <div className="mt-12 max-w-3xl space-y-4 text-base leading-7 text-muted-foreground">
+          {ressources.IntroText ? <p>{ressources.IntroText}</p> : null}
+          <div className="flex flex-wrap gap-2">
+            {[
+              {
+                label: links.Accounting || "accounting",
+                href: buildInternalUrl("/services/accounting", locale),
+              },
+              {
+                label: links.Tax || "tax",
+                href: buildInternalUrl("/services/taxes", locale),
+              },
+              {
+                label: links.Payroll || "payroll",
+                href: buildInternalUrl("/services/payroll", locale),
+              },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="inline-flex items-center rounded-full bg-surface-warm px-3 py-1.5 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground shadow-sm transition-colors hover:text-brand-hover"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </div>
       </section>
       <FAQSection faq={ressources.FAQ || {}} locale={locale} />
 

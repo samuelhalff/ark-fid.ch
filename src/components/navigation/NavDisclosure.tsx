@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CaretDown } from "@phosphor-icons/react";
+import { CaretDown } from "@/src/components/icons/lite-icons";
 
 import { cn } from "@/src/lib/utils";
 

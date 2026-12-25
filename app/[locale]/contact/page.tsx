@@ -76,41 +76,6 @@ export default async function ContactPage(
   const nonce = (await headers()).get("x-nonce") || undefined;
   const baseUrl = "https://ark-fid.ch";
   const localePrefix = params?.locale ? `/${params.locale}` : "/fr";
-  const placeJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: "Ark Fiduciaire SA",
-    url: "https://ark-fid.ch",
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 46.2021556,
-      longitude: 6.1399595,
-    },
-    hasMap: "https://maps.google.com/?cid=14946625157719331801",
-    identifier: "14946625157719331801",
-    telephone: "+41225125050",
-    sameAs: [
-      "https://www.google.com/maps/place/Ark+Fiduciaire+SA/",
-      "https://maps.google.com/?cid=14946625157719331801",
-      WHATSAPP_URL,
-    ],
-    contactPoint: [
-      {
-        "@type": "ContactPoint",
-        contactType: "customer service",
-        telephone: WHATSAPP_PHONE_E164,
-        url: WHATSAPP_URL,
-        availableLanguage: ["English", "French", "German", "Spanish", "Portuguese"],
-      },
-    ],
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "26 Boulevard Georges-Favon",
-      addressLocality: "Genève",
-      postalCode: "1204",
-      addressCountry: "CH",
-    },
-  };
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -190,6 +155,7 @@ export default async function ContactPage(
       rateLimited:
         (t("Form.RateLimited") as string) ||
         "Too many messages. Please try again later.",
+      notifications: (t("Form.Notifications") as string) || undefined,
     },
     foundVia: buildFoundViaStrings(t),
     subjects: services.map((service) => ({
@@ -199,17 +165,13 @@ export default async function ContactPage(
   } as const;
   return (
     <div className="mx-auto w-full max-w-[1240px] px-5 py-8 sm:px-8 sm:py-10">
-      <script
-        type="application/ld+json"
-        nonce={nonce}
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(placeJsonLd) }}
-      />
+      {/* Business entity (map, WhatsApp): the site-wide graph of app/layout.tsx. */}
       <script
         type="application/ld+json"
         nonce={nonce}
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <nav aria-label="Breadcrumb" className="mb-3 px-0">
+      <nav aria-label={tNav("Breadcrumb") as string} className="mb-3 px-0">
         <ol className="flex items-center gap-1 text-sm text-muted-foreground">
           <li>
             <a href={`${localePrefix}/`} className="hover:underline">

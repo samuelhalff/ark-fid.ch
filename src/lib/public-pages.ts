@@ -9,8 +9,11 @@
  */
 import fs from "fs";
 import path from "path";
-import { localizePath } from "./paths";
-import { fillOfferTokens } from "./offers";
+import { delocalizePath, localizePath } from "./paths";
+import type { Locale } from "./i18n-locales";
+import { arkOrganization } from "./structuredData";
+import { frenchSpacing } from "./typography";
+import { fillOfferTokens, getOfferScope, offerStatement, offersOfNamespace } from "./offers";
 import { teamMembers, getMemberSlug } from "./team";
 import { getArticles, getIndexableLocalesForSlug } from "./articles";
 import { homeDirectAnswer, homeRenderedData } from "./home-content";
@@ -60,8 +63,49 @@ export const pageUrl = (p: string, locale: PublicLocale) => {
   return `${SITE_URL}/${locale}${localized === "/" ? "" : localized}/`;
 };
 
-/** Root-relative links in Markdown become absolute: the file is read off-site. */
-export const absoluteLinks = (md: string) => md.replace(/\]\(\//g, `](${SITE_URL}/`);
+const SITE_LOCALES: readonly Locale[] = ["fr", "en", "de", "es", "pt"];
+const INTERNAL_HOST = /^(?:https?:)?\/\/(?:www\.)?ark-fid\.ch(?=[/?#]|$)/i;
+
+/**
+ * Canonical URL of an internal link, as the page declares it (canonical and
+ * hreflang): https://ark-fid.ch/<locale>/<localized slug>/, fragment kept, query
+ * dropped. Root-relative and unprefixed links ("/services/accounting") take the
+ * locale of the text; English route names under a locale ("/fr/services/accounting")
+ * become the localized slug; an article link points to a version that is indexed.
+ * Files (/assets/…, /llms.txt) and external links are returned unchanged.
+ */
+export function canonicalUrl(href: string, locale: PublicLocale | Locale): string {
+  const internal = INTERNAL_HOST.test(href) ? href.replace(INTERNAL_HOST, "") || "/" : href.startsWith("/") && !href.startsWith("//") ? href : null;
+  if (internal === null) return href;
+  const hashAt = internal.indexOf("#");
+  const hash = hashAt >= 0 ? internal.slice(hashAt) : "";
+  const pathOnly = (hashAt >= 0 ? internal.slice(0, hashAt) : internal).split("?")[0] || "/";
+  if (/\.[a-z0-9]{1,8}$/i.test(pathOnly) || pathOnly.startsWith("/assets/") || pathOnly.startsWith("/api/")) {
+    return `${SITE_URL}${internal}`;
+  }
+  const m = pathOnly.match(/^\/(fr|en|de|es|pt)(\/.*)?$/);
+  let loc: Locale = m ? (m[1] as Locale) : locale;
+  const rest = m ? m[2] || "/" : pathOnly;
+  const base = rest === "/" ? "/" : delocalizePath(rest, loc);
+  const article = base.match(/^\/ressources\/articles\/([^/]+)$/);
+  if (article) {
+    const indexed = getIndexableLocalesForSlug(article[1]);
+    if (indexed.length && !indexed.includes(loc)) loc = (SITE_LOCALES.find((l) => indexed.includes(l)) ?? loc) as Locale;
+  }
+  const localized = base === "/" ? "" : localizePath(base, loc);
+  return `${SITE_URL}/${loc}${localized}/${hash}`;
+}
+
+/** Internal links of a Markdown text (link targets and bare URLs) as canonical URLs: the file is read off-site. */
+export function canonicalLinks(md: string, locale: PublicLocale): string {
+  return md
+    .replace(/\]\(([^)\s]+)\)/g, (all, href: string) => `](${canonicalUrl(href, locale)})`)
+    // Bare URLs too (link targets already canonical are left as they are: canonicalUrl is idempotent).
+    .replace(/(^|[^\w/.-])(https?:\/\/(?:www\.)?ark-fid\.ch(?![\w.-]*\w)(?:[/?#][^\s)\]>"'`*]*)?)/gi, (all, pre: string, url: string) => {
+      const trail = url.match(/[.,;:!?]+$/)?.[0] ?? "";
+      return `${pre}${canonicalUrl(url.slice(0, url.length - trail.length), locale)}${trail}`;
+    });
+}
 
 const clean = (s: string) =>
   s
@@ -121,9 +165,40 @@ function jsonToMarkdown(node: unknown, depth: number, out: string[]) {
   }
 }
 
+/** Label put before each exported scenario: the page marks them as fictional (services:TypicalSituations.Disclaimer). */
+const FICTIONAL_EXAMPLE: Record<PublicLocale, string> = { fr: "Exemple fictif", en: "Fictional example" };
+
+/**
+ * TypicalSituations as the page shows them (src/components/ui/service-typical-situations.tsx):
+ * shared title and disclaimer, then each case, here labelled as a fictional example so the
+ * label stays with the scenario when a passage is quoted on its own.
+ */
+function typicalSituationsForExport(locale: PublicLocale, block: Json): Json {
+  const cases = Array.isArray(block.Cases) ? (block.Cases as Json[]).filter((c) => str(c?.Situation) && str(c?.WhatWeDo)) : [];
+  if (!cases.length) return block;
+  const shared = (get(readNs(locale, "services"), "TypicalSituations") ?? {}) as Json;
+  const colon = locale === "fr" ? "\u202f: " : ": ";
+  const label = (k: string) => (str(shared[k]) ? `${str(shared[k])}${colon}` : "");
+  const { Cases: _cases, ...rest } = block;
+  void _cases;
+  return {
+    Title: str(shared.Title),
+    Disclaimer: str(shared.Disclaimer),
+    Cases: cases.map(
+      (c, i) =>
+        `**${FICTIONAL_EXAMPLE[locale]} ${i + 1}.** ${label("SituationLabel")}${str(c.Situation)} ${label("WhatWeDoLabel")}${str(c.WhatWeDo)}`,
+    ),
+    ...rest,
+  };
+}
+
 function nsMarkdown(locale: PublicLocale, ns: string, pick?: string, only?: string[]) {
   // home.json: only what the home page renders (src/lib/home-content.ts).
   let data: unknown = ns === "home" ? homeRenderedData(readNs(locale, ns)) : readNs(locale, ns);
+  const situations = get(data, "TypicalSituations");
+  if (situations && typeof situations === "object" && !Array.isArray(situations)) {
+    data = { ...(data as Json), TypicalSituations: typicalSituationsForExport(locale, situations as Json) };
+  }
   if (pick) data = get(data, pick);
   if (only && data && typeof data === "object") {
     data = Object.fromEntries(Object.entries(data as Json).filter(([k]) => only.includes(k)));
@@ -149,13 +224,55 @@ function metaTitle(locale: PublicLocale, p: string): string {
 
 const nav = (locale: PublicLocale, key: string) => str(readNs(locale, "navbar")?.[key]);
 
+/*
+ * The two ways to send a request, stated on both pages: the contact form and the
+ * instant-quote assistant (/agent). Wording from contact.json and agent.json
+ * (EstimateTips, Disclaimer); contact details from the organization (structuredData).
+ */
+const ORG = arkOrganization;
+const postal = `${ORG.address.streetAddress}, ${ORG.address.postalCode} ${ORG.address.addressLocality}`;
+function contactLead(l: PublicLocale): string {
+  return l === "fr"
+    ? frenchSpacing(`Deux façons de nous envoyer une demande : le formulaire de contact de cette page, ou l'assistant de devis instantané (${pageUrl("/agent", l)}) pour une estimation indicative immédiate, confirmée ensuite par un spécialiste. Téléphone : ${ORG.telephone}. E-mail : ${ORG.email}. Adresse : ${postal}.`)
+    : `Two ways to send us a request: the contact form on this page, or the instant-quote assistant (${pageUrl("/agent", l)}) for an immediate indicative estimate, then confirmed by a specialist. Phone: ${ORG.telephone}. Email: ${ORG.email}. Address: ${postal}.`;
+}
+function agentLead(l: PublicLocale): string {
+  return l === "fr"
+    ? frenchSpacing(`Assistant de devis instantané : décrivez votre besoin en indiquant le service, votre forme juridique et la taille de votre activité (transactions ou factures par mois, nombre d'employés). La réponse est indicative et confirmée par un spécialiste. Pour une demande écrite, utilisez le formulaire de contact (${pageUrl("/contact", l)}).`)
+    : `Instant-quote assistant: describe what you need, with the service, your legal form and the size of your business (transactions or invoices per month, number of employees). The answer is indicative and confirmed by a specialist. For a written request, use the contact form (${pageUrl("/contact", l)}).`;
+}
+
 type Spec = {
   path: string;
   rubric: (l: PublicLocale) => string;
   /** Text shown under the H1 before the sections (the home page's direct answer). */
   lead?: (l: PublicLocale) => string;
   sections: { ns: string; pick?: string; only?: string[] }[];
+  /** Text rendered after the sections (the offer scope block of priced service pages). */
+  after?: (l: PublicLocale) => string;
 };
+
+/** The price scope block of an offer page (src/components/service/offer-scope.tsx), as Markdown. */
+function offerScopeMarkdown(ns: string, l: PublicLocale): string {
+  const scope = getOfferScope(ns, l);
+  const offers = offersOfNamespace(ns);
+  if (!scope || !offers.length) return "";
+  const md = [
+    `## ${scope.title}`,
+    "",
+    ...offers.map((o) => `- ${offerStatement(o.id, l)}`),
+    "",
+    `### ${scope.includedTitle}`,
+    "",
+    ...scope.included.map((i) => `- ${i}`),
+    "",
+    `### ${scope.excludedTitle}`,
+    "",
+    ...scope.excluded.map((i) => `- ${i}`),
+    ...(scope.note ? ["", scope.note] : []),
+  ].join("\n");
+  return l === "fr" ? frenchSpacing(md) : md;
+}
 
 const SERVICES: [string, string][] = [
   ["/services/accounting", "accounting"],
@@ -176,9 +293,10 @@ const SPECS: Spec[] = [
   { path: "/about", rubric: (l) => nav(l, "About"), sections: [{ ns: "about-us" }] },
   { path: "/ai-profile", rubric: (l) => nav(l, "About"), sections: [{ ns: "ai-profile" }] },
   { path: "/services", rubric: (l) => nav(l, "Services"), sections: [{ ns: "servicesItems" }] },
-  ...SERVICES.map(([p, ns]): Spec => ({ path: p, rubric: (l) => nav(l, "Services"), sections: [{ ns }] })),
+  ...SERVICES.map(([p, ns]): Spec => ({ path: p, rubric: (l) => nav(l, "Services"), sections: [{ ns }], after: (l) => offerScopeMarkdown(ns, l) })),
   { path: "/partners", rubric: (l) => nav(l, "Our partners"), sections: [{ ns: "partners" }] },
-  { path: "/contact", rubric: (l) => nav(l, "Contact"), sections: [{ ns: "contact", only: ["Title", "Subtitle"] }] },
+  { path: "/contact", rubric: (l) => nav(l, "Contact"), lead: (l) => contactLead(l), sections: [{ ns: "contact", only: ["Title", "Subtitle"] }] },
+  { path: "/agent", rubric: (l) => nav(l, "Contact"), lead: (l) => agentLead(l), sections: [] },
   { path: "/ressources", rubric: (l) => nav(l, "Ressources"), sections: [] },
   { path: "/legal/terms", rubric: () => "", sections: [{ ns: "legal", pick: "Terms" }] },
   { path: "/legal/privacy", rubric: () => "", sections: [{ ns: "legal", pick: "Privacy" }] },
@@ -246,7 +364,7 @@ function articlePages(locale: PublicLocale): PublicPage[] {
         rubric: nav(locale, "Ressources"),
         updated: a.updated ?? a.date,
         description: a.description ? clean(a.description) : undefined,
-        body: () => [a.description ? clean(a.description) : "", "", absoluteLinks(a.content ?? "").trim()].join("\n").trim(),
+        body: () => [a.description ? clean(a.description) : "", "", canonicalLinks(a.content ?? "", locale).trim()].join("\n").trim(),
       };
     });
 }
@@ -266,7 +384,7 @@ export function publicPages(locale: PublicLocale): PublicPage[] {
       description: metaDescription(locale, s.path),
       rubric: s.rubric(locale),
       body: () =>
-        [metaDescription(locale, s.path), s.lead?.(locale) ?? "", ...s.sections.map((x) => nsMarkdown(locale, x.ns, x.pick, x.only))]
+        [metaDescription(locale, s.path), s.lead?.(locale) ?? "", ...s.sections.map((x) => nsMarkdown(locale, x.ns, x.pick, x.only)), s.after?.(locale) ?? ""]
           .filter(Boolean)
           .join("\n\n"),
     }),

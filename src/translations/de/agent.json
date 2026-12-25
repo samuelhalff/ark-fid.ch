@@ -4,23 +4,32 @@
     "Intro": "Beschreiben Sie Ihr Anliegen und erhalten Sie die nächsten Schritte.",
     "EstimateTips": "Für eine brauchbare Schätzung nennen Sie die Dienstleistung, Ihre Rechtsform und die Grösse Ihres Unternehmens (Buchungen oder Rechnungen pro Monat, Anzahl Mitarbeitende). Die Antwort bleibt indikativ.",
     "Lead": {
-        "Title": "Chat freischalten",
-        "Description": "Geben Sie Ihren Namen und Ihre E-Mail ein, um den Chat zu nutzen.",
-        "Helper": "Wir nutzen sie, um Ihre Schätzung zu senden und bei Bedarf nachzufassen.",
+        "Title": "Mit unserem Assistenten sprechen",
+        "Description": "Geben Sie Ihren Namen und Ihre E-Mail ein, um eine schriftliche Antwort zu erhalten.",
+        "Helper": "Wir nutzen sie nur, um diese Anfrage zu beantworten.",
         "VerificationLabel": "Bestätigung",
         "VerificationRequired": "Bitte schliessen Sie die Verifizierung ab.",
         "Fields": {
             "Name": "Name",
-            "Email": "E-Mail"
+            "Email": "E-Mail",
+            "Phone": "Telefon"
         },
         "Placeholders": {
             "Name": "Ihr Name",
-            "Email": "email@beispiel.com"
+            "Email": "email@beispiel.com",
+            "Phone": "+41..."
         },
-        "Button": "Chat freischalten",
+        "Button": "Anfrage senden",
         "Cancel": "Abbrechen",
-        "Notice": "Vor der ersten Antwort fragen wir nach Ihrem Namen und Ihrer E-Mail.",
-        "Confirmed": "Chat bereit"
+        "Notice": "Stellen Sie Ihre Frage, ohne sich zu identifizieren. Ihre Kontaktdaten fragen wir nur ab, wenn Sie eine schriftliche Offerte oder einen Rückruf wünschen.",
+        "Confirmed": "Vielen Dank, Ark Fiduciaire hat Ihre Anfrage erhalten. Wir antworten in der Regel innerhalb von 24 Stunden. Sie können das Gespräch hier fortsetzen.",
+        "OfferButton": "Schriftliche Offerte erhalten",
+        "CallbackButton": "Rückruf erhalten",
+        "ActionsLabel": "Dieses Gespräch weiterverfolgen",
+        "OfferTitle": "Schriftliche Offerte erhalten",
+        "OfferDescription": "Geben Sie Ihren Namen und Ihre E-Mail ein. Wir senden Ihnen eine schriftliche Offerte auf Grundlage dieses Gesprächs, das Ihrer Anfrage beigefügt wird.",
+        "CallbackTitle": "Rückruf erhalten",
+        "CallbackDescription": "Geben Sie Ihren Namen, Ihre E-Mail und Ihre Telefonnummer ein. Wir rufen Sie zu diesem Gespräch zurück, das Ihrer Anfrage beigefügt wird."
     },
     "Chat": {
         "Placeholder": "Beschreiben Sie Ihre Anfrage...",
@@ -54,5 +63,5 @@
         ]
     },
     "Disclaimer": "Antworten sind indikativ und werden von einem Spezialisten bestätigt.",
-    "AttributionNotice": "Mit Ihrer Anfrage übermitteln wir auch, wie Sie auf unsere Website gekommen sind: verweisende Website und erste besuchte Seite sowie, sofern Sie Cookies nicht abgelehnt haben, die Kampagne und die während dieses Besuchs angesehenen Seiten. Details in unserer Datenschutzerklärung."
+    "AttributionNotice": "Mit Ihrer Anfrage übermitteln wir auch, wie Sie auf unsere Website gekommen sind (Zugangskanal, verweisende Website, Kampagne, erste besuchte Seite), ausser wenn Sie Cookies abgelehnt haben: nie die Liste der angesehenen Seiten. Details in unserer Datenschutzerklärung."
 }

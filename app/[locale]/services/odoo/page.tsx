@@ -3,11 +3,8 @@ import { SERVICE_PAGES } from "@/src/lib/service-pages";
 import { Metadata } from "next";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
-import { localizePath } from "@/src/lib/paths";
 import {
-  arkEntityIds,
-  buildServiceSchema,
-  getArkServiceEntityId,
+  buildArkServicePageSchema,
 } from "@/src/lib/structuredData";
 
 export const runtime = "nodejs";
@@ -29,28 +26,14 @@ export async function generateMetadata(
 
 const Odoo = async (props: { params: Promise<{ locale: string }> }) => {
   const params = await props.params;
-  const baseUrl = "https://ark-fid.ch";
   const tService = await getTranslations(params.locale as Locale, "odoo");
-  const serviceJsonLd = buildServiceSchema({
-    id: getArkServiceEntityId("odoo"),
-    name: (tService("Hero.Title") as string) || "Odoo",
-    description:
-      (tService("Hero.Description") as string) ||
+  // Service entity (same @id as the site-wide graph) with the offers shown on this page.
+  const serviceJsonLd = buildArkServicePageSchema(
+    "odoo",
+    params.locale,
+    (tService("Hero.Description") as string) ||
       "Odoo implementation aligned to Swiss standards.",
-    serviceType: "Odoo",
-    url: `${baseUrl}/${params.locale}${localizePath(
-      "/services/odoo",
-      params.locale as Locale
-    )}/`,
-    schemaType: "ProfessionalService",
-    areaServed: [
-      { "@id": arkEntityIds.areaGeneva },
-      { "@type": "Country", name: "Switzerland" },
-    ],
-    provider: {
-      "@id": arkEntityIds.organization,
-    },
-  });
+  );
 
   return (
     <ServicePageTemplate

@@ -2,8 +2,8 @@
 
 import { FC, useMemo } from "react";
 import { cn } from "@/src/lib/utils";
-import { getGaClientId, trackEvent } from "@/src/lib/analytics";
-import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
+import { trackEvent } from "@/src/lib/analytics";
+import { getAttributionPayload } from "@/src/lib/attribution";
 import { hasEffectiveConsent } from "@/src/lib/consent-mode";
 import {
   clearSubmissionId,
@@ -26,9 +26,14 @@ import {
   FormLabel,
   FormMessage,
 } from "@/src/components/ui/form";
-import { SubmitHandler, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import {
+  SubmitHandler,
+  useForm,
+  type FieldError,
+  type FieldErrors,
+  type Resolver,
+} from "react-hook-form";
+import type { z } from "zod";
 import { Input } from "@/src/components/ui/input";
 import { Button } from "@/src/components/ui/button";
 import { Checkbox } from "@/src/components/ui/checkbox";
@@ -36,18 +41,18 @@ import { Textarea } from "@/src/components/ui/textarea";
 import { Turnstile } from "@/src/components/tax-questionnaire/Turnstile";
 import { HydrationPending } from "@/src/components/ui/hydration-pending";
 import { useHydrated } from "@/src/lib/use-hydrated";
-import { createContactFormSchema } from "@/src/lib/contact-form-schema";
+import type { createContactFormSchema } from "@/src/lib/contact-form-schema";
 import { toContactServiceId } from "@/src/lib/contact-service";
-import { toast, Toaster } from "sonner";
+import { useLazyToaster } from "@/src/components/ui/lazy-toaster";
 import React from "react";
-import { CaretDown as ChevronDownIcon, CircleNotch } from "@phosphor-icons/react";
+import { CaretDown as ChevronDownIcon, CircleNotch } from "@/src/components/icons/lite-icons";
 
 // Anti-abuse check of /api/contact (src/lib/form-guard.ts). Empty in local development: no widget.
 const TURNSTILE_SITE_KEY = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "").trim();
 const TURNSTILE_WAIT_MS = 15_000;
 
 // We keep the types and defaults outside the component
-type FormValues = z.infer<ReturnType<typeof createFormSchema>>;
+type FormValues = z.infer<ReturnType<typeof createContactFormSchema>>;
 
 const defaultValues = {
   firstName: "",
@@ -62,7 +67,30 @@ const defaultValues = {
 };
 
 // Same trimming and limits as the server (src/lib/contact-form-schema.ts).
-const createFormSchema = createContactFormSchema;
+// zod and the resolver (about 13 KB) are fetched when the visitor first
+// focuses the form, or at the latest on the first validation: react-hook-form
+// awaits an async resolver, so the checks and messages are unchanged.
+const VALIDATION_UNAVAILABLE = "validationUnavailable";
+let validationPromise: Promise<{
+  zodResolver: typeof import("@hookform/resolvers/zod").zodResolver;
+  createContactFormSchema: typeof createContactFormSchema;
+}> | null = null;
+const loadValidation = () => {
+  validationPromise ??= Promise.all([
+    import("@hookform/resolvers/zod"),
+    import("@/src/lib/contact-form-schema"),
+  ]).then(
+    ([resolvers, schema]) => ({
+      zodResolver: resolvers.zodResolver,
+      createContactFormSchema: schema.createContactFormSchema,
+    }),
+    (error) => {
+      validationPromise = null; // let the next validation retry
+      throw error;
+    },
+  );
+  return validationPromise;
+};
 
 interface ContactFormProps {
   showTitle?: boolean;
@@ -106,6 +134,8 @@ interface ContactFormProps {
       verification: string;
       /** Too many submissions from this address. */
       rateLimited: string;
+      /** Accessible name of the notification region (sonner). */
+      notifications?: string;
     };
     subjects?: Array<{ label: string; value: string }>;
     /** Optional « Comment nous avez-vous trouvés ? » select (src/lib/found-via.ts). */
@@ -135,15 +165,44 @@ const ContactForm: FC<ContactFormProps> = ({
   // Blocks a second submission while one is in flight (double click, Enter pressed twice).
   const submittingRef = React.useRef(false);
 
-  // Memoize schema based on provided error strings
-  const formSchema = useMemo(
-    () => createFormSchema(strings.errors),
-    [strings.errors]
-  );
+  // Resolver built from the provided error strings once zod is loaded.
+  const resolver = useMemo<Resolver<FormValues>>(() => {
+    let inner: Resolver<FormValues> | null = null;
+    return async (values, context, options) => {
+      if (!inner) {
+        try {
+          const { zodResolver, createContactFormSchema } = await loadValidation();
+          inner = zodResolver(createContactFormSchema(strings.errors));
+        } catch {
+          // The checks could not be fetched (network): refuse this attempt
+          // with a visible message; the next one retries the download. Not
+          // under "root": handleSubmit drops root errors and would send.
+          return {
+            values: {},
+            errors: {
+              [VALIDATION_UNAVAILABLE]: { type: "network", message: strings.toasts.error },
+            } as unknown as FieldErrors<FormValues>,
+          };
+        }
+      }
+      return inner(values, context, options);
+    };
+  }, [strings.errors, strings.toasts.error]);
+  const toaster = useLazyToaster({
+    position: "top-center",
+    containerAriaLabel: strings.toasts.notifications,
+    toastOptions: {
+      style: {
+        marginTop: "1rem",
+      },
+    },
+    expand: true,
+    richColors: true,
+  });
 
   const hydrated = useHydrated();
   const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+    resolver,
     defaultValues,
     mode: "onTouched",
   });
@@ -153,6 +212,10 @@ const ContactForm: FC<ContactFormProps> = ({
   // The optional fields start folded; an error on one of them unfolds them.
   const [detailsOpen, setDetailsOpen] = React.useState(false);
   const fieldErrors = form.formState.errors;
+  // Shown only when the lazily loaded checks or toasts could not be fetched.
+  const formLevelError =
+    fieldErrors.root?.message ||
+    (fieldErrors as Record<string, FieldError | undefined>)[VALIDATION_UNAVAILABLE]?.message;
   const optionalHasError = Boolean(
     fieldErrors.companyName || fieldErrors.phone || fieldErrors.foundViaDetail
   );
@@ -206,6 +269,8 @@ const ContactForm: FC<ContactFormProps> = ({
   const formStartTracked = React.useRef(false);
   const handleFormFocus = () => {
     if (formStartTracked.current) return;
+    void loadValidation().catch(() => {});
+    toaster.preload();
     formStartTracked.current = true;
     setCheckStarted(true);
     trackEvent("contact_form_start", { form_id: "contact" });
@@ -221,10 +286,6 @@ const ContactForm: FC<ContactFormProps> = ({
     let tokenSent = false;
     try {
       const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...fields } = data;
-      const found = normalizeFoundVia(rawFoundVia, rawDetail);
-      // Same id for every retry of this submission (src/lib/lead-contract.ts): the server
-      // replays its first result instead of creating a second lead.
-      const submissionId = getSubmissionId("contact", leadFingerprint({ ...fields, ...found }));
       let turnstileToken = "";
       if (TURNSTILE_SITE_KEY) {
         setCheckStarted(true);
@@ -240,11 +301,14 @@ const ContactForm: FC<ContactFormProps> = ({
       }
       // Read consent only now: a visitor may click Refuser while Turnstile runs.
       const consented = hasEffectiveConsent();
+      const found = consented ? normalizeFoundVia(rawFoundVia, rawDetail) : {};
+      // Same id for every retry of this submission (src/lib/lead-contract.ts): the server
+      // replays its first result instead of creating a second lead.
+      const submissionId = getSubmissionId("contact", leadFingerprint({ ...fields, ...found }));
       const { crm, analytics } = projectLead({
         consented,
+        // After « Refuser »: undefined, the request carries no attribution at all.
         attribution: getAttributionPayload(consented),
-        gaClientId: getGaClientId(),
-        pageUrl: currentPageUrl(),
         form: "contact",
         foundVia: found.foundVia,
       });
@@ -279,18 +343,22 @@ const ContactForm: FC<ContactFormProps> = ({
       }
       clearSubmissionId("contact");
       // Select value only: the free-text detail never goes to analytics.
+      if (!hasEffectiveConsent()) delete analytics.found_via;
       trackEvent("generate_lead", analytics);
       form.reset(defaultValues);
       // One confirmation, on the page (announced once by role="status", focus moved to it).
       setSent(true);
     } catch (e) {
       trackEvent("form_submit_error", { form_id: "contact", error_type: errorType });
-      toast.error(
+      const message =
         (failure === "verification"
           ? strings.toasts.verification
           : failure === "rateLimited"
             ? strings.toasts.rateLimited
-            : strings.toasts.error) || "Something went wrong.",
+            : strings.toasts.error) || "Something went wrong.";
+      toaster.ready().then(
+        ({ toast }) => toast.error(message),
+        () => form.setError("root", { type: "send", message }),
       );
     } finally {
       if (tokenSent) {
@@ -442,16 +510,7 @@ const ContactForm: FC<ContactFormProps> = ({
       <div className="flex items-center justify-center">
         <Card className={cn("w-full max-w-[1200px] min-w-0 animate-in slide-in-from-bottom-7 duration-500", cardClassName)}>
           <CardContent>
-            <Toaster
-              position="top-center"
-              toastOptions={{
-                style: {
-                  marginTop: '1rem',
-                },
-              }}
-              expand={true}
-              richColors
-            />
+            {toaster.element}
             {sent ? (
               <p
                 ref={sentRef}
@@ -665,10 +724,17 @@ const ContactForm: FC<ContactFormProps> = ({
                     onToken={handleToken}
                   />
                 ) : null}
+                {formLevelError ? (
+                  <p role="alert" className="text-sm text-destructive">
+                    {formLevelError}
+                  </p>
+                ) : null}
+                {/* isSubmitting also covers the first validation, while its
+                    code may still be downloading: no second send. */}
                 <Button
                   type="submit"
                   name="submit"
-                  disabled={sending || !hydrated}
+                  disabled={sending || !hydrated || form.formState.isSubmitting}
                   aria-busy={sending || !hydrated || undefined}
                   style={{ cursor: "pointer" }}
                 >

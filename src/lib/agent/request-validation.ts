@@ -2,9 +2,12 @@ import { z } from "zod";
 import { LEAD_LIMITS } from "../lead-contract";
 import { leadFields, submissionIdField } from "../lead-schema";
 import { toContactServiceId } from "../contact-service";
+import { CANAUX, type Canal } from "../attribution";
+import { readBodyCapped } from "../form-guard";
+import { AGENT_CHAT_MAX_MESSAGES, AGENT_CHAT_MESSAGE_MAX_LENGTH, AGENT_CHAT_MAX_CHARACTERS } from "./chat-history";
 
-export const AGENT_CHAT_MAX_MESSAGES = 12;
-export const AGENT_CHAT_MESSAGE_MAX_LENGTH = 2000;
+export { AGENT_CHAT_MAX_MESSAGES, AGENT_CHAT_MESSAGE_MAX_LENGTH, AGENT_CHAT_MAX_CHARACTERS };
+export const AGENT_CHAT_MAX_BYTES = 64 * 1024;
 export const AGENT_LEAD_MESSAGE_MAX_LENGTH = LEAD_LIMITS.agentMessage;
 
 // Lead fields and limits shared with the contact form (src/lib/lead-contract.ts).
@@ -19,21 +22,18 @@ const optionalTrimmedString = (max: number) =>
   z.preprocess(emptyToUndefined, z.string().trim().max(max).optional());
 
 
-const utmSchema = z
-  .object({
-    source: optionalTrimmedString(160),
-    medium: optionalTrimmedString(160),
-    campaign: optionalTrimmedString(200),
-    term: optionalTrimmedString(160),
-    content: optionalTrimmedString(200),
-  })
-  .optional();
+/** What the visitor explicitly asked for with the assistant's lead dialog. */
+export const AGENT_LEAD_INTENTS = ["offer", "callback"] as const;
+export type AgentLeadIntent = (typeof AGENT_LEAD_INTENTS)[number];
 
 /**
  * Server-side validation for the first-party attribution sent with lead
- * submissions (see src/lib/attribution.ts). Values are attacker-controlled:
- * bounded lengths, pathnames only, and the lead formatter strips markup.
- * Invalid attribution is dropped (`.catch`) so it can never cost a lead.
+ * submissions (src/lib/attribution.ts, LeadAttribution). Values are
+ * attacker-controlled: bounded lengths, a known channel, a bare host, a
+ * pathname only; the lead formatter strips markup. Unknown keys (a gclid, a
+ * page list, a full referrer, a GA client id from an older page) are dropped,
+ * so they never reach Odoo. Invalid attribution is dropped (`.catch`) so it can
+ * never cost a lead.
  */
 const attributionString = (max: number) =>
   z.preprocess(
@@ -49,8 +49,15 @@ const attributionPathname = z
 
 export const attributionSchema = z
   .object({
-    landingPage: attributionPathname.optional().or(z.literal("")),
-    referrer: attributionString(150),
+    canal: z.enum(CANAUX as unknown as [Canal, ...Canal[]]).optional().catch(undefined),
+    referrerDomain: z
+      .string()
+      .trim()
+      .max(100)
+      .regex(/^[a-z0-9.-]+$/i)
+      .optional()
+      .catch(undefined),
+    landingPage: attributionPathname.optional().or(z.literal("")).catch(undefined),
     utm: z
       .object({
         source: attributionString(150),
@@ -60,9 +67,9 @@ export const attributionSchema = z
         content: attributionString(150),
       })
       .partial()
-      .optional(),
-    gclid: attributionString(200),
-    pages: z.array(attributionPathname).max(20).optional(),
+      .optional()
+      .catch(undefined),
+    aiSource: z.string().trim().max(40).regex(/^[a-z0-9_.-]*$/i).optional().catch(undefined),
   })
   .optional()
   .catch(undefined);
@@ -71,19 +78,38 @@ export type AttributionInput = z.infer<typeof attributionSchema>;
 
 export const agentChatMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
-  content: z.string().trim().min(1),
+  content: z.string().max(AGENT_CHAT_MESSAGE_MAX_LENGTH).trim().min(1),
 });
 
+/**
+ * Three kinds of request (app/api/agent/chat/route.ts):
+ *   - anonymousStart: Turnstile token only; answers a signed anonymous session.
+ *     No name, no e-mail, nothing stored, no lead.
+ *   - chat (no leadOnly): messages with a session (anonymous, or the one a lead
+ *     confirmation returned). Anonymous messages go to the model only.
+ *   - leadOnly: the visitor clicked « Recevoir une offre écrite » or « Être
+ *     rappelé » and confirmed the dialog: name, e-mail (and phone for a
+ *     callback), the conversation so far, Turnstile. The only request that
+ *     creates a lead.
+ */
 export const agentChatRequestSchema = z
   .object({
-    email: lead.email,
+    email: z.preprocess(emptyToUndefined, lead.email.optional()),
+    anonymousStart: z.boolean().optional(),
+    leadIntent: z.enum(AGENT_LEAD_INTENTS).optional(),
     name: z.preprocess(emptyToUndefined, lead.optionalName),
     companyName: z.preprocess(emptyToUndefined, lead.companyName),
     phone: z.preprocess(emptyToUndefined, lead.phone),
     messages: z
       .array(agentChatMessageSchema)
       .max(AGENT_CHAT_MAX_MESSAGES)
+      .superRefine((items, ctx) => {
+        if (items.reduce((sum, m) => sum + m.content.length, 0) > AGENT_CHAT_MAX_CHARACTERS) {
+          ctx.addIssue({ code: "too_big", type: "string", maximum: AGENT_CHAT_MAX_CHARACTERS, inclusive: true });
+        }
+      })
       .optional(),
+    transcriptOffset: z.number().int().min(0).max(1_000_000).optional(),
     leadOnly: z.boolean().optional(),
     leadMessage: z.preprocess(emptyToUndefined, lead.agentMessage),
     // Idempotency key of the lead confirmation (src/lib/lead-contract.ts).
@@ -96,18 +122,10 @@ export const agentChatRequestSchema = z
     // Service page the visitor came from (?service=<id>), allowlisted as the contact form's
     // preselect (src/lib/contact-service.ts); anything else is dropped, never a refused lead.
     service: z.preprocess((value) => toContactServiceId(value) ?? undefined, z.string().optional()),
-    pageUrl: optionalTrimmedString(600),
-    referrer: optionalTrimmedString(600),
-    utm: utmSchema,
+    // First-touch attribution, only with a lead and only when the visitor has not refused
+    // cookies (src/lib/lead-contract.ts). Page addresses, GA client ids, gclids and page lists
+    // from an older page are unknown keys, dropped here.
     attribution: attributionSchema,
-    gaClientId: z.preprocess(
-      emptyToUndefined,
-      z
-        .string()
-        .trim()
-        .regex(/^\d{1,20}\.\d{1,20}$/)
-        .optional(),
-    ),
     turnstileToken: z.preprocess(
       emptyToUndefined,
       z.string().trim().min(1).optional(),
@@ -115,7 +133,33 @@ export const agentChatRequestSchema = z
   })
   .superRefine((value, ctx) => {
     const messages = value.messages ?? [];
-    if (!value.leadOnly && messages.length < 1) {
+    if (value.anonymousStart) {
+      if (value.leadOnly) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "anonymousStart excludes leadOnly", path: ["anonymousStart"] });
+      }
+      return;
+    }
+    if (value.leadOnly) {
+      // A lead only on an explicit request, with the details it needs.
+      if (!value.email) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "email required", path: ["email"] });
+      }
+      if (!value.leadIntent) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "leadIntent required", path: ["leadIntent"] });
+      }
+      if (value.leadIntent === "callback" && !value.phone) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "phone required for a callback", path: ["phone"] });
+      }
+      if (!value.name) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "name required", path: ["name"] });
+      }
+      // Asked from the conversation (the buttons appear after the first answer): it carries it.
+      if (!messages.some((message) => message.role === "user")) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "conversation required", path: ["messages"] });
+      }
+      return;
+    }
+    if (messages.length < 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "messages must include at least one item",
@@ -152,6 +196,9 @@ export function parseAgentChatRequest(
 ): AgentChatRequestValidationResult {
   const result = agentChatRequestSchema.safeParse(value);
   if (!result.success) {
+    if (result.error.issues.some((issue) => issue.path[0] === "messages" && issue.code === "too_big")) {
+      return { success: false, error: "payload_too_large", status: 413 };
+    }
     const leadRequired = result.error.issues.some(isLeadRequiredIssue);
     if (leadRequired) {
       return { success: false, error: "lead_required", status: 401 };
@@ -159,26 +206,25 @@ export function parseAgentChatRequest(
     return { success: false, error: "invalid_request", status: 400 };
   }
 
-  // Only validate the latest user message for length — not the full history.
-  // Previous assistant responses and historical messages can be arbitrarily
-  // long (the Foundry API itself enforces a 1.5M-char per-message limit).
-  const messages = result.data.messages ?? [];
-  const lastUser = [...messages].reverse().find((m) => m.role === "user");
-  if (lastUser && lastUser.content.length > AGENT_CHAT_MESSAGE_MAX_LENGTH) {
-    return { success: false, error: "payload_too_large", status: 413 };
-  }
-
   return { success: true, data: result.data };
 }
 
-/**
- * The message stored with the lead (Odoo description, Formspark mail): the explicit
- * `leadMessage` if any, otherwise the visitor's latest question, in full. The lead-only
- * call carries the pending first question in `messages`, so Odoo receives it at creation.
- */
-export function resolveLeadMessage(payload: Pick<AgentChatRequest, "leadMessage" | "messages">): string {
-  const lastUserMessage = (payload.messages ?? [])
-    .filter((message) => message.role === "user")
-    .at(-1)?.content;
-  return payload.leadMessage || lastUserMessage || "";
+export async function readAgentChatRequest(request: Request): Promise<AgentChatRequestValidationResult> {
+  try {
+    const raw = await readBodyCapped(request, AGENT_CHAT_MAX_BYTES);
+    if (raw === null) return { success: false, error: "payload_too_large", status: 413 };
+    return parseAgentChatRequest(JSON.parse(raw));
+  } catch {
+    return { success: false, error: "invalid_request", status: 400 };
+  }
+}
+
+/** The original question goes to Odoo even after it leaves the rolling transcript. */
+export function resolveLeadMessage(
+  payload: Pick<AgentChatRequest, "leadMessage" | "messages" | "leadIntent">,
+): string {
+  if (payload.leadMessage) return payload.leadMessage;
+  const questions = payload.messages?.filter((message) => message.role === "user");
+  // Explicit requests start with the first question. Legacy callers used the latest.
+  return questions?.at(payload.leadIntent ? 0 : -1)?.content ?? "";
 }

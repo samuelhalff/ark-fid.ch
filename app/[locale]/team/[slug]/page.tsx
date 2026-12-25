@@ -206,7 +206,7 @@ export default async function TeamMemberPage(props: { params: Promise<Params> })
         nonce={nonce}
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
       />
-      <nav aria-label="Breadcrumb" className="px-0 mt-2 mb-6">
+      <nav aria-label={tNav("Breadcrumb") as string} className="px-0 mt-2 mb-6">
         <ol className="flex items-center gap-1 text-sm text-muted-foreground justify-center">
           <li>
             <a href={`${localePrefix}/`} className="hover:underline">
@@ -235,7 +235,7 @@ export default async function TeamMemberPage(props: { params: Promise<Params> })
                 <>
                   <ImageWithFallback
                     src={mappedProfileImage as any}
-                    alt={`Portrait of ${member.name}`}
+                    alt={(tNav("PortraitOf") as string).replace("{name}", member.name)}
                     fill
                     priority
                     fetchPriority="high"
@@ -243,6 +243,7 @@ export default async function TeamMemberPage(props: { params: Promise<Params> })
                     className="object-cover object-top"
                     fallbackVariant="initials"
                     fallbackInitialsName={member.name}
+                    fallbackInitialsLabel={(tNav("AvatarPlaceholder") as string).replace("{name}", member.name)}
                     fallbackClassName="absolute inset-0"
                   />
                 </>
@@ -265,7 +266,7 @@ export default async function TeamMemberPage(props: { params: Promise<Params> })
                   href={member.social.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="LinkedIn profile"
+                  aria-label={tNav("LinkedInProfile") as string}
                   className="inline-flex items-center justify-center rounded-full hover:opacity-90 transition-opacity"
                 >
                   <Image

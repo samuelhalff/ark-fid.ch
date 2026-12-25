@@ -32,7 +32,7 @@
         "Error": "Failed to send message. Please try again.",
         "VerificationError": "We could not verify your request. Please try again, or write to info@ark-fid.ch.",
         "RateLimited": "Too many messages from your connection. Please try again later, or write to info@ark-fid.ch.",
-        "AttributionNotice": "With your message we also send how you found our site: the referring site and first page visited, plus the campaign and pages viewed during this visit unless you have refused cookies. Details in our privacy policy.",
+        "AttributionNotice": "With your request we also send how you found our site (arrival channel, referring site, campaign, first page visited), unless you have refused cookies: never the list of pages viewed. Details in our privacy policy.",
         "FoundVia": {
             "Label": "How did you find us? (optional)",
             "Placeholder": "Choose",
@@ -46,7 +46,8 @@
             "DetailLabel": "Tell us more (optional)",
             "DetailPlaceholderAi": "For example, what you asked the AI",
             "DetailPlaceholderOther": "For example, an event, an article, a partner"
-        }
+        },
+        "Notifications": "Notifications"
     },
     "Contact": {
         "CompanyName": "Ark Fiduciaire SA",

@@ -22,7 +22,7 @@ const src = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 test("formulaire de contact : bouton d'envoi désactivé jusqu'à l'hydratation, état annoncé", () => {
   const form = src("../components/ui/contact-form.tsx");
   assert.match(form, /const hydrated = useHydrated\(\);/);
-  assert.match(form, /type="submit"\s+name="submit"\s+disabled=\{sending \|\| !hydrated\}\s+aria-busy=\{sending \|\| !hydrated \|\| undefined\}[\s\S]{0,200}<HydrationPending hydrated=\{hydrated\} \/>/);
+  assert.match(form, /type="submit"\s+name="submit"\s+disabled=\{sending \|\| !hydrated(?: \|\| form\.formState\.isSubmitting)?\}\s+aria-busy=\{sending \|\| !hydrated \|\| undefined\}[\s\S]{0,200}<HydrationPending hydrated=\{hydrated\} \/>/);
 });
 
 test("assistant : envoi et confirmation désactivés jusqu'à l'hydratation", () => {
@@ -61,10 +61,10 @@ test("formulaire de contact : champs texte en lecture seule et listes/case désa
   assert.match(form, /id="contact-form"[\s\S]{0,200}aria-busy=\{sending \|\| !hydrated \|\| undefined\}/);
 });
 
-test("assistant : message, e-mail et nom en lecture seule jusqu'à l'hydratation", () => {
+test("assistant : message, e-mail, nom et téléphone en lecture seule jusqu'à l'hydratation", () => {
   const chat = src("../components/agent/AgentChat.tsx");
   const texts = [...fieldTags(chat, "Input"), ...fieldTags(chat, "Textarea")];
-  assert.equal(texts.length, 3);
+  assert.equal(texts.length, 4);
   for (const tag of texts) {
     assert.match(tag, /readOnly=\{!hydrated\}/, tag);
     assert.match(tag, /aria-busy=\{!hydrated \|\| undefined\}/, tag);

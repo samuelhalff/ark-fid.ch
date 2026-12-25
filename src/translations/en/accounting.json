@@ -37,45 +37,18 @@
         "Board of directors"
       ]
     },
-    "Dashboards": {
-      "Title": "Dashboards",
-      "Desc": "We work with your tools or set up simple dashboards so you and your team always see the numbers that matter."
-    },
     "LongFormTitle": "Accounting approach, deliverables and control points",
     "LongFormSections": [
       {
         "Title": "Who we support",
         "Body": [
-          "Swiss SMEs, entrepreneurs, foreign subsidiaries and finance teams that need reliable accounting in Geneva or Romandy.",
-          "We step in when bookkeeping, VAT, closings or reporting need to become clearer, more regular and easier to use."
-        ]
-      },
-      {
-        "Title": "What we handle",
-        "Body": [
-          "Bookkeeping, VAT, monthly or annual closings, management reporting, dashboards and coordination with banks, auditors or advisors.",
-          "We structure the chart of accounts, supporting documents and approval routines to reduce gaps and speed up decisions."
-        ]
-      },
-      {
-        "Title": "Process and deliverables",
-        "Body": [
-          "The engagement starts with a review of volumes, tools, deadlines and obligations. We then define a calendar, responsibilities and deliverable formats.",
-          "Deliverables may include trial balances, annual accounts, periodic reporting, VAT files, control notes and process recommendations."
-        ]
-      },
-      {
-        "Title": "Cost drivers and continuity",
-        "Body": [
-          "Costs depend on transaction volume, number of entities, reporting depth, tools used and the need for external coordination.",
-          "When the business changes, we adjust the setup without replacing habits that already work."
+          "Swiss SMEs, entrepreneurs, foreign subsidiaries and finance teams that need reliable accounting in Geneva or Romandy."
         ]
       },
       {
         "Title": "Accounting services across Switzerland",
         "Body": [
-          "While our team is based in Geneva, we provide accounting services to companies across Switzerland: bookkeeping, VAT returns, payroll coordination, closings and reporting are handled remotely through Odoo and standard Swiss banking and tax interfaces.",
-          "English-speaking founders and foreign-owned subsidiaries work with us in English, with deliverables that satisfy Swiss requirements in any canton."
+          "While our team is based in Geneva, we provide accounting services to companies across Switzerland: bookkeeping, VAT returns, payroll coordination, closings and reporting are handled remotely through Odoo and standard Swiss banking and tax interfaces."
         ]
       },
       {
@@ -105,7 +78,7 @@
         "WhatWeDo": "Customised chart of accounts, interim closings, financial statements and management reports, dashboards adapted to the business."
       }
     ],
-    "PriceNote": "[[offer.accountingStarter.summary]] Fixed price once the scope is well defined."
+    "PriceNote": "[[offer.accountingStarter.statement]] Fixed price once the scope is well defined."
   },
   "Faq": {
     "Title": "Frequently asked questions",
@@ -115,24 +88,12 @@
         "Answer": "Our Pack Compta Starter starts at [[offer.accountingStarter.price]] per month ([[offer.accountingStarter.vat]]), [[offer.accountingStarter.terms]]. [[scope.accounting.excluded]] [[scope.accounting.note]] For a broader engagement, the price depends on the number of entities, the level of reporting, the tools used and the external coordination needed."
       },
       {
-        "Question": "What does an accounting service for SMEs include?",
-        "Answer": "It covers general accounting (a tailored chart of accounts, supplier and customer accounts, payments, cash management), cost accounting, financial reporting and dashboards adapted to your business."
-      },
-      {
-        "Question": "Do you also handle VAT and year-end closings?",
-        "Answer": "Yes. We prepare interim or annual closings, half-yearly or quarterly VAT, social insurance and the tax return. We can also prepare general meetings and board meetings."
-      },
-      {
         "Question": "Can you work with the tools I already use?",
         "Answer": "Yes. We work with your tools or set up simple dashboards so you always see what matters."
       },
       {
         "Question": "How does an accounting engagement start?",
         "Answer": "We begin with a diagnosis of your volumes, tools, deadlines and obligations. We then set a calendar, responsibilities and the format of the deliverables, such as trial balances, annual accounts, periodic reporting or VAT files."
-      },
-      {
-        "Question": "What services does an accounting company in Switzerland provide?",
-        "Answer": "An accounting company in Switzerland like Ark Fiduciaire offers bookkeeping, VAT management, financial reporting, and analytical accounting for Swiss SMEs. Services include managing accounts payable and receivable, preparing financial statements, setting up dashboards, and ensuring compliance with Swiss regulations. The team also provides strategic advice and custom solutions tailored to each client's needs, using advanced accounting technology."
       }
     ]
   }

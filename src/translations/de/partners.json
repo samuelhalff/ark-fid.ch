@@ -88,5 +88,7 @@
                 "Answer": "Ja, die Seite ist offen für Partnerschaftsmöglichkeiten: Schreiben Sie uns über die Kontaktseite, um darüber zu sprechen."
             }
         ]
-    }
+    },
+    "LogoAlt": "{name}-Logo",
+    "VisitWebsite": "Website besuchen"
 }

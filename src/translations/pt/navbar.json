@@ -51,5 +51,17 @@
         "Light": "Claro",
         "Dark": "Escuro",
         "System": "Sistema"
-    }
+    },
+    "SkipToContent": "Saltar para o conteúdo",
+    "PrimaryNavigation": "Navegação principal",
+    "OpenMenu": "Abrir o menu",
+    "ToggleTheme": "Alterar o tema",
+    "Appearance": "Aspeto",
+    "SwitchLanguage": "Mudar o idioma para {language}",
+    "Breadcrumb": "Caminho de navegação",
+    "BackToTop": "Voltar ao topo",
+    "LinkedInProfile": "Perfil do LinkedIn",
+    "PortraitOf": "Retrato de {name}",
+    "AvatarPlaceholder": "Avatar provisório de {name}",
+    "Email": "E-mail"
 }

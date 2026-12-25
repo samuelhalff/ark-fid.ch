@@ -132,8 +132,8 @@
                     "Usage data (pages visited, time spent, referral sources)",
                     "Cookies and similar tracking technologies",
                     "Contact form submissions and communications",
-                    "Requests sent through the contact form or the AI assistant: your contact details (name, e-mail, company, phone), your message and, for the assistant, the content of the conversation, saved as a lead in our Odoo management software to answer your request",
-                    "How you found our website (first page visited and referring domain; unless you have refused cookies, also campaign parameters and pages viewed during the visit), sent only with your request"
+                    "Requests sent through the contact form, or to the AI assistant when you ask for a written offer or a callback: your contact details (name, e-mail, company, phone), your message and, for the assistant, the conversation up to your request and the messages that follow, saved as a lead in our Odoo management software to answer your request; so that you can pick up the exchange again, your browser keeps it for 24 hours (local storage), with the assistant session and the details you entered, until you click “New conversation”",
+                    "How you found our website (arrival channel, referring domain, campaign parameters, first page visited and, where relevant, the AI assistant that sent you to us), sent only with your request and only if you have not refused cookies"
                 ]
             }
         },
@@ -141,9 +141,9 @@
             "Title": "Web analytics and how you found us",
             "Content": [
                 "We measure the use of our website and the effectiveness of our ads with Google Analytics 4, Google Tag Manager, PostHog and the ChatGPT ads measurement pixel (OpenAI). For every visitor, whatever the country, this measurement is active from the first page unless you click \"Refuse\" in the cookie banner, or later on the \"Cookies\" link at the bottom of the page. We never record what you type into a field, and PostHog session replay does not run on pages that carry client data. Our cookies policy sets out what is measured, how long it is kept and the transfers to the United States. The same rule applies to our subdomain lba.ark-fid.ch.",
-                "When you send a request through our contact form or our assistant, we add how you reached our site: the first page you visited, the referring website (domain only), campaign parameters (utm_source, utm_medium, utm_campaign, utm_term, utm_content), the Google Ads click identifier (gclid) if present, and up to 20 pages viewed during the visit. For this attribution we never keep full addresses or other URL parameters. If you clicked “Refuse” in the cookie banner, we send only the first page visited, the referring website and the page you send the request from: no campaign parameters, no gclid and no pages viewed.",
-                "This information stays in your browser's memory during the visit (and, unless you refused cookies, in session storage, which is cleared when you close the tab). It is only sent to us with your request and kept with it. We use it, on the basis of our legitimate interest, to understand which channels bring us enquiries.",
-                "Unless you refused analytics, we also add the Google Analytics identifier stored in your browser to a request you send us, to link it to our visit statistics. Refusing does not prevent you from contacting us."
+                "When you send a request through our contact form, or ask our assistant for a written offer or a callback, we add, unless you have refused cookies, how you reached our site: the arrival channel (for example Google, an AI assistant, a social network, another website or a direct visit), the referring website (domain only), campaign parameters (utm_source, utm_medium, utm_campaign, utm_term, utm_content), the first page you visited (its path, without parameters) and, where relevant, the name of the AI assistant that sent you to us. We never add the list of pages viewed, the Google Ads click identifier (gclid), the Google Analytics identifier, the address of the page you send from, full addresses or other URL parameters. If you clicked “Refuse” in the cookie banner, during this visit or a previous one, we add none of this to your request.",
+                "This information stays in your browser's memory and session storage (cleared when you close the tab) during the visit; refusing cookies erases it at once. Apart from the audience measurement described above, which receives the same information with its events unless you refuse cookies, it is only sent to us with your request and kept with it. We use it, on the basis of our legitimate interest, to understand which channels bring us enquiries.",
+                "Refusing cookies does not prevent you from contacting us or using the assistant."
             ]
         },
         "LegalBasis": {
@@ -166,7 +166,7 @@
                     "Preparing financial statements and reports",
                     "Managing compliance obligations",
                     "Communicating about your services and account",
-                    "Responding to AI assistant requests, logging the conversation, and preparing follow-up quotes"
+                    "Answering questions put to the AI assistant and, when you ask for a written offer or a callback, logging the conversation and preparing follow-up quotes"
                 ]
             },
             "BusinessOperations": {
@@ -187,9 +187,9 @@
                 "Swiss tax authorities and regulatory bodies (as legally required)",
                 "Banks and financial institutions (for payment processing)",
                 "Professional service providers (auditors, legal counsel, IT support)",
-                "Odoo, our management software: every request sent through the contact form or the assistant is saved there as a lead, and the assistant conversation is added to that record",
+                "Odoo, our management software: every request sent through the contact form is saved there as a lead; for the assistant, only when you ask for a written offer or a callback, with the conversation so far, and the messages that follow are added to that record",
                 "Formspark, which e-mails us a copy of your request (the fields you filled in, without referral data or identifiers)",
-                "Microsoft (Azure AI Foundry), which generates the assistant's answers from your messages, sent as you write them (including any contact details you type in them); the contact details entered at the identification step are not added to the conversation (it receives only a hashed fingerprint of your e-mail, as a safety identifier), and Microsoft 365 (SharePoint), where the assistant session (name, e-mail, messages) is kept to continue the conversation",
+                "Microsoft (Azure AI Foundry), which generates the assistant's answers from your messages, sent as you write them (including any contact details you type in them). You can ask your questions without identifying yourself: those messages then go only to Microsoft to generate the answers, with a random safety identifier, and we do not save them in Odoo or SharePoint. The contact details entered to ask for an offer or a callback are not added to the conversation (Microsoft then receives only a hashed fingerprint of your e-mail, as a safety identifier). Microsoft 365 (SharePoint), where the assistant session (name, e-mail, messages) is kept after such a request to continue the conversation",
                 "Cloudflare (Turnstile), which checks that a form or assistant submission does not come from a bot",
                 "PostHog, which receives only technical measurements from the assistant (response time, volume processed), never the content of the messages",
                 "Odoo SA and its partners, for the ERP services we provide to our clients"

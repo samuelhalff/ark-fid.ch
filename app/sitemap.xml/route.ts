@@ -33,7 +33,7 @@ const staticPaths: PathEntry[] = [
   // languages fall back to English, so they are not listed.
   { path: "/ai-profile", date: "2026-12-24", locales: ["fr", "en"] }, // domiciliation price added
   { path: "/services", date: "2026-12-09" }, // servicesItems.json, services.json (24.12: one fr description reworded, date kept)
-  { path: "/ressources", date: "2026-12-22" }, // ressources.json
+  { path: "/ressources", date: "2026-12-24" }, // ressources.json (articles before the intro, shorter intro)
   { path: "/ressources/articles", date: "2026-12-22" }, // ressources.json (article index)
   { path: "/contact", date: "2026-12-24" }, // contact.json
   { path: "/agent", date: "2026-12-24" }, // agent.json (contact details announced)

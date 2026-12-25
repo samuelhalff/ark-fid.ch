@@ -3,13 +3,9 @@ import { SERVICE_PAGES } from "@/src/lib/service-pages";
 import { Metadata } from "next";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
-import { localizePath } from "@/src/lib/paths";
 import {
-  arkEntityIds,
   buildHowTo,
-  buildServiceSchema,
-  buildOfferNode,
-  getArkServiceEntityId,
+  buildArkServicePageSchema,
 } from "@/src/lib/structuredData";
 
 export const revalidate = false;
@@ -33,7 +29,6 @@ export async function generateMetadata(
 
 const Incorporation = async (props: { params: Promise<{ locale: string }> }) => {
   const params = await props.params;
-  const baseUrl = "https://ark-fid.ch";
   const tNav = await getTranslations(params.locale as Locale, "navbar");
   const tService = await getTranslations(
     params.locale as Locale,
@@ -89,34 +84,13 @@ const Incorporation = async (props: { params: Promise<{ locale: string }> }) => 
     ],
   });
 
-  const serviceJsonLd = buildServiceSchema({
-    id: getArkServiceEntityId("incorporation"),
-    name:
-      (tService("Hero.Title") as string) ||
-      (tNav("Incorporation.Title") as string) ||
-      "Incorporation",
-    description:
-      (tService("Hero.Description") as string) ||
+  // Service entity (same @id as the site-wide graph) with the offers shown on this page.
+  const serviceJsonLd = buildArkServicePageSchema(
+    "incorporation",
+    params.locale,
+    (tService("Hero.Description") as string) ||
       "Company incorporation and registration assistance in Switzerland.",
-    serviceType: "Incorporation",
-    url: `${baseUrl}/${params.locale}${localizePath(
-      "/services/incorporation",
-      params.locale as Locale
-    )}/`,
-    schemaType: "ProfessionalService",
-    areaServed: [
-      { "@id": arkEntityIds.areaGeneva },
-      { "@type": "Country", name: "Switzerland" },
-    ],
-    provider: {
-      "@id": arkEntityIds.organization,
-    },
-    // Prices shown on this page (hero, price scope block): src/lib/offers.ts.
-    offers: [
-      buildOfferNode("sarlFormation", params.locale as Locale),
-      buildOfferNode("saFormation", params.locale as Locale),
-    ],
-  });
+  );
 
   return (
     <ServicePageTemplate

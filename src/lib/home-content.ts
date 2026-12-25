@@ -6,8 +6,12 @@
  */
 import { entitySummary } from "./entity-summary";
 
-/** Opening paragraphs of About.Content kept on the home page; the others repeated the services and /about/. */
-export const HOME_ABOUT_PARAGRAPHS = 1;
+/**
+ * Opening paragraphs of About.Content kept on the home page: none. The first
+ * one restated the identity sentence under the H1 and the Odoo/AI card; the
+ * others repeated the services and /about/.
+ */
+export const HOME_ABOUT_PARAGRAPHS = 0;
 
 export function homeAboutParagraphs(content: unknown): string[] {
   const list = Array.isArray(content) ? content.filter((x): x is string => typeof x === "string") : [];

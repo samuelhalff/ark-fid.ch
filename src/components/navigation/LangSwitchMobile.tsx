@@ -14,10 +14,13 @@ const LANGS = [
 ];
 
 interface LangSwitchMobileProps {
+  /** Heading of the language row. */
+  label: string;
   onLocaleChange?: () => void;
 }
 
 export default function LangSwitchMobile({
+  label,
   onLocaleChange,
 }: LangSwitchMobileProps) {
   // determine current language from URL path to avoid hydration mismatch
@@ -48,7 +51,7 @@ export default function LangSwitchMobile({
 
   return (
     <div className="flex items-center">
-      <span className="flex items-center gap-3 p-2">Language</span>
+      <span className="flex items-center gap-3 p-2">{label}</span>
       <div className="flex gap-3 text-md p-1 ml-auto">
         {LANGS.filter((l) => l.code !== current).map((lang) => {
           const href = buildHref(lang.code);

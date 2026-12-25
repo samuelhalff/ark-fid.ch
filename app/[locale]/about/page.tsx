@@ -94,7 +94,7 @@ export default async function AboutUsPage(props: {
       />
 
       <div className="mx-auto max-w-[1200px] px-6 py-10 md:py-14">
-        <nav aria-label="Breadcrumb" className="mb-6">
+        <nav aria-label={tNav("Breadcrumb") as string} className="mb-6">
           <ol className="flex items-center gap-1 text-sm text-muted-foreground">
             <li>
               <Link href={`${localePrefix}/`} className="hover:underline">

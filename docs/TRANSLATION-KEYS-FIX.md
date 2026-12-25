@@ -225,6 +225,7 @@ Added for the new AI agent chat page. Ensure all locales include:
 - `agent:Suggestions.ServiceContext` and `agent:Suggestions.ServiceItems` (`{service}` = the service name, when the page is opened with `?service=<id>`)
 - `agent:Chat.NewConversation`, `agent:Chat.NewConversationConfirm`, `agent:Chat.NewConversationConfirmButton`, `agent:Chat.NewConversationCancel`
 - Reused from other namespaces (no copy): `contact:Errors.Required`, `contact:Errors.InvalidEmail`, `contact:Form.Success`, `servicesItems:*.Title`
+- Explicit requests (round 6): `agent:Lead.OfferButton`, `agent:Lead.CallbackButton`, `agent:Lead.ActionsLabel`, `agent:Lead.OfferTitle`, `agent:Lead.OfferDescription`, `agent:Lead.CallbackTitle`, `agent:Lead.CallbackDescription`, `agent:Lead.Fields.Phone`, `agent:Lead.Placeholders.Phone`
 
 ## New AI Profile Keys (Jun 2026)
 
