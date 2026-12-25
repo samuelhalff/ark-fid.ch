@@ -78,7 +78,7 @@
             },
             {
                 "Question": "Wie berechnen Sie den Preis für die Auslagerung des Backoffice?",
-                "Answer": "Die Kosten hängen vom Transaktionsvolumen, der Zahl der Ansprechpartner, den Tools, der Reporting-Häufigkeit und dem Koordinationsaufwand ab. Der Assistent gibt eine erste Orientierung, kann die Kosten dieses Mandats aber nicht schätzen. Für eine individuelle Offerte nennen Sie dem Team Aufgaben, Umfang und Häufigkeit. Nach der ersten Antwort können Sie eine schriftliche Offerte oder einen Rückruf anfordern."
+                "Answer": "Abhängig vom Transaktionsvolumen, der Zahl der Ansprechpartner, den Tools, der Reporting-Häufigkeit und dem Koordinationsaufwand. Der Assistent gibt eine erste Orientierung, kann die Kosten dieses Mandats aber nicht schätzen. Für eine individuelle Offerte nennen Sie dem Team Aufgaben, Umfang und Häufigkeit."
             },
             {
                 "Question": "Wie lagere ich die Lohnbuchhaltung in Genf oder Lausanne aus?",
@@ -90,7 +90,7 @@
             },
             {
                 "Question": "Arbeiten Sie mit Odoo oder mit meinen eigenen Tools?",
-                "Answer": "Wir arbeiten vorrangig mit Odoo, auf das wir spezialisiert sind. Wenn Sie bereits ein anderes Tool nutzen, können wir direkt in Ihrer bestehenden Umgebung arbeiten."
+                "Answer": "Beides. Wir arbeiten vorrangig mit Odoo, auf das wir spezialisiert sind, und können auch direkt in Ihrer bestehenden Umgebung arbeiten."
             },
             {
                 "Question": "Sind Sie auch ausserhalb von Genf tätig?",

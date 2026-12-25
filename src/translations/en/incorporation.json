@@ -62,7 +62,7 @@
         },
         {
           "Question": "What capital is required for a Sàrl or SA?",
-          "Answer": "Minimum capital requirements in 2026 remain CHF 20,000 for Sàrl (fully paid at formation) and CHF 100,000 for SA (minimum CHF 50,000 paid-in). For a Sàrl, our formation price is [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]), notary fees included; for an SA, [[offer.saFormation.price]] ([[offer.saFormation.vat]]), on the same basis. [[scope.incorporation.excluded]] Registered office services and corporate books are billed separately if needed. We provide detailed cost estimates upfront with no hidden fees, helping you budget accurately for your Swiss company formation."
+          "Answer": "CHF 20,000 for Sàrl, fully paid at formation, and CHF 100,000 for SA, with at least CHF 50,000 paid-in. Our formation price is [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]) for Sàrl and [[offer.saFormation.price]] ([[offer.saFormation.vat]]) for SA, notary fees included. [[scope.incorporation.excluded]] Registered office services and corporate books are billed separately if needed."
         },
         {
           "Question": "What is the complete timeline for company formation in Geneva from start to finish?",

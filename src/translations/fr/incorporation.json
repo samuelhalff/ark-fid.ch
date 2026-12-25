@@ -54,7 +54,7 @@
         },
         {
           "Question": "Quel capital prévoir pour une Sàrl ou une SA ?",
-          "Answer": "Les exigences de capital minimum en 2026 restent de CHF 20'000 pour la Sàrl (entièrement libéré à la constitution) et CHF 100'000 pour la SA (minimum CHF 50'000 libéré). Pour une Sàrl, notre prix de constitution est de [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]), frais de notaire inclus ; pour une SA, de [[offer.saFormation.price]] ([[offer.saFormation.vat]]), sur la même base. [[scope.incorporation.excluded]] La domiciliation et les livres sociaux sont facturés à part si nécessaire. Nous fournissons des estimations détaillées sans frais cachés, vous permettant de budgétiser précisément votre constitution d'entreprise suisse."
+          "Answer": "CHF 20'000 pour une Sàrl, entièrement libéré à la constitution, et CHF 100'000 pour une SA, dont au moins CHF 50'000 libérés. Notre prix de constitution est de [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]) pour une Sàrl et de [[offer.saFormation.price]] ([[offer.saFormation.vat]]) pour une SA, frais de notaire inclus. [[scope.incorporation.excluded]] La domiciliation et les livres sociaux sont facturés à part si nécessaire."
         },
         {
           "Question": "Quel est le calendrier complet pour la création d'une société à Genève du début à la fin ?",
