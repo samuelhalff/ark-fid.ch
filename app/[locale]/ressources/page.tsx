@@ -1,3 +1,4 @@
+import { contactHref } from "@/src/lib/contact-service";
 import React from "react";
 import { type Metadata } from "next";
 import { headers } from "next/headers";
@@ -404,8 +405,8 @@ export default async function RessourcesPage(
         description={tRessources("AssistantBlock.Description")}
         buttonText={agent("Action")}
         primaryHref={`/${locale}/agent/`}
-        secondaryButtonText={agent("Request")}
-        secondaryHref={`/${locale}/contact/`}
+        secondaryButtonText={agent("WrittenOffer")}
+        secondaryHref={contactHref(`/${locale}`, null, "offer")}
       />
     </div>
   );

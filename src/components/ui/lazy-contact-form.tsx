@@ -20,7 +20,15 @@ export default function LazyContactForm({
   const { labels, placeholders } = strings;
   const loading = hydrationPendingLabel(locale);
   return (
-    <ContactFormLoader strings={strings}>
+    <ContactFormLoader
+      strings={strings}
+      loadError={
+        <p role="alert" className="mt-3 text-sm">
+          {strings.fallback.loadError}{" "}
+          <a href="tel:+41225125050" className="underline">{strings.fallback.telephone}</a>
+        </p>
+      }
+    >
       <h2 className="mb-6 text-2xl font-semibold tracking-tight sm:text-3xl">{strings.title}</h2>
       <p className="mb-8 text-muted-foreground">{strings.subtitle}</p>
       <Card>
@@ -36,26 +44,44 @@ export default function LazyContactForm({
                 </a>
               </p>
             </div>
-            {(["name", "email"] as const).map((key) => (
-              <label key={key} className="grid gap-2 font-medium">
-                {labels[key]} *
-                <Input
-                  className="border border-border"
-                  type={key === "email" ? "email" : "text"}
-                  name={key === "name" ? "firstName" : key}
-                  placeholder={placeholders[key]}
-                  readOnly
-                  aria-busy="true"
-                  autoComplete="off"
-                />
-              </label>
-            ))}
             <ContactRequest labels={labels} disabled />
+            <div className="grid gap-4 sm:grid-cols-2">
+              {(["name", "lastName"] as const).map((key) => (
+                <label key={key} className="grid gap-2 font-medium">
+                  {labels[key]}{key === "name" && " *"}
+                  <Input
+                    className="border border-border"
+                    name={key === "name" ? "firstName" : key}
+                    placeholder={key === "name" ? placeholders.name : undefined}
+                    autoComplete={key === "name" ? "given-name" : "family-name"}
+                    inputMode="text"
+                    required={key === "name"}
+                    readOnly
+                    aria-busy="true"
+                  />
+                </label>
+              ))}
+            </div>
+            <label className="grid gap-2 font-medium">
+              {labels.email} *
+              <Input
+                className="border border-border"
+                type="email"
+                name="email"
+                inputMode="email"
+                autoComplete="email"
+                placeholder={placeholders.email}
+                required
+                readOnly
+                aria-busy="true"
+              />
+            </label>
             <label className="grid gap-2 font-medium">
               {labels.message} *
               <span className="font-normal leading-5 text-muted-foreground">{labels.messageHelp}</span>
               <Textarea
                 name="message"
+                required
                 rows={5}
                 className="border border-border"
                 placeholder={placeholders.message}
@@ -67,11 +93,11 @@ export default function LazyContactForm({
               <summary className="font-medium">{labels.moreDetails}</summary>
               <label>
                 {labels.companyName}
-                <Input name="companyName" readOnly />
+                <Input name="companyName" autoComplete="organization" inputMode="text" readOnly />
               </label>
               <label>
                 {labels.phone}
-                <Input type="tel" name="phone" readOnly />
+                <Input type="tel" name="phone" autoComplete="tel" inputMode="tel" readOnly />
               </label>
               <label>
                 {strings.foundVia.label}
@@ -81,7 +107,7 @@ export default function LazyContactForm({
               </label>
             </details>
             <label className="flex items-start gap-3 leading-6">
-              <input name="consent" type="checkbox" disabled className="mt-0.5 size-4 shrink-0" />
+              <input name="consent" type="checkbox" required disabled className="mt-0.5 size-4 shrink-0" />
               {labels.consent} *
             </label>
             <details inert>

@@ -12,12 +12,15 @@
         "Description": "Für kurze Fragen und schnelle Antworten."
     },
     "Form": {
-        "Name": "Name",
+        "Name": "Vorname",
+        "LastName": "Nachname (optional)",
         "Email": "E-Mail",
         "CompanyName": "Firmenname (optional)",
         "Phone": "Telefonnummer (optional)",
         "Message": "Nachricht",
         "RequestType": "Was wünschen Sie?",
+        "Title": "Schreiben Sie uns",
+        "General": "Allgemeine Anfrage",
         "WrittenOffer": "Eine schriftliche Offerte",
         "Callback": "Einen Rückruf",
         "CallbackPhone": "Telefonnummer",
@@ -36,7 +39,7 @@
         "DataUse": "Übermittelte Daten zur Anfrage",
         "MoreDetails": "Weitere Angaben hinzufügen (optional)",
         "Placeholders": {
-            "Name": "Ihr Name",
+            "Name": "Ihr Vorname",
             "Email": "ihre@email.com",
             "CompanyName": "Firma (optional)",
             "Phone": "+41...",
@@ -70,6 +73,7 @@
         "Required": "Dieses Feld ist erforderlich",
         "InvalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
         "MaxLength": "Die Nachricht darf 500 Zeichen nicht überschreiten",
+        "NameTooLong": "Der Name darf 120 Zeichen nicht überschreiten",
         "Consent": "Sie müssen zustimmen, kontaktiert zu werden"
     },
     "Contact": {

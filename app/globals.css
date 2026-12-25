@@ -396,6 +396,27 @@ html[data-consent-stored] .cookie-banner-prehydration {
     }
   }
 
+  @media (max-width: 639px) {
+    [data-estimate-example] > p {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
+    [data-estimate-example] dl > div {
+      display: block;
+      padding-block: 0.25rem;
+    }
+    [data-estimate-example] :is(dt, dd, ul, li) {
+      display: inline;
+      padding-inline-start: 0;
+    }
+    [data-estimate-example] dt {
+      margin-inline-end: 0.25rem;
+    }
+    [data-estimate-example] li + li::before {
+      content: " · ";
+    }
+  }
+
   .agent-page {
     position: relative;
   }
@@ -682,6 +703,16 @@ body:has([aria-modal="true"]) .agent-whatsapp {
   font-weight: 500;
   font-style: normal;
   font-display: swap;
+}
+
+.contact-intent {
+  @apply flex min-h-11 items-center gap-2 rounded-lg border border-border px-3;
+}
+.contact-intent:has(:enabled) {
+  cursor: pointer;
+}
+.contact-intent:has(:checked) {
+  @apply border-brand bg-brand-soft font-semibold dark:bg-brand/15;
 }
 
 [data-contact-failed] #contact-form [role="status"] {

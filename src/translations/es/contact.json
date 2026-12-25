@@ -13,11 +13,14 @@
     },
     "Form": {
         "Name": "Nombre",
+        "LastName": "Apellidos (opcional)",
         "Email": "Correo electrónico",
         "CompanyName": "Nombre de la empresa (opcional)",
         "Phone": "Número de teléfono (opcional)",
         "Message": "Mensaje",
         "RequestType": "¿Qué desea?",
+        "Title": "Escríbanos",
+        "General": "Consulta general",
         "WrittenOffer": "Una oferta por escrito",
         "Callback": "Una llamada",
         "CallbackPhone": "Número de teléfono",
@@ -70,6 +73,7 @@
         "Required": "Este campo es obligatorio",
         "InvalidEmail": "Por favor ingrese una dirección de correo válida",
         "MaxLength": "El mensaje no puede exceder 500 caracteres",
+        "NameTooLong": "El nombre no puede exceder 120 caracteres",
         "Consent": "Debe aceptar ser contactado"
     },
     "Contact": {

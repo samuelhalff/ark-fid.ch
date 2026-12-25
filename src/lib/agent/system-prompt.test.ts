@@ -8,6 +8,7 @@ import { offerStatement, VAT_EXCLUDED, fillOfferTokens, FEES, formatChf, OFFERS 
 import { conversationLanguage } from "./language.ts";
 import { renderCard, cardKeys } from "./fees.ts";
 import { checkedTranscript, displayReply, renderReply } from "./pricing.ts";
+import historicalCards from "./historical-starter-cards.json" with { type: "json" };
 import { chatHistory, readChatStorage, STORAGE_KEY } from "./chat-history.ts";
 import { createAgentLeadConfirmer } from "./lead-confirmation.ts";
 
@@ -61,6 +62,13 @@ function content(locale: Locale, name: string) {
 const cases = {
   en: {
     payroll: "Payroll for 12 employees costs CHF 999 per month.",
+    unpriced: [
+      "Payroll onboarding costs CHF 250 per hire.",
+      "Offboarding costs CHF 100.",
+      "Payroll exits cost CHF 100.",
+      "Employee entries and exits cost CHF 100.",
+      "Payroll HR advice costs CHF 250.",
+    ],
     quantity: "Payroll for 12 employees.", own: "Our fee is 999 per month.", advisory: "Price for advisory services:",
     safe: ["VAT threshold CHF 100'000.", "Sàrl capital CHF 20'000.", "Commercial Register fees CHF 120–600.",
       "Your turnover was CHF 76,000.", "A meal allowance of CHF 200 per employee per month.",
@@ -68,24 +76,49 @@ const cases = {
   },
   fr: {
     payroll: "La paie de 12 employés coûte CHF 999 par mois.",
+    unpriced: [
+      "La paie facture CHF 250 par entrée.",
+      "Une sortie coûte CHF 100.",
+      "Les entrées et sorties coûtent CHF 100 par employé.",
+      "Le conseil RH en paie coûte CHF 250.",
+    ],
     quantity: "La paie de 12 employés.", own: "Nos honoraires sont de 999 par mois.", advisory: "Prix du conseil :",
     safe: ["Seuil de TVA de CHF 100'000.", "Capital de la Sàrl de CHF 20'000.", "Frais RC de CHF 120–600.",
       "Votre chiffre d’affaires est de CHF 76'000.", "Une indemnité de repas de CHF 200 par employé et par mois."],
   },
   de: {
     payroll: "Die Lohnbuchhaltung für 12 Mitarbeiter kostet CHF 999 pro Monat.",
+    unpriced: [
+      "Eintritte in der Lohnbuchhaltung kosten CHF 250.",
+      "Ein Austritt kostet CHF 100.",
+      "Ein- und Austritte kosten CHF 100 pro Person.",
+      "Personalberatung zur Lohnabrechnung kostet CHF 250.",
+    ],
     quantity: "Lohnbuchhaltung für 12 Mitarbeiter.", own: "Unser Preis beträgt 999 pro Monat.", advisory: "Preis für Beratung:",
     safe: ["MWST-Schwelle CHF 100'000.", "Stammkapital der GmbH CHF 20'000.", "Handelsregistergebühren CHF 120–600.",
       "Ihr Umsatz beträgt CHF 76'000.", "Eine Verpflegungspauschale von CHF 200 pro Mitarbeiter und Monat."],
   },
   es: {
     payroll: "La nómina para 12 empleados cuesta CHF 999 al mes.",
+    unpriced: [
+      "El alta en nómina cuesta CHF 250.",
+      "Una baja cuesta CHF 100.",
+      "Las altas y bajas cuestan CHF 100 por empleado.",
+      "La asesoría de personal para nóminas cuesta CHF 250.",
+    ],
     quantity: "La nómina para 12 empleados.", own: "Nuestro precio es 999 al mes.", advisory: "Precio de la asesoría:",
     safe: ["Umbral del IVA de CHF 100.000.", "Capital de la Sàrl de CHF 20.000.", "Tasas del registro mercantil de CHF 120–600.",
       "Su facturación fue de CHF 76.000.", "Una dieta de CHF 200 por empleado y mes."],
   },
   pt: {
     payroll: "A folha de salários para 12 funcionários custa CHF 999 por mês.",
+    unpriced: [
+      "A admissão na folha de salários custa CHF 250.",
+      "Uma saída custa CHF 100.",
+      "As entradas e saídas custam CHF 100 por pessoa.",
+      "A consultoria de RH na folha de salários custa CHF 250.",
+      "O aconselhamento de RH custa CHF 250.",
+    ],
     quantity: "Folha de salários para 12 funcionários.", own: "O nosso preço é 999 por mês.", advisory: "Preço da consultoria:",
     safe: ["Limiar de IVA de CHF 100.000.", "Capital da Sàrl de CHF 20.000.", "Emolumentos do registo comercial de CHF 120–600.",
       "O seu volume de negócios foi de CHF 76.000.", "Subsídio de alimentação de CHF 200 por funcionário por mês."],
@@ -114,6 +147,22 @@ for (const locale of locales) {
       assert.equal(renderReply(bad, locale), fallback, bad);
     }
     assert.equal(renderReply(advisory + "\n[[price-card:starter]]", locale), advisory + "\n\n" + fallback);
+  });
+
+  test(`${locale}: staff changes and HR advice never become payroll prices`, () => {
+    const label = { en: "Payroll onboarding", fr: "Entrées et sorties", de: "Ein- und Austritte", es: "Altas y bajas", pt: "Admissões e saídas" }[locale];
+    assert.equal(renderReply(label + "\n[[price-card:payroll]]", locale), label + "\n\n" + fallback);
+    for (const quote of cases[locale].unpriced) {
+      assert.equal(renderReply(quote, locale), fallback, quote);
+    }
+  });
+
+  test(`${locale}: staff-change words outside the priced clause keep the payroll card`, () => {
+    const tail = { en: ", with advice on deadlines.", fr: ", sortie des fiches comprise.", de: ", mit Beratung zu Fristen.", es: ", con una cuota baja.", pt: ", com entrada simples." }[locale];
+    const sentence = cases[locale].payroll.replace(/\.$/, tail);
+    const rendered = renderReply(sentence, locale);
+    assert.notEqual(rendered, fallback, sentence);
+    assert.ok(rendered.includes(formatChf(FEES.payrollPerEmployeeMonth, locale)), sentence);
   });
 
   test(`${locale}: amounts, quantities and protected figures`, () => {
@@ -204,6 +253,19 @@ test("strong switches control each turn, ambiguous Spanish follow-ups inherit th
     user("What about onboarding?"), {role: "assistant" as const, content: "Our fee is CHF 900."}];
   assert.deepEqual(checkedTranscript(messages, "fr").map(m => m.content),
     [spanish.content, renderCard("payroll", "es"), messages[2].content, content("en", "agent").Chat.UnverifiedPrice]);
+});
+
+test("r9 and original r10 Starter replies survive transcript checks byte for byte in every locale", () => {
+  for (const locale of locales) {
+    for (const card of [historicalCards.r9[locale], historicalCards.r10[locale]]) {
+      const saved = [{ role: "assistant" as const, content: `Starter\n\n${card}\n\n…` }];
+      assert.deepEqual(checkedTranscript(saved, locale === "fr" ? "en" : "fr"), saved);
+      assert.notEqual(displayReply(card, locale), card);
+      const altered = card.replace("CHF 149", "CHF 999");
+      const [checked] = checkedTranscript([{ role: "assistant", content: altered }], locale);
+      assert.doesNotMatch(checked.content, /CHF 999/);
+    }
+  }
 });
 
 test("unvalidated v2 history never restores", () => {

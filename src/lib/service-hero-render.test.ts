@@ -8,9 +8,8 @@ import { DomUtils, parseDocument } from "htmlparser2";
 import { createElement } from "react";
 import { renderToReadableStream } from "react-dom/server";
 
-import { StarterPreview } from "../components/service/starter-price.tsx";
 import { servicePriceCard } from "./agent/fees.ts";
-import { getOfferScope, offerPrice, offerStatement } from "./offers.ts";
+import { FEES, formatChf, getOfferScope, offerPrice, offerStatement, STARTER_ENTRIES_PER_YEAR, starterFirstYearTotal, VAT_EXCLUDED } from "./offers.ts";
 import { deadlineTable } from "./deadline-table.ts";
 import { loadRessourcesData } from "./ressources.ts";
 import ReactMarkdown from "react-markdown";
@@ -66,7 +65,7 @@ test("accounting heroes link to the Odoo accounting firm directory in every loca
   }
 });
 
-test("mobile accounting actions precede the complete Starter block, with pricing first from sm", async () => {
+test("mobile accounting actions sit between registry figures and full Starter conditions", async () => {
   for (const locale of LOCALES) {
     const price = offerPrice("accountingStarter", locale);
     const stream = await renderToReadableStream(createElement(ServiceHero, {
@@ -75,8 +74,11 @@ test("mobile accounting actions precede the complete Starter block, with pricing
     }));
     const html = (await new Response(stream).text()).replaceAll("&#x27;", "'");
     const scope = getOfferScope("accounting", locale)!;
-    assert.equal(html.split(price).length, 2);
-    const block = html.slice(html.indexOf(price), html.indexOf("</dl>"));
+    const preview = html.slice(0, html.indexOf("Estimate"));
+    for (const fact of [price, starterFirstYearTotal(locale), String(STARTER_ENTRIES_PER_YEAR), VAT_EXCLUDED[locale]]) {
+      assert.ok(preview.includes(fact), locale + fact);
+    }
+    const block = html.slice(html.indexOf("<dl"), html.indexOf("</dl>"));
     assert.equal(block.match(/<dt /g)?.length, 3);
     for (const line of [...scope.included, ...scope.excluded, scope.note!]) assert.ok(block.includes(line), line);
     const primary = html.indexOf("Estimate");
@@ -87,15 +89,25 @@ test("mobile accounting actions precede the complete Starter block, with pricing
   }
 });
 
-test("Starter preview shows the complete registry statement without disclosure", async () => {
+test("the services directory links compact registry prices to the service pages", async () => {
+  const { default: Services } = await import("../../app/[locale]/home/components/services.tsx");
   for (const locale of LOCALES) {
-    const stream = await renderToReadableStream(createElement(StarterPreview, { locale }));
-    const html = (await new Response(stream).text()).replaceAll("&#x27;", "'");
-    const doc = parseDocument(html);
-    const lines = DomUtils.getElementsByTagName("span", doc)[0].children.map(node => DomUtils.textContent(node));
-    assert.equal(lines.length, 3);
-    assert.equal(lines.join(" "), offerStatement("accountingStarter", locale), locale);
-    assert.doesNotMatch(html, /<details| hidden/);
+    const stream = await renderToReadableStream(await Services({ locale, flush: true, showHeading: false }));
+    await stream.allReady;
+    const doc = parseDocument(await new Response(stream).text());
+    const cards = DomUtils.getElementsByTagName("a", doc).filter(el => "data-service-card" in el.attribs);
+    assert.equal(cards.length, Object.keys(SERVICE_PAGES).length);
+    const text = cards.map(el => DomUtils.textContent(el));
+    assert.doesNotMatch(text.join(" "), /Directory\./);
+    assert.ok(text[0].includes(offerPrice("accountingStarter", locale)));
+    assert.ok(text[0].includes(starterFirstYearTotal(locale)));
+    assert.ok(text[0].includes(formatChf(FEES.fileOpening, locale)));
+    assert.ok(text[0].includes(String(STARTER_ENTRIES_PER_YEAR)));
+    assert.ok(text[2].includes(formatChf(FEES.payrollPerEmployeeMonth, locale)));
+    for (const id of ["sarlFormation", "saFormation"] as const) assert.ok(text[3].includes(offerPrice(id, locale)));
+    assert.ok(text[8].includes(offerPrice("domiciliation", locale)));
+    for (const i of [0, 2, 3, 8]) assert.ok(text[i].includes(VAT_EXCLUDED[locale]));
+    for (const line of getOfferScope("accounting", locale)!.excluded) assert.ok(!text[0].includes(line));
   }
 });
 
@@ -150,12 +162,12 @@ test("all service heroes rank contextual links by registry card, including payro
       if (id === "accounting" || id === "outsourcing") assert.doesNotMatch(html, /fetchPriority="high"/);
       const links = DomUtils.getElementsByTagName("a", parseDocument(html)).filter(el => el.attribs.href.includes("?service="));
       const expected = servicePriceCard(config)
-        ? [["agent", "Action"], ["contact", "Request"]]
+        ? [["agent", "Action"], ["contact", "WrittenOffer"]]
         : [["contact", "WrittenOffer"], ["agent", "AskQuestion"]];
       assert.equal(links.length, 2, id);
       for (const [i, [path, key]] of expected.entries()) {
         const link = links[i];
-        assert.equal(link.attribs.href.replace("/?", "?"), `/${locale}/${path}?service=${id}`);
+        assert.equal(link.attribs.href.replace("/?", "?"), `/${locale}/${path}?service=${id}${path === "contact" ? "&intent=offer" : ""}`);
         assert.equal(link.attribs.class.includes("btn-main-cta"), i === 0);
         assert.notEqual(agent(key), key);
         assert.equal(DomUtils.textContent(link), agent(key), locale + id);
@@ -164,7 +176,7 @@ test("all service heroes rank contextual links by registry card, including payro
   }
 });
 
-test("the assistant example is static and carries one complete Starter offer", async () => {
+test("the static example links its monthly and first-year prices to the full accounting terms", async () => {
   const { default: EstimateExample } = await import("../components/agent/estimate-example.tsx");
   for (const locale of LOCALES) {
     const t = await getTranslations(locale, "agent");
@@ -174,7 +186,9 @@ test("the assistant example is static and carries one complete Starter offer", a
     const scope = getOfferScope("accounting", locale)!;
     assert.ok(content.includes(t("Example")) && content.includes(t("ExampleQuestion")));
     assert.equal(content.split(offerPrice("accountingStarter", locale)).length, 2);
-    for (const line of [...scope.included, ...scope.excluded, scope.note!]) assert.ok(content.includes(line), line);
+    assert.ok(content.includes(starterFirstYearTotal(locale)) && content.includes(VAT_EXCLUDED[locale]));
+    for (const line of [...scope.excluded, scope.note!]) assert.ok(!content.includes(line), line);
+    assert.match(html, /href="[^"]+#offer-scope-accounting"/);
     assert.doesNotMatch(html, /<form|<button|<input|<details/);
   }
 });
@@ -211,16 +225,31 @@ test("lazy and direct contact forms guard early activation without dimming the b
         assert.ok(field && ("readonly" in field.attribs || "disabled" in field.attribs), name);
         assert.ok(field.parent && DomUtils.textContent(field.parent).includes(label), label);
       }
-      const choices = DomUtils.getElementsByTagName("input", form).filter(el => el.attribs.name === "leadIntent");
-      assert.deepEqual(choices.map(el => el.attribs.value), ["offer", "callback"]);
+      for (const [name, token, mode] of [
+        ["firstName", "given-name", "text"], ["lastName", "family-name", "text"],
+        ["email", "email", "email"], ["companyName", "organization", "text"], ["phone", "tel", "tel"],
+      ]) {
+        const field = DomUtils.findOne(el => el.attribs.name === name, form.children);
+        assert.equal(field?.attribs.autocomplete, token, name);
+        assert.equal(field?.attribs.inputmode, mode, name);
+      }
+      for (const name of ["firstName", "email", "message", "consent"]) {
+        const field = DomUtils.findOne(el => el.attribs.name === name, form.children);
+        assert.ok(field && "required" in field.attribs, name);
+      }
+      const [fieldset] = DomUtils.getElementsByTagName("fieldset", form);
+      assert.equal(DomUtils.textContent(DomUtils.getElementsByTagName("legend", fieldset)[0]), strings.labels.requestType);
+      const choices = DomUtils.getElementsByTagName("input", fieldset).filter(el => el.attribs.name === "leadIntent");
+      assert.deepEqual(choices.map(el => el.attribs.value), ["general", "offer", "callback"]);
       assert.ok(choices.every(el => "disabled" in el.attribs));
-      assert.deepEqual(choices.map(el => "checked" in el.attribs), [true, false]);
+      assert.deepEqual(choices.map(el => "checked" in el.attribs), [true, false, false]);
       for (const key of ["messageHelp", "accountingHelp", "payrollHelp", "outsourcingHelp", "callbackHelp"] as const) {
         assert.ok(strings.labels[key]?.trim() && !strings.labels[key].startsWith("Form."), locale + key);
       }
       const [submit] = DomUtils.getElementsByTagName("button", form);
       assert.ok(html.indexOf('name="leadIntent"') < html.indexOf('name="message"'));
       assert.equal(form.attribs.method, "dialog");
+      if (locale === "fr") assert.match(DomUtils.textContent(submit), /Envoyer/);
       assert.equal(submit.attribs.type, "button");
       assert.equal(submit.attribs["aria-disabled"], "true");
       assert.ok("data-contact-pending" in submit.attribs);
@@ -241,4 +270,19 @@ test("Italian is a team language only, for both customer service channels", () =
   assert.ok(org.knowsLanguage.includes("it"));
   assert.equal(org.contactPoint.length, 2);
   for (const channel of org.contactPoint) assert.deepEqual(channel.availableLanguage, LOCALES);
+});
+
+test("the home scope lists the supported cards and a separate written-offer route", async () => {
+  const { EstimateScope } = await import("../components/agent/estimate-scope.tsx");
+  const { cardKeys } = await import("./agent/fees.ts");
+  for (const locale of LOCALES) {
+    const stream = await renderToReadableStream(createElement(EstimateScope, { locale }));
+    const doc = parseDocument(await new Response(stream).text());
+    const descriptions = DomUtils.getElementsByTagName("dd", doc);
+    assert.equal(descriptions.length, 2);
+    const labels = DomUtils.textContent(descriptions[0]).split(" · ");
+    assert.equal(new Set(labels).size, cardKeys.length);
+    assert.ok(labels.includes("Pack Compta Starter"));
+    assert.ok(DomUtils.textContent(descriptions[1]).trim());
+  }
 });

@@ -262,12 +262,17 @@ export function assistantSummary(l: PublicLocale): string {
 
 const ORG = arkOrganization;
 const postal = `${ORG.address.streetAddress}, ${ORG.address.postalCode} ${ORG.address.addressLocality}`;
+export const contactRequirements = {
+  fr: "Le formulaire de contact exige votre nom, votre e-mail, un message et votre accord pour être contacté. Choisissez une question, une offre écrite ou un rappel. Le téléphone est obligatoire uniquement pour un rappel.",
+  en: "The contact form requires your name, email, message and consent to be contacted. Choose a general enquiry, a written offer or a callback. A phone number is required only for a callback.",
+};
+
 function contactLead(l: PublicLocale): string {
   const assistant = pageUrl("/agent", l);
   const response = str(readNs(l, "contact")?.Subtitle);
   return l === "fr"
-    ? frenchSpacing(`Pour une réponse de notre équipe, indiquez votre nom et votre e-mail dans le formulaire de contact. ${response} Assistant en ligne (${assistant}) : ${assistantSummary(l)} Téléphone : ${ORG.telephone}. E-mail : ${ORG.email}. Adresse : ${postal}.`)
-    : `For a reply from our team, enter your name and email in the contact form. ${response} Online assistant (${assistant}): ${assistantSummary(l)} Phone: ${ORG.telephone}. Email: ${ORG.email}. Address: ${postal}.`;
+    ? frenchSpacing(`${contactRequirements[l]} ${response} Assistant en ligne (${assistant}) : ${assistantSummary(l)} Téléphone : ${ORG.telephone}. E-mail : ${ORG.email}. Adresse : ${postal}.`)
+    : `${contactRequirements[l]} ${response} Online assistant (${assistant}): ${assistantSummary(l)} Phone: ${ORG.telephone}. Email: ${ORG.email}. Address: ${postal}.`;
 }
 
 function agentLead(l: PublicLocale): string {

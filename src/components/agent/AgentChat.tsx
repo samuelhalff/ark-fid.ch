@@ -35,7 +35,7 @@ import {
   projectLead,
   readLeadOutcome,
 } from "@/src/lib/lead-contract";
-import { toContactServiceId } from "@/src/lib/contact-service";
+import { contactHref, type ContactServiceId } from "@/src/lib/contact-service";
 import { ArrowUp, CircleNotch } from "@phosphor-icons/react";
 
 // react-markdown and remark-gfm (about 46 KB of compressed JS) load with the
@@ -150,10 +150,9 @@ export type AgentChatStrings = {
     newConversationConfirmButton?: string;
     newConversationCancel?: string;
   };
+  checklist: Record<"Title" | "LegalForm" | "Volume" | "Entries" | "Employees" | "Canton" | "Tasks" | "Vat" | "Start", string>;
   suggestions: {
     title: string;
-    /** "{service}" is replaced by the name of the service page the visitor came from. */
-    serviceContext?: string;
   };
   disclaimer: string;
   /** One-line notice about the attribution sent with the lead. */
@@ -203,20 +202,28 @@ const fetchWithTimeout = async (
   }
 };
 
+export type Suggestion = { label: string; question: string; service?: ContactServiceId };
+
 export default function AgentChat({
   strings,
   suggestions,
-  serviceSuggestions = [],
-  serviceNames = {},
+  service: initialService,
+  localePrefix,
+  contextTitle,
 }: {
   strings: AgentChatStrings;
-  suggestions: string[];
-  /** Templates with "{service}", used when the page was opened from a service page. */
-  serviceSuggestions?: string[];
-  /** Allowlisted service id → its name (the contact form's subject list). */
-  serviceNames?: Record<string, string>;
+  suggestions: Suggestion[];
+  service: ContactServiceId | null;
+  localePrefix: string;
+  contextTitle?: string;
 }) {
   const hydrated = useHydrated();
+  const [service, setService] = useState(initialService);
+  const tips = strings.checklist;
+  const volume = service === "accounting" ? tips.Entries
+    : service === "payroll" ? tips.Employees
+    : service === "incorporation" || service === "domiciliation" ? tips.Canton
+    : service ? tips.Tasks : tips.Volume;
   const [contact, setContact] = useState<ContactInfo>(defaultContact);
   const [leadConfirmed, setLeadConfirmed] = useState(false);
   const [confirmedEmail, setConfirmedEmail] = useState("");
@@ -263,8 +270,6 @@ export default function AgentChat({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [composerHeight, setComposerHeight] = useState(COMPOSER_FALLBACK_HEIGHT);
-  // ?service=<id> of a service page, allowlisted (src/lib/contact-service.ts) and named.
-  const [service, setService] = useState<string | null>(null);
   const composerRef = useRef<HTMLDivElement | null>(null);
   const emailInputRef = useRef<HTMLInputElement | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
@@ -562,11 +567,6 @@ export default function AgentChat({
     observer.observe(el, { box: "border-box" });
     return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    const id = toContactServiceId(new URLSearchParams(window.location.search).get("service"));
-    if (id && serviceNames[id]) setService(id);
-  }, [serviceNames]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -1052,6 +1052,7 @@ export default function AgentChat({
     clearSubmissionId("agent_lead");
     setFirstQuestion("");
     setMessages([]);
+    setService(initialService);
     setInput("");
     setSending(false);
     setReconnecting(false);
@@ -1376,8 +1377,9 @@ export default function AgentChat({
   };
 
   // An example fills an editable draft: never sent as the visitor's own question.
-  const applySuggestion = (item: string) => {
-    setInput(item);
+  const applySuggestion = (item: Suggestion) => {
+    setService(item.service ?? initialService);
+    setInput(item.question);
     setChatError(null);
     window.requestAnimationFrame(() => {
       const el = inputRef.current;
@@ -1386,12 +1388,6 @@ export default function AgentChat({
       el.setSelectionRange(el.value.length, el.value.length);
     });
   };
-
-  const serviceName = service ? serviceNames[service] : "";
-  const shownSuggestions =
-    serviceName && serviceSuggestions.length
-      ? serviceSuggestions.map((item) => item.replace("{service}", serviceName))
-      : suggestions;
 
   return (
     <>
@@ -1516,9 +1512,9 @@ export default function AgentChat({
               {strings.lead.received}
             </p>
           )}
-          {serviceName && strings.suggestions.serviceContext && messages.length === 0 && (
+          {contextTitle && messages.length === 0 && (
             <p className="mb-2 text-xs text-muted-foreground">
-              {strings.suggestions.serviceContext.replace("{service}", serviceName)}
+              {contextTitle}
             </p>
           )}
           {leadConfirmed && leadCreated && (
@@ -1625,10 +1621,12 @@ export default function AgentChat({
             </label>
             <Textarea
               id="agent-chat-input"
+              aria-describedby={hasConversation ? undefined : "estimate-checklist"}
               ref={inputRef}
               value={input}
               onChange={(event) => {
                 setInput(event.target.value);
+                if (!hasConversation && !event.target.value.trim()) setService(initialService);
                 // The anti-robot check of the first message starts while the visitor writes.
                 if (!canChat && turnstileEnabled && event.target.value.trim()) setVerificationRequested(true);
                 if (
@@ -1661,29 +1659,49 @@ export default function AgentChat({
               <ArrowUp className="size-4" aria-hidden />
             </Button>
           </div>
+          {!hasConversation && (
+            <div id="estimate-checklist" className="mt-2 text-sm leading-5 text-muted-foreground">
+              <strong>{tips.Title}</strong>
+              <ul className="flex flex-wrap gap-x-3">
+                {[tips.LegalForm, volume, tips.Vat, tips.Start].map(detail => (
+                  <li key={detail} className="before:mr-1 before:content-['•']">{detail}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           {!domainInvalid &&
-            shownSuggestions.length > 0 &&
+            suggestions.length > 0 &&
             messages.length === 0 &&
             !input.trim() && (
               <div className="mt-5 space-y-2">
                 <p className="text-xs font-semibold text-foreground">
                   {strings.suggestions.title}
                 </p>
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {shownSuggestions.map((item) => (
+                <div className="grid auto-rows-fr grid-cols-2 gap-2">
+                  {suggestions.map(item => (
                     <button
-                      key={item}
+                      key={item.label}
                       type="button"
                       onClick={() => applySuggestion(item)}
                       className="min-h-11 rounded-xl bg-surface-warm px-3 py-2 text-left text-sm hover:underline"
                       disabled={sending}
                     >
-                      {item}
+                      {item.label}
                     </button>
                   ))}
                 </div>
               </div>
             )}
+          {!hasConversation && (
+            <div className="mt-3 flex flex-wrap gap-x-5 text-sm underline-offset-4">
+              <a className="inline-flex min-h-11 items-center underline" href={contactHref(localePrefix, service, "offer")}>
+                {strings.lead.offerButton}
+              </a>
+              <a className="inline-flex min-h-11 items-center underline" href={contactHref(localePrefix, service, "callback")}>
+                {strings.lead.callbackButton}
+              </a>
+            </div>
+          )}
         </div>
       </div>
 
@@ -1730,6 +1748,7 @@ export default function AgentChat({
                     onKeyDown={handleLeadKeyDown}
                     placeholder={strings.lead.placeholders.email}
                     type="email"
+                    inputMode="email"
                     autoComplete="email"
                     maxLength={LEAD_LIMITS.email}
                     required
@@ -1762,6 +1781,7 @@ export default function AgentChat({
                     onBlur={(event) => validateField("name", event.target.value)}
                     onKeyDown={handleLeadKeyDown}
                     placeholder={strings.lead.placeholders.name}
+                    inputMode="text"
                     autoComplete="name"
                     maxLength={LEAD_LIMITS.name}
                     required
@@ -1796,6 +1816,7 @@ export default function AgentChat({
                       onKeyDown={handleLeadKeyDown}
                       placeholder={strings.lead.placeholders.phone}
                       type="tel"
+                      inputMode="tel"
                       autoComplete="tel"
                       maxLength={LEAD_LIMITS.phone}
                       required

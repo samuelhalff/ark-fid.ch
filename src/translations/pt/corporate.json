@@ -3,7 +3,7 @@
         "Badge": "Genève",
         "BadgeTwo": "Parceiro confiável",
         "Title": "Administração corporate e secretaria societária em genebra",
-        "Description": "A Ark Fiduciaire fornece serviços abrangentes de administração corporativa, garantindo que sua empresa seja conforme, bem estruturada e pronta para o crescimento. Cuidamos de todos os aspectos administrativos, legais e regulatórios para que você possa focar no seu negócio.",
+        "Description": "Preparamos as assembleias, documentamos as decisões e atualizamos os registos da sua sociedade.",
         "CTA": "Simplificar administração",
         "SecondaryCTA": "Conheça a equipe"
     },
@@ -12,7 +12,7 @@
         "Subtitle": "Uma base sólida para seu negócio",
         "Intro": [
             "Nossa equipe o apoia em todas as fases da vida de sua empresa: desde a incorporação até a gestão diária, incluindo mudanças estatutárias e liquidações.",
-            "Acompanhamos o cumprimento das regulamentações suíças e oferecemos consultoria estratégica para governança ótima.",
+            "Prestamos aconselhamento sobre os requisitos do direito societário suíço.",
             "Documentamos decisões, mantemos os registros atualizados e preparamos atas claras para que auditorias ocorram sem atrito."
         ],
         "ServicesTitle": "Nossos Serviços Corporativos",
@@ -26,7 +26,7 @@
         "Strengths": [
             {
                 "Title": "Expertise em direito suíço",
-                "Desc": "Nossos especialistas dominam o framework legal e regulatório, garantindo que sua empresa esteja sempre em conformidade."
+                "Desc": "Acompanhamos as obrigações da sua empresa e documentamos as decisões."
             },
             {
                 "Title": "Suporte personalizado",
@@ -114,11 +114,11 @@
             },
             {
                 "Question": "Podem organizar as nossas assembleias gerais e reuniões do conselho?",
-                "Answer": "Sim, organizamos e documentamos as reuniões do conselho e as assembleias gerais, com atas claras para auditorias sem atritos."
+                "Answer": "Sim, organizamos reuniões do conselho e assembleias gerais e redigimos as atas."
             },
             {
                 "Question": "Tratam das alterações aos estatutos?",
-                "Answer": "Sim, gerimos de forma profissional todas as alterações à estrutura da sociedade, em conformidade com o Código das Obrigações e com os requisitos do registo comercial."
+                "Answer": "Sim, apoiamos as alterações dos estatutos e os trâmites do registo comercial."
             },
             {
                 "Question": "Para que sociedades trabalham?",

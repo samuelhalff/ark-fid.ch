@@ -1,3 +1,4 @@
+import { contactHref } from "@/src/lib/contact-service";
 import PageFaq from "@/src/components/site/page-faq";
 import { Metadata } from "next";
 import {
@@ -160,7 +161,7 @@ export default async function TeamPage(
       <header className="mb-8 grid items-center gap-3 lg:grid-cols-[2fr_1fr] lg:gap-10">
         <PageHero title={title} description={t("Subtitle")} />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3 text-sm">
-          <a className="w-full font-semibold underline underline-offset-4" href={`${localePrefix}/contact/`}>{agent("Request")}</a>
+          <a className="w-full font-semibold underline underline-offset-4" href={contactHref(localePrefix, null, "offer")}>{agent("WrittenOffer")}</a>
           <a className="underline underline-offset-4" href={zefixEntry}>{arkOrganization.legalName} · Zefix</a>
           <a className="underline underline-offset-4" href={arkOrganization.uidUrl}>{arkOrganization.taxID}</a>
         </div>
@@ -244,8 +245,8 @@ export default async function TeamPage(
         description={agent("Scope")}
         buttonText={agent("Action")}
         primaryHref={`${localePrefix}/agent/`}
-        secondaryButtonText={agent("Request")}
-        secondaryHref={`${localePrefix}/contact/`}
+        secondaryButtonText={agent("WrittenOffer")}
+        secondaryHref={contactHref(localePrefix, null, "offer")}
       />
       <PageFaq locale={params.locale as Locale} ns="team" />
     </div>

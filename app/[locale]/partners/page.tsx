@@ -90,7 +90,7 @@ const PartnersPage = async (props: { params: Promise<{ locale: string }> }) => {
           partnershipDescription: t("Partnership.Description"),
           contactTitle: t("Contact.Title"),
           contactDescription: t("Contact.Description"),
-          contactCta: agent("Request"),
+          contactCta: agent("WrittenOffer"),
           contactSecondaryCta: agent("Action"),
           logoAlt: t("LogoAlt"),
           visitWebsite: t("VisitWebsite"),

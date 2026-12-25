@@ -40,7 +40,7 @@ const ServiceExpertBanner = async ({
       title={tidyTitle(title)}
       description={description}
       primary={{
-        href: contactHref(localePrefix, service),
+        href: contactHref(localePrefix, service, "offer"),
         label: primary,
         locale: activeLocale,
         cta: "service_expert_primary",

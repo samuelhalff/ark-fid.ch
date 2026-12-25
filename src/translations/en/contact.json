@@ -12,12 +12,15 @@
         "Description": "Quick questions, quick replies."
     },
     "Form": {
-        "Name": "Name",
+        "Name": "First name",
+        "LastName": "Last name (optional)",
         "Email": "Email",
         "CompanyName": "Company name (optional)",
         "Phone": "Phone number (optional)",
         "Message": "Message",
         "RequestType": "What would you like?",
+        "Title": "Send us a message",
+        "General": "General enquiry",
         "WrittenOffer": "A written offer",
         "Callback": "A callback",
         "CallbackPhone": "Phone number",
@@ -36,7 +39,7 @@
         "DataUse": "Data sent with your request",
         "MoreDetails": "Add more details (optional)",
         "Placeholders": {
-            "Name": "Your name",
+            "Name": "Your first name",
             "Email": "your@email.com",
             "CompanyName": "Company (optional)",
             "Phone": "+41...",
@@ -77,6 +80,7 @@
         "Required": "This field is required",
         "InvalidEmail": "Please enter a valid email address",
         "MaxLength": "Message cannot exceed 500 characters",
+        "NameTooLong": "Name cannot exceed 120 characters",
         "Consent": "You must agree to be contacted"
     },
     "MapTitle": "Our location in Geneva",

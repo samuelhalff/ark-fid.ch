@@ -1,3 +1,4 @@
+import { CONTACT_SERVICE_IDS } from "./contact-service";
 import { z } from "zod";
 import { attributionSchema } from "./agent/request-validation";
 import { refusedInCookieHeader } from "./consent-mode";
@@ -27,6 +28,7 @@ export const contactSchema = z.object({
   leadIntent: fields.leadIntent,
   phone: fields.phone,
   subject: fields.subject,
+  sourceService: z.enum(CONTACT_SERVICE_IDS).optional(),
   // First-touch attribution, only when the visitor has not refused cookies (src/lib/lead-contract.ts).
   // A page address, referrer URL, GA client id, gclid or page list from an older page is dropped here.
   attribution: attributionSchema,
@@ -129,6 +131,7 @@ export function createContactHandler(deps: ContactDeps) {
       companyName: payload.companyName,
       phone: payload.phone,
       subject: payload.subject,
+      ...(payload.sourceService && { sourceService: payload.sourceService }),
       message: payload.message,
       ...(payload.leadIntent ? { intent: payload.leadIntent } : {}),
       foundVia,
@@ -151,6 +154,7 @@ export function createContactHandler(deps: ContactDeps) {
           companyName: payload.companyName || undefined,
           phone: payload.phone || undefined,
           subject: payload.subject || "Contact form",
+          sourceService: payload.sourceService,
           message,
           sourceDetail: "contact_form",
           submission: submission ?? undefined,

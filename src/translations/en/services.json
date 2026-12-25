@@ -1,4 +1,18 @@
 {
+  "Directory": {
+    "accounting": "Bookkeeping and annual accounts",
+    "taxes": "Tax returns and VAT filings",
+    "payroll": "Monthly payroll processing",
+    "incorporation": "Sàrl or SA formation",
+    "immigration": "Residence and work permits",
+    "outsourcing": "Invoicing and administration",
+    "mergers-acquisitions": "Business valuation and sale",
+    "corporate": "Meetings and board decisions",
+    "domiciliation": "Geneva address and mail handling",
+    "odoo": "Accounting and automation",
+    "family-office": "Family affairs administration",
+    "quote": "On request"
+  },
   "Accounting": {
     "Title": "Accounting",
     "Description": "Comprehensive accounting services, including bookkeeping, financial reporting. We rely on custom AI tools to gain efficiency and make your life easier."

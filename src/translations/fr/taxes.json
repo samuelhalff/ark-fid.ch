@@ -3,7 +3,7 @@
     "Badge": "Services fiscaux",
     "BadgeTwo": "Assisté par IA",
     "Title": "Conseil fiscal et déclarations d'impôts à Genève",
-    "Description": "Ark Fiduciaire offre des services fiscaux experts pour les particuliers et les entreprises. Nous optimisons votre situation fiscale, assurons la conformité et fournissons des conseils stratégiques pour toutes vos obligations fiscales en Suisse.",
+    "Description": "Nous conseillons les particuliers et les entreprises en Suisse et préparons leurs déclarations fiscales.",
     "CTA": "Optimiser mes impôts",
     "SecondaryCTA": "Rencontrer l'équipe"
   },
@@ -12,14 +12,14 @@
     "Subtitle": "Expertise et conformité",
     "Intro": [
       "Nos spécialistes fiscaux vous accompagnent dans toutes vos obligations fiscales, des déclarations à la planification stratégique.",
-      "Nous assurons la conformité avec le droit fiscal suisse et vous aidons à optimiser votre situation fiscale.",
+      "Nous examinons votre situation au regard des règles fiscales suisses.",
       "Nous tenons un calendrier d’échéances, préparons des rulings si besoin et gérons les contrôles sereinement."
     ],
     "StrengthsTitle": "Nos forces pour vos besoins fiscaux",
     "Strengths": [
       {
         "Title": "Expertise complète",
-        "Desc": "Notre équipe couvre tous les domaines de la fiscalité suisse, assurant un support complet et fiable."
+        "Desc": "Notre équipe accompagne particuliers et entreprises dans leurs démarches fiscales."
       },
       {
         "Title": "Conseil personnalisé",
@@ -37,7 +37,7 @@
     "ServicesTitle": "Nos Services Fiscaux",
     "Services": [
       "Déclarations Fiscales : Préparation et dépôt complets de déclarations fiscales individuelles et corporatives",
-      "Planification Fiscale : Planification stratégique pour optimiser votre charge fiscale et assurer la conformité",
+      "Planification fiscale des investissements et des amortissements",
       "Gestion TVA : Services complets d'inscription, déclaration et conformité TVA",
       "Représentation Fiscale : Représentation professionnelle auprès des autorités fiscales et négociations"
     ],
@@ -46,27 +46,27 @@
       "Questions": [
         {
           "Question": "Quand dois-je m'inscrire à la TVA à Genève et quelles sont les conditions requises ?",
-          "Answer": "Les entreprises doivent s'inscrire à la TVA en Suisse dès CHF 100'000 de chiffre d'affaires annuel (réalisé en Suisse et à l'étranger, art. 10 LTVA). L'inscription implique la soumission de formulaires à l'Administration fédérale des contributions, la fourniture de documents d'entreprise et la mise en place de déclarations TVA trimestrielles ou semestrielles. Nous vous guidons tout au long du processus, assurant la conformité avec les exigences cantonales genevoises et vous aidant à comprendre les déductions de l'impôt préalable, les taux de TVA et les obligations de déclaration électronique via le portail SwissDeclaration."
+          "Answer": "L'assujettissement à la TVA est en principe obligatoire dès CHF 100'000 de chiffre d'affaires par an, réalisé en Suisse et à l'étranger avec des prestations qui ne sont pas exclues du champ de l'impôt (art. 10 LTVA). Certaines activités restent exonérées. Nous vérifions votre situation et mettons en place l'inscription et les déclarations."
         },
         {
-          "Question": "Quels sont les délais de déclaration fiscale pour les particuliers et les entreprises en Suisse ?",
-          "Answer": "Les déclarations fiscales des particuliers à Genève sont généralement dues au 31 mars suivant l'année fiscale, avec des prolongations possibles jusqu'en septembre ou novembre. Les déclarations fiscales des entreprises dépendent de la fin de votre exercice fiscal et sont généralement dues dans les six mois. Le non-respect des délais peut entraîner des pénalités et des taxations d'office. Nous maintenons un calendrier complet pour toutes vos obligations fiscales, incluant les acomptes, les déclarations d'impôt à la source et les décomptes TVA, vous assurant de ne jamais manquer une échéance critique."
+          "Question": "De quoi dépend le délai de dépôt de la déclaration fiscale en Suisse ?",
+          "Answer": "Les délais dépendent du canton et, pour les entreprises, de la clôture de l’exercice."
         },
         {
           "Question": "Comment optimiser ma situation fiscale en tant que PME en Suisse ?",
-          "Answer": "L'optimisation fiscale pour les PME implique une planification stratégique dans plusieurs domaines : choix de la structure juridique optimale (Sàrl vs SA), maximisation des charges d'exploitation déductibles, timing des investissements et des amortissements, cotisations de prévoyance pour les dirigeants et employés, et utilisation des incitations fiscales cantonales. Genève et Vaud offrent des avantages spécifiques pour certaines industries. Nous analysons votre situation complète, incluant la fiscalité personnelle et d'entreprise, pour développer des stratégies sur mesure qui minimisent légalement votre charge fiscale tout en maintenant une conformité totale avec les réglementations fédérales et cantonales suisses."
+          "Answer": "Examinez la forme juridique, les charges déductibles, les investissements, les amortissements et la prévoyance."
         },
         {
           "Question": "Comment les conventions de double imposition affectent-elles les entreprises internationales en Suisse ?",
-          "Answer": "La Suisse a signé plus de 100 conventions de double imposition protégeant les entreprises contre une double taxation sur les mêmes revenus. Ces conventions déterminent quel pays a les droits d'imposition principaux en fonction de facteurs comme la résidence, l'établissement stable et la source de revenu. Pour les clients internationaux opérant à Genève, nous analysons les dispositions des conventions, déterminons votre statut de résidence fiscale, gérons les demandes d'allègement conventionnel et coordonnons avec les conseillers fiscaux étrangers. Cela assure un positionnement fiscal optimal tout en gérant les obligations de conformité transfrontalières dans toutes les juridictions pertinentes."
+          "Answer": "La convention applicable répartit les droits d’imposition selon la résidence, la source du revenu et les éventuels établissements stables."
         },
         {
           "Question": "À quoi dois-je m'attendre lors d'un contrôle fiscal à Genève ou dans le canton de Vaud ?",
-          "Answer": "Les contrôles fiscaux dans les cantons suisses sont des processus professionnels où les autorités vérifient l'exactitude de vos déclarations. Ils demandent généralement une documentation détaillée incluant les registres comptables, contrats, factures et correspondance. Les contrôles peuvent être aléatoires ou déclenchés par des incohérences. Nous préparons des dossiers de documentation complets, vous représentons dans toutes les communications avec les autorités fiscales, expliquons les traitements comptables techniques et négocions des règlements si nécessaire. Notre expérience avec les administrations fiscales de Genève et Lausanne aide à assurer que les contrôles se déroulent sans heurts avec une perturbation minimale de l'entreprise et des résultats optimaux."
+          "Answer": "Les autorités vérifient vos déclarations et peuvent demander les comptes, contrats et factures correspondants."
         },
         {
           "Question": "Quelles sont les obligations d'impôt à la source pour les entreprises employant des travailleurs étrangers ?",
-          "Answer": "Les employeurs doivent prélever l'impôt à la source pour les employés étrangers sans permis C ou les citoyens suisses/UE sans autorisation d'établissement. Les taux varient selon le canton, le niveau de revenu et la situation familiale. À Genève, les déclarations mensuelles d'impôt à la source sont obligatoires, avec des réconciliations annuelles requises. Nous calculons les montants de retenue corrects, préparons les soumissions mensuelles, gérons les ajustements de taux pour les situations changeantes, gérons les certificats annuels et coordonnons avec les déclarations d'assurances sociales. Cela assure la conformité avec le droit du travail et fiscal suisse tout en évitant les pénalités pour retenue incorrecte ou soumissions tardives."
+          "Answer": "Pour les salariés concernés, l’employeur calcule, retient et déclare l’impôt à la source. Vérifiez le domicile, le permis et la situation familiale."
         }
       ]
     },
@@ -83,7 +83,7 @@
     },
     "ProcessTimeline": {
       "Title": "Comment fonctionne notre processus de conseil fiscal",
-      "Description": "Nous suivons une approche structurée pour assurer votre conformité et optimisation fiscales, de l'analyse initiale au support continu.",
+      "Description": "Nous analysons votre situation fiscale et suivons vos échéances.",
       "Steps": [
         {
           "Title": "Consultation initiale et analyse de situation fiscale (Semaine 1)",
@@ -95,11 +95,11 @@
         },
         {
           "Title": "Mise en œuvre et inscriptions (Semaines 3-5)",
-          "Description": "Nous exécutons la stratégie fiscale approuvée en gérant toutes les inscriptions et dépôts nécessaires. Cela inclut l'inscription TVA auprès de l'Administration fédérale des contributions, la mise en place de comptes d'impôt à la source pour les employés, l'inscription aux impôts cantonaux et communaux, et l'établissement de calendriers de déclaration. Nous configurons nos systèmes pour suivre vos échéances, mettons en place l'accès au dépôt numérique et préparons des modèles pour les soumissions continues. Pour les scénarios de restructuration, nous gérons les communications avec les autorités fiscales et assurons des transitions fluides avec un impact fiscal minimal et une documentation complète."
+          "Description": "Nous préparons les documents nécessaires et suivons les échanges avec les autorités fiscales."
         },
         {
           "Title": "Conformité continue et dépôts (Mensuel/Trimestriel/Annuel)",
-          "Description": "Nous gérons toutes les obligations fiscales récurrentes selon les calendriers réglementaires suisses. Cela inclut la préparation et le dépôt des décomptes TVA trimestriellement ou semestriellement, la soumission des déclarations mensuelles d'impôt à la source, les paiements d'acomptes fiscaux, et la préparation des déclarations fiscales annuelles d'entreprise et individuelles. Notre équipe surveille les changements législatifs affectant votre position fiscale, identifie proactivement des opportunités d'optimisation supplémentaires et maintient des registres organisés pour les contrôles potentiels. Vous recevez des mises à jour régulières sur votre position fiscale, les échéances à venir et toute action requise pour maintenir la conformité."
+          "Description": "Nous suivons les échéances des déclarations fiscales, de la TVA et de l’impôt à la source."
         },
         {
           "Title": "Support lors de contrôles et représentation auprès des autorités (Si nécessaire)",

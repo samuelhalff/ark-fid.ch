@@ -18,11 +18,13 @@ export function buildContactFormStrings(locale: Locale, t: Translate, tFooter: T
       email: arkOrganization.email,
     },
     labels: {
-      name: (t("Form.Name") as string) || "Name",
+      name: t("Form.Name") as string,
+      lastName: t("Form.LastName") as string,
       companyName:
         (t("Form.CompanyName") as string) || "Company Name (Optional)",
       phone: (t("Form.Phone") as string) || "Phone Number (Optional)",
       requestType: t("Form.RequestType") as string,
+      general: t("Form.General") as string,
       offer: t("Form.WrittenOffer") as string,
       callback: t("Form.Callback") as string,
       callbackPhone: t("Form.CallbackPhone") as string,
@@ -60,6 +62,7 @@ export function buildContactFormStrings(locale: Locale, t: Translate, tFooter: T
       invalidEmail:
         (t("Errors.InvalidEmail") as string) || "Invalid email address",
       maxLength: (t("Errors.MaxLength") as string) || "Message is too long",
+      nameTooLong: (t("Errors.NameTooLong") as string) || "Name is too long",
       consent: (t("Errors.Consent") as string) || "Please provide consent",
     },
     toasts: {

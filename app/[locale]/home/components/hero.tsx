@@ -1,3 +1,4 @@
+import { contactHref } from "@/src/lib/contact-service";
 // Server component: no client hooks, translations provided by server
 import { Button } from "@/src/components/ui/button";
 import Link from "next/link";
@@ -18,7 +19,7 @@ interface HeroProps {
   /** Approved identity sentence shown under the H1 (direct answer). */
   directAnswer?: string;
   offer: React.ReactNode;
-  estimate: string;
+  estimate: React.ReactNode;
 }
 
 const Hero = ({ locale, translations, facts, directAnswer, offer, estimate }: HeroProps) => {
@@ -75,19 +76,17 @@ const Hero = ({ locale, translations, facts, directAnswer, offer, estimate }: He
               variant="link"
               className="underline underline-offset-4 w-full min-h-11 h-auto py-2 whitespace-normal text-center rounded-full px-2 text-sm sm:w-auto"
             >
-              <Link prefetch={false} href={`${localePrefix}/contact/`} locale={locale}>
+              <Link prefetch={false} href={contactHref(localePrefix, null, "offer")} locale={locale}>
                 <span>{t("Hero.CTA")}</span>
               </Link>
             </Button>
           </div>
         </div>
-        <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">{offer}</div>
         <div className="lg:self-start">
-          <p id="instant-quote" className="max-w-[60ch] scroll-mt-28 text-sm leading-6 text-muted-foreground">
-            {estimate}
-          </p>
-          <GoogleRating locale={currentLocale} className="mt-6" />
+          {estimate}
+          <GoogleRating locale={currentLocale} className="mt-3 sm:mt-6" />
         </div>
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">{offer}</div>
       </div>
       {facts && facts.length > 0 && (
         <div className="mt-10 hidden border-t border-border/50 pt-6 sm:grid gap-8 sm:pt-7 sm:grid-cols-3 sm:gap-10">

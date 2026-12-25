@@ -25,7 +25,7 @@ test("shared contact form has localized disclosure, privacy link and field label
       return (key: string) => key.split(".").reduce((obj, k) => obj?.[k], data);
     };
     const { labels } = buildContactFormStrings(locale, translate("contact"), translate("footer"));
-    for (const key of ["dataUse", "privacy", "requiredFields", "extraDetails", "requestType", "offer", "callback", "callbackPhone"] as const) {
+    for (const key of ["dataUse", "privacy", "requiredFields", "extraDetails", "requestType", "general", "offer", "callback", "callbackPhone"] as const) {
       assert.ok(labels[key]?.trim(), `${locale}: missing ${key}`);
     }
     assert.equal(labels.privacyHref, `/${locale}/legal/privacy/`);

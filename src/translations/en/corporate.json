@@ -3,7 +3,7 @@
     "Badge": "Genève",
     "BadgeTwo": "Trusted partner",
     "Title": "Company secretarial services in Switzerland, from Geneva",
-    "Description": "Ark Fiduciaire provides company secretarial and corporate administration services in Switzerland, ensuring your company is compliant, well-structured, and ready for growth. We handle all administrative, legal, and regulatory aspects so you can focus on your business.",
+    "Description": "We prepare meetings, document decisions and update your company registers.",
     "CTA": "Simplify corporate admin",
     "SecondaryCTA": "Meet the team"
   },
@@ -12,7 +12,7 @@
     "Subtitle": "A solid foundation for your business",
     "Intro": [
       "Our team supports you in all stages of your company's life: from incorporation to daily management, including statutory changes and liquidations.",
-      "We ensure compliance with Swiss regulations and offer strategic advice for optimal governance.",
+      "We advise on Swiss company law requirements.",
       "We document decisions, keep registers current and prepare clean minutes so audits run smoothly."
     ],
     "ServicesTitle": "Our corporate services",
@@ -26,7 +26,7 @@
     "Strengths": [
       {
         "Title": "Expertise in Swiss law",
-        "Desc": "Our specialists master the legal and regulatory framework, ensuring your company is always compliant."
+        "Desc": "We track your company’s obligations and document decisions."
       },
       {
         "Title": "Personalized support",
@@ -82,11 +82,11 @@
       },
       {
         "Question": "Can you organise our general meetings and board meetings?",
-        "Answer": "Yes, we organise and document board and general meetings, with clear minutes for audits without friction."
+        "Answer": "Yes, we organise board and general meetings and prepare the minutes."
       },
       {
         "Question": "Do you handle amendments to the articles of association?",
-        "Answer": "Yes, we professionally manage all changes to the company's structure, in line with the Code of Obligations and commercial register requirements."
+        "Answer": "Yes, we assist with changes to the articles of association and commercial register filings."
       },
       {
         "Question": "Which companies do you work with?",

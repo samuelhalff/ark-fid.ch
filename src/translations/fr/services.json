@@ -1,4 +1,18 @@
 {
+  "Directory": {
+    "accounting": "Tenue des comptes et bilan annuel",
+    "taxes": "Déclarations fiscales et TVA",
+    "payroll": "Traitement mensuel de la paie",
+    "incorporation": "Création de Sàrl ou de SA",
+    "immigration": "Permis de séjour et de travail",
+    "outsourcing": "Facturation et suivi administratif",
+    "mergers-acquisitions": "Évaluation et cession d’entreprise",
+    "corporate": "Assemblées et décisions du conseil",
+    "domiciliation": "Siège à Genève et courrier",
+    "odoo": "Comptabilité et automatisation",
+    "family-office": "Administration des affaires familiales",
+    "quote": "Sur devis"
+  },
   "Accounting": {
     "Title": "Comptabilité",
     "Description": "Services comptables complets, y compris tenue de livres et rapports financiers. Nous nous appuyons sur des outils d'IA personnalisés pour gagner en efficacité et vous faciliter la vie."

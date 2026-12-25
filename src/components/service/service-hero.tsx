@@ -1,10 +1,11 @@
-import { StarterPrice } from "./starter-price";
+import { StarterPreview, StarterPrice } from "./starter-price";
 import { odooListing } from "@/src/lib/structuredData";
 import Image from "next/image";
 import { Button } from "@/src/components/ui/button";
 import TrackedLink from "@/src/components/ui/tracked-link";
 import GoogleRating from "@/src/components/ui/google-rating";
 import { tidyTitle, splitTitle } from "@/src/lib/typography";
+import { offerName } from "@/src/lib/offers";
 import { servicePriceCard } from "@/src/lib/agent/fees";
 import { agentHref, contactHref } from "@/src/lib/contact-service";
 import type { Locale } from "@/src/lib/i18n";
@@ -46,8 +47,8 @@ export default function ServiceHero({
     label: text(agent, priced ? "Action" : "AskQuestion"),
   };
   const contact = {
-    href: contactHref(localePrefix, config.id),
-    label: text(agent, priced ? "Request" : "WrittenOffer"),
+    href: contactHref(localePrefix, config.id, "offer"),
+    label: text(agent, "WrittenOffer"),
   };
   const [primary, secondary] = priced ? [assistant, contact] : [contact, assistant];
   const { title, subtitle } = splitTitle(text(t, "Hero.Title") || hero.titleFallback);
@@ -121,6 +122,12 @@ export default function ServiceHero({
         {!starter && priceBlock}
         {!config.offer && facts.estimate && (
           <p className="text-sm leading-6 text-muted-foreground">{facts.estimate}</p>
+        )}
+        {starter && facts.price && (
+          <div className="mb-3 text-sm leading-5 sm:hidden">
+            <span className="font-semibold">{offerName("accountingStarter", locale)}</span>
+            <StarterPreview locale={locale} />
+          </div>
         )}
         <div className={`${starter ? "sm:mt-4" : "mt-4"} flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center`}>
           <Button

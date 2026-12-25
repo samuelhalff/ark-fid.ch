@@ -1,4 +1,4 @@
-import { StarterPreview } from "@/src/components/service/starter-price";
+import { DirectoryPrice } from "@/src/components/service/starter-price";
 import services from "@/app/[locale]/home/components/services-items";
 import Link from "next/link";
 import { buildInternalUrl } from "@/src/lib/paths";
@@ -25,6 +25,7 @@ const Services = async ({
   const currentLocale = (locale || "fr") as Locale;
   const tHome = await getTranslations(currentLocale, "home");
   const tItems = await getTranslations(currentLocale, "servicesItems");
+  const directory = flush ? await getTranslations(currentLocale, "services") : null;
   // Card titles sit under the section heading (h2), or directly under the page h1 when the
   // section heading is hidden (/services/).
   const CardHeading = showHeading ? "h3" : "h2";
@@ -32,7 +33,7 @@ const Services = async ({
     <section
       id="services"
       // On desktop leave 3rem outside the 2rem padding for the floating shortcut.
-      className={flush ? "w-full pt-8 lg:pt-12" : "mx-auto w-full max-w-[1240px] px-5 py-10 sm:px-8 md:w-[calc(100%-6rem)] lg:py-14"}
+      className={flush ? "w-full pt-8 lg:pt-12" : "mx-auto w-full max-w-[1240px] px-5 pb-10 pt-3 sm:px-8 sm:pt-10 md:w-[calc(100%-6rem)] lg:py-14"}
     >
       <div className="mx-auto w-full max-w-[1240px]">
         {showHeading && (
@@ -50,35 +51,33 @@ const Services = async ({
             ) : null}
           </Reveal>
         )}
-        <div className={`grid grid-cols-1 gap-x-12 lg:grid-cols-2 ${showHeading ? "mt-8" : ""}`}>
-          {services.map((service, index) => {
+        <div className={`grid grid-cols-1 gap-x-12 lg:grid-cols-2 ${showHeading ? "mt-5 sm:mt-8" : "auto-rows-fr"}`}>
+          {services.map((service) => {
             const headingId = `service-card-${service.titleKey.replace(/\./g, "-")}`;
-            const featured = index === 0;
             return (
-              <Reveal key={service.titleKey} className={featured ? "lg:col-span-2" : "border-b border-border"}>
+              <Reveal key={service.titleKey} className="h-full border-b border-border">
                 <Link
                   href={buildInternalUrl(service.href, currentLocale)}
                   prefetch={false}
                   data-service-card
-                  className={`group grid h-full grid-cols-[auto_1fr_auto] items-start gap-4 py-6 focus-visible:ring-2 focus-visible:ring-brand sm:gap-6 ${
-                    featured
-                      ? "rounded-2xl bg-foreground px-5 text-background sm:p-8 lg:items-center"
-                      : "text-foreground"
-                  }`}
+                  className="group grid h-full grid-cols-[auto_minmax(0,1fr)_auto] content-center items-center gap-x-3 gap-y-1 py-4 text-foreground focus-visible:ring-2 focus-visible:ring-brand sm:gap-x-4 sm:py-5"
                 >
-                  <span className="mt-1" aria-hidden="true">{service.icon}</span>
-                  <div className={featured ? "min-w-0 lg:grid lg:grid-cols-2 lg:items-center lg:gap-10" : "min-w-0"}>
-                    <CardHeading
-                      id={headingId}
-                      className={`break-words font-semibold leading-tight tracking-tight group-hover:underline underline-offset-4 ${featured ? "text-2xl sm:text-4xl" : "text-xl sm:text-2xl"}`}
-                    >
-                      {tItems(service.titleKey)}
-                    </CardHeading>
-                    <p className={`mt-2 text-sm leading-6 ${featured ? "lg:mt-0 sm:text-base" : "text-muted-foreground"}`}>
-                      {featured && flush ? <StarterPreview locale={currentLocale} /> : tItems(service.descriptionKey)}
+                  <span aria-hidden="true">{service.icon}</span>
+                  <CardHeading
+                    id={headingId}
+                    className="break-words text-xl font-semibold leading-tight tracking-tight underline-offset-4 group-hover:underline sm:text-2xl"
+                  >
+                    {tItems(service.titleKey)}
+                  </CardHeading>
+                  <ArrowUpRightIcon aria-hidden="true" className="size-5" />
+                  <p className="col-span-full text-sm leading-5 text-muted-foreground sm:col-start-2">
+                    {directory ? directory(`Directory.${service.href.split("/").pop()}`) : tItems(service.descriptionKey)}
+                  </p>
+                  {directory && (
+                    <p className="col-span-full text-sm font-medium leading-5 sm:col-start-2">
+                      <DirectoryPrice href={service.href} locale={currentLocale} quote={directory("Directory.quote")} />
                     </p>
-                  </div>
-                  <ArrowUpRightIcon aria-hidden="true" className="mt-1 size-5" />
+                  )}
                 </Link>
               </Reveal>
             );

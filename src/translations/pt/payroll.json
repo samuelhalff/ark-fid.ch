@@ -3,7 +3,7 @@
     "Badge": "Serviços de folha",
     "BadgeTwo": "Assistido por IA",
     "Title": "Externalização de salários e gestão da folha na Suíça",
-    "Description": "A Ark Fiduciaire gerencia sua folha de pagamento e administração de RH com precisão e confidencialidade. Acompanhamos o cumprimento da lei laboral suíça e fornecemos suporte para todas suas necessidades de RH, incluindo folha ANOBAG para empregadores estrangeiros sem entidade na Suíça.",
+    "Description": "Preparamos recibos de vencimento e declarações de seguros sociais e apoiamos a gestão de pessoal na Suíça.",
     "CTA": "Obter suporte de folha",
     "SecondaryCTA": "Conhecer a equipe"
   },
@@ -31,7 +31,7 @@
       },
       {
         "Title": "Expertise em lei trabalhista suíça",
-        "Desc": "Nossos especialistas dominam o framework legal e garantem que sua gestão de RH seja sempre conforme."
+        "Desc": "Verificamos os parâmetros salariais e as alterações das taxas."
       },
       {
         "Title": "Suporte personalizado",
@@ -139,11 +139,11 @@
       },
       {
         "Question": "Os meus dados salariais mantêm-se confidenciais?",
-        "Answer": "Sim. Limitamos o acesso às pessoas autorizadas e usamos canais de transmissão seguros."
+        "Answer": "Limitamos o acesso aos dados salariais às pessoas autorizadas e usamos canais de transmissão seguros."
       },
       {
         "Question": "De que depende o preço da externalização do processamento salarial?",
-        "Answer": "Depende do número de colaboradores, da frequência das alterações, da existência de retenção na fonte ou de fronteiriços e de elementos variáveis como bónus ou horas extraordinárias. Definimos uma tarifação transparente com base nestes critérios e revemo-la quando a sua situação muda."
+        "Answer": "[[offer.payroll.statement]] Para um serviço mais abrangente, o orçamento considera a dimensão da equipa, as alterações de pessoal, a retenção na fonte e a remuneração variável."
       }
     ]
   }

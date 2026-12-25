@@ -15,7 +15,9 @@ import remarkGfm from "remark-gfm";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { parseFaq, parseHomeFaq } from "./page-faq.ts";
 import { formation } from "./formation.ts";
-import { fillOfferTokens } from "./offers.ts";
+import { servicePriceCard } from "./agent/fees.ts";
+import { SERVICE_PAGES } from "./service-pages.ts";
+import { fillOfferTokens, payrollStatement } from "./offers.ts";
 import { normalizeArticleUiLabels } from "./article-labels.ts";
 import { extractFaqFromContent } from "./articleFaq.ts";
 import { buildFAQPage } from "./structuredData.ts";
@@ -142,7 +144,7 @@ test("home FAQ: all locales have the same 16 question and answer IDs", () => {
       assert.deepEqual(keys.sort(), ids.map((id) => prefix + id).sort(), locale);
     }
     assert.equal(parseHomeFaq(raw)?.entries.length, ids.length, locale);
-    assert.match(raw.Answer15, /\[\[offer\.accountingStarter\.price\]\]/, locale);
+    assert.match(raw.Answer15, /\[\[offer\.accountingStarter\.statement\]\]/, locale);
   }
 });
 
@@ -195,10 +197,47 @@ test("only the published offers feature in price prompts", () => {
     assert.ok(agent.Subtitle.startsWith(agent.Guidance + " "), locale);
     assert.ok(agent.Subtitle.includes("Pack Compta Starter"), locale);
     assert.equal(resources.AssistantBlock.Description, agent.Guidance + " " + agent.Intro, locale);
-    assert.match(agent.Suggestions.Items[0], /Pack Compta Starter/);
-    for (const prompt of agent.Suggestions.ServiceItems) {
+    assert.match(agent.Suggestions.Items[0].question, /Pack Compta Starter/);
+    const priced = Object.values(SERVICE_PAGES).filter(servicePriceCard).map(page => page.id);
+    const starters = agent.Suggestions.Items;
+    assert.deepEqual([...new Set(starters.map((item: { service: string }) => item.service))].sort(), priced.sort());
+    for (const service of ["accounting", "incorporation"]) {
+      const forms = starters.filter((item: { service: string }) => item.service === service);
+      assert.deepEqual(forms.map((item: { question: string }) => item.question.match(/Sàrl|GmbH|\bSA\b|\bAG\b/)?.[0]),
+        locale === "de" ? ["GmbH", "AG"] : ["Sàrl", "SA"], locale);
+    }
+    for (const { label, question } of [...agent.Suggestions.Items, ...agent.Suggestions.ServiceItems]) {
+      assert.ok(label.length > 0 && label.length <= 26 && question.endsWith("?"), label);
+    }
+    for (const { question: prompt } of agent.Suggestions.ServiceItems) {
       assert.ok(prompt.includes("{service}"), locale);
       assert.doesNotMatch(prompt, /budget|coût|price|cost|kostet|presupuesto|orçamento/i);
     }
+  }
+});
+
+test("the Geneva VAT reform article and FAQ date the rates separately from filing changes", () => {
+  const dates = { fr: "1er janvier 2024", en: "1 January 2024", de: "1. Januar 2024", es: "1 de enero de 2024", pt: "1 de janeiro de 2024" };
+  for (const locale of LOCALES) {
+    const article = read(locale, "ressources").Articles.find((a: { slug: string }) => a.slug === "impacts-tva-2025-geneve-pme");
+    const rates = article.content.split("\n").filter((line: string) => /8[.,]1\s*%/.test(line));
+    assert.equal(rates.length, 2, locale);
+    for (const line of rates) assert.ok(line.includes(dates[locale]), locale);
+    assert.doesNotMatch(article.content, /1\.1\.2025/);
+    // E-filing: only the verified legal basis (art. 65a), no unsourced start date.
+    assert.doesNotMatch(article.content, /2025[^\n]{0,80}(?:en ligne|electronic|elektronisch|electrónica|eletrónica)/i, locale);
+    assert.ok(extractFaqFromContent(article.content).some(entry => /65a/.test(entry.answer)), locale);
+    assert.doesNotMatch(article.content, /Q4|profil|perfi|fourth quarter|quatrième trimestre|vierten Quartal|cuarto trimestre|quarto trimestre/i);
+    assert.match(article.content, /fedlex\.admin\.ch\/eli\/cc\/2009\/615\/(?:fr|de)#art_65a/);
+    const guide = read(locale, "ressources").Articles.find((a: { slug: string }) => a.slug.startsWith("optimiser-declaration-tva-suisse-2026"));
+    assert.doesNotMatch(guide.content, /2027|2031/);
+    assert.match(guide.content, /3[.,]8 ?%.*estv\.admin\.ch/);
+  }
+});
+
+test("payroll FAQs distinguish processing from unpriced services", () => {
+  for (const locale of LOCALES) {
+    const payroll = fillOfferTokens(read(locale, "payroll"), locale);
+    assert.ok(payroll.Faq.Questions.at(-1).Answer.startsWith(payrollStatement(locale)), locale);
   }
 });

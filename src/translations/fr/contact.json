@@ -12,12 +12,15 @@
         "Description": "Pour les questions rapides et les réponses rapides."
     },
     "Form": {
-        "Name": "Nom",
+        "Name": "Prénom",
+        "LastName": "Nom de famille (optionnel)",
         "Email": "E-mail",
         "CompanyName": "Nom de l'entreprise (optionnel)",
         "Phone": "Numéro de téléphone (optionnel)",
         "Message": "Message",
         "RequestType": "Que souhaitez-vous ?",
+        "Title": "Écrivez-nous",
+        "General": "Une question",
         "WrittenOffer": "Une offre écrite",
         "Callback": "Un rappel",
         "CallbackPhone": "Numéro de téléphone",
@@ -36,7 +39,7 @@
         "DataUse": "Données transmises avec votre demande",
         "MoreDetails": "Ajouter des précisions (facultatif)",
         "Placeholders": {
-            "Name": "Votre nom",
+            "Name": "Votre prénom",
             "Email": "votre@email.com",
             "CompanyName": "Entreprise (optionnel)",
             "Phone": "+41...",
@@ -70,6 +73,7 @@
         "Required": "Ce champ est obligatoire",
         "InvalidEmail": "Veuillez saisir une adresse e-mail valide",
         "MaxLength": "Le message ne peut pas dépasser 500 caractères",
+        "NameTooLong": "Le nom ne peut pas dépasser 120 caractères",
         "Consent": "Vous devez accepter d'être contacté"
     },
     "Contact": {

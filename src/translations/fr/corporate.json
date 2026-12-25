@@ -3,7 +3,7 @@
         "Badge": "Genève",
         "BadgeTwo": "Partenaire de confiance",
         "Title": "Administration corporate et secrétariat juridique à Genève",
-        "Description": "Ark Fiduciaire fournit des services d'administration corporative complets, assurant que votre entreprise soit conforme, bien structurée et prête pour la croissance. Nous gérons tous les aspects administratifs, juridiques et réglementaires afin que vous puissiez vous concentrer sur votre entreprise.",
+        "Description": "Nous préparons les assemblées, documentons les décisions et tenons à jour les registres de votre société.",
         "CTA": "Simplifier l’administratif",
         "SecondaryCTA": "Rencontrer l'équipe"
     },
@@ -12,7 +12,7 @@
         "Subtitle": "Une base solide pour votre entreprise",
         "Intro": [
             "Notre équipe vous accompagne dans toutes les étapes de la vie de votre entreprise : de la constitution à la gestion quotidienne, en passant par les modifications statutaires et les liquidations.",
-            "Nous assurons la conformité avec les réglementations suisses et offrons des conseils stratégiques pour une gouvernance optimale.",
+            "Nous vous conseillons sur les exigences du droit suisse des sociétés.",
             "Nous documentons les décisions, tenons les registres à jour et préparons des procès-verbaux clairs pour des audits sans friction."
         ],
         "ServicesTitle": "Nos Services Corporatifs",
@@ -26,7 +26,7 @@
         "Strengths": [
             {
                 "Title": "Expertise en droit suisse",
-                "Desc": "Nos spécialistes maîtrisent le cadre juridique et réglementaire, assurant que votre entreprise soit toujours conforme."
+                "Desc": "Nous suivons les obligations de votre société et documentons les décisions."
             },
             {
                 "Title": "Accompagnement personnalisé",
@@ -93,10 +93,10 @@
                     "Les coûts du secrétariat juridique externalisé dépendent de paramètres que nous explicitons dès l'offre : nombre d'entités administrées, fréquence des mutations, volume de documents à préparer, degré de coordination avec des tiers comme les notaires ou les conseils étrangers. Une société stable avec une assemblée annuelle et peu de changements mobilise un budget modeste et prévisible ; une structure en croissance ou en restructuration nécessite un accompagnement plus soutenu. Nous ajustons le dispositif à chaque étape pour que la prestation reste proportionnée aux besoins réels.",
                     "Pour une PME, l'alternative consisterait à confier ces tâches à un collaborateur interne, rarement formé au droit des sociétés, ou à solliciter une étude d'avocats pour des travaux essentiellement administratifs. L'externalisation auprès d'une fiduciaire offre un point d'équilibre : la rigueur documentaire d'un professionnel du corporate, à un coût adapté à des travaux récurrents, avec l'escalade vers les conseils juridiques réservée aux questions qui la justifient vraiment.",
                     "La continuité documentaire est au cœur de notre mission. Statuts coordonnés, PV d'AG et de conseil, registre des actions, conventions et correspondances officielles sont classés dans un dossier corporatif structuré, tenu à jour après chaque événement et conservé selon les durées légales. Lorsqu'un administrateur change, qu'un actionnaire entre au capital ou qu'un audit est annoncé, l'historique complet de la société est disponible immédiatement, sans reconstitution laborieuse ni zones d'ombre.",
-                    "La continuité vaut aussi pour les personnes. Les dossiers de nos clients sont connus de plusieurs collaborateurs d'Ark Fiduciaire SA et documentés selon des procédures internes, si bien qu'une absence ou un départ ne met jamais en péril le suivi d'une société. Cette redondance organisée contraste avec la situation, fréquente dans les PME, où la mémoire corporative repose sur une seule personne et disparaît avec elle.",
+                    "Plusieurs collaborateurs connaissent les dossiers et les documentent pour faciliter la reprise du suivi en cas d’absence ou de départ.",
                     "Un dossier corporatif bien piloté prend toute sa valeur lors des moments décisifs : levée de fonds, transmission d'entreprise, entrée d'un partenaire, contrôle bancaire ou fiscal. Les due diligences se concentrent alors sur la substance plutôt que sur la reconstitution de documents manquants, ce qui raccourcit les délais et renforce votre position de négociation. Nous préparons nos clients à ces échéances en maintenant en permanence un niveau de documentation digne d'un examen externe.",
                     "Les transitions font l'objet du même soin. À la reprise d'une société, nous établissons un état des lieux des documents existants, identifions les lacunes — registres incomplets, décisions non documentées, statuts obsolètes — et proposons un plan de remise à niveau hiérarchisé. En cas de changement de prestataire ou d'internalisation, nous remettons un dossier complet et ordonné, car la qualité d'une administration corporate se juge aussi à la facilité avec laquelle elle peut être transmise.",
-                    "Ce pilotage attentif transforme des obligations perçues comme des contraintes en un actif de gouvernance : votre société est en règle, ses décisions sont documentées, ses coûts administratifs sont connus d'avance et sa continuité est assurée quels que soient les aléas. Pour les dirigeants établis à Genève, à Lausanne ou ailleurs en Suisse romande, c'est la garantie de pouvoir consacrer leur énergie au développement de l'entreprise plutôt qu'à sa maintenance juridique."
+                    "Ce suivi aide les dirigeants à retrouver les décisions prises et à anticiper les prochaines échéances."
                 ]
             },
             {
@@ -131,11 +131,11 @@
             },
             {
                 "Question": "Pouvez-vous organiser nos assemblées générales et conseils d'administration ?",
-                "Answer": "Oui, nous organisons et documentons les assemblées du conseil et les assemblées générales, avec des procès-verbaux clairs pour des audits sans friction."
+                "Answer": "Oui, nous organisons les séances du conseil et les assemblées générales et rédigeons les procès-verbaux."
             },
             {
                 "Question": "Gérez-vous les modifications de statuts ?",
-                "Answer": "Oui, nous gérons de façon professionnelle toutes les modifications de structure de la société, dans le respect du Code des obligations et des exigences du registre du commerce."
+                "Answer": "Oui, nous vous accompagnons dans les modifications statutaires et les démarches au registre du commerce."
             },
             {
                 "Question": "Pour quelles sociétés intervenez-vous ?",

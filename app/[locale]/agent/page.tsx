@@ -1,11 +1,15 @@
+import { PriceQualification } from "@/src/components/agent/estimate-scope";
+import { servicePriceCard } from "@/src/lib/agent/fees";
+import { toContactServiceId } from "@/src/lib/contact-service";
+import { SERVICE_PAGES } from "@/src/lib/service-pages";
 import EstimateExample from "@/src/components/agent/estimate-example";
 import { headers } from "next/headers";
 import { Metadata } from "next";
 import StructuredData from "@/src/components/seo/StructuredData";
-import { buildBreadcrumbList, buildSoftwareApplication, buildServiceSchema } from "@/src/lib/structuredData";
+import { arkEntityIds, buildBreadcrumbList, buildSoftwareApplication, buildServiceSchema } from "@/src/lib/structuredData";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { generateMetadataForPage } from "@/src/lib/metadata";
-import AgentChat from "@/src/components/agent/AgentChat";
+import AgentChat, { type Suggestion } from "@/src/components/agent/AgentChat";
 import services from "@/app/[locale]/home/components/services-items";
 
 export const revalidate = false;
@@ -18,7 +22,10 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   return await generateMetadataForPage(locale as Locale, "/agent");
 }
 
-export default async function AgentPage(props: { params: Promise<{ locale: string }> }) {
+export default async function AgentPage(props: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ service?: string | string[] }>;
+}) {
   const params = await props.params;
   const nonce = (await headers()).get("x-nonce") || undefined;
   const locale = params.locale as Locale;
@@ -35,27 +42,19 @@ export default async function AgentPage(props: { params: Promise<{ locale: strin
     return typeof value === "string" && value !== key ? value : fallback;
   };
 
-  const defaultSuggestions = [
-    "Estimate the cost for domiciliation in Geneva",
-    "What documents are needed to incorporate a company in Switzerland?",
-    "We need payroll for 12 employees—what's the next step?",
-  ];
-  const suggestionsRaw = t("Suggestions.Items");
-  const suggestions = Array.isArray(suggestionsRaw)
-    ? suggestionsRaw.filter((item) => typeof item === "string")
-    : defaultSuggestions;
-
-  const serviceSuggestionsRaw = t("Suggestions.ServiceItems");
-  const serviceSuggestions = Array.isArray(serviceSuggestionsRaw)
-    ? serviceSuggestionsRaw.filter((item) => typeof item === "string")
-    : [];
-  // Service ids of ?service=<id> (allowlisted in AgentChat with src/lib/contact-service.ts) → names.
-  const serviceNames = Object.fromEntries(
-    services.map((service) => [
-      service.href.replace("/services/", ""),
-      tServices(service.titleKey) as string,
-    ]),
-  );
+  const service = toContactServiceId((await props.searchParams).service);
+  const tailored = service && !servicePriceCard(SERVICE_PAGES[service]);
+  const item = services.find(item => item.href === `/services/${service}`);
+  let suggestions: Suggestion[] = t("Suggestions.Items");
+  let contextTitle: string | undefined;
+  if (item) {
+    const name = tServices(item.titleKey);
+    contextTitle = t("Suggestions.ServiceContext").replace("{service}", name);
+    const priced = suggestions.filter(draft => draft.service === service);
+    const templates: Suggestion[] = t("Suggestions.ServiceItems");
+    suggestions = templates.map(({ label, question }) => ({ label, question: question.replace("{service}", name) }));
+    if (priced.length) suggestions = [...priced, ...suggestions.slice(1)];
+  }
   const contactText = (key: string, fallback: string) => {
     const value = tContact(key);
     return typeof value === "string" && value !== key ? value : fallback;
@@ -88,14 +87,10 @@ export default async function AgentPage(props: { params: Promise<{ locale: strin
   const serviceJsonLd = buildServiceSchema({
     name: text("Title", "Immediate guidance"),
     description: summary,
-    serviceType: "Financial Service",
+    serviceType: text("EstimateTitle", "Assistant guidance"),
     url: `https://ark-fid.ch${localePrefix}/agent/`,
     areaServed: ["Geneva", "Romandy", "Switzerland"],
-    provider: {
-      name: "Ark Fiduciaire",
-      url: "https://ark-fid.ch",
-      logo: "https://ark-fid.ch/assets/arkfid--color.svg",
-    },
+    provider: { "@id": arkEntityIds.organization },
   });
 
   const chatStrings = {
@@ -166,13 +161,13 @@ export default async function AgentPage(props: { params: Promise<{ locale: strin
       newConversationCancel: text("Chat.NewConversationCancel", "Keep the conversation"),
       clearHistory: text("Chat.ClearHistory", "An error occurred. Clear history."),
     },
+    checklist: t("Checklist"),
     suggestions: {
       title: text("Suggestions.Title", "Examples to adapt before sending"),
-      serviceContext: text("Suggestions.ServiceContext", "Your request concerns: {service}"),
     },
     disclaimer: text(
       "Disclaimer",
-      "Responses are indicative. If you request a written offer, a specialist confirms the quote.",
+      "Answers are indicative. You can request a written offer.",
     ),
     attributionNotice: text(
       "AttributionNotice",
@@ -189,25 +184,19 @@ export default async function AgentPage(props: { params: Promise<{ locale: strin
           <div className="min-w-0">
             <div className="px-5 sm:px-8">
               <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
-                {text("Title", "Immediate guidance")}
+                {t(tailored ? "EstimateTitle" : "Title")}
               </h1>
-              <p className="my-4 max-w-[65ch] text-base leading-6">{t("Scope")}</p>
-              <p data-agent-estimate-tips className="text-sm leading-6 text-muted-foreground">
-                {text("EstimateTips", "")}
-              </p>
+              <p className="mt-3 max-w-[60ch] text-base leading-6">{t(tailored ? "Tailored" : "Outcome")}</p>
+              {!service && <PriceQualification locale={locale} />}
             </div>
             <AgentChat
+              key={service}
+              localePrefix={localePrefix}
               strings={chatStrings}
               suggestions={suggestions}
-              serviceSuggestions={serviceSuggestions}
-              serviceNames={serviceNames}
+              service={service}
+              contextTitle={contextTitle}
             />
-            <p className="px-5 text-sm leading-6 text-muted-foreground sm:px-8 group-has-[[role=log]:not([hidden])]/chat:hidden">
-              {t("Intro")}{" "}
-              <a href={`${localePrefix}/contact/`} className="text-foreground underline underline-offset-4">
-                {t("Request")}
-              </a>
-            </p>
           </div>
           <div className="px-5 sm:px-8 lg:pl-0 group-has-[[role=log]:not([hidden])]/chat:hidden">
             <EstimateExample locale={locale} />

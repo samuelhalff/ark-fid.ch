@@ -3,7 +3,7 @@
         "Badge": "Steuerdienstleistungen",
         "BadgeTwo": "KI-unterstützt",
         "Title": "Steuerberatung und Steuererklärungen in Genf",
-        "Description": "Ark Fiduciaire bietet Experten-Steuerdienstleistungen für Privatpersonen und Unternehmen. Wir optimieren Ihre Steuersituation, gewährleisten Compliance und bieten strategische Beratung für alle Ihre Steuerverpflichtungen in der Schweiz.",
+        "Description": "Wir beraten Privatpersonen und Unternehmen in der Schweiz und erstellen ihre Steuererklärungen.",
         "CTA": "Meine Steuern optimieren",
         "SecondaryCTA": "Team kennenlernen"
     },
@@ -12,14 +12,14 @@
         "Subtitle": "Expertise und Compliance",
         "Intro": [
             "Unsere Steuerexperten unterstützen Sie bei allen Ihren Steuerverpflichtungen, von Erklärungen bis zur strategischen Planung.",
-            "Wir achten auf die Einhaltung des schweizerischen Steuerrechts und helfen Ihnen, Ihre Steuersituation zu optimieren.",
+            "Wir prüfen Ihre Situation anhand der Schweizer Steuervorschriften.",
             "Wir führen einen Fristenkalender, bereiten bei Bedarf Rulings vor und begleiten Prüfungen gelassen."
         ],
         "StrengthsTitle": "Unsere Stärken für Ihre Steuerbedürfnisse",
         "Strengths": [
             {
                 "Title": "Umfassende Expertise",
-                "Desc": "Unser Team deckt alle Bereiche der schweizerischen Besteuerung ab und gewährleistet vollständige und zuverlässige Unterstützung."
+                "Desc": "Wir unterstützen Privatpersonen und Unternehmen bei Steuerfragen."
             },
             {
                 "Title": "Persönliche Beratung",
@@ -37,7 +37,7 @@
         "ServicesTitle": "Unsere Steuerdienstleistungen",
         "Services": [
             "Steuererklärungen: Vollständige Vorbereitung und Einreichung von Privat- und Unternehmenssteuererklärungen",
-            "Steuerplanung: Strategische Planung zur Optimierung Ihrer Steuerlast und Gewährleistung der Compliance",
+            "Steuerplanung für Investitionen und Abschreibungen",
             "Mehrwertsteuerverwaltung: Umfassende Mehrwertsteueranmeldung, -erklärung und -compliance-Dienstleistungen",
             "Steuerliche Vertretung: Professionelle Vertretung bei Steuerbehörden und Verhandlungen"
         ],
@@ -46,27 +46,27 @@
             "Questions": [
                 {
                     "Question": "Wie funktioniert die Mehrwertsteuer für kleine Unternehmen in Genf?",
-                    "Answer": "Schweizer Unternehmen müssen sich für die Mehrwertsteuer registrieren, ab CHF 100'000 Jahresumsatz (im In- und Ausland, Art. 10 MWSTG). Nach der Registrierung stellen Sie MWST auf steuerpflichtige Verkäufe in Rechnung (8.1% Standardsatz, 2.6% reduziert, 3.8% Beherbergung) und können Vorsteuer auf Geschäftsausgaben zurückfordern. Die Abrechnung erfolgt vierteljährlich oder halbjährlich bei der Eidgenössischen Steuerverwaltung. Wir bearbeiten MWST-Registrierung, bereiten genaue Abrechnungen vor, verwalten Ihr MWST-Konto und gewährleisten Compliance mit schweizerischen Vorschriften. Für Genfer Unternehmen koordinieren wir mit lokalen Geschäftsvorgängen und stellen sicher, dass die MWST korrekt auf Rechnungen und Quittungen erscheint, während wir maximale zulässige Abzüge geltend machen und alle Schweizer MWST-Anforderungen erfüllen."
+                    "Answer": "Die MWST-Pflicht gilt in der Regel ab CHF 100'000 Umsatz pro Jahr, im In- und Ausland erzielt mit Leistungen, die nicht von der Steuer ausgenommen sind (Art. 10 MWSTG). Einige Tätigkeiten sind ausgenommen. Wir prüfen Ihren Status und übernehmen Anmeldung und Abrechnungen."
                 },
                 {
-                    "Question": "Was sind die wichtigsten Steuerüberlegungen bei der Gründung einer Gesellschaft in Genf oder Lausanne?",
-                    "Answer": "Die Gründung einer Gesellschaft in Genf oder Lausanne erfordert die Navigation föderaler, kantonaler und kommunaler Steuerschichten. Die Körperschaftsteuersätze variieren je nach Kanton – Genf hat andere Sätze als Waadt. Zu den wichtigsten Entscheidungen gehören die Wahl der Rechtsform (SA vs. Sàrl), das Verständnis der Beteiligungsabzüge für Holdinggesellschaften, Kapitalsteuerverpflichtungen und Quellensteuern auf Dividenden an ausländische Aktionäre. Wir analysieren Ihre spezifische Situation, vergleichen kantonale Steuerbehandlungen, strukturieren Ihre Einheit optimal, bearbeiten alle erforderlichen Registrierungen bei Bundes-, Kantons- und Gemeindeebenen und erstellen einen umfassenden Steuerkalender. Unser Ziel ist die Minimierung Ihrer gesamten Schweizer Steuerlast bei gleichzeitiger Sicherstellung vollständiger Compliance mit allen regulatorischen Anforderungen und dem Aufbau einer soliden Grundlage für zukünftiges Geschäftswachstum in der Region Genf-Lausanne."
+                    "Question": "Wovon hängt die Abgabefrist für die Steuererklärung in der Schweiz ab?",
+                    "Answer": "Die Frist hängt vom Kanton und bei Unternehmen vom Geschäftsjahresende ab."
                 },
                 {
                     "Question": "Wie kann ich meine Steuersituation als kleines oder mittleres Unternehmen in der Schweiz optimieren?",
-                    "Answer": "Steueroptimierung für KMU umfasst strategische Planung in mehreren Bereichen: Wahl der optimalen Rechtsform (Sàrl vs. SA), Maximierung abzugsfähiger Geschäftsausgaben, Timing von Investitionen und Abschreibungen, Pensionsbeiträge für Direktoren und Mitarbeiter und Nutzung kantonaler Steueranreize. Genf und Waadt bieten spezifische Vorteile für bestimmte Branchen. Wir analysieren Ihre vollständige Situation einschliesslich persönlicher und Unternehmensbesteuerung, um massgeschneiderte Strategien zu entwickeln, die Ihre Steuerlast legal minimieren, während volle Compliance mit schweizerischen Bundes- und Kantonsvorschriften aufrechterhalten wird."
+                    "Answer": "Prüfen Sie Rechtsform, abzugsfähige Ausgaben, Investitionen, Abschreibungen und Vorsorgebeiträge."
                 },
                 {
                     "Question": "Wie wirken sich Doppelbesteuerungsabkommen auf internationale Unternehmen aus, die in der Schweiz tätig sind?",
-                    "Answer": "Die Schweiz hat über 100 Doppelbesteuerungsabkommen unterzeichnet, die Unternehmen vor doppelter Besteuerung desselben Einkommens schützen. Diese Abkommen bestimmen, welches Land primäre Besteuerungsrechte hat, basierend auf Faktoren wie Ansässigkeit, Betriebsstätte und Einkommensquelle. Für internationale Kunden, die in Genf tätig sind, analysieren wir Vertragsbestimmungen, bestimmen Ihren steuerlichen Ansässigkeitsstatus, bearbeiten Vertragsbefreiungsanträge und koordinieren mit ausländischen Steuerberatern. Dies gewährleistet optimale Steuerpositionierung bei gleichzeitiger Verwaltung grenzüberschreitender Compliance-Verpflichtungen in allen relevanten Jurisdiktionen."
+                    "Answer": "Das anwendbare Abkommen verteilt die Besteuerungsrechte nach Ansässigkeit, Einkunftsquelle und allfälligen Betriebsstätten."
                 },
                 {
                     "Question": "Was sollte ich während einer Steuerprüfung im Kanton Genf oder Waadt erwarten?",
-                    "Answer": "Steuerprüfungen in Schweizer Kantonen sind professionelle Prozesse, bei denen Behörden die Genauigkeit Ihrer Erklärungen überprüfen. Sie fordern typischerweise detaillierte Dokumentation einschliesslich Buchhaltungsunterlagen, Verträgen, Rechnungen und Korrespondenz an. Prüfungen können zufällig sein oder durch Diskrepanzen ausgelöst werden. Wir bereiten umfassende Dokumentationspakete vor, vertreten Sie in allen Kommunikationen mit Steuerbehörden, erklären technische Buchhaltungsbehandlungen und verhandeln bei Bedarf Vereinbarungen. Unsere Erfahrung mit Genfer und Lausanner Steuerverwaltungen hilft sicherzustellen, dass Prüfungen reibungslos mit minimaler Geschäftsstörung und optimalen Ergebnissen verlaufen."
+                    "Answer": "Die Behörden prüfen Ihre Erklärungen und können Konten, Verträge und Rechnungen anfordern."
                 },
                 {
                     "Question": "Was sind die Quellensteuerverpflichtungen für Unternehmen, die ausländische Arbeitnehmer in der Schweiz beschäftigen?",
-                    "Answer": "Arbeitgeber müssen Quellensteuern für ausländische Mitarbeiter ohne C-Bewilligung oder Schweizer/EU-Bürger ohne Niederlassungsbewilligung einbehalten. Die Sätze variieren je nach Kanton, Einkommensniveau und Familiensituation. In Genf sind monatliche Quellensteuererklärungen obligatorisch, mit jährlichen Abstimmungen erforderlich. Wir berechnen korrekte Einbehaltungsbeträge, bereiten monatliche Einreichungen vor, bearbeiten Satzanpassungen für sich ändernde Situationen, verwalten jährliche Bescheinigungen und koordinieren mit Sozialversicherungserklärungen. Dies gewährleistet Compliance mit schweizerischem Arbeits- und Steuerrecht bei gleichzeitiger Vermeidung von Strafen für falsche Einbehaltung oder verspätete Einreichungen."
+                    "Answer": "Für quellensteuerpflichtige Angestellte berechnet der Arbeitgeber die Steuer, zieht sie ab und meldet sie. Prüfen Sie Wohnsitz, Bewilligung und Familiensituation."
                 }
             ]
         },
@@ -83,7 +83,7 @@
         },
         "ProcessTimeline": {
             "Title": "Wie unser Steuerberatungsprozess funktioniert",
-            "Description": "Wir folgen einem strukturierten Ansatz zur Sicherstellung Ihrer Steuer-Compliance und -Optimierung, von der Erstanalyse bis zur laufenden Unterstützung.",
+            "Description": "Wir prüfen Ihre Steuersituation und verfolgen die Fristen.",
             "Steps": [
                 {
                     "Title": "Erstberatung und Steuersituationsanalyse (Woche 1)",
@@ -95,11 +95,11 @@
                 },
                 {
                     "Title": "Implementierung und Registrierung (Wochen 3-5)",
-                    "Description": "Wir führen die genehmigte Steuerstrategie aus, indem wir alle erforderlichen Registrierungen und Einreichungen bearbeiten. Dies umfasst MWST-Registrierung bei der Eidgenössischen Steuerverwaltung, Einrichtung von Quellensteuerkonten für Mitarbeiter, Registrierung für kantonale und kommunale Steuern und Festlegung von Berichtsplänen. Wir konfigurieren unsere Systeme zur Verfolgung Ihrer Fristen, richten digitalen Einreichungszugang ein und bereiten Vorlagen für laufende Einreichungen vor. Bei Umstrukturierungsszenarien bearbeiten wir Kommunikationen mit Steuerbehörden und gewährleisten reibungslose Übergänge mit minimaler Steuerauswirkung und vollständiger Dokumentation."
+                    "Description": "Wir bereiten die Unterlagen vor und begleiten den Austausch mit den Steuerbehörden."
                 },
                 {
                     "Title": "Laufende Compliance und Einreichung (Monatlich/Vierteljährlich/Jährlich)",
-                    "Description": "Wir verwalten alle wiederkehrenden Steuerverpflichtungen gemäss schweizerischen Regulierungskalendern. Dies umfasst Vorbereitung und Einreichung von MWST-Abrechnungen vierteljährlich oder halbjährlich, Einreichung monatlicher Quellensteuererklärungen, Leistung von Steuervorauszahlungen und Vorbereitung jährlicher Unternehmens- und individueller Steuererklärungen. Unser Team überwacht gesetzgeberische Änderungen, die Ihre Steuerposition beeinflussen, identifiziert proaktiv zusätzliche Optimierungsmöglichkeiten und führt organisierte Aufzeichnungen für potenzielle Prüfungen. Sie erhalten regelmässige Updates zu Ihrer Steuerposition, bevorstehenden Fristen und allen erforderlichen Massnahmen zur Aufrechterhaltung der Compliance."
+                    "Description": "Wir verfolgen die Fristen für Steuererklärungen, MWST und Quellensteuer."
                 },
                 {
                     "Title": "Prüfungsunterstützung und Behördenvertretung (Bei Bedarf)",

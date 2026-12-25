@@ -1,4 +1,18 @@
 {
+  "Directory": {
+    "accounting": "Buchführung und Jahresabschluss",
+    "taxes": "Steuererklärungen und MWST",
+    "payroll": "Monatliche Lohnabrechnung",
+    "incorporation": "Gründung einer GmbH oder AG",
+    "immigration": "Aufenthalts- und Arbeitsbewilligungen",
+    "outsourcing": "Rechnungen und Administration",
+    "mergers-acquisitions": "Firmenbewertung und Verkauf",
+    "corporate": "Versammlungen und Beschlüsse",
+    "domiciliation": "Firmensitz in Genf und Post",
+    "odoo": "Buchhaltung und Automatisierung",
+    "family-office": "Verwaltung von Familienangelegenheiten",
+    "quote": "Auf Anfrage"
+  },
   "Accounting": {
     "Title": "Buchhaltung",
     "Description": "Umfassende Buchhaltungsdienstleistungen, einschliesslich Buchführung und Finanzberichterstattung. Wir setzen auf massgeschneiderte KI-Tools, um Effizienz zu gewinnen und Ihnen das Leben zu erleichtern."

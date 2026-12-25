@@ -5,7 +5,7 @@ import { AGENT_LEAD_MESSAGE_MAX_LENGTH, agentChatRequestSchema, parseAgentChatRe
 import { agentRequestKind, anonymousSafetyIdentifier, handleAnonymousRequest, type AnonymousChatDeps } from "./agent/anonymous-chat.ts";
 import { chatHistory, originalQuestion } from "./agent/chat-history.ts";
 import { agentSubmissionKey, createAgentLeadConfirmer } from "./agent/lead-confirmation.ts";
-import { agentHref, contactHref } from "./contact-service.ts";
+import { agentHref, contactHref, toContactIntent } from "./contact-service.ts";
 import { findOrCreateOdooWebsiteLead, syncOdooLeadTranscript } from "./odoo/leads.ts";
 import { createContactHandler } from "./contact-handler.ts";
 import { contactSchema } from "./contact-handler.ts";
@@ -16,6 +16,7 @@ import {
   LEAD_LIMITS,
   agentLeadContactWithinLimits,
   clearSubmissionId,
+  contactFields,
   createLeadDedupe,
   fetchLead,
   getSubmissionId,
@@ -146,6 +147,18 @@ const memoryStore = () => {
     removeItem: (key: string) => void values.delete(key),
   };
 };
+
+test("a contact retry without a source service keeps its r9 fingerprint and submission id", () => {
+  const store = memoryStore();
+  const previous = leadFingerprint(contactBase);
+  const id = getSubmissionId("contact", previous, store);
+  const retry = leadFingerprint(contactFields(contactBase, undefined));
+  assert.equal(retry, previous);
+  assert.equal(getSubmissionId("contact", retry, store), id);
+  const sourced = contactFields(contactBase, "payroll");
+  assert.equal(sourced.sourceService, "payroll");
+  assert.notEqual(leadFingerprint(sourced), previous);
+});
 
 test("submission id: the same submission keeps its id across retries; success or a change starts a new one", () => {
   const store = memoryStore();
@@ -554,6 +567,22 @@ test("service links: contact and assistant carry only an allowlisted ?service=",
   assert.equal(agentHref("/en", "nope"), "/en/agent/");
   assert.equal(agentHref("/de"), "/de/agent/");
   assert.equal(contactHref("/fr", "payroll"), "/fr/contact/?service=payroll");
+  assert.equal(contactHref("/en", "mna", "offer"), "/en/contact/?service=mergers-acquisitions&intent=offer");
+  assert.equal(contactHref("/fr", "bad", "callback"), "/fr/contact/?intent=callback");
+  for (const value of ["general", "unknown", "OFFER", "__proto__", ["callback"], null, undefined]) {
+    assert.equal(toContactIntent(value), undefined);
+  }
+});
+
+test("optional family name is combined and checked against the existing API limit", () => {
+  const values = browser.parse({ ...contactBase, lastName: "  Martin  " });
+  assert.deepEqual(values, { ...contactBase, firstName: "Jeanne Martin" });
+  assert.ok(contactSchema.safeParse(values).success);
+  assert.deepEqual(browser.parse({ ...contactBase, lastName: " " }), contactBase);
+  const missing = browser.safeParse({ ...contactBase, firstName: "" });
+  assert.ok(!missing.success);
+  assert.deepEqual(missing.error.issues.map(issue => issue.path), [["firstName"]]);
+  assert.equal(browser.safeParse({ ...contactBase, lastName: "x".repeat(LEAD_LIMITS.name) }).success, false);
 });
 
 test("assistant identity: contact details, first question, service, request kind and chat session", () => {

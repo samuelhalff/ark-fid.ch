@@ -14,7 +14,7 @@
       "La domiciliation d'entreprise à Genève consiste à établir le siège légal de votre société à une adresse commerciale reconnue, sans devoir louer vos propres bureaux. Elle comprend l'adresse de siège inscrite au registre du commerce, la réception, la numérisation et la réexpédition du courrier, ainsi qu'un appui administratif au quotidien.",
       "Ark Fiduciaire domicilie votre société au 26 Boulevard Georges-Favon, au cœur du quartier des affaires de Genève : une adresse qui inspire confiance aux clients, aux banques et aux autorités.",
       "Nos services assurent que votre entreprise reste conforme aux exigences suisses et bénéficie d'une image professionnelle.",
-      "Le courrier est numérisé le jour même et réexpédié selon vos préférences, avec un récapitulatif mensuel simple.",
+      "Le courrier est numérisé et réexpédié selon vos préférences, avec un récapitulatif mensuel simple.",
       "En tant que fiduciaire, nous allons au-delà de la simple adresse : comptabilité, fiscalité, salaires et administration peuvent être regroupés auprès d'un seul interlocuteur."
     ],
     "ServicesTitle": "Nos services de domiciliation",
@@ -91,8 +91,8 @@
         "Title": "Questions fréquentes",
         "Body": [
           "Que doit contenir un contrat de domiciliation ? Il précise au minimum les parties, l'adresse mise à disposition comme siège, les services inclus (réception, numérisation et réexpédition du courrier, options administratives), la durée, les modalités de résiliation et les conditions financières. Il documente aussi les informations que le domiciliataire doit connaître, notamment l'identité des ayants droit économiques.",
-          "Quelles sont les exigences de substance ? Le droit suisse exige que la société puisse être représentée par au moins une personne domiciliée en Suisse, par exemple un administrateur ou un directeur (art. 718 CO pour la société anonyme). Au-delà, les banques et les autorités examinent la réalité de l'activité : une domiciliation ne doit jamais servir à créer une présence fictive.",
-          "En combien de temps la domiciliation est-elle mise en place ? Une fois les documents d'identification et les informations sur la société réunis, la mise en place prend en général quelques jours ouvrables, attestation comprise. Pour une création de société, nous coordonnons la domiciliation avec la constitution afin que l'adresse soit disponible dès l'inscription au registre du commerce.",
+          "Quelles sont les exigences de substance ? Le droit suisse exige que la société puisse être représentée par au moins une personne domiciliée en Suisse, par exemple un administrateur ou un directeur (art. 718 CO pour la société anonyme). Au-delà, les banques et les autorités examinent la réalité de l'activité.",
+          "Quand peut-on mettre en place la domiciliation ? Le délai dépend des pièces d’identité et des informations sur la société à vérifier. Une fois le contrat de domiciliation signé, nous délivrons l'attestation destinée au registre du commerce.",
           "Quelle est la différence entre domiciliation et location de bureaux ? La domiciliation fournit une adresse de siège légale et la gestion du courrier, sans poste de travail permanent ; des salles de réunion restent disponibles à la demande. La location de bureaux s'impose lorsque votre équipe a besoin d'une présence physique quotidienne, et les deux solutions peuvent se combiner au fil de la croissance."
         ]
       }
@@ -120,11 +120,11 @@
       },
       {
         "Question": "Combien coûte une domiciliation d'entreprise à Genève ?",
-        "Answer": "Chez Ark Fiduciaire, la domiciliation du siège à Genève coûte [[offer.domiciliation.price]] par année civile ([[offer.domiciliation.vat]]). Le devis précise ce qui est compris et ce qui est facturé selon l'usage, par exemple une salle de réunion. Nous vous envoyons une offre détaillée sous 24 heures ouvrables."
+        "Answer": "Chez Ark Fiduciaire, la domiciliation du siège à Genève coûte [[offer.domiciliation.price]] par année civile ([[offer.domiciliation.vat]]). Le devis précise ce qui est compris et ce qui est facturé selon l'usage, par exemple une salle de réunion."
       },
       {
         "Question": "Quelle est l'adresse de domiciliation et comment est géré le courrier ?",
-        "Answer": "Au 26 Boulevard Georges-Favon à Genève, nous numérisons votre courrier le jour même et le réexpédions selon vos préférences. Vous recevez un récapitulatif mensuel."
+        "Answer": "Au 26 Boulevard Georges-Favon à Genève, nous numérisons votre courrier et le réexpédions selon vos préférences. Vous recevez un récapitulatif mensuel."
       },
       {
         "Question": "Proposez-vous une domiciliation à Lausanne ou dans le canton de Vaud ?",

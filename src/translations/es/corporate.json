@@ -3,7 +3,7 @@
         "Badge": "Genève",
         "BadgeTwo": "Socio de confianza",
         "Title": "Administración corporativa y secretaría societaria en ginebra",
-        "Description": "Ark Fiduciaire proporciona servicios integrales de administración corporativa, asegurando que su empresa sea conforme, esté bien estructurada y lista para el crecimiento. Manejamos todos los aspectos administrativos, legales y regulatorios para que pueda enfocarse en su negocio.",
+        "Description": "Preparamos las juntas, documentamos los acuerdos y actualizamos los registros de su sociedad.",
         "CTA": "Simplificar la gestión",
         "SecondaryCTA": "Conocer al equipo"
     },
@@ -12,7 +12,7 @@
         "Subtitle": "Una base sólida para su negocio",
         "Intro": [
             "Nuestro equipo lo apoya en todas las etapas de la vida de su empresa: desde la incorporación hasta la gestión diaria, incluyendo cambios estatutarios y liquidaciones.",
-            "Aseguramos el cumplimiento con las regulaciones suizas y ofrecemos asesoramiento estratégico para una gobernanza óptima.",
+            "Le asesoramos sobre los requisitos del derecho societario suizo.",
             "Documentamos decisiones, mantenemos los registros al día y preparamos actas claras para que las auditorías fluyan sin fricción."
         ],
         "ServicesTitle": "Nuestros Servicios Corporativos",
@@ -26,7 +26,7 @@
         "Strengths": [
             {
                 "Title": "Experiencia en derecho suizo",
-                "Desc": "Nuestros especialistas dominan el marco legal y regulatorio, asegurando que su empresa siempre esté en cumplimiento."
+                "Desc": "Hacemos el seguimiento de las obligaciones de su empresa y documentamos las decisiones."
             },
             {
                 "Title": "Apoyo personalizado",
@@ -114,11 +114,11 @@
             },
             {
                 "Question": "¿Pueden organizar nuestras juntas generales y reuniones del consejo?",
-                "Answer": "Sí, organizamos y documentamos las reuniones del consejo y las juntas generales, con actas claras para auditorías sin fricciones."
+                "Answer": "Sí, organizamos reuniones del consejo y juntas generales y redactamos las actas."
             },
             {
                 "Question": "¿Gestionan las modificaciones de estatutos?",
-                "Answer": "Sí, gestionamos de forma profesional todos los cambios de estructura de la sociedad, conforme al Código de Obligaciones y a los requisitos del registro mercantil."
+                "Answer": "Sí, le ayudamos con los cambios de estatutos y los trámites del registro mercantil."
             },
             {
                 "Question": "¿Para qué sociedades trabajan?",

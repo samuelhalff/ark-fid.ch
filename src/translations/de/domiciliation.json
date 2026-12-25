@@ -14,7 +14,7 @@
       "Ein Firmendomizil in Genf bedeutet, den rechtlichen Sitz Ihrer Gesellschaft an einer anerkannten Geschäftsadresse zu begründen, ohne eigene Büroräume mieten zu müssen. Es umfasst die im Handelsregister eingetragene Sitzadresse, den Empfang, das Einscannen und die Weiterleitung der Post sowie administrative Unterstützung im Alltag.",
       "Ark Fiduciaire domiziliert Ihre Gesellschaft am 26 Boulevard Georges-Favon, im Herzen des Genfer Geschäftsviertels: eine Geschäftsadresse, die bei Kunden, Banken und Behörden Vertrauen schafft.",
       "Unsere Dienstleistungen stellen sicher, dass Ihr Unternehmen die schweizerischen Anforderungen erfüllt und von einem professionellen Auftritt profitiert.",
-      "Post wird am selben Tag digitalisiert und nach Wunsch weitergeleitet, mit einer einfachen Monatsübersicht.",
+      "Post wird digitalisiert und nach Wunsch weitergeleitet, mit einer einfachen Monatsübersicht.",
       "Als Treuhänder gehen wir über die reine Adresse hinaus: Buchhaltung, Steuern, Löhne und Administration können bei einem einzigen Ansprechpartner gebündelt werden."
     ],
     "ServicesTitle": "Unsere Domizilierungsdienstleistungen",
@@ -91,8 +91,8 @@
         "Title": "Häufige Fragen",
         "Body": [
           "Was muss ein Domizilvertrag enthalten? Mindestens die Parteien, die als Sitz zur Verfügung gestellte Adresse, die eingeschlossenen Leistungen (Postempfang, Digitalisierung und Weiterleitung, administrative Optionen), die Laufzeit, die Kündigungsmodalitäten und die finanziellen Bedingungen. Er hält zudem die Informationen fest, die der Domizilgeber kennen muss, insbesondere die Identität der wirtschaftlich Berechtigten.",
-          "Welche Substanzanforderungen gelten? Das schweizerische Recht verlangt, dass die Gesellschaft durch mindestens eine in der Schweiz wohnhafte Person vertreten werden kann, etwa ein Verwaltungsratsmitglied oder einen Direktor (Art. 718 OR für die Aktiengesellschaft). Darüber hinaus prüfen Banken und Behörden die tatsächliche Tätigkeit: Ein Firmendomizil darf nie dazu dienen, eine fiktive Präsenz zu schaffen.",
-          "Wie schnell ist das Domizil eingerichtet? Sobald die Identifikationsdokumente und Gesellschaftsinformationen vorliegen, dauert die Einrichtung in der Regel wenige Arbeitstage, Bestätigung inbegriffen. Bei einer Neugründung koordinieren wir die Domizilierung mit der Gründung, damit die Adresse ab dem Handelsregistereintrag verfügbar ist.",
+          "Welche Substanzanforderungen gelten? Das schweizerische Recht verlangt, dass die Gesellschaft durch mindestens eine in der Schweiz wohnhafte Person vertreten werden kann, etwa ein Verwaltungsratsmitglied oder einen Direktor (Art. 718 OR für die Aktiengesellschaft). Darüber hinaus prüfen Banken und Behörden die tatsächliche Tätigkeit.",
+          "Wie lange dauert die Einrichtung? Die Dauer hängt von den zu prüfenden Ausweisen und Firmenangaben ab. Nach Unterzeichnung des Domizilvertrags stellen wir die Bestätigung für das Handelsregister aus.",
           "Was ist der Unterschied zwischen Domizilierung und Büromiete? Die Domizilierung bietet eine rechtliche Sitzadresse und Postverwaltung ohne festen Arbeitsplatz; Besprechungsräume stehen auf Anfrage bereit. Eine Büromiete ist angezeigt, wenn Ihr Team täglich physisch präsent sein muss — beide Lösungen lassen sich mit dem Wachstum kombinieren."
         ]
       }
@@ -120,11 +120,11 @@
       },
       {
         "Question": "Was kostet eine Firmendomizilierung in Genf?",
-        "Answer": "Bei Ark Fiduciaire kostet die Domizilierung des Sitzes in Genf [[offer.domiciliation.price]] pro Kalenderjahr ([[offer.domiciliation.vat]]). Das Angebot hält fest, was inbegriffen ist und was nach Nutzung verrechnet wird, etwa ein Sitzungsraum. Wir senden Ihnen innerhalb von 24 Arbeitsstunden ein detailliertes Angebot."
+        "Answer": "Bei Ark Fiduciaire kostet die Domizilierung des Sitzes in Genf [[offer.domiciliation.price]] pro Kalenderjahr ([[offer.domiciliation.vat]]). Das Angebot hält fest, was inbegriffen ist und was nach Nutzung verrechnet wird, etwa ein Sitzungsraum."
       },
       {
         "Question": "Wie lautet die Domiziladresse und wie wird die Post behandelt?",
-        "Answer": "Am Boulevard Georges-Favon 26 in Genf scannen wir Ihre Post am Eingangstag und leiten sie nach Ihren Vorgaben weiter. Sie erhalten eine monatliche Übersicht."
+        "Answer": "Am Boulevard Georges-Favon 26 in Genf scannen wir Ihre Post und leiten sie nach Ihren Vorgaben weiter. Sie erhalten eine monatliche Übersicht."
       },
       {
         "Question": "Bieten Sie eine Domizilierung in Lausanne oder im Kanton Waadt an?",

@@ -3,7 +3,7 @@
     "Badge": "Services de paie",
     "BadgeTwo": "Assisté par l'IA",
     "Title": "Externalisation des salaires et gestion de la paie en Suisse",
-    "Description": "Ark Fiduciaire gère votre paie et administration RH avec précision et confidentialité. Nous assurons la conformité avec le droit du travail suisse et fournissons un soutien pour tous vos besoins RH, y compris la paie ANOBAG pour les employeurs étrangers sans entité en Suisse.",
+    "Description": "Nous préparons les fiches de paie et les déclarations sociales et vous accompagnons dans la gestion RH en Suisse.",
     "CTA": "Obtenir un soutien paie",
     "SecondaryCTA": "Rencontrer l'équipe"
   },
@@ -31,7 +31,7 @@
       },
       {
         "Title": "Expertise en droit du travail suisse",
-        "Desc": "Nos spécialistes maîtrisent le cadre juridique et assurent que votre gestion RH soit toujours conforme."
+        "Desc": "Nous vérifions les paramètres de paie et les changements de taux."
       },
       {
         "Title": "Accompagnement personnalisé",
@@ -47,27 +47,27 @@
       "Questions": [
         {
           "Question": "Quels sont les coûts d'externalisation de la paie pour une startup en Suisse ?",
-          "Answer": "Le coût dépend du nombre d'employés et de la complexité des salaires. Des services supplémentaires comme les certificats de salaire annuels, l'intégration d'employés et la préparation de contrats peuvent entraîner des frais supplémentaires. Nous offrons une tarification transparente sans frais cachés, fournissant aux startups des coûts prévisibles tout en éliminant le besoin de personnel de paie interne coûteux et de logiciels."
+          "Answer": "[[offer.payroll.statement]] Pour un mandat plus large, le devis tient compte de l’effectif, des mutations, de l’impôt à la source et des rémunérations variables."
         },
         {
           "Question": "Quelles sont les obligations d'assurances sociales pour les employeurs suisses (AVS, LPP, LAA) ?",
-          "Answer": "Les employeurs suisses doivent gérer plusieurs cotisations d'assurances sociales obligatoires : AVS (assurance-vieillesse et survivants) à environ 10,6% répartis entre employeur et employé, LPP (prévoyance professionnelle) requise pour les salaires supérieurs à CHF 22'680 (seuil d'accès 2026 ; CHF 23'040 dès 2027, selon l'OFAS) annuellement avec des cotisations variant selon l'âge et le plan, LAA (assurance-accidents) couvrant les accidents professionnels et non professionnels avec des taux dépendant du risque sectoriel, APG (allocations pour perte de gain), et allocations familiales variant selon le canton. Les employeurs genevois paient aussi des cotisations de solidarité et autres prélèvements cantonaux. Nous gérons tous les calculs, inscriptions auprès des caisses de compensation, déclarations mensuelles et assurons des taux de cotisation corrects lors des changements réglementaires. Nos systèmes génèrent automatiquement des décomptes de salaires conformes et maintiennent une documentation prête pour les audits."
+          "Answer": "Prévoyez les cotisations AVS/AI/APG et chômage, l’assurance-accidents, les allocations familiales et la prévoyance professionnelle si les conditions d’assujettissement à la LPP sont remplies. Les taux varient selon le canton et la caisse."
         },
         {
-          "Question": "Comment fonctionne la conformité Swissdec et quelles sont les exigences de distribution électronique des bulletins ?",
-          "Answer": "Swissdec est la norme suisse pour l'échange électronique de données entre les logiciels de paie et les institutions d'assurances sociales, autorités fiscales et assureurs-accidents. La conformité nécessite l'utilisation d'un logiciel de paie certifié générant des fichiers XML standardisés pour les déclarations salariales trimestrielles et annuelles. La distribution électronique des bulletins de paie est de plus en plus courante, nécessitant des portails employés sécurisés ou une distribution par email crypté avec pistes d'audit. Nous utilisons des systèmes certifiés Swissdec assurant que toutes vos déclarations salariales soient transmises électroniquement, réduisant les temps de traitement et les erreurs. Les employés reçoivent des bulletins de paie électroniques professionnels via des canaux sécurisés, avec des copies archivées disponibles pour les demandes de prêt hypothécaire, renouvellements de visa et autres besoins officiels. Notre plateforme fournit un accès employé 24/7 aux bulletins actuels et historiques, certificats et documents fiscaux."
+          "Question": "À quoi sert Swissdec et comment Ark transmet-elle les fiches de paie ?",
+          "Answer": "Swissdec encadre la transmission électronique des données salariales aux institutions. Pour les fiches de paie, nous limitons les accès et utilisons des canaux sécurisés."
         },
         {
           "Question": "Comment gérez-vous la paie des travailleurs frontaliers qui font la navette depuis la France vers la Suisse ?",
-          "Answer": "Les travailleurs frontaliers (frontaliers) de France travaillant à Genève sont soumis à des réglementations spéciales incluant l'impôt à la source, des exemptions spécifiques d'assurances sociales selon les accords bilatéraux, et des exigences de soins de santé coordonnées. Les employeurs doivent s'inscrire pour l'impôt à la source des travailleurs frontaliers, appliquer des taux corrects basés sur la résidence et la situation familiale, soumettre des déclarations mensuelles aux autorités fiscales genevoises, et émettre des attestations annuelles pour les déclarations fiscales françaises. Les assurances sociales suivent les règles du pays de travail, ce qui signifie que les cotisations suisses s'appliquent malgré la résidence française. Nous gérons toutes les complexités de paie transfrontalière incluant les calculs de retenue d'impôt, la préparation d'attestations, la coordination avec la sécurité sociale française si nécessaire, et assurant la conformité avec les exigences de documentation suisses et françaises applicables pour vos employés frontaliers."
+          "Answer": "Nous vérifions la situation du frontalier, calculons les retenues applicables et préparons les attestations."
         },
         {
           "Question": "Qu'implique la paie pour les employés à temps partiel et les freelances indépendants ?",
-          "Answer": "Les employés à temps partiel en Suisse nécessitent le même traitement de paie que le personnel à plein temps, avec des cotisations et avantages d'assurances sociales proportionnels. Les seuils d'assurances sociales s'appliquent toujours : les cotisations AVS sont obligatoires dès le premier franc, tandis que la LPP (prévoyance professionnelle) ne s'applique que si le salaire annuel dépasse CHF 22'680 (seuil d'accès 2026 ; CHF 23'040 dès 2027, selon l'OFAS). Les freelances indépendants (travailleurs indépendants) facturent généralement votre entreprise directement et gèrent leurs propres assurances sociales en tant qu'indépendants, mais des risques de mauvaise classification existent. Les autorités suisses scrutent attentivement les relations d'emploi, examinant le contrôle, l'exclusivité et la dépendance économique. Nous aidons à structurer correctement l'emploi, traitons la paie pour le personnel à temps partiel avec des calculs horaires ou basés sur pourcentage précis, conseillons sur la classification entrepreneur versus employé, et assurons que vous évitez les pénalités des autorités d'assurances sociales pour catégorisation incorrecte des travailleurs."
+          "Answer": "Pour un salarié à temps partiel, nous calculons la paie selon les heures ou le taux d’activité. Pour un prestataire indépendant, vérifiez d’abord son statut."
         },
         {
           "Question": "Comment préparez-vous les certificats de salaire de fin d'année (certificat de salaire) pour les employés ?",
-          "Answer": "Les certificats de salaire de fin d'année sont des documents obligatoires en Suisse, requis au 31 janvier suivant l'année fiscale, détaillant toute rémunération, cotisations d'assurances sociales, indemnités de frais et avantages à des fins de déclaration fiscale. Ces certificats doivent suivre des formats cantonaux stricts, refléter avec précision les revenus bruts et nets, montrer toutes les déductions, et inclure les attestations de l'employeur. Genève et Vaud ont des exigences de format spécifiques. Nous préparons des certificats de salaire complets pour tous vos employés automatiquement à partir des données de paie, assurant l'exactitude et la conformité avec les normes cantonales. Les certificats sont livrés électroniquement et en version imprimée, avec des explications pour les employés sur les questions courantes. Nous maintenons des archives sécurisées pendant sept ans et pouvons régénérer des certificats pour les employés qui perdent les originaux ou ont besoin de copies pour des prêts hypothécaires, demandes de visa ou réclamations d'allocations familiales."
+          "Answer": "Nous établissons les certificats à partir des données de paie de l’année, notamment les rémunérations, cotisations, frais et avantages."
         }
       ]
     },
@@ -88,7 +88,7 @@
       "Steps": [
         {
           "Title": "Configuration initiale et intégration des employés (Semaines 1-2)",
-          "Description": "Nous commençons par configurer votre système de paie avec les détails de l'entreprise, les structures salariales et les plans d'avantages. Pour chaque employé, nous collectons les informations nécessaires incluant les contrats, numéros d'assurances sociales, coordonnées bancaires, statut d'impôt à la source et inscription au plan de prévoyance. Nous inscrivons votre entreprise auprès des institutions d'assurances sociales pertinentes (AVS/LPP/LAA) et autorités fiscales si ce n'est pas déjà fait. Notre équipe configure les profils individuels des employés dans notre logiciel de paie certifié Swissdec, configure les composants salariaux récurrents, allocations et déductions. Nous établissons des protocoles d'échange de données sécurisés, mettons en place la distribution électronique des bulletins de paie, et fournissons aux employés un accès au portail. Cette fondation assure un traitement mensuel fluide dès le premier jour."
+          "Description": "Nous configurons le dossier de paie et la distribution des fiches de salaire."
         },
         {
           "Title": "Collecte mensuelle des données (20-25 de chaque mois)",
@@ -100,7 +100,7 @@
         },
         {
           "Title": "Paiement des salaires et communication avec les employés (Dernier jour ouvrable du mois)",
-          "Description": "Nous exécutons les paiements de salaires en transmettant les fichiers de paiement approuvés à votre banque pour traitement, assurant que les employés reçoivent les salaires à la date convenue. Les bulletins de paie électroniques sont distribués via notre portail employé sécurisé avec notifications par email. Chaque bulletin de paie montre clairement le salaire brut, toutes les déductions avec explications, cotisations patronales, paiement net et totaux cumulés annuels. Les employés peuvent accéder aux bulletins actuels et historiques à tout moment pour les dossiers personnels, demandes de prêt ou besoins officiels. Notre équipe reste disponible tout au long de la journée de paiement pour gérer les questions des employés sur les déductions, assurances sociales, impôt à la source ou détails du bulletin. Nous maintenons une confidentialité complète tout en fournissant un support réactif."
+          "Description": "Nous transmettons les fichiers de paiement approuvés à votre banque et répondons aux questions sur les fiches de paie."
         }
       ]
     },
@@ -143,7 +143,7 @@
           "Pour les employeurs genevois et vaudois occupant des collaborateurs imposés à la source, notamment des frontaliers, la coordination avec l'administration fiscale cantonale est un point de vigilance permanent. Nous appliquons les barèmes en fonction de la situation personnelle annoncée, transmettons les décomptes périodiques et préparons les attestations nécessaires aux collaborateurs pour leurs propres démarches. Lorsque la situation d'un employé change, nous ajustons le dossier et informons les parties concernées, de sorte que les corrections restent rares et maîtrisées.",
           "La transmission électronique des données salariales via la norme Swissdec simplifie considérablement ces échanges : une déclaration unique alimente les destinataires autorisés, ce qui réduit les ressaisies et les divergences entre institutions. Notre équipe exploite un logiciel certifié et contrôle chaque envoi avant transmission. En cas de retour ou de demande de complément d'une caisse ou d'une autorité, nous répondons directement, préparons les pièces et vous tenons informés sans que vous ayez à gérer la correspondance technique.",
           "La coordination concerne aussi les parties prenantes internes : direction, responsables RH, comptabilité et, le cas échéant, organe de révision. Nous livrons les écritures de salaires prêtes à être intégrées dans votre comptabilité, réconcilions les comptes de charges sociales et documentons les provisions nécessaires, par exemple pour les vacances ou les heures supplémentaires. Lors d'un audit ou d'un contrôle employeur de la caisse de compensation, nous préparons les dossiers, assistons aux échanges et répondons aux questions des contrôleurs sur la base de pièces classées et traçables.",
-          "Le respect de la confidentialité structure l'ensemble de ces échanges. Les données salariales comptent parmi les informations les plus sensibles d'une entreprise ; nous limitons les accès aux seules personnes autorisées, utilisons des canaux de transmission sécurisés et séparons clairement les flux destinés aux institutions de ceux destinés aux collaborateurs. L'externalisation de la paie auprès d'une fiduciaire présente ici un avantage concret : les salaires de la direction et les décisions individuelles restent hors du regard des équipes internes.",
+          "Le respect de la confidentialité structure l'ensemble de ces échanges. Les données salariales comptent parmi les informations les plus sensibles d'une entreprise ; nous limitons les accès aux seules personnes autorisées, utilisons des canaux de transmission sécurisés et séparons clairement les flux destinés aux institutions de ceux destinés aux collaborateurs.",
           "Lorsque des questions de droit du travail se posent — fin des rapports de travail, incapacité de longue durée, modification contractuelle —, nous coordonnons la dimension paie avec vos conseils juridiques et veillons à ce que les décomptes finaux et les certificats de salaire soient établis correctement. Notre rôle est de traduire les décisions prises en écritures de paie exactes et en annonces conformes auprès des assurances sociales, sans nous substituer aux avis juridiques spécialisés lorsque le sujet l'exige.",
           "Cette approche coordonnée fait de la gestion des salaires PME un processus prévisible plutôt qu'une source de frictions. Vos interlocuteurs institutionnels reçoivent des données cohérentes, vos collaborateurs obtiennent des réponses rapides à leurs questions, et votre direction conserve une vue d'ensemble grâce à des synthèses régulières. À Genève comme à Lausanne, cette proximité avec les pratiques cantonales nous permet d'anticiper les attentes des caisses et des administrations plutôt que de les subir."
         ]
@@ -153,7 +153,7 @@
         "Body": [
           "Piloter la paie, c'est d'abord disposer d'indicateurs fiables sur la masse salariale. Chaque mois, nous remettons à la direction une synthèse claire : coût total employeur, répartition entre salaires bruts et charges sociales, évolution par rapport aux périodes précédentes et écarts par rapport au budget. Ces tableaux de bord aident les PME de Genève, de Lausanne et de toute la Suisse romande à anticiper leurs liquidités, à préparer leurs décisions d'embauche et à dialoguer avec leur banque ou leurs investisseurs sur des bases chiffrées solides.",
           "Le coût de l'externalisation de la paie dépend de facteurs identifiables : nombre de collaborateurs, fréquence des mutations, présence d'impôt à la source ou de frontaliers, variété des éléments variables comme les bonus, commissions ou heures supplémentaires. Nous établissons une tarification transparente fondée sur ces critères et la revoyons lorsque votre situation évolue. Comparé au maintien d'une fonction paie interne — logiciel, formation continue, remplacements durant les absences —, le modèle externalisé offre généralement une meilleure prévisibilité budgétaire pour une PME.",
-          "Le pilotage passe aussi par des contrôles qualité systématiques. Avant chaque versement, nous comparons les résultats du mois avec ceux du mois précédent, vérifions les variations inhabituelles et validons les nouveaux paramètres : entrées, sorties, changements de taux d'activité, adaptations salariales. Les corrections rétroactives sont documentées avec leur justification, ce qui facilite les explications aux collaborateurs et garantit que les déclarations annuelles aux assurances sociales reposent sur des données cohérentes du premier au dernier mois de l'année.",
+          "Le pilotage passe aussi par des contrôles qualité systématiques. Avant chaque versement, nous comparons les résultats du mois avec ceux du mois précédent, vérifions les variations inhabituelles et validons les nouveaux paramètres : entrées, sorties, changements de taux d'activité, adaptations salariales. Les corrections rétroactives sont documentées avec leur justification, ce qui facilite les explications aux collaborateurs.",
           "La clôture annuelle constitue un jalon essentiel du pilotage : établissement des certificats de salaire pour chaque collaborateur, déclaration des salaires à la caisse de compensation, décomptes finaux LPP et LAA, réconciliation avec la comptabilité et préparation des éléments nécessaires au bouclement. Nous planifions ces travaux à l'avance avec un calendrier partagé, afin que la période de clôture ne crée pas de goulot d'étranglement et que vos collaborateurs reçoivent leurs documents dans les temps pour leurs déclarations fiscales.",
           "La continuité est l'une des raisons majeures pour lesquelles les PME confient leur gestion des salaires à une fiduciaire. Une paie gérée par une seule personne en interne s'arrête avec elle : vacances, maladie ou départ créent un risque immédiat. Chez Ark Fiduciaire SA, chaque dossier est maîtrisé par plusieurs collaborateurs, documenté selon des procédures écrites et traité dans des systèmes partagés. Les échéances de versement des salaires sont ainsi tenues quelles que soient les circonstances, sans dépendre d'une disponibilité individuelle.",
           "Cette continuité repose sur une documentation rigoureuse : paramétrages du dossier, particularités contractuelles, historique des décisions et correspondance avec les institutions sont consignés et archivés de manière structurée. Les bulletins de salaire, décomptes et certificats restent accessibles pendant les durées de conservation applicables, ce qui simplifie les demandes ultérieures des collaborateurs, les contrôles des caisses de compensation et les travaux de l'organe de révision.",
@@ -197,11 +197,11 @@
       },
       {
         "Question": "Mes données salariales restent-elles confidentielles ?",
-        "Answer": "Oui. Nous limitons les accès aux seules personnes autorisées et utilisons des canaux de transmission sécurisés."
+        "Answer": "Nous limitons l’accès aux données salariales aux personnes autorisées et utilisons des canaux de transmission sécurisés."
       },
       {
         "Question": "De quoi dépend le prix de l'externalisation de la paie ?",
-        "Answer": "Il dépend du nombre de collaborateurs, de la fréquence des mutations, de la présence d'impôt à la source ou de frontaliers et des éléments variables comme les bonus ou les heures supplémentaires. Nous établissons une tarification transparente sur ces critères et la revoyons lorsque votre situation évolue."
+        "Answer": "[[offer.payroll.statement]] Pour un mandat plus large, le devis tient compte de l’effectif, des mutations, de l’impôt à la source et des rémunérations variables."
       }
     ]
   }

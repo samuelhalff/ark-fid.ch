@@ -178,6 +178,12 @@ export function newSubmissionId(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// An absent field must stay absent. Even an undefined key changes the
+// fingerprint of a pending contact submission from before service tracking.
+export function contactFields<T extends object>(values: T, sourceService?: string) {
+  return { ...values, ...(sourceService && { sourceService }) };
+}
+
 /**
  * Short fingerprint of what the visitor submits (trimmed values, e-mail in
  * lower case). Kept in sessionStorage next to the id, never sent: a corrected

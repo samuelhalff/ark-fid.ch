@@ -3,7 +3,7 @@ import { SERVICE_PAGES } from "@/src/lib/service-pages";
 import { Metadata } from "next";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
-import { buildServiceSchema } from "@/src/lib/structuredData";
+import { arkEntityIds, buildServiceSchema } from "@/src/lib/structuredData";
 import { localizePath } from "@/src/lib/paths";
 
 export const runtime = "nodejs";
@@ -48,11 +48,7 @@ const Outsourcing = async (props: { params: Promise<{ locale: string }> }) => {
       params.locale as Locale
     )}/`,
     areaServed: ["Geneva", "Romandy", "Switzerland"],
-    provider: {
-      name: "Ark Fiduciaire",
-      url: baseUrl,
-      logo: `${baseUrl}/assets/arkfid--color.svg`,
-    },
+    provider: { "@id": arkEntityIds.organization },
   });
 
   return (

@@ -1,4 +1,18 @@
 {
+  "Directory": {
+    "accounting": "Contabilidad y cuentas anuales",
+    "taxes": "Declaraciones fiscales y de IVA",
+    "payroll": "Gestión mensual de nóminas",
+    "incorporation": "Constitución de Sàrl o SA",
+    "immigration": "Permisos de residencia y trabajo",
+    "outsourcing": "Facturación y administración",
+    "mergers-acquisitions": "Valoración y venta de empresas",
+    "corporate": "Juntas y acuerdos del consejo",
+    "domiciliation": "Sede en Ginebra y correo",
+    "odoo": "Contabilidad y automatización",
+    "family-office": "Gestión de asuntos familiares",
+    "quote": "A consultar"
+  },
   "Accounting": {
     "Title": "Contabilidad",
     "Description": "Servicios contables integrales, incluyendo teneduría de libros y reportes financieros. Confiamos en herramientas de IA personalizadas para ganar eficiencia y hacer su vida más fácil."

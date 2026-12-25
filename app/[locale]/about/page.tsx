@@ -1,3 +1,4 @@
+import { contactHref } from "@/src/lib/contact-service";
 import PageFaq from "@/src/components/site/page-faq";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -234,8 +235,8 @@ export default async function AboutUsPage(props: {
             label: text("CTA.TeamButton", "Meet our team"),
           }}
           secondary={{
-            href: `${localePrefix}/contact/`,
-            label: agent("Request"),
+            href: contactHref(localePrefix, null, "offer"),
+            label: agent("WrittenOffer"),
           }}
         />
       </div>

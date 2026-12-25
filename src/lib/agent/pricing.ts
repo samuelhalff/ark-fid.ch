@@ -1,5 +1,6 @@
 import { locales, type Locale } from "../i18n-locales";
 import { cardKeys, isPriceCard, renderCard, type PriceCard } from "./fees";
+import historicalCards from "./historical-starter-cards.json" with { type: "json" };
 import { AGENT_CHAT_MESSAGE_MAX_LENGTH } from "./chat-history";
 import { conversationLanguage } from "./language";
 import type { AgentChatMessage } from "./request-validation";
@@ -20,7 +21,10 @@ const domicile = /domicili(?:ation|ación|ação)|domizil|domicilio social|sede 
 const formation = /\bformation|incorporat|création|constit[uü]|gründung|gründen|setting up/i;
 const starter = /\bstarter\b/i;
 const accounting = /\b(?:accounting|bookkeeping|comptabilité|tenue comptable|buchhaltung|buchführung|contabilidad|contabilidade)(?!\p{L})/iu;
-const other = /tax returns?|tax advice|tax preparation|tax services?|vat returns?|déclaration (?:fiscale|d.impôt)|steuererklärung|declaraci[oó]n (?:fiscal|de impuestos)|declaração (?:fiscal|de impostos)|advisory|advice|consult(?:ing|ation|oría|oria)|conseil|beratung|asesor|assessor|family office|immigra|inmigra|einwander|odoo|outsourcing|externalisa|externaliza|fusion|fusões|mergers?|acquisition|corporate services?|(?:on|off)boarding|employee (?:entry|exit)|entry\s*\/\s*exit|entrée\s*\/\s*sortie|eintritt\s*\/\s*austritt|alta\s*\/\s*baja|entrada\s*\/\s*saída|file opening|ouverture (?:du |de )?dossier|dossiereröffnung|apertura del expediente|abertura do processo/i;
+// These events are quoted separately even when the wording also names payroll.
+const staffChanges = /(?:on|off)[ -]?boarding|(?:employee|staff|payroll) (?:entr(?:y|ies)|exits?|hires?|departures?)|entr(?:y|ies)\s*(?:and|&|\/)\s*exits?|(?<!\p{L})(?:entrées?|sorties?|embauches?|(?<!de )départs?|(?:personal|mitarbeiter)?(?:ein|aus)tritt(?:e|en)?|altas?|bajas?|entradas?|salidas?|saídas?|admiss(?:ão|ões)|demiss(?:ão|ões)|desligamentos?)(?!\p{L})/iu;
+const advice = /advisory|advice|consult(?:ing|ation|oría|oria)|conseil|beratung|asesor|assessor|aconselhamento/i;
+const other = /tax returns?|tax preparation|tax services?|vat returns?|déclaration (?:fiscale|d.impôt)|steuererklärung|declaraci[oó]n (?:fiscal|de impuestos)|declaração (?:fiscal|de impostos)|family office|immigra|inmigra|einwander|odoo|outsourcing|externalisa|externaliza|fusion|fusões|mergers?|acquisition|corporate services?|file opening|ouverture (?:du |de )?dossier|dossiereröffnung|apertura del expediente|abertura do processo/i;
 const ours = /(?<!\p{L})(?:ark|we|our|nous|notre|nos|wir|unser\w*|nosotr[oa]s|nuestr[oa]s?|nós|noss[oa]s?|cobramos|facturamos)(?!\p{L})/iu;
 const cost = /costs?|pricing|prices?|fees?|charg\w*|bill\w*|tarif\w*|coût\w*|prix|honoraire\w*|frais|factur\w*|preis\w*|kost\w*|gebühr\w*|berechnen|honorar\w*|cuesta\w*|precio\w*|cobra\w*|custa\w*|custo\w*|preço\w*|honorário\w*/i;
 const legal = /payroll tax|taxes|lohnsteuer|impôt sur les salaires|impuestos sobre la nómina|impostos sobre a folha|capital|kapital|paid.in|libér[ée]|einbezahlt|liberiert|desembolsad|threshold|seuil|schwelle|umbral|limiar|turnover|chiffre d.affaires|umsatz|facturación|faturação|volum(?:e|en) (?:de )?(?:negocios|negócios)|allowance|indemnité|allocation|zulage|pauschale|entschädigung|dieta|verpflegung|essensgeld|subsidio|subsídio|abono|ajuda de custo|tax (?:due|liability)|impôts? (?:dû|à payer)|steuerbetrag|impuestos? a pagar|impostos? a pagar/i;
@@ -65,6 +69,10 @@ function quoteFor(sentence: string): PriceCard | "fallback" | undefined {
   if (external.test(subject) && !ours.test(subject) && (!service(subject) || thirdPartyFee.test(subject.trim()))) return;
   if (/^\s*(?:for|of|de|en|in|an|für|para|por)\s+/i.test(after) &&
       protectedFigure(after) && !cost.test(before)) return;
+  // Only the clause that carries the amount decides: "with advice on deadlines"
+  // after a payroll price must not suppress it.
+  const priced = `${before.split(/[,;:!?]|\.\s/).at(-1)} ${match[0]}${after.split(/[,;!?]|\.(?:\s|$)/)[0]}`;
+  if (staffChanges.test(priced) || advice.test(priced)) return "fallback";
   const key = service(plain);
   if (key) return key;
   if (other.test(plain) || accounting.test(plain) || formation.test(plain) ||
@@ -79,10 +87,13 @@ function quoteFor(sentence: string): PriceCard | "fallback" | undefined {
 // A rolling transcript may no longer include the turn that established the
 // language. Only complete, byte-identical registry blocks can bypass parsing.
 const approved = new Set(locales.flatMap(locale => cardKeys.map(key => renderCard(key, locale))));
+// Frozen renderCard("starter") outputs from 6271d0ba and 87f5d2e4. Never
+// authorise a retired card in a new reply, even if the model echoes it.
+const transcriptCards = new Set([...approved, ...Object.values(historicalCards).flatMap(cards => Object.values(cards))]);
 
 function compatible(label: string, key: PriceCard): boolean {
   if (!label || approved.has(label) || marker.test(label)) return true;
-  if (other.test(label)) return false;
+  if (staffChanges.test(label) || advice.test(label) || other.test(label)) return false;
   if (/[.!?]$/.test(label) && !cost.test(label)) return true;
   if (legal.test(label) || external.test(label)) return false;
   if (accounting.test(label) && key !== "starter") return false;
@@ -110,7 +121,7 @@ function sentences(line: string) {
 }
 
 /** Validate prose first. Never substitute digits or units inside a sentence. */
-export function renderReply(reply: string, locale: Locale): string {
+export function renderReply(reply: string, locale: Locale, cards = approved): string {
   const fallback = translations[locale].Chat.UnverifiedPrice;
   let previous = "";
   const lines = reply.split("\n").flatMap(line => {
@@ -118,7 +129,7 @@ export function renderReply(reply: string, locale: Locale): string {
     if (!trimmed) return line;
     const label = previous;
     previous = trimmed;
-    if (approved.has(line) || !/\d|\[\[/.test(line)) return line;
+    if (cards.has(line) || !/\d|\[\[/.test(line)) return line;
     const key = marker.exec(trimmed)?.[1];
     if (key) return isPriceCard(key) && compatible(label, key) ? renderCard(key, locale) : fallback;
 
@@ -142,7 +153,7 @@ export function renderReply(reply: string, locale: Locale): string {
     return blocks;
   });
   // Prevent Markdown lazy continuation from attaching prose to a quote.
-  const standalone = (line: string) => approved.has(line) || line === fallback;
+  const standalone = (line: string) => cards.has(line) || line === fallback;
   return lines.map((line, i) => {
     if (!line || !lines[i - 1]) return line;
     return standalone(line) || standalone(lines[i - 1]) ? "\n" + line : line;
@@ -163,6 +174,6 @@ export function displayReply(raw: string, locale: Locale): string {
 export function checkedTranscript(messages: AgentChatMessage[], page: string) {
   return messages.map((message, index) => message.role === "user" ? message : {
     ...message,
-    content: renderReply(message.content, conversationLanguage(messages.slice(0, index), page)),
+    content: renderReply(message.content, conversationLanguage(messages.slice(0, index), page), transcriptCards),
   });
 }
