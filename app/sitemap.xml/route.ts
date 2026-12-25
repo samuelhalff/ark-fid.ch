@@ -5,6 +5,7 @@ import { hreflangFor } from "@/src/lib/hreflang";
 import { teamMembers, getMemberSlug } from "@/src/lib/team";
 import { getArticle, getArticles, getIndexableLocalesForSlug } from "@/src/lib/articles";
 import lbaMeta from "@/src/lba/meta.json";
+import { MODELES_LASTMOD, MODELES_LOCALES, modeleSlugs } from "@/src/lib/modeles";
 
 const BASE = "https://ark-fid.ch";
 const LBA_BASE = "https://lba.ark-fid.ch";
@@ -62,6 +63,13 @@ const servicePaths: PathEntry[] = [
   { path: "/services/immigration", date: "2026-12-24" },
 ];
 
+// Free templates (src/data/modeles/<locale>.json): written in fr, en and de only.
+const modelePaths: PathEntry[] = ["/modeles", ...modeleSlugs().map((s) => `/modeles/${s}`)].map((path) => ({
+  path,
+  date: MODELES_LASTMOD,
+  locales: [...MODELES_LOCALES],
+}));
+
 // Team member pages
 const teamPaths: PathEntry[] = teamMembers.map((member) => ({
   path: `/team/${getMemberSlug(member)}`,
@@ -105,6 +113,7 @@ function getSitemapPaths(sitemapLocales: readonly Locale[]) {
   return [
     ...staticPaths.map(toPathEntry),
     ...servicePaths.map(toPathEntry),
+    ...modelePaths.map(toPathEntry),
     ...teamPaths.map(toPathEntry),
     ...ressourcesArticles,
   ] as SitemapPath[];

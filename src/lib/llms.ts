@@ -4,6 +4,7 @@
  * absolute, localized Markdown links, dates taken from the content.
  */
 import { SITE_URL, assistantSummary, contactRequirements, pageUrl, publicPages, type PublicLocale, type PublicPage } from "./public-pages";
+import { getModeles } from "./modeles";
 import { arkOrganization } from "./structuredData";
 import { formationSummary } from "./formation";
 import { offerFactLines } from "./offers";
@@ -67,6 +68,16 @@ const link = (p: PublicPage) =>
   `- [${p.title}](${p.url})${p.description ? `${p.locale === "fr" ? "\u202f: " : ": "}${p.description}` : ""}`;
 const KEY_PATHS = ["/", "/ai-profile", "/about", "/services", "/team", "/contact", "/agent", "/ressources", "/ressources/articles"];
 
+/** Free templates (/modeles/), with their Word downloads. */
+function modelesLinks(locale: PublicLocale): string[] {
+  const d = getModeles(locale);
+  const sep = locale === "fr" ? "\u202f: " : ": ";
+  return [
+    `- [${d.hub.h1}](https://ark-fid.ch/${locale}/modeles/)${sep}${d.hub.description}`,
+    ...d.templates.map((t) => `- [${t.h1}](https://ark-fid.ch/${locale}/modeles/${t.slug}/)${sep}${t.description}`),
+  ];
+}
+
 function section(locale: PublicLocale): string[] {
   const pages = publicPages(locale);
   const byPath = (p: string) => pages.find((x) => x.path === p);
@@ -85,6 +96,10 @@ function section(locale: PublicLocale): string[] {
     `### ${fr ? "Services" : "Services"}`,
     "",
     ...services.map(link),
+    "",
+    `### ${fr ? "Modèles gratuits" : "Free templates"}`,
+    "",
+    ...modelesLinks(locale),
     "",
     `### ${fr ? "Articles récents" : "Recent articles"}`,
     "",

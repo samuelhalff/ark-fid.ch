@@ -1,0 +1,263 @@
+{
+  "hub": {
+    "title": "Free templates for Swiss companies | Ark Fiduciaire",
+    "description": "Minutes of the general meeting, sole shareholder decision, commercial register filings, opting-out, resignation and power of attorney: free Word templates.",
+    "h1": "Free templates for companies",
+    "intro": "Short documents for the life of a Swiss SA (AG) or Sàrl (GmbH): approving the accounts, decisions, commercial register. Each template cites its legal basis on Fedlex and downloads as a Word file. Filings with the commercial register must be in the canton's official language.",
+    "note": "The templates are free to use. You may share them or link to them."
+  },
+  "labels": {
+    "home": "Home",
+    "hub": "Templates",
+    "when": "When to use it",
+    "where": "Where to send it",
+    "download": "Download as Word (.docx)",
+    "template": "The template",
+    "notes": "Check",
+    "legal": "Legal basis",
+    "disclaimer": "Template to adapt; not legal advice.",
+    "help": "Need help adapting it? We prepare documents and commercial register filings for our clients.",
+    "contact": "Contact us",
+    "all": "All templates"
+  },
+  "templates": [
+    {
+      "slug": "pv-assemblee-generale-ordinaire",
+      "title": "Minutes of the annual general meeting (SA, Sàrl)",
+      "description": "Minutes of the annual general meeting of a Swiss SA or Sàrl: approval of the accounts, use of profit, discharge. Free Word template to adapt.",
+      "h1": "Minutes of the annual general meeting",
+      "summary": "Approval of the annual accounts, use of profit and discharge, in an SA or Sàrl version.",
+      "when": "Every year, within six months of the end of the financial year.",
+      "where": "In the company's minute book; a copy to the tax authority if it asks for it with the accounts.",
+      "variants": [
+        { "label": "SA (AG)", "file": "pv-assemblee-generale-ordinaire-sa", "blocks": [
+          "**[Company name] SA**\n[Address], [Postcode Town]\n[UID CHE-…]",
+          "**Minutes of the annual general meeting of [date]**",
+          "Place: [address]. Start: [time]. End: [time].\nChair: [First name Surname]. Minute-taker: [First name Surname].",
+          "[number] registered shares with a nominal value of CHF [amount] each are present or represented, i.e. the entire share capital of CHF [Amount CHF]. [The meeting was called on [date] / The meeting is held as a universal meeting, no shareholder objecting.] It is quorate.",
+          "**1. Annual report and annual accounts [year]**\nThe meeting approves the annual report and the annual accounts for the year ended [date], showing a [profit / loss] of CHF [Amount CHF]. [The auditor's report was presented. / The company has opted out of the limited audit.]",
+          "**2. Use of the balance sheet profit**\nThe meeting resolves to [carry forward CHF [Amount CHF] / pay a dividend of CHF [Amount CHF] / allocate CHF [Amount CHF] to the statutory retained earnings].",
+          "**3. Discharge of the board of directors**\nThe meeting grants discharge to the members of the board of directors for the year [year]. Persons involved in the management do not vote.",
+          "**4. Auditor**\n[The meeting re-elects [auditor's name] for the year [year]. / Not applicable: opting-out of the limited audit.]",
+          "**5. Other business**\n[None.]",
+          "All resolutions are passed [unanimously / by a majority of the votes represented]. No questions were asked and no statement was requested for the minutes.",
+          "[Place], [date]",
+          "The chair: ____________________          The minute-taker: ____________________"
+        ] },
+        { "label": "Sàrl (GmbH)", "file": "pv-assemblee-generale-ordinaire-sarl", "blocks": [
+          "**[Company name] Sàrl**\n[Address], [Postcode Town]\n[UID CHE-…]",
+          "**Minutes of the annual members' meeting of [date]**",
+          "Place: [address]. Start: [time]. End: [time].\nChair: [First name Surname]. Minute-taker: [First name Surname].",
+          "[number] capital contributions with a nominal value of CHF [amount] each are present or represented, i.e. the entire nominal capital of CHF [Amount CHF]. [The meeting was called on [date] / All members being present, the meeting is held without prior notice.] It is quorate.",
+          "**1. Annual report and annual accounts [year]**\nThe meeting approves the annual report and the annual accounts for the year ended [date], showing a [profit / loss] of CHF [Amount CHF].",
+          "**2. Use of the balance sheet profit**\nThe meeting resolves to [carry forward CHF [Amount CHF] / pay a dividend of CHF [Amount CHF] / allocate CHF [Amount CHF] to the statutory retained earnings].",
+          "**3. Discharge of the managing directors**\nThe meeting grants discharge to the managing directors for the year [year]. Persons involved in the management do not vote.",
+          "**4. Auditor**\n[The meeting re-elects [auditor's name] for the year [year]. / Not applicable: opting-out of the limited audit.]",
+          "All resolutions are passed [unanimously / by a majority of the votes represented].",
+          "[Place], [date]",
+          "The chair: ____________________          The minute-taker: ____________________"
+        ] }
+      ],
+      "notes": [
+        "Check the articles of association: notice period, quorum and majorities may be set there.",
+        "The minutes are signed by the chair and by the person who took them.",
+        "The approved accounts and the minutes are kept with the company's books."
+      ],
+      "legal": [
+        { "label": "Art. 698 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_698", "text": "powers of the general meeting (SA)" },
+        { "label": "Art. 699 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_699", "text": "calling the meeting, within six months of the year end (SA)" },
+        { "label": "Art. 702 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_702", "text": "content and signature of the minutes" },
+        { "label": "Art. 804 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_804", "text": "powers of the members' meeting (Sàrl)" },
+        { "label": "Art. 805 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_805", "text": "calling the meeting and reference to SA rules (Sàrl)" }
+      ]
+    },
+    {
+      "slug": "decision-associe-unique",
+      "title": "Sole shareholder or sole member decision (template)",
+      "description": "Template for the written decision of the sole shareholder of a Swiss SA or the sole member of a Sàrl: accounts, profit, discharge, officers. Free Word file.",
+      "h1": "Decision of the sole shareholder or sole member",
+      "summary": "The written decision that replaces the meeting when one person owns the company.",
+      "when": "When one person holds all the shares or capital contributions and takes a decision of the meeting.",
+      "where": "In the minute book; enclosed with the commercial register filing if the decision must be registered.",
+      "variants": [
+        { "label": "SA or Sàrl", "file": "decision-associe-unique", "blocks": [
+          "**[Company name] [SA / Sàrl]**\n[Address], [Postcode Town]\n[UID CHE-…]",
+          "**Decision of the [sole shareholder / sole member] of [date]**",
+          "The undersigned, [First name Surname], residing in [municipality], sole [shareholder / member] of the company, holding [number] [shares / capital contributions] representing the entire capital, takes the following decisions in place of the [general meeting / members' meeting]:",
+          "1. The annual accounts for the year ended [date], showing a [profit / loss] of CHF [Amount CHF], and the annual report are approved.",
+          "2. The result is [carried forward / allocated as follows: [allocation]].",
+          "3. Discharge is granted to [the board of directors / the managing directors] for the year [year].",
+          "4. [Other decision, for example: [First name Surname], of [place of origin or nationality], in [municipality], is appointed [director / managing director], with [individual / joint by two] signature.]",
+          "[Place], [date]",
+          "____________________\n[First name Surname], sole [shareholder / member]"
+        ] }
+      ],
+      "notes": [
+        "The written decision is taken and signed by the only person holding the capital; it serves as minutes.",
+        "If the decision must be entered in the commercial register (appointment of an officer, for example), enclose it with the filing, together with the appointee's declaration of acceptance.",
+        "Amending the articles of association requires a notarial deed: this template does not replace it."
+      ],
+      "legal": [
+        { "label": "Art. 701 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_701", "text": "universal meeting and written resolutions (SA)" },
+        { "label": "Art. 805 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_805", "text": "SA rules applying to the Sàrl, including the universal meeting" },
+        { "label": "Art. 23 CRO", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/en#art_23", "text": "resolutions filed with the commercial register" }
+      ]
+    },
+    {
+      "slug": "requisition-rc-changement-adresse",
+      "title": "Commercial register filing: change of address (template)",
+      "description": "Template for a commercial register filing for a new company address in the same municipality, signed by the authorised signatories. Free Word file.",
+      "h1": "Commercial register filing: change of address",
+      "summary": "New company address in the municipality of the registered office, without amending the articles.",
+      "when": "When the company moves without changing the municipality of its registered office.",
+      "where": "To the commercial register office of the canton of the registered office.",
+      "variants": [
+        { "label": "SA or Sàrl", "file": "requisition-rc-changement-adresse", "blocks": [
+          "**[Company name]**\n[Former address]\n[Postcode Town]",
+          "Commercial register office of the canton of [canton]\n[Office address]",
+          "[Place], [date]",
+          "**Application for entry in the commercial register**\n**[Company name], in [registered office] ([UID CHE-…]): new address**",
+          "Dear Sir or Madam,",
+          "The undersigned, [positions] of [Company name], apply for the following change to be entered:",
+          "**1. Address**\nNew address: [street and number], [postcode] [municipality of the registered office].\n[If the address is with a third party: c/o [name of the domicile provider], [address].]\nAll other entries remain unchanged.",
+          "**2. Fees**\nPlease invoice the fees to the company at its new address.",
+          "**3. Contact**\n[First name Surname], [telephone], [e-mail].",
+          "Yours faithfully,",
+          "**[Company name]**",
+          "[First name Surname], [position]          [First name Surname], [position]\n____________________          ____________________",
+          "Enclosure: [declaration of the domicile provider, if c/o]"
+        ] }
+      ],
+      "notes": [
+        "The persons entitled to sign do so according to their registered signing authority. On paper, signatures are certified or given at the counter, unless they have already been filed for the company.",
+        "If the company has no premises of its own at that address (c/o), enclose the declaration of the domicile provider agreeing to provide it with a domicile.",
+        "Moving the registered office to another municipality, even within the canton, amends the articles: it requires a notarial deed, and the notary then prepares the filing."
+      ],
+      "legal": [
+        { "label": "Art. 17 CRO", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/en#art_17", "text": "persons who sign the application" },
+        { "label": "Art. 18 CRO", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/en#art_18", "text": "paper application and certification" },
+        { "label": "Art. 117 CRO", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/en#art_117", "text": "registered office, address and domicile with a third party" },
+        { "label": "Art. 933 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_933", "text": "registration of any change" }
+      ]
+    },
+    {
+      "slug": "demission-administrateur-gerant",
+      "title": "Director or managing director resignation and filing",
+      "description": "Two Word templates: the resignation letter of an SA board member or a Sàrl managing director, and the filing for removal from the commercial register.",
+      "h1": "Resignation of a director or managing director",
+      "summary": "The resignation letter to the company, then the filing for removal from the commercial register.",
+      "when": "When a board member or a managing director leaves office.",
+      "where": "The letter to the company (board of directors or managing directors); the filing to the commercial register office of the registered office.",
+      "variants": [
+        { "label": "Resignation letter", "file": "lettre-demission-administrateur-gerant", "blocks": [
+          "[First name Surname]\n[Address]\n[Postcode Town]",
+          "Registered mail\n[Company name]\n[To the board of directors / To the managing directors]\n[Address]",
+          "[Place], [date]",
+          "**Resignation as [member of the board of directors / managing director]**",
+          "Dear Sir or Madam,",
+          "I hereby resign as [member of the board of directors / managing director] of [Company name] ([UID CHE-…]) with effect from [date].",
+          "Please apply without delay for my entry and signature to be removed from the commercial register. Failing that, I will apply myself.",
+          "Yours faithfully,",
+          "____________________\n[First name Surname]"
+        ] },
+        { "label": "Removal filing", "file": "requisition-rc-radiation-demission", "blocks": [
+          "**[Company name]**\n[Address]\n[Postcode Town]",
+          "Commercial register office of the canton of [canton]\n[Office address]",
+          "[Place], [date]",
+          "**Application for entry in the commercial register**\n**[Company name], in [registered office] ([UID CHE-…]): resignation**",
+          "Dear Sir or Madam,",
+          "The undersigned, [positions] of [Company name], apply for the following change to be entered:",
+          "**1. Person removed**\n[Surname, First name] is no longer [member of the board of directors / managing director]; the signing authority is deleted.\nAll other entries remain unchanged.",
+          "**2. Fees**\nPlease invoice the fees to the company at its address.",
+          "**3. Contact**\n[First name Surname], [telephone], [e-mail].",
+          "Yours faithfully,",
+          "**[Company name]**",
+          "[First name Surname], [position]          [First name Surname], [position]\n____________________          ____________________",
+          "Enclosure: resignation letter of [date] (copy)"
+        ] }
+      ],
+      "notes": [
+        "The company must remain represented by a person resident in Switzerland (Art. 718 para. 4 CO for the SA, Art. 814 para. 3 CO for the Sàrl). Plan a successor if needed.",
+        "The person leaving office may also apply for removal personally.",
+        "Replacing a director or managing director requires a decision of the meeting and the appointee's declaration of acceptance."
+      ],
+      "legal": [
+        { "label": "Art. 933 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_933", "text": "removal requested by the person leaving office" },
+        { "label": "Art. 17 CRO", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/en#art_17", "text": "persons who may apply for entry or removal" },
+        { "label": "Art. 718 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_718", "text": "representation of the SA by a person resident in Switzerland" },
+        { "label": "Art. 814 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_814", "text": "representation of the Sàrl" }
+      ]
+    },
+    {
+      "slug": "declaration-renonciation-controle-restreint",
+      "title": "Opting-out: declaration waiving the limited audit",
+      "description": "Template declaration to opt out of the limited audit (Art. 727a CO) and shareholder consent form for Swiss companies, with the documents to enclose.",
+      "h1": "Opting-out: waiving the limited audit",
+      "summary": "The declaration of the board or the managing directors to do without an auditor.",
+      "when": "When the company has no more than ten full-time positions on annual average and all shareholders or members waive the limited audit.",
+      "where": "To the commercial register office of the registered office, before the start of the financial year concerned.",
+      "variants": [
+        { "label": "Declaration", "file": "declaration-renonciation-controle-restreint", "blocks": [
+          "**[Company name] [SA / Sàrl]**\n[Address], [Postcode Town]\n[UID CHE-…]",
+          "Commercial register office of the canton of [canton]\n[Office address]",
+          "**Declaration of waiver of the limited audit**",
+          "[The board of directors / The managing directors] of [Company name] declare[s] that:",
+          "a. the company does not meet the conditions for an ordinary audit;\nb. its workforce does not exceed ten full-time positions on annual average;\nc. all [shareholders / members] have consented to waive the limited audit.",
+          "The waiver applies from the financial year beginning on [date].",
+          "[If an auditor is registered: removal of [auditor's name] as auditor is requested.]",
+          "[Place], [date]",
+          "____________________\n[First name Surname], [member of the board of directors / managing director]",
+          "Enclosures: annual accounts for the last financial year, approved; minutes approving the accounts or an extract; [auditor's report for the last financial year, if any]; waiver declarations of the [shareholders / members] or minutes of the meeting."
+        ] },
+        { "label": "Consent of a shareholder or member", "file": "consentement-renonciation-controle-restreint", "blocks": [
+          "**Consent to waive the limited audit**",
+          "The undersigned, [First name Surname or company name], [shareholder / member] of [Company name] ([UID CHE-…]), consents to the company waiving the limited audit from the financial year beginning on [date].",
+          "[Place], [date]",
+          "____________________\n[First name Surname]"
+        ] }
+      ],
+      "notes": [
+        "The waiver applies only to future financial years; the entry must be applied for before the year begins.",
+        "One member of the board of directors or one managing director may sign the declaration.",
+        "Each shareholder or member may require a limited audit no later than ten days before the general meeting."
+      ],
+      "legal": [
+        { "label": "Art. 727a CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_727a", "text": "limited audit and opting-out" },
+        { "label": "Art. 818 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_818", "text": "audit of the Sàrl, reference to SA rules" },
+        { "label": "Art. 62 CRO", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/en#art_62", "text": "declaration and documents to enclose" }
+      ]
+    },
+    {
+      "slug": "procuration-simple",
+      "title": "Simple power of attorney for a company (Word template)",
+      "description": "Simple power of attorney by which a Swiss SA, Sàrl or individual authorises an agent to act for it in a specific matter. Free Word template to adapt.",
+      "h1": "Simple power of attorney",
+      "summary": "To authorise someone to act for the company or an individual in a specific matter.",
+      "when": "When someone else handles a step: commercial register counter, bank, post office, authority.",
+      "where": "Handed to the agent, who presents it to the body concerned.",
+      "variants": [
+        { "label": "Power of attorney", "file": "procuration-simple", "blocks": [
+          "**Power of attorney**",
+          "[Company name], [legal form], in [registered office] ([UID CHE-…]), represented by [First name Surname], [position], [or: [First name Surname], residing at [address]],",
+          "grants power of attorney to [First name Surname or company name of the agent], [address],",
+          "to [specific purpose, for example: file with and collect from the commercial register office of the canton of [canton] the application of [date] and its enclosures].",
+          "The agent may do everything necessary for this purpose. [The agent may not appoint a substitute.]",
+          "This power of attorney is valid [until [date] / until revoked in writing].",
+          "[Place], [date]",
+          "____________________\n[First name Surname], [position; signature according to the commercial register]"
+        ] }
+      ],
+      "notes": [
+        "For a company, the persons entitled to sign according to their registered signing authority sign.",
+        "To file an application with the commercial register, the power of attorney is signed by one or more members of the senior management or administrative body and enclosed with the application (Art. 17 para. 3 CRO).",
+        "Some bodies (banks, foreign authorities) require a certified signature or their own form."
+      ],
+      "legal": [
+        { "label": "Art. 32 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_32", "text": "effects of agency" },
+        { "label": "Art. 33 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_33", "text": "scope of authority" },
+        { "label": "Art. 34 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en#art_34", "text": "revocation and restriction" },
+        { "label": "Art. 17 CRO", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/en#art_17", "text": "power of attorney enclosed with an application" }
+      ]
+    }
+  ]
+}
