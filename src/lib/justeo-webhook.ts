@@ -1,6 +1,11 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readBodyCapped } from "./form-guard";
-import { EXTERNAL_REF_RE, type WebsiteLeadInput } from "./odoo/leads";
+import {
+  EXTERNAL_REF_RE,
+  InvalidOdooLookupError,
+  odooFailure,
+  type WebsiteLeadInput,
+} from "./odoo/leads";
 
 /*
  * Formspark webhook relay for the justeo.ch request form: every accepted
@@ -140,6 +145,9 @@ export function createJusteoWebhookHandler(deps: JusteoWebhookDeps) {
   // The signature covers timestamp and body, not the submission id header: a
   // captured delivery replayed with another id inside the skew window would
   // pass, so each signature is accepted once per process.
+  // A restart clears this cache. A replay still needs a valid Formspark
+  // signature within the original five-minute timestamp window. Odoo's
+  // delivery-id check catches it when the original id is reused.
   const seen = new Map<string, number>();
   const firstUse = (signature: string) => {
     const t = now();
@@ -147,6 +155,19 @@ export function createJusteoWebhookHandler(deps: JusteoWebhookDeps) {
     if (seen.has(signature)) return false;
     seen.set(signature, t + 2 * MAX_SKEW_SECONDS * 1000);
     return true;
+  };
+
+  // Share the lookup and create until Odoo settles, even if a caller times out.
+  const inFlight = new Map<string, Promise<"created" | "skipped" | "duplicate">>();
+  const deliver = (id: string, lead: WebsiteLeadInput) => {
+    const pending = inFlight.get(id);
+    if (pending) return pending;
+    const task = (async () => {
+      if (await deps.isDuplicate(id)) return "duplicate" as const;
+      return deps.createLead(lead);
+    })().finally(() => inFlight.delete(id));
+    inFlight.set(id, task);
+    return task;
   };
 
   return async function handleJusteoWebhook(request: Request): Promise<Response> {
@@ -212,24 +233,24 @@ export function createJusteoWebhookHandler(deps: JusteoWebhookDeps) {
 
     try {
       const outcome = await withDeadline(
-        (async () => {
-          // A create that committed after an earlier timeout is found here.
-          if (await deps.isDuplicate(submissionId)) return "duplicate" as const;
-          return deps.createLead(lead);
-        })(),
+        deliver(submissionId, lead),
         deps.deadlineMs ?? DEFAULT_DEADLINE_MS,
       );
       return respond({ ok: true, outcome });
     } catch (error) {
-      // Error class or message only: Odoo errors never carry field values (leads.ts).
-      const reason =
-        error instanceof DeadlineError
-          ? "deadline"
-          : error instanceof Error
-            ? error.message.slice(0, 200)
-            : "unknown";
-      log(`odoo failed: ${reason}`);
-      return respond({ error: "crm_unavailable" }, error instanceof DeadlineError ? 504 : 502);
+      // Never log exception text: even JSON parsing errors can echo personal data.
+      if (error instanceof InvalidOdooLookupError || error instanceof SyntaxError) {
+        log("odoo returned an invalid response");
+        return respond({ error: "crm_unavailable" }, 503);
+      }
+      const { status, validation } = odooFailure(error);
+      if (validation || (status !== undefined && status >= 400 && status < 500 && status !== 408)) {
+        log(`odoo rejected delivery (${validation ? "validation" : status}), dropped`);
+        return respond({ ok: true, skipped: "odoo_rejected" });
+      }
+      const timedOut = error instanceof DeadlineError;
+      log(timedOut ? "odoo deadline" : `odoo failed (${status ?? "unavailable"})`);
+      return respond({ error: "crm_unavailable" }, timedOut ? 504 : 502);
     }
   };
 }

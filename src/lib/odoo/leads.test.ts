@@ -294,7 +294,7 @@ const found = (...records: unknown[]) => () => new Response(JSON.stringify(recor
 async function runSubmission(
   t: test.TestContext,
   label: string,
-  handlers: { create: () => Response; search: (() => Response) | Array<() => Response> },
+  handlers: { create: () => Response; search: (() => Response) | Array<() => Response>; fields?: () => Response },
   input: Record<string, unknown> = {},
 ) {
   process.env.ODOO_URL = `https://odoo-submission-${label}.example.com`;
@@ -305,9 +305,9 @@ async function runSubmission(
   const calls: Array<{ method: string; body: Record<string, unknown> }> = [];
   const searches = Array.isArray(handlers.search) ? handlers.search : [handlers.search];
   let searchIndex = 0;
-  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+  const fetchMock = t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
     const body = JSON.parse(String(init.body));
-    if (url.endsWith("/crm.lead/fields_get")) return new Response(JSON.stringify({ name: {} }));
+    if (url.endsWith("/crm.lead/fields_get")) return handlers.fields?.() ?? Response.json({ name: {} });
     if (url.endsWith("/res.users/search_read") || url.endsWith("/utm.source/search_read") || url.endsWith("/crm.tag/search_read")) {
       return new Response(JSON.stringify([]));
     }
@@ -326,13 +326,25 @@ async function runSubmission(
   const lead = { email: "jeanne@bluewin.ch", sourceDetail: "contact_form", submission: IDENTITY, ...input };
   const run = () => createOdooWebsiteLead(lead);
   const runRef = () => findOrCreateOdooWebsiteLead(lead);
-  return { run, runRef, calls };
+  return { run, runRef, calls, fetchMock };
 }
 
 const timeout = () => {
   throw new Error("odoo_crm.lead_create_timeout");
 };
 const status = (code: number) => () => new Response(JSON.stringify({ name: "odoo.exceptions.ValidationError" }), { status: code });
+
+for (const [sourceDetail, form] of [["contact_form", "contact"], ["instant_quote", "agent_lead"]]) {
+  test(`${sourceDetail} stops after submission lookup and failed fields_get`, async (t) => {
+    const { run, fetchMock } = await runSubmission(t, form, {
+      search: found(), fields: status(503), create: status(500),
+    }, { sourceDetail, submission: `${SUBMISSION} | ${form} | 0a1b2c3d` });
+    await assert.rejects(run(), /fields_get failed \(503\)/);
+    assert.deepEqual(fetchMock.mock.calls.map(({ arguments: [url] }) => String(url).split("/json/2/")[1]), [
+      "crm.lead/search_read", "crm.lead/fields_get",
+    ]);
+  });
+}
 
 test("formatLeadDescription carries the submission identity, only when it is a complete identity", () => {
   assert.match(formatLeadDescription({ email: "a@b.ch", sourceDetail: "contact_form", submission: IDENTITY }), new RegExp(`\n\n${LINE.replace(/\|/g, "\\|")}\n\n`));
@@ -501,7 +513,7 @@ test("findLeadByExternalRef pages through wide matches until the exact marker", 
     offsets.push(body.offset);
     const rows =
       body.offset === 0
-        ? Array.from({ length: 50 }, (_, i) => ({ id: i, description: "[Formspark submission subX1] other" }))
+        ? Array.from({ length: 50 }, (_, i) => ({ id: i + 1, description: "[Formspark submission subX1] other" }))
         : [{ id: 99, description: "<p>[Formspark submission sub_1]<br><br>Source: justeo.ch</p>" }];
     return new Response(JSON.stringify(rows));
   });

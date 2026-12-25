@@ -441,15 +441,24 @@ const getWebsiteTagId = async (config: OdooConfig, website?: string) => {
 // A gateway in front of Odoo can answer one of these after Odoo committed.
 const GATEWAY_STATUSES = new Set([502, 503, 504]);
 
+/** Read the status and exception class from the sanitized odooJson2 error. */
+export const odooFailure = (error: unknown) => {
+  const message = error instanceof Error ? error.message : String(error);
+  const match = /^Odoo \S+ failed \((\d{3})\)(?: ([\w.]+))?/.exec(message);
+  const status = match ? Number(match[1]) : undefined;
+  const validation = match?.[2] === "odoo.exceptions.ValidationError" ||
+    /^odoo\.exceptions\.ValidationError\b/.test(message);
+  return { status, validation };
+};
+
 /**
  * True when the request may have reached Odoo and been committed: a timeout, a
  * network failure or a gateway error (502, 503, 504). Any other error status is
  * Odoo's own answer: the transaction rolled back.
  */
 export const isAmbiguousOdooFailure = (error: unknown) => {
-  const message = error instanceof Error ? error.message : String(error);
-  const status = /^Odoo \S+ failed \((\d{3})\)/.exec(message)?.[1];
-  return status === undefined || GATEWAY_STATUSES.has(Number(status));
+  const { status } = odooFailure(error);
+  return status === undefined || GATEWAY_STATUSES.has(status);
 };
 
 /** Text lines of an Odoo HTML description (tags as line breaks, basic entities decoded). */
@@ -563,9 +572,9 @@ export async function findOrCreateOdooWebsiteLead(input: WebsiteLeadInput): Prom
     }
   }
 
-  // Independent lookups run together (cold cache: one round trip instead of four).
-  const [fields, assignedUserId, sourceId, tagId] = await Promise.all([
-    getLeadFields(config),
+  // Stop on a failed fields_get before issuing any dependent requests.
+  const fields = await getLeadFields(config);
+  const [assignedUserId, sourceId, tagId] = await Promise.all([
     input.assignedUserId || getDefaultLeadUserId(config),
     input.sourceId ||
       getWebsiteSourceId(config, input.website, input.createSourceIfMissing),
@@ -631,6 +640,8 @@ export function descriptionHasExternalRef(description: unknown, ref: string) {
   return textOnly.startsWith(marker) && /^\s/.test(textOnly.slice(marker.length) || " ");
 }
 
+export class InvalidOdooLookupError extends Error {}
+
 /**
  * Whether a lead (archived ones included) already carries this delivery id.
  * Lets a retried delivery succeed without creating a second lead. ILIKE
@@ -653,8 +664,16 @@ export async function findLeadByExternalRef(ref: string) {
       offset,
     });
     const result = unwrapOdooResult(payload);
-    if (!Array.isArray(result)) return false;
-    if (result.some((row) => descriptionHasExternalRef(row?.description, ref))) {
+    if (
+      payload?.error ||
+      !Array.isArray(result) ||
+      result.some((row) =>
+        !Number.isSafeInteger(row?.id) || row.id <= 0 || typeof row.description !== "string"
+      )
+    ) {
+      throw new InvalidOdooLookupError("Invalid Odoo delivery lookup response");
+    }
+    if (result.some((row) => descriptionHasExternalRef(row.description, ref))) {
       return true;
     }
     if (result.length < pageSize) return false;

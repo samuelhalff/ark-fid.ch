@@ -9,7 +9,9 @@ import {
   type JusteoWebhookDeps,
 } from "./justeo-webhook.ts";
 import {
+  createOdooWebsiteLead,
   descriptionHasExternalRef,
+  findLeadByExternalRef,
   formatLeadDescription,
   type WebsiteLeadInput,
 } from "./odoo/leads.ts";
@@ -71,6 +73,16 @@ const setup = (overrides: Partial<JusteoWebhookDeps> = {}) => {
   return { handler, created };
 };
 
+const delivery = (secondsAgo: number, id = "sub_123") => {
+  const body = JSON.stringify(sample);
+  const timestamp = String(NOW / 1000 - secondsAgo);
+  return request(body, {
+    "formspark-submission-id": id,
+    "formspark-timestamp": timestamp,
+    "formspark-signature": sign(body, timestamp),
+  });
+};
+
 test("verifyFormsparkSignature accepts the right HMAC and rejects others", () => {
   const body = JSON.stringify(sample);
   assert.equal(verifyFormsparkSignature(SECRET, TS, body, sign(body)), sign(body).slice(3));
@@ -129,6 +141,125 @@ test("a retried delivery already in Odoo is acknowledged without a second lead",
   assert.equal(res.status, 200);
   assert.equal((await res.json()).outcome, "duplicate");
   assert.equal(created.length, 0);
+});
+
+test("concurrent, separately signed deliveries share one lookup and create per id", async () => {
+  const lookups: string[] = [];
+  const { handler, created } = setup({
+    isDuplicate: async (id) => {
+      lookups.push(id);
+      await new Promise((resolve) => setImmediate(resolve));
+      return false;
+    },
+  });
+  const responses = await Promise.all([
+    handler(delivery(0)), handler(delivery(1)), handler(delivery(2, "other")),
+  ]);
+  assert.deepEqual(responses.map((res) => res.status), [200, 200, 200]);
+  assert.deepEqual(lookups.sort(), ["other", "sub_123"]);
+  assert.deepEqual(created.map((lead) => lead.externalRef).sort(), ["other", "sub_123"]);
+});
+
+test("a deadline leaves the lock in place until Odoo settles, then a retry checks again", async () => {
+  let finish!: (value: "created") => void;
+  const pending = new Promise<"created">((resolve) => { finish = resolve; });
+  let creates = 0;
+  let committed = false;
+  const { handler } = setup({
+    deadlineMs: 15,
+    isDuplicate: async () => committed,
+    createLead: () => { creates++; return pending; },
+  });
+  assert.equal((await handler(delivery(2))).status, 504);
+  assert.equal((await handler(delivery(1))).status, 504);
+  assert.equal(creates, 1);
+  committed = true;
+  finish("created");
+  await new Promise((resolve) => setImmediate(resolve));
+  const retry = await handler(delivery(0));
+  assert.equal((await retry.json()).outcome, "duplicate");
+});
+
+test("after restart a valid replay hits Odoo at five minutes and is refused beyond it", async () => {
+  const first = setup();
+  await first.handler(delivery(0));
+  const lookups: string[] = [];
+  const restarted = setup({
+    now: () => NOW + 300_000,
+    isDuplicate: async (id) => {
+      lookups.push(id);
+      return first.created.some((lead) => lead.externalRef === id);
+    },
+  });
+  const replay = await restarted.handler(delivery(0));
+  assert.equal((await replay.json()).outcome, "duplicate");
+  assert.equal((await restarted.handler(delivery(1))).status, 401);
+  assert.deepEqual(lookups, ["sub_123"]);
+  assert.equal(restarted.created.length, 0);
+});
+
+test("malformed Odoo search results return 503 without creating a lead", async (t) => {
+  process.env.ODOO_URL = "https://odoo-lookup.example.com";
+  process.env.ODOO_DB = "db";
+  process.env.ODOO_TOKEN = "tok";
+  let response = "";
+  t.mock.method(globalThis, "fetch", async () => new Response(response));
+  const { handler, created } = setup({ isDuplicate: findLeadByExternalRef });
+  const invalid = [
+    "", "not JSON", "null", "{}", '{"result":{}}', '{"error":{},"result":[]}',
+    "[null]", '[{"id":1}]', '[{"id":1,"description":false}]', '[{"description":"text"}]',
+  ];
+  for (const [index, body] of invalid.entries()) {
+    response = body;
+    assert.equal((await handler(delivery(index))).status, 503, body);
+  }
+  assert.equal(created.length, 0);
+  response = '{"result":[]}';
+  assert.equal((await handler(delivery(60))).status, 200);
+  assert.equal(created.length, 1);
+});
+
+test("permanent Odoo rejections are acknowledged and never log submitted data", async (t) => {
+  process.env.ODOO_URL = "https://odoo-validation.example.com";
+  process.env.ODOO_DB = "db";
+  process.env.ODOO_TOKEN = "tok";
+  let status = 400;
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    if (url.endsWith("/fields_get")) return Response.json({ source_id: {} });
+    if (url.endsWith("/search_read")) return Response.json([{ id: 1 }]);
+    return Response.json({
+      name: status === 400 ? "odoo.exceptions.ValidationError" : sample.Nom,
+      message: sample.Email,
+    }, { status });
+  });
+  const logs: string[] = [];
+  const { handler } = setup({
+    log: (message) => logs.push(message),
+    createLead: async (input) => {
+      await createOdooWebsiteLead(input);
+      return "created";
+    },
+  });
+  for (const [code, expected] of [[400, 200], [422, 200], [408, 502], [500, 502], [503, 502]]) {
+    status = code;
+    const res = await handler(delivery(code - 300));
+    assert.equal(res.status, expected);
+  }
+  assert.equal(logs.length, 5);
+  assert.doesNotMatch(logs.join(" "), /relais|test\.invalid/i);
+});
+
+test("a named validation failure is permanent, a network error is retryable", async () => {
+  const logs: string[] = [];
+  let error = new Error(`odoo.exceptions.ValidationError: ${sample.Email}`);
+  const { handler } = setup({
+    log: (message) => logs.push(message),
+    createLead: async () => { throw error; },
+  });
+  assert.equal((await handler(delivery(1))).status, 200);
+  error = new TypeError(`fetch failed: ${sample.Email}`);
+  assert.equal((await handler(delivery(0))).status, 502);
+  assert.doesNotMatch(logs.join(" "), /relais|test\.invalid/i);
 });
 
 test("signed but unusable payloads are dropped with 2xx (no queue blocking)", async () => {
