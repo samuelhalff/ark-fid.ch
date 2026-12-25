@@ -525,10 +525,12 @@ for (const path of ["early", "hydrated", "cross-tab"]) {
       assert.equal(run.win.__aiSource, undefined);
       assert.doesNotMatch(JSON.stringify([run.calls, run.gtmCalls]), /claude|previous/);
       run.execute();
+      // Refused after the scripts loaded: denied update, GA opt-out, and no
+      // further hit (no config, no gtm.js event) on this page.
+      assert.equal(run.win["ga-disable-G-TEST1234"], true);
       for (const layer of [run.calls, run.gtmCalls]) {
-        const start = layer.findIndex(c => Array.isArray(c) ? c[0] === "config" : c?.event === "gtm.js");
-        assert.ok(start > 0);
-        const latest = layer.slice(0, start).filter(c => Array.isArray(c) && c[0] === "consent").at(-1);
+        assert.ok(!layer.some(c => Array.isArray(c) ? c[0] === "config" : c?.event === "gtm.js"));
+        const latest = layer.filter(c => Array.isArray(c) && c[0] === "consent").at(-1);
         assert.deepEqual(latest, ["consent", "update", consentStateFor(false)]);
       }
     });
@@ -558,9 +560,22 @@ test("each loader rechecks changes that arrive without a storage event", () => {
   assert.ok(!run.calls.some(c => c[0] === "config"));
   run.document.cookie = "ark_consent=minimal";
   run.scripts[0].onload();
-  const config = run.calls.findIndex(c => c[0] === "config");
-  assert.ok(config > 0);
-  assert.deepEqual(run.calls.slice(0, config).filter(c => c[0] === "consent").at(-1)?.[2], consentStateFor(false));
+  assert.ok(!run.calls.some(c => c[0] === "config"), "no hit after a refusal");
+  assert.deepEqual(run.calls.filter(c => c[0] === "consent").at(-1)?.[2], consentStateFor(false));
+});
+
+test("Refuser: no Google script on later pages; undecided and accepted load", () => {
+  for (const cookie of ["ark_consent=minimal", "ark_consent=declined", "cookieConsent=minimal"]) {
+    assert.equal(runBootstrap({ cookie, gtmId: "GTM-ABCD123" }).scripts.length, 0, cookie);
+  }
+  assert.equal(runBootstrap({ gtmId: "GTM-ABCD123" }).scripts.length, 2, "undecided");
+  assert.equal(runBootstrap({ cookie: "ark_consent=accepted", gtmId: "GTM-ABCD123" }).scripts.length, 2, "accepted");
+  const refused = runBootstrap({ gtmId: "GTM-ABCD123", hold: true });
+  refused.fireLoad();
+  refused.tap("minimal");
+  refused.fireGesture();
+  refused.flushIdle();
+  assert.equal(refused.scripts.length, 0, "Refuser before the loader ran");
 });
 
 test("early refusal overrides a newly readable acceptance even if cookies reject the write", () => {
