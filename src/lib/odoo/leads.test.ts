@@ -294,7 +294,7 @@ const found = (...records: unknown[]) => () => new Response(JSON.stringify(recor
 async function runSubmission(
   t: test.TestContext,
   label: string,
-  handlers: { create: () => Response; search: (() => Response) | Array<() => Response> },
+  handlers: { create: () => Response; search: (() => Response) | Array<() => Response>; fields?: () => Response },
   input: Record<string, unknown> = {},
 ) {
   process.env.ODOO_URL = `https://odoo-submission-${label}.example.com`;
@@ -305,9 +305,9 @@ async function runSubmission(
   const calls: Array<{ method: string; body: Record<string, unknown> }> = [];
   const searches = Array.isArray(handlers.search) ? handlers.search : [handlers.search];
   let searchIndex = 0;
-  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+  const fetchMock = t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
     const body = JSON.parse(String(init.body));
-    if (url.endsWith("/crm.lead/fields_get")) return new Response(JSON.stringify({ name: {} }));
+    if (url.endsWith("/crm.lead/fields_get")) return handlers.fields?.() ?? Response.json({ name: {} });
     if (url.endsWith("/res.users/search_read") || url.endsWith("/utm.source/search_read") || url.endsWith("/crm.tag/search_read")) {
       return new Response(JSON.stringify([]));
     }
@@ -326,13 +326,25 @@ async function runSubmission(
   const lead = { email: "jeanne@bluewin.ch", sourceDetail: "contact_form", submission: IDENTITY, ...input };
   const run = () => createOdooWebsiteLead(lead);
   const runRef = () => findOrCreateOdooWebsiteLead(lead);
-  return { run, runRef, calls };
+  return { run, runRef, calls, fetchMock };
 }
 
 const timeout = () => {
   throw new Error("odoo_crm.lead_create_timeout");
 };
 const status = (code: number) => () => new Response(JSON.stringify({ name: "odoo.exceptions.ValidationError" }), { status: code });
+
+for (const [sourceDetail, form] of [["contact_form", "contact"], ["instant_quote", "agent_lead"]]) {
+  test(`${sourceDetail} stops after submission lookup and failed fields_get`, async (t) => {
+    const { run, fetchMock } = await runSubmission(t, form, {
+      search: found(), fields: status(503), create: status(500),
+    }, { sourceDetail, submission: `${SUBMISSION} | ${form} | 0a1b2c3d` });
+    await assert.rejects(run(), /fields_get failed \(503\)/);
+    assert.deepEqual(fetchMock.mock.calls.map(({ arguments: [url] }) => String(url).split("/json/2/")[1]), [
+      "crm.lead/search_read", "crm.lead/fields_get",
+    ]);
+  });
+}
 
 test("formatLeadDescription carries the submission identity, only when it is a complete identity", () => {
   assert.match(formatLeadDescription({ email: "a@b.ch", sourceDetail: "contact_form", submission: IDENTITY }), new RegExp(`\n\n${LINE.replace(/\|/g, "\\|")}\n\n`));
@@ -440,4 +452,71 @@ test("findOrCreateOdooWebsiteLead: every create is preceded by a lookup of the e
   const plain = await runSubmission(t, "lookup-none", { create: () => new Response(JSON.stringify([99])), search: found(record(77, LINE)) }, { submission: undefined });
   assert.deepEqual(await plain.runRef(), { id: 99, existing: false });
   assert.deepEqual(plain.calls.map((c) => c.method), ["create"]);
+});
+
+async function runJusteoCreate(t: test.TestContext, host: string, fields: Record<string, unknown>) {
+  process.env.ODOO_URL = `https://odoo-${host}.example.com`;
+  process.env.ODOO_DB = "db";
+  process.env.ODOO_TOKEN = "tok";
+  const { createOdooWebsiteLead } = await import("./leads.ts");
+  const calls: { url: string; body: Record<string, unknown> }[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    calls.push({ url, body });
+    if (url.endsWith("/crm.lead/fields_get")) return new Response(JSON.stringify(fields));
+    if (url.endsWith("/res.users/search_read") || url.endsWith("/crm.tag/search_read")) {
+      return new Response(JSON.stringify([]));
+    }
+    if (url.endsWith("/utm.source/search_read")) return new Response(JSON.stringify([]));
+    if (url.endsWith("/utm.source/create")) return new Response(JSON.stringify([77]));
+    if (url.endsWith("/crm.lead/create")) return new Response(JSON.stringify([43]));
+    throw new Error(`unexpected ${url}`);
+  });
+  const run = () =>
+    createOdooWebsiteLead({
+      email: "x@test.invalid",
+      sourceDetail: "justeo_contact_form",
+      website: "justeo.ch",
+      createSourceIfMissing: true,
+      externalRef: "sub_1",
+    });
+  return { run, calls };
+}
+
+test("a relayed lead creates its missing utm.source and carries it", async (t) => {
+  const { run, calls } = await runJusteoCreate(t, "justeo-src", { source_id: {}, name: {} });
+  assert.equal(await run(), 43);
+  const lookup = calls.find((c) => c.url.endsWith("/utm.source/search_read"));
+  assert.deepEqual(lookup?.body.domain, [["name", "=ilike", "justeo.ch"]]);
+  const created = calls.find((c) => c.url.endsWith("/utm.source/create"));
+  assert.deepEqual(created?.body.vals_list, [{ name: "justeo.ch" }]);
+  const lead = calls.find((c) => c.url.endsWith("/crm.lead/create"));
+  const vals = (lead?.body.vals_list as Record<string, unknown>[])[0];
+  assert.equal(vals.source_id, 77);
+  assert.match(String(vals.description), /^\[Formspark submission sub_1\]\n\nSource: justeo\.ch/);
+});
+
+test("a relayed lead is never created without its source field", async (t) => {
+  const { run, calls } = await runJusteoCreate(t, "justeo-nofield", { name: {} });
+  await assert.rejects(run(), /odoo_source_field_missing/);
+  assert.equal(calls.some((c) => c.url.endsWith("/crm.lead/create")), false);
+});
+
+test("findLeadByExternalRef pages through wide matches until the exact marker", async (t) => {
+  process.env.ODOO_URL = "https://odoo-dedupe.example.com";
+  process.env.ODOO_DB = "db";
+  process.env.ODOO_TOKEN = "tok";
+  const { findLeadByExternalRef } = await import("./leads.ts");
+  const offsets: number[] = [];
+  t.mock.method(globalThis, "fetch", async (_url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    offsets.push(body.offset);
+    const rows =
+      body.offset === 0
+        ? Array.from({ length: 50 }, (_, i) => ({ id: i + 1, description: "[Formspark submission subX1] other" }))
+        : [{ id: 99, description: "<p>[Formspark submission sub_1]<br><br>Source: justeo.ch</p>" }];
+    return new Response(JSON.stringify(rows));
+  });
+  assert.equal(await findLeadByExternalRef("sub_1"), true);
+  assert.deepEqual(offsets, [0, 50]);
 });
