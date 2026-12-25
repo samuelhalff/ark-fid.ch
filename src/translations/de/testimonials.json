@@ -9,5 +9,7 @@
         "uk": "Aus dem Ukrainischen übersetzt"
     },
     "ReadMore": "Weiterlesen",
-    "ReadLess": "Weniger anzeigen"
+    "ReadLess": "Weniger anzeigen",
+    "StarsAria": "{rating} von 5 Sternen",
+    "ReviewBy": "Bewertung von {name}"
 }

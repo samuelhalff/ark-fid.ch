@@ -6,7 +6,8 @@
         "Description": "Ark Fiduciaire, Treuhand und Odoo-Integrator in Genf, unterstützt Sie bei der Integration, Anpassung und Weiterentwicklung Ihrer Odoo-Lösung. Optimieren Sie Ihre Prozesse, automatisieren Sie Aufgaben und verwalten Sie Ihr Unternehmen mit einem vollständigen und skalierbaren ERP.",
         "CTA": "Mein Odoo-Projekt beschleunigen",
         "SecondaryCTA": "Team kennenlernen",
-        "OdooPartnerBadge": "Offizieller Odoo-Partner"
+        "OdooPartnerBadge": "Offizieller Odoo-Partner",
+        "OdooLogoAlt": "Odoo-Logo"
     },
     "Presentation": {
         "Title": "Odoo in der schweiz: implementierung und module",

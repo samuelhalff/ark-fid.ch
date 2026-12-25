@@ -1,5 +1,6 @@
 import StructuredData from "@/src/components/seo/StructuredData";
 import { buildBreadcrumbList } from "@/src/lib/structuredData";
+import { getTranslations, isValidLocale } from "@/src/lib/i18n";
 
 const SITE = "https://ark-fid.ch";
 
@@ -23,7 +24,7 @@ export function serviceCrumbs(
  * Visible breadcrumb and its BreadcrumbList JSON-LD, built from the same array
  * so they never differ (positions, names and URLs).
  */
-export default function Breadcrumbs({
+export default async function Breadcrumbs({
   items,
   nonce,
   className,
@@ -33,12 +34,17 @@ export default function Breadcrumbs({
   className?: string;
 }) {
   if (!items.length) return null;
+  // Landmark name in the page language: the locale is the first segment of the trail's paths.
+  const pathLocale = items[0].path.split("/")[1] ?? "";
+  const ariaLabel = isValidLocale(pathLocale)
+    ? ((await getTranslations(pathLocale, "navbar"))("Breadcrumb") as string)
+    : "Breadcrumb";
   const jsonLd = buildBreadcrumbList(items.map((c) => ({ name: c.name, item: `${SITE}${c.path}` })));
   const last = items.length - 1;
   return (
     <>
       <StructuredData nonce={nonce} data={jsonLd} />
-      <nav aria-label="Breadcrumb" className={className}>
+      <nav aria-label={ariaLabel} className={className}>
         <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
           {items.map((c, i) => (
             <li key={c.path} className="flex items-center gap-1">

@@ -16,6 +16,8 @@ interface BreadcrumbsProps {
   /** Optional override labels for specific path segments */
   segments?: { segment: string; label?: string }[];
   className?: string;
+  /** Translated accessible name of the landmark. */
+  ariaLabel?: string;
   /** When true, if first crumb label === rootLabel, the root link is hidden to avoid duplication. */
   hideRootWhenDuplicate?: boolean;
   /** Max characters per crumb label before truncating with ellipsis. 0 or undefined disables truncation. */
@@ -35,6 +37,7 @@ export default function Breadcrumbs({
   rootLabel = "Home",
   segments,
   className,
+  ariaLabel = "Breadcrumb",
   hideRootWhenDuplicate = true,
   maxLabelChars = 38,
 }: BreadcrumbsProps) {
@@ -76,7 +79,7 @@ export default function Breadcrumbs({
   const showRoot = !hideRootWhenDuplicate || crumbs[0].label !== rootLabel;
 
   return (
-    <nav aria-label="Breadcrumb" className={className}>
+    <nav aria-label={ariaLabel} className={className}>
       <ol
         className="flex flex-wrap items-center gap-x-1 gap-y-0.5 px-1 text-sm text-muted-foreground"
       >

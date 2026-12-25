@@ -133,7 +133,7 @@ export default function ServiceHero({
                 <Image
                   src="/assets/partners/odoo-logo.svg"
                   className="h-6 w-auto"
-                  alt="Odoo Logo"
+                  alt={text(t, "Hero.OdooLogoAlt") || "Odoo"}
                   width={96}
                   height={32}
                   sizes="96px"

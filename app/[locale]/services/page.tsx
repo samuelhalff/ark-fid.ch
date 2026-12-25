@@ -109,6 +109,7 @@ export default async function ServicesPage(
       rateLimited:
         (t("Form.RateLimited") as string) ||
         "Too many messages. Please try again later.",
+      notifications: (t("Form.Notifications") as string) || undefined,
     },
     foundVia: buildFoundViaStrings(t),
   } as const;

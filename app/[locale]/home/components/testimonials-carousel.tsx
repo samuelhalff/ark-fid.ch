@@ -8,6 +8,10 @@ import { Star } from "@phosphor-icons/react";
 export interface Testimonial {
   name: string;
   rating: number;
+  /** Translated accessible name of the star rating. */
+  ratingLabel: string;
+  /** Translated accessible name of the review card. */
+  reviewLabel: string;
   /** Original review text, word for word ("\n" separates paragraphs). */
   text: string;
   /** Language of the original when it differs from the page language. */
@@ -40,12 +44,12 @@ const StarIcon = ({ filled }: { filled: boolean }) => (
   />
 );
 
-function StarRating({ rating }: { rating: number }) {
+function StarRating({ rating, label }: { rating: number; label: string }) {
   return (
     <div
       className="flex items-center gap-0.5 shrink-0"
       role="img"
-      aria-label={`${rating} out of 5 stars`}
+      aria-label={label}
     >
       {[1, 2, 3, 4, 5].map((star) => (
         <StarIcon key={star} filled={star <= rating} />
@@ -72,7 +76,7 @@ function TestimonialCard({
 
   return (
     <article
-      aria-label={`Review by ${testimonial.name}`}
+      aria-label={testimonial.reviewLabel}
       className="shrink-0 w-[min(320px,calc(100vw-3.5rem))] sm:w-[400px] lg:w-[460px]"
     >
       <figure className="m-0 h-full rounded-[24px] bg-surface-warm p-6 shadow-sm transition-colors duration-200 hover:bg-card dark:bg-card dark:hover:bg-surface-warm">
@@ -111,7 +115,7 @@ function TestimonialCard({
               </p>
             </div>
           </div>
-          <StarRating rating={testimonial.rating} />
+          <StarRating rating={testimonial.rating} label={testimonial.ratingLabel} />
         </figcaption>
 
         {/* Original text, word for word; the full text (and its translation) stays in the HTML when clamped. */}

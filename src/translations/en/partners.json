@@ -88,5 +88,7 @@
                 "Answer": "Yes, the page is open to partnership opportunities: write to us through the contact page to discuss it."
             }
         ]
-    }
+    },
+    "LogoAlt": "{name} logo",
+    "VisitWebsite": "Visit website"
 }

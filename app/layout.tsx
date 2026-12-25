@@ -93,6 +93,7 @@ export default async function RootLayout({
   const currentLocale = await getCurrentLocale();
 
   const tCookie = await getTranslations(currentLocale, "cookie");
+  const tNavbar = await getTranslations(currentLocale, "navbar");
   const tContact = await getTranslations(currentLocale, "contact");
   const cookieLabels = {
     Title: tCookie("Title"),
@@ -157,7 +158,7 @@ export default async function RootLayout({
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[999] focus:w-auto focus:h-auto focus:px-5 focus:py-3 focus:rounded-lg bg-primary text-primary-foreground focus:shadow-xl"
         >
-          Skip to content
+          {tNavbar("SkipToContent")}
         </a>
 
         {/* ✅ All inline JSON-LD scripts keep the same nonce */}

@@ -38,6 +38,7 @@ export default async function NotFoundPage() {
 
   // Services list with SSR translations
   const tItems = await getTranslations(locale, "servicesItems");
+  const tNav = await getTranslations(locale, "navbar");
   const services = ServicesElements.slice(0, 6).map((s) => ({
     href: `/${locale}${s.href}`,
     title: tItems(s.titleKey),
@@ -52,7 +53,7 @@ export default async function NotFoundPage() {
       id="main-content"
       className="max-w-[var(--breakpoint-xl)] mx-auto px-6 py-16"
     >
-      <nav aria-label="Breadcrumb" className="mb-6">
+      <nav aria-label={tNav("Breadcrumb") as string} className="mb-6">
         <ol className="flex items-center gap-2 text-sm text-muted-foreground">
           <li>
             <Link

@@ -46,7 +46,8 @@
             "DetailLabel": "Precise (opcional)",
             "DetailPlaceholderAi": "Por ejemplo, lo que le preguntó a la IA",
             "DetailPlaceholderOther": "Por ejemplo, una feria, un artículo, un socio"
-        }
+        },
+        "Notifications": "Notificaciones"
     },
     "Errors": {
         "Required": "Este campo es obligatorio",

@@ -107,6 +107,8 @@ interface ContactFormProps {
       verification: string;
       /** Too many submissions from this address. */
       rateLimited: string;
+      /** Accessible name of the notification region (sonner). */
+      notifications?: string;
     };
     subjects?: Array<{ label: string; value: string }>;
     /** Optional « Comment nous avez-vous trouvés ? » select (src/lib/found-via.ts). */
@@ -442,6 +444,7 @@ const ContactForm: FC<ContactFormProps> = ({
           <CardContent>
             <Toaster
               position="top-center"
+              containerAriaLabel={strings.toasts.notifications}
               toastOptions={{
                 style: {
                   marginTop: '1rem',

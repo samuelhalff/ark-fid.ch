@@ -54,7 +54,7 @@ const PartnersPage = async (props: { params: Promise<{ locale: string }> }) => {
       <Hero locale={params.locale} />
       <header className="px-5 py-5 text-left sm:px-8">
         <nav
-          aria-label="Breadcrumb"
+          aria-label={tNav("Breadcrumb") as string}
           className="mx-auto mb-6 mt-4 w-full max-w-[1240px]"
         >
           <ol className="flex items-center gap-1 text-sm text-muted-foreground">
@@ -91,6 +91,8 @@ const PartnersPage = async (props: { params: Promise<{ locale: string }> }) => {
           contactDescription: t("Contact.Description"),
           contactCta: t("Contact.ButtonText"),
           contactSecondaryCta: t("Contact.SecondaryButtonText"),
+          logoAlt: t("LogoAlt"),
+          visitWebsite: t("VisitWebsite"),
         }}
       />
       <PageFaq locale={params.locale as Locale} ns="partners" />

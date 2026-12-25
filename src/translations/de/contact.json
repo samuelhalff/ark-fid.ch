@@ -46,7 +46,8 @@
             "DetailLabel": "Genauer (optional)",
             "DetailPlaceholderAi": "Zum Beispiel, was Sie die KI gefragt haben",
             "DetailPlaceholderOther": "Zum Beispiel eine Messe, ein Artikel, ein Partner"
-        }
+        },
+        "Notifications": "Benachrichtigungen"
     },
     "Errors": {
         "Required": "Dieses Feld ist erforderlich",

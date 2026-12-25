@@ -6,7 +6,8 @@
     "Description": "Ark Fiduciaire, fiduciaire et intégrateur Odoo à Genève, vous accompagne dans l'intégration, la personnalisation et l'évolution de votre solution Odoo. Optimisez vos processus, automatisez les tâches et gérez votre entreprise avec un ERP complet et évolutif.",
     "CTA": "Accélérer mon projet Odoo",
     "SecondaryCTA": "Rencontrer l'Équipe",
-    "OdooPartnerBadge": "Partenaire Odoo officiel"
+    "OdooPartnerBadge": "Partenaire Odoo officiel",
+    "OdooLogoAlt": "Logo Odoo"
   },
   "Presentation": {
     "Title": "Odoo suisse: implémentation et modules métiers",

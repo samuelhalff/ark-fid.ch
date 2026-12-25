@@ -46,6 +46,8 @@ export default async function Testimonials() {
     return {
       name: review.name,
       rating: review.rating,
+      ratingLabel: (t("StarsAria") as string).replace("{rating}", String(review.rating)),
+      reviewLabel: (t("ReviewBy") as string).replace("{name}", review.name),
       text: review.text,
       lang: review.lang !== locale ? review.lang : undefined,
       sourceLabel: googleLabel,

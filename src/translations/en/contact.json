@@ -46,7 +46,8 @@
             "DetailLabel": "Tell us more (optional)",
             "DetailPlaceholderAi": "For example, what you asked the AI",
             "DetailPlaceholderOther": "For example, an event, an article, a partner"
-        }
+        },
+        "Notifications": "Notifications"
     },
     "Contact": {
         "CompanyName": "Ark Fiduciaire SA",

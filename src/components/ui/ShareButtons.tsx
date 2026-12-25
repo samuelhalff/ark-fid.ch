@@ -20,6 +20,8 @@ type Props = {
     shareEmail: string;
     copyLink: string;
     copied: string;
+    /** Visible name of the e-mail button. */
+    email?: string;
   };
 };
 
@@ -92,7 +94,7 @@ export default function ShareButtons({ url, title, className, labels }: Props) {
       </a>
       <a className={baseBtn} href={links.mailto} aria-label={text.shareEmail}>
         <EnvelopeSimple className="h-4 w-4" aria-hidden="true" />
-        Email
+        {text.email ?? "Email"}
       </a>
       <button
         type="button"

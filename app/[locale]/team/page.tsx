@@ -28,14 +28,6 @@ import PageHero from "@/src/components/site/page-hero";
 import Reveal from "@/src/components/motion/reveal";
 
 
-const PORTRAIT_ALT: Record<string, string> = {
-  fr: "Portrait de",
-  en: "Portrait of",
-  de: "Porträt von",
-  es: "Retrato de",
-  pt: "Retrato de",
-};
-
 export const revalidate = false;
 
 export async function generateMetadata(
@@ -154,7 +146,7 @@ export default async function TeamPage(
           __html: JSON.stringify(teamItemListJsonLd),
         }}
       />
-      <nav aria-label="Breadcrumb" className="px-0 mt-2 mb-6">
+      <nav aria-label={tNav("Breadcrumb") as string} className="px-0 mt-2 mb-6">
         <ol className="flex items-center gap-1 text-sm text-muted-foreground justify-center">
           <li>
             <a href={`${localePrefix}/`} className="hover:underline">
@@ -207,7 +199,7 @@ export default async function TeamPage(
                             member.profilePic
                           ] || member.profilePic
                         }
-                        alt={`${PORTRAIT_ALT[locale] ?? PORTRAIT_ALT.en} ${member.name}`}
+                        alt={(tNav("PortraitOf") as string).replace("{name}", member.name)}
                         className="h-full w-full object-cover object-top"
                         fill
                         sizes="(max-width: 768px) 100vw, 33vw"
@@ -216,6 +208,7 @@ export default async function TeamPage(
                         {...(index === 0 ? { priority: true } : { loading: "lazy" as const })}
                         fallbackVariant="initials"
                         fallbackInitialsName={member.name}
+                        fallbackInitialsLabel={(tNav("AvatarPlaceholder") as string).replace("{name}", member.name)}
                         fallbackClassName="absolute inset-0"
                         placeholder={
                           (teamBlurData as Record<string, string>)[
