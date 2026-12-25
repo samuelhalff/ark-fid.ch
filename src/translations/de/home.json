@@ -7,7 +7,7 @@
         "Title": "Treuhanddienste in Genf – Vertrauenspartner für KMU",
         "Description": "Fiduziarische Unterstützung mit schweizerischer Präzision und digitaler Effizienz für Buchhaltung, Steuern, Lohnwesen und Unternehmensführung von der Gründung bis zur Expansion.",
         "CTA": "Kontakt aufnehmen",
-        "SecondaryCTA": "Angebotsassistent öffnen",
+        "SecondaryCTA": "Sofortige Schätzung erhalten",
         "Badge": "Genève",
         "BadgeTwo": "KI-gestützt",
         "OdooBadge": "Digitale & ERP-Lösungen",
@@ -83,7 +83,7 @@
     },
     "DirectAnswer": {
         "Start": "Für den Einstieg: {quote} oder {contact}.",
-        "Quote": "Sofortangebot erhalten",
+        "Quote": "Sofortige Schätzung erhalten",
         "Contact": "Kontakt aufnehmen"
     }
 }

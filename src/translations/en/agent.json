@@ -1,9 +1,9 @@
 {
-    "Title": "Instant quote",
-    "Subtitle": "Ask without giving contact details. You get an indicative estimate.",
+    "Title": "Instant estimate",
+    "Subtitle": "Without giving contact details, you get an immediate indicative estimate.",
     "Intro": "After the first reply, you can request a written offer or a callback.",
     "EstimateTitle": "Indicative estimate",
-    "EstimateTips": "Include the service, legal structure and monthly invoice or payroll volume.",
+    "EstimateTips": "Include your legal form and workload.",
     "Lead": {
         "Title": "Speak to our agent",
         "Description": "Enter your name and e-mail to get a written answer.",
@@ -33,7 +33,7 @@
         "CallbackDescription": "Enter your name, e-mail and phone number. We will call you back about this conversation, which is attached to your request."
     },
     "Chat": {
-        "Placeholder": "Describe your request...",
+        "Placeholder": "Your question",
         "InputLabel": "Your message to the assistant",
         "Send": "Send",
         "Thinking": "Thinking...",
@@ -51,17 +51,17 @@
         "NewConversationCancel": "Keep the conversation"
     },
     "Suggestions": {
-        "Title": "Examples to adapt before sending",
+        "Title": "Editable examples",
         "Items": [
-            "How much is a registered office in Geneva?",
-            "How do I set up a Swiss LLC?",
-            "How much should I budget for payroll?"
+            "What would accounting cost for a Geneva Sàrl with 2 partners and 80 invoices a year?",
+            "Two of us are forming an SA in Geneva. Does the price include notary and register fees?",
+            "My Sàrl has no premises. What is the annual fee for a registered address in Geneva?"
         ],
         "ServiceContext": "Your request concerns: {service}",
         "ServiceItems": [
-            "{service}: I would like an estimate for my situation",
-            "{service}: what information do you need for an estimate?",
-            "{service}: how do I request a written offer?"
+            "What should I budget for {service} for a Geneva Sàrl with two partners and no employees?",
+            "I run an SA in Lausanne with 5 employees. What documents should I prepare for {service}?",
+            "I live in France and am setting up a Sàrl in Geneva. Can I arrange {service} remotely?"
         ]
     },
     "Disclaimer": "Responses are indicative. If you request a written offer, a specialist confirms the quote.",

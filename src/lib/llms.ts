@@ -5,6 +5,7 @@
  */
 import { SITE_URL, assistantSummary, pageUrl, publicPages, type PublicLocale, type PublicPage } from "./public-pages";
 import { arkOrganization } from "./structuredData";
+import { formationSummary } from "./formation";
 import { offerFactLines } from "./offers";
 
 export const LLMS_INTRO =
@@ -107,7 +108,7 @@ function requestChannels(): string {
   return [
     "## How to request a quote",
     "",
-    `- Instant-quote assistant, ${both("/agent")}. ${assistantSummary("en")}`,
+    `- Instant estimate assistant, ${both("/agent")}. ${assistantSummary("en")}`,
     `- Contact form, ${both("/contact")}: written request to the Geneva team. Phone ${arkOrganization.telephone}, email ${arkOrganization.email}.`,
   ].join("\n");
 }
@@ -124,6 +125,8 @@ export function llmsTxt(): string {
     "## Firm profile",
     "",
     PROFILE,
+    "",
+    formationSummary("en"),
     "",
     requestChannels(),
     "",

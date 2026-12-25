@@ -1,9 +1,9 @@
 {
-    "Title": "Sofortangebot",
-    "Subtitle": "Sie erhalten eine unverbindliche Schätzung, ohne Kontaktdaten anzugeben.",
+    "Title": "Sofortige Schätzung",
+    "Subtitle": "Sie erhalten sofort eine unverbindliche Schätzung ohne Angabe von Kontaktdaten.",
     "Intro": "Nach der ersten Antwort können Sie eine schriftliche Offerte oder einen Rückruf anfordern.",
     "EstimateTitle": "Unverbindliche Schätzung",
-    "EstimateTips": "Nennen Sie die Leistung, die Rechtsform und die monatliche Anzahl Rechnungen oder Lohnabrechnungen.",
+    "EstimateTips": "Nennen Sie Rechtsform und Umfang der Arbeiten.",
     "Lead": {
         "Title": "Mit unserem Assistenten sprechen",
         "Description": "Geben Sie Ihren Namen und Ihre E-Mail ein, um eine schriftliche Antwort zu erhalten.",
@@ -33,7 +33,7 @@
         "CallbackDescription": "Geben Sie Ihren Namen, Ihre E-Mail und Ihre Telefonnummer ein. Wir rufen Sie zu diesem Gespräch zurück, das Ihrer Anfrage beigefügt wird."
     },
     "Chat": {
-        "Placeholder": "Beschreiben Sie Ihre Anfrage...",
+        "Placeholder": "Ihre Frage",
         "InputLabel": "Ihre Nachricht an den Assistenten",
         "Send": "Senden",
         "Thinking": "Einen Moment...",
@@ -51,17 +51,17 @@
         "NewConversationCancel": "Unterhaltung behalten"
     },
     "Suggestions": {
-        "Title": "Beispiele zum Anpassen vor dem Senden",
+        "Title": "Beispiele zum Anpassen",
         "Items": [
-            "Was kostet ein Firmensitz in Genf?",
-            "Wie gründe ich eine GmbH?",
-            "Wie viel kostet die Lohnabrechnung?"
+            "Was kostet die Buchhaltung einer Genfer GmbH mit 2 Gesellschaftern und 80 Rechnungen pro Jahr?",
+            "Wir gründen zu zweit eine AG in Genf. Sind Notariat und Handelsregister im Preis enthalten?",
+            "Meine GmbH hat keine eigenen Räume. Was kostet eine Domiziladresse in Genf pro Jahr?"
         ],
         "ServiceContext": "Ihre Anfrage betrifft: {service}",
         "ServiceItems": [
-            "{service}: Ich möchte eine Schätzung für meine Situation",
-            "{service}: Welche Angaben brauchen Sie für eine Schätzung?",
-            "{service}: Wie fordere ich eine schriftliche Offerte an?"
+            "Was kostet die Leistung „{service}“ für meine Genfer GmbH mit zwei Gesellschaftern ohne Angestellte?",
+            "Ich leite eine AG in Lausanne mit 5 Angestellten. Welche Unterlagen brauchen Sie für „{service}“?",
+            "Ich wohne in Frankreich und gründe eine GmbH in Genf. Lässt sich „{service}“ aus der Ferne organisieren?"
         ]
     },
     "Disclaimer": "Die Antworten sind unverbindlich. Wenn Sie eine schriftliche Offerte anfordern, bestätigt eine Fachperson die Offerte.",

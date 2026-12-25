@@ -11,6 +11,8 @@ import path from "node:path";
 import { locales } from "./i18n-locales.ts";
 import { buildOrganizationGraph, odooListing } from "./structuredData.ts";
 import { SERVICE_PAGES } from "./service-pages.ts";
+import { formation, formationSummary } from "./formation.ts";
+import { buildAgentSystemPrompt } from "./agent/system-prompt.ts";
 import { llmsTxt } from "./llms.ts";
 import { llmsFullTxt } from "./llms-full.ts";
 import { PUBLIC_LOCALES, canonicalLinks, canonicalUrl, pageUrl, publicPages } from "./public-pages.ts";
@@ -103,9 +105,9 @@ test("both exports explain anonymous estimates and explicit offer or callback re
     const agent = JSON.parse(fs.readFileSync(`src/translations/${l}/agent.json`, "utf8"));
     const summary = `${agent.Subtitle} ${agent.Intro}`;
     assert.match(summary, l === "fr"
-      ? /sans donner vos coordonnées.*estimation indicative.*première réponse.*demander une offre écrite ou un rappel/
-      : /without giving contact details.*indicative estimate.*first reply.*request a written offer or a callback/);
-    for (const p of ["/contact", "/agent"]) {
+      ? /[Ss]ans donner vos coordonnées.*estimation indicative.*première réponse.*demander une offre écrite ou un rappel/
+      : /[Ww]ithout giving contact details.*indicative estimate.*first reply.*request a written offer or a callback/);
+    for (const p of ["/", "/services", "/contact", "/agent"]) {
       const block = full.split("\n---\n").find((b) => b.includes(`URL: ${pageUrl(p, l)}\n`));
       assert.ok(block?.includes(summary), `${l}${p}`);
     }
@@ -177,5 +179,20 @@ test("extracts contain complete sentences around links and no UI templates", () 
       assert.doesNotMatch(block("/services/domiciliation"), /one business day/);
       assert.match(block("/services/domiciliation"), /24 working hours/);
     }
+  }
+});
+
+test("assistant and both exports agree on representation, banking and formation milestones", () => {
+  const guidance = formationSummary("en");
+  assert.ok(buildAgentSystemPrompt().includes(guidance));
+  assert.ok(txt.includes(guidance));
+  for (const locale of PUBLIC_LOCALES) {
+    for (const p of ["/", "/services/incorporation"]) {
+      const block = full.split("\n---\n").find((b) => b.includes(`URL: ${pageUrl(p, locale)}\n`));
+      for (const fact of Object.values(formation)) assert.ok(block?.includes(fact[locale]), locale + p);
+    }
+  }
+  for (const output of [txt, full]) {
+    assert.doesNotMatch(output, /\[\[formation\.|instant[- ]quote|devis instantané|245[',]000 CHF|SO-FIT [—–] (Swiss professional training|Syndicat des organismes)/i);
   }
 });

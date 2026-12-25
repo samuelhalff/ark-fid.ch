@@ -1,9 +1,9 @@
 {
-    "Title": "Orçamento imediato",
-    "Subtitle": "Obtenha uma estimativa indicativa sem fornecer os seus dados de contacto.",
+    "Title": "Estimativa imediata",
+    "Subtitle": "Receba uma estimativa imediata e indicativa sem fornecer os seus dados de contacto.",
     "Intro": "Após a primeira resposta, pode pedir uma proposta por escrito ou solicitar que lhe liguemos.",
     "EstimateTitle": "Estimativa indicativa",
-    "EstimateTips": "Indique o serviço, a forma jurídica e o número mensal de faturas ou recibos de vencimento.",
+    "EstimateTips": "Indique a forma jurídica e o volume de trabalho.",
     "Lead": {
         "Title": "Falar com o nosso assistente",
         "Description": "Indique o seu nome e o seu e-mail para receber uma resposta por escrito.",
@@ -33,7 +33,7 @@
         "CallbackDescription": "Indique o seu nome, o seu e-mail e o seu número de telefone. Contactamo-lo por telefone sobre esta conversa, que é anexada ao seu pedido."
     },
     "Chat": {
-        "Placeholder": "Descreva o seu pedido...",
+        "Placeholder": "A sua pergunta",
         "InputLabel": "A sua mensagem ao assistente",
         "Send": "Enviar",
         "Thinking": "A pensar...",
@@ -51,17 +51,17 @@
         "NewConversationCancel": "Manter a conversa"
     },
     "Suggestions": {
-        "Title": "Exemplos para adaptar antes de enviar",
+        "Title": "Exemplos editáveis",
         "Items": [
-            "Quanto custa a domiciliação em Genebra?",
-            "Como constituir uma sociedade por quotas?",
-            "Quanto custa o processamento salarial?"
+            "Quanto custa a contabilidade de uma Sàrl em Genebra com 2 sócios e 80 faturas por ano?",
+            "Vamos constituir uma SA em Genebra com dois sócios. O preço inclui o notário e o registo comercial?",
+            "A minha Sàrl não tem instalações próprias. Quanto custa por ano a domiciliação em Genebra?"
         ],
         "ServiceContext": "O seu pedido diz respeito a: {service}",
         "ServiceItems": [
-            "{service}: gostaria de uma estimativa para a minha situação",
-            "{service}: que informações são necessárias para uma estimativa?",
-            "{service}: como peço uma proposta por escrito?"
+            "Que orçamento devo prever para o serviço de {service} para a minha Sàrl em Genebra com dois sócios e sem empregados?",
+            "Dirijo uma SA em Lausana com 5 empregados. Que documentos preparo para o serviço de {service}?",
+            "Vivo em França e vou constituir uma Sàrl em Genebra. Posso tratar do serviço de {service} à distância?"
         ]
     },
     "Disclaimer": "As respostas são indicativas. Se pedir uma proposta por escrito, um especialista confirma o orçamento.",

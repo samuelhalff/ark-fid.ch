@@ -139,23 +139,23 @@
             },
             {
                 "Question": "Sàrl ou SA: qual escolher?",
-                "Answer": "Depende do capital, da governação, da fiscalidade e das suas necessidades operacionais. Aconselhamo-lo sobre a forma jurídica e a estrutura antes de iniciar as diligências."
+                "Answer": "A Sàrl costuma adequar-se a uma PME com sócios estáveis e a SA facilita a entrada de investidores."
             },
             {
-                "Question": "Quanto custa e quanto tempo demora criar uma sociedade?",
-                "Answer": "O nosso preço de constituição é de [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]) para uma Sàrl e de [[offer.saFormation.price]] ([[offer.saFormation.vat]]) para uma SA, honorários notariais incluídos. [[scope.incorporation.excluded]] Os prazos dependem do número de fundadores, do banco, das autorizações e das necessidades de domiciliação. Preferimos uma lista de documentos curta e verificável para evitar atrasos no registo comercial."
+                "Question": "Quanto custa constituir uma Sàrl ou SA?",
+                "Answer": "O nosso preço de constituição é de [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]) para uma Sàrl e de [[offer.saFormation.price]] ([[offer.saFormation.vat]]) para uma SA, honorários notariais incluídos. [[scope.incorporation.excluded]]"
             },
             {
                 "Question": "Podem ajudar-me a abrir uma conta bancária para a minha sociedade?",
-                "Answer": "Sim, ajudamos na abertura da conta bancária, no depósito do capital e no registo de IVA, com um calendário claro."
+                "Answer": "[[formation.bank]]"
             },
             {
-                "Question": "O que fazem depois da inscrição da sociedade?",
-                "Answer": "Ajudamos a pôr em prática a contabilidade, o processamento salarial, os contratos administrativos e o calendário de obrigações. Oferecemos também uma morada registada e serviços de mandatário."
+                "Question": "Como abrir uma empresa na Suíça sendo estrangeiro?",
+                "Answer": "[[formation.founders]]"
             },
             {
-                "Question": "Que serviços oferecem para a gestão de uma sociedade Suíça após a sua constituição?",
-                "Answer": "Após o registo, a Ark Fiduciaire auxilia na implementação da contabilidade, salários, contratos administrativos e calendário de obrigações. Oferecemos apoio contínuo em conformidade e relatórios, bem como serviços de administração, acionistas e representação. O acompanhamento inclui também as declarações fiscais e o registo fiscal para manter a conformidade com as autoridades suíças."
+                "Question": "Quanto tempo demora a constituição de uma Sàrl ou SA?",
+                "Answer": "[[formation.timing]]"
             }
         ]
     }

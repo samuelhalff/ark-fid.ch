@@ -469,3 +469,17 @@ Clés synchronisées en français, anglais, allemand, espagnol et portugais.
 | `ressources.json` | `Contents`, `Categories.liquidation` | Sommaire des articles et classement de la liquidation |
 
 Le formulaire réutilise `footer.Legal.Privacy` pour le lien vers la politique de confidentialité.
+
+### 25 décembre 2026 · Constitution, offres et assistant
+
+Les cinq langues utilisent les mêmes textes de référence de `src/lib/formation.ts`. Le chargeur de traductions résout ces jetons avant le rendu HTML, la création des FAQ structurées et les exports.
+
+| Jeton ou clé | Utilisation |
+| --- | --- |
+| `[[formation.founders]]` | Représentation en Suisse et distinction entre domicile et autorisation de travail |
+| `[[formation.bank]]` | Consignation du capital, puis demande de compte courant |
+| `[[formation.timing]]` | Constitution et inscription, puis délai global jusqu’au démarrage |
+| `agent.Subtitle` et `agent.Intro` | Estimation indicative sans coordonnées et demande explicite d’offre écrite ou de rappel |
+| `agent.Suggestions.Items` et `agent.Suggestions.ServiceItems` | Questions modifiables avant envoi, avec ou sans service présélectionné |
+
+Les montants et les conditions restent dans `src/lib/offers.ts`. Les réponses 10 à 12 de `faq.json` et la FAQ de `incorporation.json` réutilisent les jetons de constitution. Les guides de création et du registre du commerce reprennent le même calendrier. Le délai d’une succursale reste distinct.
