@@ -155,7 +155,7 @@ const Footer = async ({ locale }: { locale?: string }) => {
         </Link>
 
         <div
-          className="space-y-3 rounded-2xl bg-surface-warm p-5 text-sm shadow-sm sm:col-span-2 md:col-span-2 lg:col-span-1"
+          className="space-y-3 self-start rounded-2xl bg-surface-warm p-5 text-sm shadow-sm sm:col-span-2 md:col-span-2 lg:col-span-1"
           itemScope
           itemType="https://schema.org/PostalAddress"
         >
@@ -216,7 +216,7 @@ const Footer = async ({ locale }: { locale?: string }) => {
             aria-label={tFooter(titleKey)}
             className="min-w-0 break-words"
           >
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-hover">
+            <p className="eyebrow">
               {tFooter(titleKey)}
             </p>
             {/* All 11 services: tighter rhythm keeps the column compact. */}

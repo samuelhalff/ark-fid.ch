@@ -25,13 +25,13 @@ const ServiceExpertBanner = async ({
   const localePrefix = locale ? `/${locale}` : "/fr";
 
   const title =
-    titleOverride || (t("ExpertBanner.Title") as string) || "Speak to one of our experts";
+    titleOverride || (t("ExpertBanner.Title") as string) || "A question about your file?";
   const description =
     descriptionOverride ||
     (t("ExpertBanner.Description") as string) ||
     "Need a quick opinion or a clear quote? Our team replies fast and keeps it simple.";
   const primary =
-    primaryLabel || (t("ExpertBanner.PrimaryCTA") as string) || "Speak to an expert";
+    primaryLabel || (t("ExpertBanner.PrimaryCTA") as string) || "Write to the team";
 
   return (
     <CtaBanner

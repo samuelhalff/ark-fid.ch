@@ -61,7 +61,7 @@
         "Cases": [
             {
                 "Situation": "Der interne Buchhalter eines KMU geht in Pension; niemand möchte die Lohnabrechnung und die Fakturierung übernehmen.",
-                "WhatWeDo": "Schrittweise Übernahme von Buchhaltung, Lohnbuchhaltung, Fakturierung und MWST mit einfachen SLA und einem monatlichen Austausch mit der Geschäftsleitung."
+                "WhatWeDo": "Schrittweise Übernahme von Buchhaltung, Lohnbuchhaltung, Fakturierung und MWST mit schriftlich vereinbarten Fristen und einem monatlichen Austausch mit der Geschäftsleitung."
             },
             {
                 "Situation": "Ein internationales Unternehmen hat eine kleine Präsenz in Genf und möchte kein lokales Verwaltungsteam einstellen.",
@@ -82,7 +82,7 @@
             },
             {
                 "Question": "Wie lagere ich die Lohnbuchhaltung in Genf oder Lausanne aus?",
-                "Answer": "Nennen Sie die Anzahl Mitarbeitender und die gewünschten Aufgaben, etwa Lohnabrechnungen, Sozialversicherungsmeldungen oder Quellensteuer."
+                "Answer": "Nennen Sie die Zahl der Mitarbeitenden und die Aufgaben, die Sie delegieren möchten, etwa Lohnabrechnungen, Sozialversicherungsmeldungen oder die Quellensteuer. [[offer.payroll.statement]]"
             },
             {
                 "Question": "Wie läuft die Übernahme meiner Buchhaltung ab?",

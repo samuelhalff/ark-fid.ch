@@ -11,7 +11,7 @@ interface Labels {
 // Category label: one neutral style for every category (two-colour palette:
 // neutrals + the brand accent, no per-category hues).
 const categoryLabelClass =
-  "w-fit text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-foreground";
+  "w-fit text-xs font-semibold text-foreground";
 
 interface ResourceCardProps {
   title: string;

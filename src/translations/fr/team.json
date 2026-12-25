@@ -25,7 +25,7 @@
         "Questions": [
             {
                 "Question": "Qui compose l'équipe d'Ark Fiduciaire ?",
-                "Answer": "L'équipe réunit quatre associés (Hassan Barbir, Samuel Halff, Rodrigue Sperisen et Lassana Dioum), un expert fiscal (Anthony Touboul), une cheffe de projet (Celeste Leal), un comptable senior (Sébastien Gallié), une collaboratrice (Catia Cardoso) et une office manager (Dima Ukbabe)."
+                "Answer": "L'équipe réunit quatre associés (Hassan Barbir, Samuel Halff, Rodrigue Sperisen et Lassana Dioum), un fiscaliste (Anthony Touboul), une cheffe de projet (Celeste Leal), un comptable senior (Sébastien Gallié), une collaboratrice (Catia Cardoso) et une office manager (Dima Ukbabe)."
             },
             {
                 "Question": "Qui dirige le cabinet ?",
@@ -33,7 +33,7 @@
             },
             {
                 "Question": "Qui s'occupe de la fiscalité ?",
-                "Answer": "Lassana Dioum est associé et fiscaliste, Anthony Touboul est expert fiscal (fiscalité du personnel et de la rémunération, forfait fiscal suisse) et Rodrigue Sperisen est spécialisé en fiscalité internationale et successions."
+                "Answer": "Lassana Dioum est associé et fiscaliste, Anthony Touboul est fiscaliste (fiscalité du personnel et de la rémunération, forfait fiscal suisse) et Rodrigue Sperisen est spécialisé en fiscalité internationale et successions."
             },
             {
                 "Question": "Qui s'occupe des fondations et des trusts ?",
@@ -123,7 +123,7 @@
             "Questions": [
                 {
                     "Question": "Qui est Anthony Touboul ?",
-                    "Answer": "Anthony Touboul est expert fiscal chez Ark Fiduciaire. Il appuie la conformité des sociétés et des particuliers et siège comme administrateur pour des sociétés locales et internationales."
+                    "Answer": "Anthony Touboul est fiscaliste chez Ark Fiduciaire. Il appuie la conformité des sociétés et des particuliers et siège comme administrateur pour des sociétés locales et internationales."
                 },
                 {
                     "Question": "Sur quels sujets fiscaux Anthony Touboul intervient-il ?",
@@ -144,7 +144,7 @@
                 },
                 {
                     "Question": "Que fait Celeste Leal au sein du cabinet ?",
-                    "Answer": "Elle pilote les projets clients et internes, soutient l'équipe et veille à une exécution fluide."
+                    "Answer": "Elle pilote les projets clients et internes, soutient l'équipe et suit l'avancement de chaque projet."
                 },
                 {
                     "Question": "Comment contacter Celeste Leal ?",
@@ -191,7 +191,7 @@
             "Questions": [
                 {
                     "Question": "Qui est Dima Ukbabe ?",
-                    "Answer": "Dima Ukbabe est office manager chez Ark Fiduciaire."
+                    "Answer": "Dima Ukbabe est responsable de bureau chez Ark Fiduciaire."
                 },
                 {
                     "Question": "Que fait Dima Ukbabe au sein du cabinet ?",

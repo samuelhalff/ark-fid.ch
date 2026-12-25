@@ -519,3 +519,4 @@ Keys are available in French, English, German, Spanish and Portuguese.
 
 - `services.Directory.<service id>` provides the short summaries on the services index. `services.Directory.quote` labels services without a published price.
 - `[[offer.payroll.statement]]` supplies `agent.PayrollGuidance`, payroll FAQs and the French and English AI profiles with the processing fee and the boundary for separate quotes.
+- `agent.OutsourcingGuidance` (25.12.2026) is the outsourcing hero card: the published payroll fee (`[[offer.payroll.statement]]`) and a tailored quote for the rest; the outsourcing payroll FAQ answer also carries the payroll statement.

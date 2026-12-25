@@ -61,7 +61,7 @@
         "Cases": [
             {
                 "Situation": "El contable interno de una pyme se jubila y nadie quiere asumir las nóminas y la facturación.",
-                "WhatWeDo": "Traspaso progresivo de la contabilidad, las nóminas, la facturación y el IVA, con SLA sencillos y una reunión mensual con la dirección."
+                "WhatWeDo": "Traspaso progresivo de la contabilidad, las nóminas, la facturación y el IVA, con plazos acordados por escrito y una reunión mensual con la dirección."
             },
             {
                 "Situation": "Una empresa internacional tiene una pequeña presencia en Ginebra y no quiere contratar un equipo administrativo local.",
@@ -82,7 +82,7 @@
             },
             {
                 "Question": "¿Cómo externalizo las nóminas en Ginebra o Lausana?",
-                "Answer": "Indique la plantilla y las tareas que desea delegar, como nóminas, declaraciones sociales o retenciones."
+                "Answer": "Indique el número de empleados y las tareas que desea delegar, por ejemplo las nóminas, las declaraciones sociales o el impuesto en la fuente. [[offer.payroll.statement]]"
             },
             {
                 "Question": "¿Cómo se hace el traspaso de mi contabilidad?",
