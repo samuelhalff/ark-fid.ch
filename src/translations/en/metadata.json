@@ -36,7 +36,7 @@
     },
     "/team": {
       "title": "Our Team – Fiduciary Experts | Ark Fiduciaire",
-      "description": "An experienced team in Geneva serving businesses in Switzerland and internationally.",
+      "description": "Meet our four partners and the tax, accounting and project management specialists on our Geneva team.",
       "keywords": "fiduciary team geneva, accounting experts, fiduciary professionals"
     },
     "/partners": {
@@ -55,9 +55,9 @@
       "keywords": "fiduciary articles, practical guides, swiss accounting, tax, payroll"
     },
     "/agent": {
-      "title": "Immediate guidance – Ark Fiduciaire",
-      "description": "Without giving contact details, you get immediate guidance. Indicative prices are available only for Pack Compta Starter, Sàrl or SA formation and domiciliation. After the first reply, you can request a written offer or a callback.",
-      "keywords": "Immediate guidance, Ark Fiduciaire"
+      "title": "Estimate your costs with the assistant | Ark Fiduciaire",
+      "description": "Get indicative prices for Pack Compta Starter, Sàrl or SA formation and domiciliation. Ask a question without giving contact details.",
+      "keywords": "Ask the assistant, Ark Fiduciaire"
     },
     "/services": {
       "title": "Accounting, Tax & Payroll in Geneva | Ark Fiduciaire",

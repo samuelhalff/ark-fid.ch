@@ -1,10 +1,16 @@
 {
-    "Title": "Sofortige Orientierung",
+    "Action": "Assistenten fragen",
+    "Request": "Offerte oder Rückruf anfordern",
+    "Example": "Beispielantwort des Assistenten",
+    "ExampleQuestion": "Unsere Genfer GmbH hat zwei Gesellschafter, 150 Buchungen pro Jahr, kein Personal und keine MWST-Pflicht. Was kostet die Buchhaltung?",
+    "Scope": "Richtpreise für das Pack Compta Starter, die Gründung einer GmbH oder AG und die Domizilierung. Fragen Sie ohne Angabe Ihrer Kontaktdaten.",
+    "Tailored": "Der Assistent gibt eine erste Orientierung. Für eine individuelle Offerte nennen Sie dem Team Aufgaben, Umfang und Häufigkeit.",
+    "Title": "Kosten mit dem Assistenten schätzen",
     "Guidance": "Sie erhalten sofort eine erste Orientierung ohne Angabe von Kontaktdaten.",
     "Subtitle": "Sie erhalten sofort eine erste Orientierung ohne Angabe von Kontaktdaten. Richtpreise gibt es nur für das Pack Compta Starter, die Gründung einer GmbH oder AG und die Domizilierung.",
     "Intro": "Nach der ersten Antwort können Sie eine schriftliche Offerte oder einen Rückruf anfordern.",
     "EstimateTitle": "Sofortige Orientierung",
-    "EstimateTips": "Nennen Sie Rechtsform und Umfang der Arbeiten.",
+    "EstimateTips": "Für die Buchhaltung nennen Sie die Buchungen pro Jahr, für eine Gründung oder Domizilierung die Rechtsform und den Kanton.",
     "Lead": {
         "Title": "Mit unserem Assistenten sprechen",
         "Description": "Geben Sie Ihren Namen und Ihre E-Mail ein, um eine schriftliche Antwort zu erhalten.",
@@ -55,7 +61,7 @@
     "Suggestions": {
         "Title": "Beispiele zum Anpassen",
         "Items": [
-            "Kommt das Pack Compta Starter für meine Genfer GmbH infrage und was kostet es?",
+            "Was kostet das Pack Compta Starter für eine GmbH mit 120 Buchungen pro Jahr?",
             "Wir gründen zu zweit eine AG in Genf. Sind Notariat und Handelsregister im Preis enthalten?",
             "Meine GmbH hat keine eigenen Räume. Was kostet eine Domiziladresse in Genf pro Jahr?"
         ],

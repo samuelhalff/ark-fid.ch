@@ -1,10 +1,16 @@
 {
-    "Title": "Orientación inmediata",
+    "Action": "Preguntar al asistente",
+    "Request": "Pedir una oferta o una llamada",
+    "Example": "Ejemplo de respuesta del asistente",
+    "ExampleQuestion": "Nuestra Sàrl en Ginebra tiene dos socios, 150 asientos al año, ningún empleado y no está registrada a efectos del IVA. ¿Cuánto cuesta la contabilidad?",
+    "Scope": "Precios orientativos para el Pack Compta Starter, la creación de una Sàrl o SA y la domiciliación. Pregunte sin dar sus datos de contacto.",
+    "Tailored": "El asistente le orienta. Para recibir una oferta a medida, indique al equipo las tareas, su volumen y su frecuencia.",
+    "Title": "Calcule su presupuesto con el asistente",
     "Guidance": "Reciba orientación inmediata sin dar sus datos de contacto.",
     "Subtitle": "Reciba orientación inmediata sin dar sus datos de contacto. Solo hay precios orientativos para el Pack Compta Starter, la constitución de una Sàrl o SA y la domiciliación.",
     "Intro": "Tras la primera respuesta, puede solicitar una oferta por escrito o pedir que le llamemos.",
     "EstimateTitle": "Orientación inmediata",
-    "EstimateTips": "Indique la forma jurídica y el volumen de trabajo.",
+    "EstimateTips": "Para la contabilidad, indique los asientos anuales. Para la constitución o domiciliación, indique la forma jurídica y el cantón.",
     "Lead": {
         "Title": "Hablar con nuestro asistente",
         "Description": "Indique su nombre y su correo para recibir una respuesta por escrito.",
@@ -55,7 +61,7 @@
     "Suggestions": {
         "Title": "Ejemplos editables",
         "Items": [
-            "¿Puede mi Sàrl de Ginebra contratar el Pack Compta Starter y cuánto cuesta?",
+            "¿Cuánto cuesta el Pack Compta Starter para una Sàrl con 120 asientos al año?",
             "Somos dos fundadores de una SA en Ginebra. ¿El precio incluye notario y registro mercantil?",
             "Mi Sàrl no tiene oficinas. ¿Cuánto cuesta al año domiciliarla en Ginebra?"
         ],

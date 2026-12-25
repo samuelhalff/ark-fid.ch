@@ -495,3 +495,13 @@ Les montants et les conditions restent dans `src/lib/offers.ts`. Les réponses 1
 - **Liquidation.** Le rapport r8, point 8, documente le retrait volontaire du communiqué `admin.ch/fr/newnsb/UDalr4CV5UX2_sLwdBHN_` sur la gestion durable des entreprises. Il ne justifiait aucune étape de la liquidation. Les références pertinentes du guide sont conservées.
 
 Les sources externes sont celles relevées dans la revue. La correction a été effectuée hors ligne.
+
+## Round 9 — assistant and contact
+
+Keys are available in French, English, German, Spanish and Portuguese.
+
+- `agent.Action` opens the assistant for questions and indicative estimates. It is the primary action on Home and in service introductions.
+- `agent.Request` leads to the written offer or callback form. It is primary on Contact and at the end of service pages. Other placements use a secondary link or button.
+- `agent.Scope` names the services with indicative prices. `agent.Tailored` describes guidance for other mandates.
+- `agent.Example` and `agent.ExampleQuestion` label a static illustration. The answer comes from `StarterPrice` and the offers registry. It never starts a conversation.
+- `accounting.Hero.Location` explains how the Geneva office serves clients in Vaud.
