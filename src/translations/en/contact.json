@@ -12,7 +12,8 @@
         "Description": "Quick questions, quick replies."
     },
     "Form": {
-        "Name": "Name",
+        "Name": "First name",
+        "LastName": "Last name (optional)",
         "Email": "Email",
         "CompanyName": "Company name (optional)",
         "Phone": "Phone number (optional)",
@@ -38,7 +39,7 @@
         "DataUse": "Data sent with your request",
         "MoreDetails": "Add more details (optional)",
         "Placeholders": {
-            "Name": "Your name",
+            "Name": "Your first name",
             "Email": "your@email.com",
             "CompanyName": "Company (optional)",
             "Phone": "+41...",

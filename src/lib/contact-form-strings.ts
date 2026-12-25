@@ -18,7 +18,8 @@ export function buildContactFormStrings(locale: Locale, t: Translate, tFooter: T
       email: arkOrganization.email,
     },
     labels: {
-      name: (t("Form.Name") as string) || "Name",
+      name: t("Form.Name") as string,
+      lastName: t("Form.LastName") as string,
       companyName:
         (t("Form.CompanyName") as string) || "Company Name (Optional)",
       phone: (t("Form.Phone") as string) || "Phone Number (Optional)",

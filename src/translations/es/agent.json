@@ -62,12 +62,25 @@
         "NewConversationConfirmButton": "Borrar y empezar de nuevo",
         "NewConversationCancel": "Mantener la conversación"
     },
+    "Checklist": {
+        "Title": "Datos útiles",
+        "LegalForm": "Forma jurídica",
+        "Volume": "Asientos al año o plantilla",
+        "Entries": "Asientos al año",
+        "Employees": "Número de empleados",
+        "Canton": "Cantón",
+        "Tasks": "Tareas, volumen y frecuencia",
+        "Vat": "IVA sí/no",
+        "Start": "Fecha de inicio"
+    },
     "Suggestions": {
         "Title": "Ejemplos editables",
         "Items": [
             {"service": "accounting", "label": "Contabilidad de Sàrl", "question": "¿Cuánto cuesta el Pack Compta Starter para una Sàrl con 120 asientos al año?"},
+            {"service": "accounting", "label": "Contabilidad de SA", "question": "¿Cuánto cuesta el Pack Compta Starter para una SA con 120 asientos al año?"},
             {"service": "payroll", "label": "3 nóminas", "question": "¿Cuánto cuestan las nóminas de 3 empleados?"},
             {"service": "incorporation", "label": "Crear una Sàrl", "question": "¿Cuánto cuesta constituir una Sàrl en Ginebra?"},
+            {"service": "incorporation", "label": "Crear una SA", "question": "¿Cuánto cuesta constituir una SA en Ginebra?"},
             {"service": "domiciliation", "label": "Domicilio en Ginebra", "question": "¿Cuánto cuesta al año la domiciliación de una Sàrl en Ginebra?"}
         ],
         "ServiceContext": "Tu solicitud se refiere a: {service}",

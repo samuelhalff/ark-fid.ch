@@ -2,6 +2,8 @@ import React from "react";
 import { buildContactFormStrings } from "@/src/lib/contact-form-strings";
 import { headers } from "next/headers";
 import { Metadata } from "next";
+import { contactHref } from "@/src/lib/contact-service";
+import ContactChannels from "@/src/components/ui/contact-channels";
 import ContactForm from "@/src/components/ui/lazy-contact-form";
 import Service from "@/app/[locale]/home/components/services";
 import Breadcrumbs, { serviceCrumbs } from "@/src/components/site/breadcrumbs";
@@ -66,13 +68,24 @@ export default async function ServicesPage(
           <DirectAnswer locale={locale} />
         </div>
         <div className="lg:border-l lg:border-border lg:pl-10">
-          <Button asChild variant="brand" className="btn-main-cta min-h-11 rounded-full px-6 text-base">
-            <a href={`${localePrefix}/agent/`}><span>{agent("Action")}</span></a>
-          </Button>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Button asChild variant="brand" className="btn-main-cta min-h-11 rounded-full px-6 text-base">
+              <a href={`${localePrefix}/agent/`}><span>{agent("Action")}</span></a>
+            </Button>
+            <a className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4" href={contactHref(localePrefix, null, "offer")}>
+              {agent("WrittenOffer")}
+            </a>
+          </div>
           <p className="mt-3 max-w-[58ch] text-sm leading-6 text-muted-foreground">{agent("Scope")}</p>
         </div>
       </header>
       <Service showSubtitle={true} showHeading={false} locale={locale} flush />
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 rounded-2xl bg-surface-warm p-4 dark:bg-card">
+        <Button asChild variant="brand" className="btn-main-cta h-auto min-h-11 whitespace-normal rounded-full px-5 py-2 text-center">
+          <a href={contactHref(localePrefix, null, "offer")}><span>{agent("WrittenOffer")}</span></a>
+        </Button>
+        <ContactChannels whatsapp={t("WhatsApp.Badge")} />
+      </div>
       <div className="mt-8 max-w-3xl text-sm leading-6 text-muted-foreground">
         <p>
           {locale === "fr"

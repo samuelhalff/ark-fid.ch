@@ -62,12 +62,25 @@
         "NewConversationConfirmButton": "Effacer et recommencer",
         "NewConversationCancel": "Garder la conversation"
     },
+    "Checklist": {
+        "Title": "À préciser",
+        "LegalForm": "Forme juridique",
+        "Volume": "Écritures par an ou effectif",
+        "Entries": "Écritures par an",
+        "Employees": "Nombre de salariés",
+        "Canton": "Canton",
+        "Tasks": "Tâches, volume et fréquence",
+        "Vat": "TVA oui/non",
+        "Start": "Date de début"
+    },
     "Suggestions": {
         "Title": "Exemples à adapter",
         "Items": [
             {"service": "accounting", "label": "Comptabilité d’une Sàrl", "question": "Combien coûte le Pack Compta Starter pour une Sàrl avec 120 écritures par an ?"},
+            {"service": "accounting", "label": "Comptabilité d’une SA", "question": "Combien coûte le Pack Compta Starter pour une SA avec 120 écritures par an ?"},
             {"service": "payroll", "label": "Salaires de 3 employés", "question": "Quel est le tarif de la paie pour 3 employés ?"},
             {"service": "incorporation", "label": "Création d’une Sàrl", "question": "Quel est le prix de la création d’une Sàrl à Genève ?"},
+            {"service": "incorporation", "label": "Création d’une SA", "question": "Quel est le prix de la création d’une SA à Genève ?"},
             {"service": "domiciliation", "label": "Domiciliation à Genève", "question": "Combien coûte la domiciliation d’une Sàrl à Genève par an ?"}
         ],
         "ServiceContext": "Votre demande concerne : {service}",

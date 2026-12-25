@@ -1,6 +1,6 @@
 import { PriceQualification } from "@/src/components/agent/estimate-scope";
 import { servicePriceCard } from "@/src/lib/agent/fees";
-import { contactHref, toContactServiceId } from "@/src/lib/contact-service";
+import { toContactServiceId } from "@/src/lib/contact-service";
 import { SERVICE_PAGES } from "@/src/lib/service-pages";
 import EstimateExample from "@/src/components/agent/estimate-example";
 import { headers } from "next/headers";
@@ -50,10 +50,10 @@ export default async function AgentPage(props: {
   if (item) {
     const name = tServices(item.titleKey);
     contextTitle = t("Suggestions.ServiceContext").replace("{service}", name);
-    const priced = suggestions.find(draft => draft.service === service);
+    const priced = suggestions.filter(draft => draft.service === service);
     const templates: Suggestion[] = t("Suggestions.ServiceItems");
     suggestions = templates.map(({ label, question }) => ({ label, question: question.replace("{service}", name) }));
-    if (priced) suggestions[0] = priced;
+    if (priced.length) suggestions = [...priced, ...suggestions.slice(1)];
   }
   const contactText = (key: string, fallback: string) => {
     const value = tContact(key);
@@ -161,6 +161,7 @@ export default async function AgentPage(props: {
       newConversationCancel: text("Chat.NewConversationCancel", "Keep the conversation"),
       clearHistory: text("Chat.ClearHistory", "An error occurred. Clear history."),
     },
+    checklist: t("Checklist"),
     suggestions: {
       title: text("Suggestions.Title", "Examples to adapt before sending"),
     },
@@ -189,17 +190,13 @@ export default async function AgentPage(props: {
               {!service && <PriceQualification locale={locale} />}
             </div>
             <AgentChat
+              key={service}
+              localePrefix={localePrefix}
               strings={chatStrings}
               suggestions={suggestions}
               service={service}
               contextTitle={contextTitle}
             />
-            <p className="px-5 text-sm leading-6 text-muted-foreground sm:px-8 group-has-[[role=log]:not([hidden])]/chat:hidden">
-              {t("Intro")}{" "}
-              <a href={contactHref(localePrefix, service)} className="text-foreground underline underline-offset-4">
-                {t("Request")}
-              </a>
-            </p>
           </div>
           <div className="px-5 sm:px-8 lg:pl-0 group-has-[[role=log]:not([hidden])]/chat:hidden">
             <EstimateExample locale={locale} />

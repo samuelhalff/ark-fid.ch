@@ -65,7 +65,7 @@ test("accounting heroes link to the Odoo accounting firm directory in every loca
   }
 });
 
-test("mobile accounting actions precede the complete Starter block, with pricing first from sm", async () => {
+test("mobile accounting actions sit between registry figures and full Starter conditions", async () => {
   for (const locale of LOCALES) {
     const price = offerPrice("accountingStarter", locale);
     const stream = await renderToReadableStream(createElement(ServiceHero, {
@@ -74,8 +74,11 @@ test("mobile accounting actions precede the complete Starter block, with pricing
     }));
     const html = (await new Response(stream).text()).replaceAll("&#x27;", "'");
     const scope = getOfferScope("accounting", locale)!;
-    assert.equal(html.split(price).length, 2);
-    const block = html.slice(html.indexOf(price), html.indexOf("</dl>"));
+    const preview = html.slice(0, html.indexOf("Estimate"));
+    for (const fact of [price, starterFirstYearTotal(locale), String(STARTER_ENTRIES_PER_YEAR), VAT_EXCLUDED[locale]]) {
+      assert.ok(preview.includes(fact), locale + fact);
+    }
+    const block = html.slice(html.indexOf("<dl"), html.indexOf("</dl>"));
     assert.equal(block.match(/<dt /g)?.length, 3);
     for (const line of [...scope.included, ...scope.excluded, scope.note!]) assert.ok(block.includes(line), line);
     const primary = html.indexOf("Estimate");
@@ -159,12 +162,12 @@ test("all service heroes rank contextual links by registry card, including payro
       if (id === "accounting" || id === "outsourcing") assert.doesNotMatch(html, /fetchPriority="high"/);
       const links = DomUtils.getElementsByTagName("a", parseDocument(html)).filter(el => el.attribs.href.includes("?service="));
       const expected = servicePriceCard(config)
-        ? [["agent", "Action"], ["contact", "Request"]]
+        ? [["agent", "Action"], ["contact", "WrittenOffer"]]
         : [["contact", "WrittenOffer"], ["agent", "AskQuestion"]];
       assert.equal(links.length, 2, id);
       for (const [i, [path, key]] of expected.entries()) {
         const link = links[i];
-        assert.equal(link.attribs.href.replace("/?", "?"), `/${locale}/${path}?service=${id}`);
+        assert.equal(link.attribs.href.replace("/?", "?"), `/${locale}/${path}?service=${id}${path === "contact" ? "&intent=offer" : ""}`);
         assert.equal(link.attribs.class.includes("btn-main-cta"), i === 0);
         assert.notEqual(agent(key), key);
         assert.equal(DomUtils.textContent(link), agent(key), locale + id);
@@ -222,7 +225,21 @@ test("lazy and direct contact forms guard early activation without dimming the b
         assert.ok(field && ("readonly" in field.attribs || "disabled" in field.attribs), name);
         assert.ok(field.parent && DomUtils.textContent(field.parent).includes(label), label);
       }
-      const choices = DomUtils.getElementsByTagName("input", form).filter(el => el.attribs.name === "leadIntent");
+      for (const [name, token, mode] of [
+        ["firstName", "given-name", "text"], ["lastName", "family-name", "text"],
+        ["email", "email", "email"], ["companyName", "organization", "text"], ["phone", "tel", "tel"],
+      ]) {
+        const field = DomUtils.findOne(el => el.attribs.name === name, form.children);
+        assert.equal(field?.attribs.autocomplete, token, name);
+        assert.equal(field?.attribs.inputmode, mode, name);
+      }
+      for (const name of ["firstName", "email", "message", "consent"]) {
+        const field = DomUtils.findOne(el => el.attribs.name === name, form.children);
+        assert.ok(field && "required" in field.attribs, name);
+      }
+      const [fieldset] = DomUtils.getElementsByTagName("fieldset", form);
+      assert.equal(DomUtils.textContent(DomUtils.getElementsByTagName("legend", fieldset)[0]), strings.labels.requestType);
+      const choices = DomUtils.getElementsByTagName("input", fieldset).filter(el => el.attribs.name === "leadIntent");
       assert.deepEqual(choices.map(el => el.attribs.value), ["general", "offer", "callback"]);
       assert.ok(choices.every(el => "disabled" in el.attribs));
       assert.deepEqual(choices.map(el => "checked" in el.attribs), [true, false, false]);

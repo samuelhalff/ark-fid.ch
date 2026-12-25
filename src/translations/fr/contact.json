@@ -12,7 +12,8 @@
         "Description": "Pour les questions rapides et les réponses rapides."
     },
     "Form": {
-        "Name": "Nom",
+        "Name": "Prénom",
+        "LastName": "Nom de famille (optionnel)",
         "Email": "E-mail",
         "CompanyName": "Nom de l'entreprise (optionnel)",
         "Phone": "Numéro de téléphone (optionnel)",
@@ -38,7 +39,7 @@
         "DataUse": "Données transmises avec votre demande",
         "MoreDetails": "Ajouter des précisions (facultatif)",
         "Placeholders": {
-            "Name": "Votre nom",
+            "Name": "Votre prénom",
             "Email": "votre@email.com",
             "CompanyName": "Entreprise (optionnel)",
             "Phone": "+41...",

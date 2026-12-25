@@ -1,3 +1,4 @@
+import { contactHref } from "@/src/lib/contact-service";
 import React from "react";
 import { Button } from "@/src/components/ui/button";
 import ResponsiveImage from "@/src/components/media/ResponsiveImage";
@@ -43,7 +44,7 @@ const PartnersHero = async ({ locale }: PartnersHeroProps) => {
                 <span>{t("Hero.SecondaryCTA")}</span>
               </a>
             </Button>
-            <a className="text-sm underline underline-offset-4" href={`${localePrefix}/contact/`}>{agent("Request")}</a>
+            <a className="text-sm underline underline-offset-4" href={contactHref(localePrefix, null, "offer")}>{agent("WrittenOffer")}</a>
           </div>
         </div>
         <div className="relative min-h-[320px] w-full overflow-hidden rounded-[28px] bg-muted/30 shadow-sm sm:min-h-[420px] lg:min-h-[520px]">

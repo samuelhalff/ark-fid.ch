@@ -138,7 +138,7 @@ export default async function ServicePageTemplate({
             className=""
             title={text(t, "Presentation.CalloutTitle") || undefined}
             description={text(t, "Presentation.CalloutText") || text(tContact, "Form.MessageHelp")}
-            primaryLabel={agent(card ? "Request" : "WrittenOffer")}
+            primaryLabel={agent("WrittenOffer")}
           />
         </div>
       </div>

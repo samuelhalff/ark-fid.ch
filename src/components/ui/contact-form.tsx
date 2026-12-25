@@ -6,6 +6,7 @@ import { trackEvent } from "@/src/lib/analytics";
 import { getAttributionPayload } from "@/src/lib/attribution";
 import { hasEffectiveConsent } from "@/src/lib/consent-mode";
 import {
+  type LeadIntent,
   clearSubmissionId,
   contactFields,
   getSubmissionId,
@@ -37,6 +38,7 @@ import {
   type Resolver,
 } from "react-hook-form";
 import type { z } from "zod";
+import type { ContactServiceId } from "@/src/lib/contact-service";
 import { ContactNoScript, ContactRequest, ContactSubmit } from "./contact-request";
 import { Input } from "@/src/components/ui/input";
 import { Textarea } from "@/src/components/ui/textarea";
@@ -52,10 +54,11 @@ const TURNSTILE_SITE_KEY = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "").tr
 const TURNSTILE_WAIT_MS = 15_000;
 
 // We keep the types and defaults outside the component
-type FormValues = z.infer<ReturnType<typeof createContactFormSchema>>;
+type FormValues = z.input<ReturnType<typeof createContactFormSchema>>;
 
 const defaultValues = {
   firstName: "",
+  lastName: "",
   email: "",
   message: "",
   consent: false,
@@ -95,10 +98,12 @@ const loadValidation = () => {
 export type PendingField =
   | { name: "submit" }
   | (Pick<HTMLInputElement, "value" | "selectionStart" | "selectionEnd" | "selectionDirection"> & {
-      name: "firstName" | "email" | "message";
+      name: "firstName" | "lastName" | "email" | "message";
     });
 
 interface ContactFormProps {
+  sourceService?: ContactServiceId;
+  initialIntent?: LeadIntent;
   pendingField?: React.MutableRefObject<PendingField | null>;
   showTitle?: boolean;
   showSubtitle?: boolean;
@@ -108,6 +113,7 @@ interface ContactFormProps {
     fallback: React.ComponentProps<typeof ContactNoScript>;
     labels: {
       name: string;
+      lastName: string;
       companyName: string;
       requestType: string;
       general: string;
@@ -177,6 +183,8 @@ interface ContactFormProps {
 }
 
 const ContactForm: FC<ContactFormProps> = ({
+  sourceService,
+  initialIntent,
   pendingField,
   showTitle = true,
   showSubtitle = true,
@@ -228,7 +236,7 @@ const ContactForm: FC<ContactFormProps> = ({
   const hydrated = useHydrated();
   const form = useForm<FormValues>({
     resolver,
-    defaultValues,
+    defaultValues: { ...defaultValues, subject: sourceService ?? "", leadIntent: initialIntent },
     mode: "onTouched",
   });
 
@@ -286,17 +294,6 @@ const ContactForm: FC<ContactFormProps> = ({
       setDetailsOpen(true);
     }
   };
-
-  // Only the server's allow-listed options can supply a request topic.
-  // Keep the original service independent of edits to the subject.
-  const [sourceService, setSourceService] = React.useState<string>();
-  React.useEffect(() => {
-    if (!strings.subjects) return;
-    const query = new URLSearchParams(window.location.search).get("service");
-    const id = strings.subjects.find(({ value }) => value === query)?.value;
-    setSourceService(id);
-    if (id && !form.getValues("subject")) form.setValue("subject", id);
-  }, [form, strings.subjects]);
 
   // Turnstile loads on the first interaction with the form (not with the page), and its token is
   // single-use: the widget is rendered again after every request that carried one.
@@ -397,7 +394,7 @@ const ContactForm: FC<ContactFormProps> = ({
       // Select value only: the free-text detail never goes to analytics.
       if (!hasEffectiveConsent()) delete analytics.found_via;
       trackEvent("generate_lead", analytics);
-      form.reset(defaultValues);
+      form.reset();
       // One confirmation, on the page (announced once by role="status", focus moved to it).
       setSent(true);
     } catch (e) {
@@ -447,6 +444,7 @@ const ContactForm: FC<ContactFormProps> = ({
               {...field}
               type="tel"
               required={callback}
+              inputMode="tel"
               autoComplete="tel"
               placeholder={strings.placeholders.phone}
               disabled={sending}
@@ -474,6 +472,7 @@ const ContactForm: FC<ContactFormProps> = ({
               <Input
                 {...field}
                 type="text"
+                inputMode="text"
                 autoComplete="organization"
                 placeholder={strings.placeholders.companyName}
                 disabled={sending}
@@ -616,32 +615,45 @@ const ContactForm: FC<ContactFormProps> = ({
                     defaultValue=""
                   />
                 </div>
-                <div className="flex flex-col md:flex-row justify-between gap-4">
-                  <FormField
-                    control={form.control}
-                    name="firstName"
-                    render={({ field }) => (
-                      <FormItem className="flex-auto">
-                        <FormLabel className="form-label">
-                          {strings.labels.name}
-                          <span className="text-green-600">*</span>
-                        </FormLabel>
-                        <FormControl described={false}>
-                          <Input
-                            {...field}
-                            type="text"
-                            required
-                            autoComplete="name"
-                            placeholder={strings.placeholders.name}
-                            disabled={sending}
-                            readOnly={!hydrated}
-                            aria-busy={!hydrated || undefined}
-                          />
-                        </FormControl>
-                        <FormMessage className="place-self-start text-primary-red m-1!" />
-                      </FormItem>
-                    )}
-                  />
+                <ContactRequest
+                  labels={strings.labels}
+                  value={intent}
+                  disabled={sending || !hydrated}
+                  onChange={(value) => {
+                    form.setValue("leadIntent", value, { shouldDirty: true });
+                    if (fieldErrors.phone) void form.trigger("phone");
+                  }}
+                />
+                {callback && phoneField}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {(["firstName", "lastName"] as const).map((name) => (
+                    <FormField
+                      key={name}
+                      control={form.control}
+                      name={name}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="form-label">
+                            {name === "firstName" ? <>{labels.name} <span className="text-green-600">*</span></> : labels.lastName}
+                          </FormLabel>
+                          <FormControl described={false}>
+                            <Input
+                              {...field}
+                              type="text"
+                              inputMode="text"
+                              required={name === "firstName"}
+                              autoComplete={name === "firstName" ? "given-name" : "family-name"}
+                              placeholder={name === "firstName" ? strings.placeholders.name : undefined}
+                              disabled={sending}
+                              readOnly={!hydrated}
+                              aria-busy={!hydrated || undefined}
+                            />
+                          </FormControl>
+                          <FormMessage className="place-self-start text-primary-red m-1!" />
+                        </FormItem>
+                      )}
+                    />
+                  ))}
                 </div>
                 <FormField
                   control={form.control}
@@ -657,6 +669,7 @@ const ContactForm: FC<ContactFormProps> = ({
                           {...field}
                           type="email"
                           required
+                          inputMode="email"
                           autoComplete="email"
                           placeholder={strings.placeholders.email}
                           disabled={sending}
@@ -716,16 +729,6 @@ const ContactForm: FC<ContactFormProps> = ({
                     }}
                   />
                 ) : null}
-                <ContactRequest
-                  labels={strings.labels}
-                  value={intent}
-                  disabled={sending || !hydrated}
-                  onChange={(value) => {
-                    form.setValue("leadIntent", value, { shouldDirty: true });
-                    if (fieldErrors.phone) void form.trigger("phone");
-                  }}
-                />
-                {callback && phoneField}
                 <FormField
                   control={form.control}
                   name="message"

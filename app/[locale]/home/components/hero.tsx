@@ -1,3 +1,4 @@
+import { contactHref } from "@/src/lib/contact-service";
 // Server component: no client hooks, translations provided by server
 import { Button } from "@/src/components/ui/button";
 import Link from "next/link";
@@ -75,7 +76,7 @@ const Hero = ({ locale, translations, facts, directAnswer, offer, estimate }: He
               variant="link"
               className="underline underline-offset-4 w-full min-h-11 h-auto py-2 whitespace-normal text-center rounded-full px-2 text-sm sm:w-auto"
             >
-              <Link prefetch={false} href={`${localePrefix}/contact/`} locale={locale}>
+              <Link prefetch={false} href={contactHref(localePrefix, null, "offer")} locale={locale}>
                 <span>{t("Hero.CTA")}</span>
               </Link>
             </Button>

@@ -62,12 +62,25 @@
         "NewConversationConfirmButton": "Löschen und neu beginnen",
         "NewConversationCancel": "Unterhaltung behalten"
     },
+    "Checklist": {
+        "Title": "Hilfreiche Angaben",
+        "LegalForm": "Rechtsform",
+        "Volume": "Buchungen pro Jahr oder Personalbestand",
+        "Entries": "Buchungen pro Jahr",
+        "Employees": "Anzahl Mitarbeitende",
+        "Canton": "Kanton",
+        "Tasks": "Aufgaben, Umfang und Häufigkeit",
+        "Vat": "MWST ja/nein",
+        "Start": "Startdatum"
+    },
     "Suggestions": {
         "Title": "Beispiele zum Anpassen",
         "Items": [
             {"service": "accounting", "label": "GmbH-Buchhaltung", "question": "Was kostet das Pack Compta Starter für eine GmbH mit 120 Buchungen pro Jahr?"},
+            {"service": "accounting", "label": "AG-Buchhaltung", "question": "Was kostet das Pack Compta Starter für eine AG mit 120 Buchungen pro Jahr?"},
             {"service": "payroll", "label": "Löhne für 3 Personen", "question": "Was kostet die Lohnabrechnung für 3 Mitarbeitende?"},
             {"service": "incorporation", "label": "GmbH-Gründung", "question": "Was kostet die Gründung einer GmbH in Genf?"},
+            {"service": "incorporation", "label": "AG-Gründung", "question": "Was kostet die Gründung einer AG in Genf?"},
             {"service": "domiciliation", "label": "Domizil in Genf", "question": "Was kostet die Domizilierung einer GmbH in Genf pro Jahr?"}
         ],
         "ServiceContext": "Ihre Anfrage betrifft: {service}",

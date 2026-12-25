@@ -1,6 +1,8 @@
+import { LEAD_INTENTS, type LeadIntent } from "./lead-contract";
+
 /**
- * Service context carried from a service page to the contact form
- * (/<lang>/contact/?service=<id>). The id is one of the contact form's subject
+ * Optional service and request context carried to the contact form
+ * (/<lang>/contact/?service=<id>&intent=offer). The id is one of the contact form's subject
  * values (the service hrefs of app/[locale]/home/components/services-items.tsx
  * without "/services/"); anything else is ignored. The query string never
  * changes the contact page canonical, which is built from the path alone.
@@ -34,10 +36,17 @@ export function toContactServiceId(value: unknown): ContactServiceId | null {
     : null;
 }
 
-/** Contact page link, with ?service=<id> only for an allowlisted service. */
-export function contactHref(localePrefix: string, service?: string | null): string {
+export function toContactIntent(value: unknown): LeadIntent | undefined {
+  return LEAD_INTENTS.find(intent => intent === value);
+}
+
+export function contactHref(localePrefix: string, service?: string | null, intent?: LeadIntent): string {
   const id = toContactServiceId(service);
-  return `${localePrefix}/contact/${id ? `?service=${id}` : ""}`;
+  const request = toContactIntent(intent);
+  const query = new URLSearchParams();
+  if (id) query.set("service", id);
+  if (request) query.set("intent", request);
+  return `${localePrefix}/contact/${query.size ? `?${query}` : ""}`;
 }
 
 /**

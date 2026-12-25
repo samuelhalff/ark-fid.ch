@@ -501,7 +501,9 @@ Les sources externes sont celles relevées dans la revue. La correction a été 
 Keys are available in French, English, German, Spanish and Portuguese.
 
 - `agent.Action` opens the assistant for questions and indicative estimates. It is primary on Home and in service introductions with a registry price card, including payroll.
-- `agent.Request` links to the contact form from priced service pages. The form also accepts general enquiries.
+- `agent.WrittenOffer` and `agent.Lead.OfferButton` link to Contact with `intent=offer`. The assistant’s `agent.Lead.CallbackButton` uses `intent=callback`. Both preserve the selected service. Generic visits start with `contact.Form.General`.
+- `contact.Form.Name` and `contact.Form.Placeholders.Name` refer to the given name. `contact.Form.LastName` labels the optional family name.
+- `agent.Checklist` uses `Title`, `LegalForm`, `Vat` and `Start` alongside `Volume`, `Entries`, `Employees`, `Canton` or `Tasks` according to the service or selected draft. `agent.Suggestions.Items` includes separate Sàrl and SA drafts for accounting and incorporation.
 - Services without a price card lead with `agent.WrittenOffer`. The secondary `agent.AskQuestion` links to the assistant. Both links keep the selected service.
 - `contact.Form.LoadError` explains a failed download and offers a retry or a call. `contact.Form.NoScript` introduces the phone and email links when JavaScript is off.
 - `contact.Form.Loading` explains an early activation. `contact.Form.MessageHelp`, `AccountingHelp`, `PayrollHelp`, `OutsourcingHelp` and `CallbackHelp` guide the message by subject and intent.

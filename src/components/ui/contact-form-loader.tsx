@@ -30,7 +30,7 @@ export default function ContactFormLoader({
     }
     if (!(active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement)) return;
     const { name, value, selectionStart, selectionEnd, selectionDirection } = active;
-    if (name === "firstName" || name === "email" || name === "message") {
+    if (name === "firstName" || name === "lastName" || name === "email" || name === "message") {
       pending.current = { name, value, selectionStart, selectionEnd, selectionDirection };
     }
   }, []);

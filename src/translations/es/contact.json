@@ -13,6 +13,7 @@
     },
     "Form": {
         "Name": "Nombre",
+        "LastName": "Apellidos (opcional)",
         "Email": "Correo electrónico",
         "CompanyName": "Nombre de la empresa (opcional)",
         "Phone": "Número de teléfono (opcional)",

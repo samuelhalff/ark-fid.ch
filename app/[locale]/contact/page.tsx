@@ -1,6 +1,7 @@
 import PageFaq from "@/src/components/site/page-faq";
 import { buildContactFormStrings } from "@/src/lib/contact-form-strings";
 import { Metadata } from "next";
+import ContactChannels from "@/src/components/ui/contact-channels";
 import ContactForm from "@/src/components/ui/contact-form";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import GoogleMap from "@/src/components/ui/GoogleMap";
@@ -16,7 +17,7 @@ import {
 import { headers } from "next/headers";
 import PageHero from "@/src/components/site/page-hero";
 import DirectAnswer from "@/src/components/site/direct-answer";
-import { toContactServiceId } from "@/src/lib/contact-service";
+import { toContactIntent, toContactServiceId } from "@/src/lib/contact-service";
 import services from "@/app/[locale]/home/components/services-items";
 import { ActionCard } from "@/src/components/ui/surface";
 const BOOKING_URL =
@@ -38,6 +39,7 @@ export async function generateMetadata(
 
 export default async function ContactPage(
   props: {
+    searchParams?: Promise<{ service?: string | string[]; intent?: string | string[] }>;
     params: Promise<{ locale: string }>;
   }
 ) {
@@ -70,6 +72,9 @@ export default async function ContactPage(
     ],
   } as const;
 
+  const query = await props.searchParams;
+  const service = toContactServiceId(query?.service) ?? undefined;
+  const intent = toContactIntent(query?.intent);
   const formStrings = buildContactFormStrings(locale, t, tFooter);
   const strings = {
     title: formStrings.title,
@@ -108,9 +113,15 @@ export default async function ContactPage(
         <PageHero title={strings.title} className="py-2 sm:py-2 lg:py-3" />
         <p data-contact-response-note className="mt-2 text-base text-muted-foreground">{strings.subtitle}</p>
       </header>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 lg:hidden">
+        <ContactChannels email={formStrings.fallback.email} whatsapp={strings.whatsappBadge} />
+      </div>
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start">
         <div className="min-w-0">
           <ContactForm
+            key={`${service}-${intent}`}
+            sourceService={service}
+            initialIntent={intent}
             showTitle={true}
             showSubtitle={false}
             strings={{

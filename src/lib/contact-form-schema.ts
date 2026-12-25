@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isImpossibleEmailDomain } from "./form-guard";
+import { LEAD_LIMITS } from "./lead-contract";
 import { hasCallbackPhone, leadFields } from "./lead-schema";
 
 /**
@@ -18,6 +19,7 @@ export const createContactFormSchema = (errors: {
   const fields = leadFields(errors);
   return z.object({
     firstName: fields.name,
+    lastName: fields.optionalName,
     // Reserved domains (example.com, .test, .invalid…): the server's form guard refuses them too.
     email: fields.email.refine((value) => !isImpossibleEmailDomain(value), {
       message: errors.invalidEmail,
@@ -33,5 +35,13 @@ export const createContactFormSchema = (errors: {
     consent: z.boolean().refine((val) => val === true, {
       message: errors.consent,
     }),
-  }).refine(hasCallbackPhone, { path: ["phone"], message: errors.required });
+  })
+    .refine(hasCallbackPhone, { path: ["phone"], message: errors.required })
+    // The API and Odoo use a single name. Keep its existing combined limit.
+    .refine(({ firstName, lastName }) => !lastName || firstName.length + 1 + lastName.length <= LEAD_LIMITS.name, {
+      path: ["lastName"], message: errors.maxLength,
+    })
+    .transform(({ firstName, lastName, ...rest }) => ({
+      ...rest, firstName: lastName ? `${firstName} ${lastName}` : firstName,
+    }));
 };

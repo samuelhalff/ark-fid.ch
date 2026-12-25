@@ -1,3 +1,4 @@
+import { contactHref } from "@/src/lib/contact-service";
 import { normalizeArticleUiLabels, type ArticleUiLabels } from "@/src/lib/article-labels";
 import { notFound } from "next/navigation";
 import { AvailableLocales } from "@/src/components/navigation/available-locales";
@@ -563,8 +564,8 @@ export default async function ArticlePage(props: Params) {
                 primaryText={agent("Action")}
                 primaryHref={`/${locale}/agent/`}
                 primaryCta="article_mid_agent"
-                secondaryText={toService || agent("Request")}
-                secondaryHref={servicePath && toService ? buildInternalUrl(servicePath, locale) : `/${locale}/contact/`}
+                secondaryText={toService || agent("WrittenOffer")}
+                secondaryHref={servicePath && toService ? buildInternalUrl(servicePath, locale) : contactHref(`/${locale}`, null, "offer")}
                 secondaryCta={toService ? "article_mid_service" : "article_mid_contact"}
               />
             );
@@ -622,9 +623,9 @@ export default async function ArticlePage(props: Params) {
         title={tRessources("AssistantBlock.Title")}
         description={tRessources("AssistantBlock.Description")}
         buttonText={agent("Action")}
-        secondaryButtonText={agent("Request")}
+        secondaryButtonText={agent("WrittenOffer")}
         primaryHref={`/${locale}/agent/`}
-        secondaryHref={`/${locale}/contact/`}
+        secondaryHref={contactHref(`/${locale}`, null, "offer")}
         primaryCta="article_end_agent"
         secondaryCta="article_end_contact"
       />

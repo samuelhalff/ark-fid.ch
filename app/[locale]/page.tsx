@@ -40,7 +40,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
   const agentT = await getTranslations(activeLocale, "agent");
   const heroTranslations = {
     "Hero.Title": homeT("Hero.Title"),
-    "Hero.CTA": agentT("Request"),
+    "Hero.CTA": agentT("WrittenOffer"),
     "Hero.SecondaryCTA": agentT("Action"),
   };
   const heroFacts = [

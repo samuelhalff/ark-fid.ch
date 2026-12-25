@@ -68,8 +68,10 @@ export function StarterPrice({ locale }: { locale: Locale }) {
   const conditions = { fr: "Conditions", en: "Terms", de: "Bedingungen", es: "Condiciones", pt: "Condições" };
   return (
     <>
-      <p className="text-xl font-semibold leading-7 tracking-tight">{starterHeadline(locale)}</p>
-      <p className="mt-1 text-base font-medium leading-6">{starterFirstYear(locale)}</p>
+      <div className="hidden sm:block">
+        <p className="text-xl font-semibold leading-7 tracking-tight">{starterHeadline(locale)}</p>
+        <p className="mt-1 text-base font-medium leading-6">{starterFirstYear(locale)}</p>
+      </div>
       <dl className="mt-2 divide-y divide-border text-sm leading-5">
         {[
           { title: scope.includedTitle, lines: scope.included },

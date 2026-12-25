@@ -199,7 +199,13 @@ test("only the published offers feature in price prompts", () => {
     assert.equal(resources.AssistantBlock.Description, agent.Guidance + " " + agent.Intro, locale);
     assert.match(agent.Suggestions.Items[0].question, /Pack Compta Starter/);
     const priced = Object.values(SERVICE_PAGES).filter(servicePriceCard).map(page => page.id);
-    assert.deepEqual(agent.Suggestions.Items.map((item: { service: string }) => item.service).sort(), priced.sort());
+    const starters = agent.Suggestions.Items;
+    assert.deepEqual([...new Set(starters.map((item: { service: string }) => item.service))].sort(), priced.sort());
+    for (const service of ["accounting", "incorporation"]) {
+      const forms = starters.filter((item: { service: string }) => item.service === service);
+      assert.deepEqual(forms.map((item: { question: string }) => item.question.match(/Sàrl|GmbH|\bSA\b|\bAG\b/)?.[0]),
+        locale === "de" ? ["GmbH", "AG"] : ["Sàrl", "SA"], locale);
+    }
     for (const { label, question } of [...agent.Suggestions.Items, ...agent.Suggestions.ServiceItems]) {
       assert.ok(label.length > 0 && label.length <= 26 && question.endsWith("?"), label);
     }

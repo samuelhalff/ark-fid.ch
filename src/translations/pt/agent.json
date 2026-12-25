@@ -62,12 +62,25 @@
         "NewConversationConfirmButton": "Apagar e recomeçar",
         "NewConversationCancel": "Manter a conversa"
     },
+    "Checklist": {
+        "Title": "Dados úteis",
+        "LegalForm": "Forma jurídica",
+        "Volume": "Lançamentos anuais ou efetivo",
+        "Entries": "Lançamentos por ano",
+        "Employees": "Número de trabalhadores",
+        "Canton": "Cantão",
+        "Tasks": "Tarefas, volume e frequência",
+        "Vat": "IVA sim/não",
+        "Start": "Data de início"
+    },
     "Suggestions": {
         "Title": "Exemplos editáveis",
         "Items": [
             {"service": "accounting", "label": "Contabilidade de Sàrl", "question": "Quanto custa o Pack Compta Starter para uma Sàrl com 120 lançamentos por ano?"},
+            {"service": "accounting", "label": "Contabilidade de SA", "question": "Quanto custa o Pack Compta Starter para uma SA com 120 lançamentos por ano?"},
             {"service": "payroll", "label": "3 salários", "question": "Quanto custa a folha de salários de 3 colaboradores?"},
             {"service": "incorporation", "label": "Criar uma Sàrl", "question": "Quanto custa constituir uma Sàrl em Genebra?"},
+            {"service": "incorporation", "label": "Criar uma SA", "question": "Quanto custa constituir uma SA em Genebra?"},
             {"service": "domiciliation", "label": "Sede em Genebra", "question": "Quanto custa por ano a domiciliação de uma Sàrl em Genebra?"}
         ],
         "ServiceContext": "O seu pedido diz respeito a: {service}",

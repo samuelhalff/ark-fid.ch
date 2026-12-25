@@ -62,12 +62,25 @@
         "NewConversationConfirmButton": "Clear and start again",
         "NewConversationCancel": "Keep the conversation"
     },
+    "Checklist": {
+        "Title": "Details to include",
+        "LegalForm": "Legal form",
+        "Volume": "Annual entries or staff count",
+        "Entries": "Entries per year",
+        "Employees": "Number of employees",
+        "Canton": "Canton",
+        "Tasks": "Tasks, volume and frequency",
+        "Vat": "VAT yes/no",
+        "Start": "Start date"
+    },
     "Suggestions": {
         "Title": "Editable examples",
         "Items": [
             {"service": "accounting", "label": "Sàrl bookkeeping", "question": "How much is Pack Compta Starter for a Sàrl with 120 entries a year?"},
+            {"service": "accounting", "label": "SA bookkeeping", "question": "How much is Pack Compta Starter for an SA with 120 entries a year?"},
             {"service": "payroll", "label": "Payroll for 3 employees", "question": "What does payroll for 3 employees cost?"},
             {"service": "incorporation", "label": "Forming a Sàrl", "question": "What does Sàrl formation in Geneva cost?"},
+            {"service": "incorporation", "label": "Forming an SA", "question": "What does SA formation in Geneva cost?"},
             {"service": "domiciliation", "label": "Geneva address", "question": "What is the annual cost of a registered office for a Sàrl in Geneva?"}
         ],
         "ServiceContext": "Your request concerns: {service}",
