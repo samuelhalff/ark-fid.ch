@@ -6,27 +6,26 @@ import type { ContactServiceId } from "@/src/lib/contact-service";
 import { text } from "./text";
 
 /**
- * Compact mid-page prompt of a service page: one row with the closing block's
- * wording and the same two actions (contact with the service preselected,
- * instant quote). No copy of its own.
+ * Compact mid-page prompt of a service page: one line saying what happens
+ * next and the closing block's two actions (contact with the service
+ * preselected, instant quote). It does not repeat the closing block's title.
  */
 export default async function ServiceMidCta({ locale, service }: { locale: Locale; service: ContactServiceId }) {
   const t = await getTranslations(locale, "services");
   const localePrefix = `/${locale}`;
-  const title = text(t, "ExpertBanner.Title") || "Speak to one of our experts";
+  const label = text(t, "InlineContact.Title") || "Contact us";
   const primary = text(t, "ExpertBanner.PrimaryCTA") || "Speak to an expert";
   const secondary = text(t, "ExpertBanner.SecondaryCTA") || "Get an instant quote";
   // Existing wording of the former inline contact block (what happens next).
   const description = text(t, "InlineContact.Description");
   return (
     <aside
-      aria-label={title}
+      aria-label={label}
       className="flex flex-col gap-4 rounded-[22px] bg-surface-warm px-6 py-5 sm:flex-row sm:items-center sm:justify-between"
     >
-      <div className="min-w-0">
-        <p className="text-lg font-semibold tracking-tight text-foreground">{title}</p>
-        {description ? <p className="mt-1 text-sm leading-6 text-muted-foreground">{description}</p> : null}
-      </div>
+      <p className="min-w-0 text-base font-semibold leading-6 tracking-tight text-foreground">
+        {description || label}
+      </p>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Button
           asChild

@@ -3,66 +3,43 @@
     "Badge": "Externalisation",
     "BadgeTwo": "Experts BPO",
     "Title": "Externalisation back-office en Suisse romande",
-    "Description": "Ark Fiduciaire offre des solutions d'externalisation pour vos tâches comptables, de paie et administratives. Concentrez-vous sur votre cœur de métier pendant que nous nous occupons du reste avec expertise et confidentialité.",
+    "Description": "Nous reprenons votre comptabilité, votre paie, votre facturation et le suivi administratif, sur un périmètre écrit, dans Odoo ou dans vos outils actuels.",
     "CTA": "Optimiser mon organisation",
     "SecondaryCTA": "Rencontrer l'Équipe"
   },
   "Presentation": {
     "Title": "Externalisation administrative et comptable pour PME",
-    "ServicesTitle": "Nos Services d'Externalisation",
+    "ServicesTitle": "Tâches reprises par notre équipe",
     "Services": [
-      "Externalisation Comptable : Gestion complète de votre tenue de livres et rapports financiers",
-      "Externalisation de la Paie : Services complets de traitement de paie et administration RH",
-      "Gestion Administrative : Prise en charge complète de toutes vos tâches administratives",
-      "Optimisation des Processus : Rationalisation et amélioration de vos processus d'affaires pour l'efficacité"
+      "Comptabilité : saisie et tenue des livres, factures fournisseurs, notes de frais, rapprochements bancaires, décomptes TVA, clôtures mensuelles ou trimestrielles et états financiers annuels selon le Code des obligations.",
+      "Paie : bulletins mensuels, assurances sociales (AVS, LPP, LAA, allocations familiales), impôt à la source, certificats de salaire, entrées et sorties de collaborateurs, attestations employeur et correspondance avec les caisses de compensation.",
+      "Administration : facturation, relances, classement, documents administratifs et reporting, avec un interlocuteur unique qui coordonne au besoin avec votre organe de révision, votre banque ou l'administration fiscale."
     ],
     "LongFormTitle": "Externaliser le back-office sans perdre le contrôle",
     "LongFormSections": [
       {
         "Title": "Pour qui",
         "Body": [
-          "PME, entrepreneurs et filiales qui veulent déléguer comptabilité, paie, facturation, classement ou administration sans créer une équipe interne complète.",
-          "Le service convient lorsque la charge administrative détourne les dirigeants de l’activité principale."
-        ]
-      },
-      {
-        "Title": "Périmètre possible",
-        "Body": [
-          "Comptabilité courante, factures fournisseurs, notes de frais, paie, relances, documents administratifs, reporting et coordination avec partenaires externes.",
-          "Le périmètre est documenté pour éviter les zones grises entre vos équipes et Ark Fiduciaire."
+          "PME, entrepreneurs et filiales qui veulent déléguer comptabilité, paie, facturation, classement ou administration sans créer une équipe interne complète."
         ]
       },
       {
         "Title": "Externalisation de la paie à Genève, Lausanne et en Suisse romande",
         "Body": [
-          "Confier votre paie à une fiduciaire couvre tout le cycle salarial : préparation des bulletins de salaire mensuels, déclarations aux assurances sociales (AVS, LPP, LAA, allocations familiales), gestion de l'impôt à la source, établissement des certificats de salaire annuels et transmissions électroniques via un logiciel certifié Swissdec. Nous gérons aussi les entrées et sorties de collaborateurs, les attestations employeur et la correspondance avec les caisses de compensation.",
-          "Cette formule s'adresse aux PME qui ne veulent pas immobiliser une fonction paie interne, aux scale-ups dont l'effectif évolue rapidement et aux groupes internationaux qui cherchent un partenaire local maîtrisant les particularités suisses, y compris l'emploi de frontaliers.",
-          "Externaliser la paie garde les rémunérations confidentielles vis-à-vis des équipes internes et ne dépend plus d'une seule personne : une absence ou un départ en interne n'arrête pas le traitement. Nous appliquons chaque année les nouveaux taux et règles sociales et fiscales. Les bulletins sont prêts pour la date de paie lorsque les variables du mois (entrées, sorties, heures, absences) nous parviennent dans les délais convenus.",
-          "Notre équipe paie intervient depuis notre bureau de Genève et sert des employeurs établis à Lausanne, dans le canton de Vaud et ailleurs en Suisse romande, à distance via des canaux sécurisés ou lors de rendez-vous sur site selon vos besoins."
+          "La paie externalisée convient aux PME sans fonction paie interne, aux entreprises dont l'effectif change vite et aux groupes internationaux qui emploient en Suisse, frontaliers compris.",
+          "Les salaires restent confidentiels vis-à-vis des équipes internes, et une absence ou un départ en interne n'arrête pas le traitement. Nous appliquons chaque année les nouveaux taux et règles sociales et fiscales ; les bulletins sont prêts pour la date de paie lorsque les variables du mois (entrées, sorties, heures, absences) nous parviennent dans les délais convenus."
         ]
       },
       {
         "Title": "Externaliser sa comptabilité en Suisse romande",
         "Body": [
-          "L'externalisation comptable comprend la saisie et la tenue des livres, le traitement des factures fournisseurs et des notes de frais, les rapprochements bancaires, les décomptes TVA, les clôtures mensuelles ou trimestrielles et la préparation des états financiers annuels selon le Code des obligations.",
-          "Nous travaillons en priorité sur Odoo, dont Ark Fiduciaire est spécialiste : numérisation des pièces, reconnaissance automatique des factures, flux bancaires connectés et tableaux de bord consultables en temps réel. Si vous utilisez déjà un autre outil, nous pouvons intervenir directement dans votre environnement existant.",
-          "La transition suit des étapes claires : analyse de l'existant, reprise des soldes et de l'historique, paramétrage du plan comptable, définition des flux de documents, puis une courte période de fonctionnement en parallèle avant la bascule complète. Vous restez propriétaire de vos données et y accédez à tout moment.",
-          "Résultat : une comptabilité à jour, des chiffres fiables pour piloter votre activité et un interlocuteur unique qui coordonne, si nécessaire, avec votre organe de révision, votre banque ou l'administration fiscale."
+          "Dans Odoo, les pièces sont numérisées, les factures fournisseurs reconnues automatiquement, les flux bancaires connectés et les tableaux de bord consultables en temps réel."
         ]
       },
       {
         "Title": "Organisation",
         "Body": [
-          "Nous définissons les canaux, délais, validations, formats de reporting et règles d’escalade dès le début du mandat.",
-          "Les routines sont simples, répétables et adaptées au volume réel plutôt qu’à un modèle théorique."
-        ]
-      },
-      {
-        "Title": "Coûts, devis et pilotage",
-        "Body": [
-          "Les coûts dépendent du volume de transactions, du nombre d’interlocuteurs, des outils, de la fréquence de reporting et du niveau de coordination.",
-          "Pour obtenir une estimation immédiate et sans engagement, utilisez notre devis instantané en ligne ou contactez-nous pour un échange sur votre situation ; nous précisons ensuite le périmètre et le tarif dans une proposition écrite.",
-          "Vous gardez la visibilité sur les tâches traitées, les points bloquants et les décisions nécessaires."
+          "Dès le début du mandat, nous fixons les canaux, délais, validations, formats de reporting et règles d'escalade. Vous gardez la visibilité sur les tâches traitées, les points bloquants et les décisions à prendre."
         ]
       }
     ],
