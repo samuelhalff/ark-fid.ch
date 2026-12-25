@@ -34,22 +34,22 @@ export default async function FAQ() {
       {/* No "last updated" date: none is recorded for these answers, and the
           render date would claim a revision that did not happen. */}
 
-      {/* Use CSS columns; add explicit columnGap to ensure spacing even if async CSS is delayed */}
+      {/* One ruled list (no card per question): sixteen beige cards read as
+          a wall on mobile. CSS columns on desktop; explicit columnGap in case
+          the async CSS is late. */}
       <div
         className="mt-8 columns-1 md:columns-2"
-        style={{ columnGap: "1rem" }}
+        style={{ columnGap: "2.5rem" }}
       >
         {faq.entries.map(({ question, answer }, index) => (
           <Reveal
             key={question}
-            className="mb-4 break-inside-avoid"
+            className="break-inside-avoid border-b border-border/70"
             delay={Math.min((index % 6) * 0.03, 0.15)}
           >
-            <details data-faq
-              className="group rounded-[22px] bg-surface-warm px-5 py-4 shadow-sm transition-shadow open:shadow-md dark:bg-card"
-            >
-              <summary className="faq-summary flex items-center justify-between gap-4 cursor-pointer select-none py-1 pr-2">
-                <h3 className="font-semibold tracking-tight text-lg leading-snug">
+            <details data-faq className="group py-3">
+              <summary className="faq-summary flex items-center justify-between gap-4 cursor-pointer select-none py-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                <h3 className="font-semibold tracking-tight text-base leading-snug sm:text-lg">
                   {question}
                 </h3>
                 <span className="faq-icon inline-flex h-7 w-7 items-center justify-center rounded-full bg-foreground/10 text-muted-foreground group-open:text-foreground group-open:bg-foreground/15 transition-colors flex-none shrink-0">
