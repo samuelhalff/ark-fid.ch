@@ -30,15 +30,7 @@ const FILE_EXT_RE = /\.[a-z0-9]{1,8}$/i;
 
 // Written exceptions to the "FAQPage question visible in the HTML" check.
 // Each entry: page pattern, reason, who, date to review.
-const FAQ_VISIBILITY_EXCEPTIONS = [
-  {
-    page: /^\/(fr|en|de|es|pt)\/$/,
-    reason:
-      "Home FAQ is rendered after load by <Defer> (visible to visitors, not in the no-JS HTML). Render it on the server, then remove this entry.",
-    by: "fix/exactitude-sure",
-    review: "2027-01-31",
-  },
-];
+const FAQ_VISIBILITY_EXCEPTIONS = [];
 
 const BASE_ORIGIN = new URL(BASE).origin;
 
