@@ -45,3 +45,6 @@ tmp/
 .refresh-run.json
 .refresh-logs/
 .env
+
+# Barometer raw API cache
+.cache/

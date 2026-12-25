@@ -1,0 +1,80 @@
+name: Barometer GE/VD (monthly data PR)
+
+# Rebuilds the Geneva and Vaud company barometer from the SOGC (FOSC/SHAB)
+# public API and opens a pull request with the new data. Never pushes to main.
+# See docs/barometre-entreprises.md.
+
+on:
+  schedule:
+    - cron: "0 7 3 * *" # 3rd of each month: data up to the previous month
+  workflow_dispatch:
+    inputs:
+      to:
+        description: "Last month YYYY-MM (default: previous month)"
+        required: false
+        type: string
+
+concurrency:
+  group: barometre-mensuel
+  cancel-in-progress: false
+
+jobs:
+  barometre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "20"
+
+      # Raw API responses (immutable notice exports): spares the API on re-runs.
+      - name: Restore API cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/barometre
+          key: barometre-${{ github.run_id }}
+          restore-keys: barometre-
+
+      - name: Build the data (last 3 months recomputed + new month)
+        env:
+          INPUT_TO: ${{ inputs.to }}
+        run: |
+          ARGS=""
+          if [ -n "$INPUT_TO" ]; then ARGS="--to=$INPUT_TO"; fi
+          timeout -k 30s 110m node scripts/barometre/build.mjs $ARGS --rate=5
+
+      - name: Unit tests (barometer)
+        run: node --test scripts/barometre/barometre.test.mjs
+
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: |
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add public/assets/data/barometre data/barometre
+          if git diff --cached --quiet; then
+            echo "No data change"
+            exit 0
+          fi
+          LAST=$(node -p "require('./public/assets/data/barometre/barometre-ge-vd.json').lastMonth")
+          BRANCH="data/barometre-$LAST"
+          git checkout -b "$BRANCH"
+          git commit -m "chore(barometre): SOGC data up to $LAST"
+          git push --force origin "$BRANCH"
+          if gh pr view "$BRANCH" --json state -q .state 2>/dev/null | grep -q OPEN; then
+            echo "PR already open for $BRANCH (updated)"
+          else
+            gh pr create --base main --head "$BRANCH" \
+              --title "Baromètre GE/VD : données jusqu'à $LAST" \
+              --body "Mise à jour mensuelle automatique du baromètre (FOSC, amtsblattportal.ch) par \`scripts/barometre/build.mjs\`. Chaque total mensuel a été contrôlé contre le total de l'API. Fichiers : \`public/assets/data/barometre/*\`, \`data/barometre/faillites-cles.json\`."
+          fi

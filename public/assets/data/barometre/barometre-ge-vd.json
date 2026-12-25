@@ -1,0 +1,4347 @@
+{
+ "schema": 1,
+ "title": "Baromètre des entreprises Genève et Vaud",
+ "source": {
+  "name": "Feuille officielle suisse du commerce (FOSC/SHAB), amtsblattportal.ch",
+  "url": "https://amtsblattportal.ch/",
+  "rubrics": {
+   "creations": "HR01",
+   "deletions": "HR03",
+   "bankruptcies": [
+    "KK01",
+    "KK02",
+    "KK03"
+   ]
+  },
+  "bankruptciesFrom": "2022-01",
+  "dateBasis": "publication date"
+ },
+ "licence": "Libre réutilisation avec un lien vers https://ark-fid.ch/fr/barometre-entreprises-geneve-vaud/",
+ "legalFormKeys": [
+  "sa",
+  "sarl",
+  "ei",
+  "snc",
+  "assoc",
+  "branch",
+  "other"
+ ],
+ "legalFormCodes": {
+  "0101": "ei",
+  "0103": "snc",
+  "0104": "other",
+  "0105": "other",
+  "0106": "sa",
+  "0107": "sarl",
+  "0108": "other",
+  "0109": "assoc",
+  "0110": "assoc",
+  "0111": "branch",
+  "0113": "other",
+  "0114": "other",
+  "0115": "other",
+  "0116": "other",
+  "0117": "other",
+  "0151": "branch"
+ },
+ "unmappedLegalFormCodes": {},
+ "nameTokens": {
+  "ai": [
+   "ai",
+   "ia"
+  ],
+  "tech": [
+   "tech"
+  ]
+ },
+ "firstMonth": "2019-01",
+ "lastMonth": "2026-11",
+ "updated": "2026-12-25",
+ "months": [
+  {
+   "month": "2019-01",
+   "GE": {
+    "creations": 324,
+    "deletions": 238,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 62,
+     "sarl": 100,
+     "ei": 125,
+     "snc": 11,
+     "assoc": 16,
+     "branch": 5,
+     "other": 5
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 199,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 398,
+    "deletions": 268,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 74,
+     "sarl": 155,
+     "ei": 135,
+     "snc": 12,
+     "assoc": 9,
+     "branch": 13,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 263,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2019-02",
+   "GE": {
+    "creations": 293,
+    "deletions": 213,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 62,
+     "sarl": 103,
+     "ei": 103,
+     "snc": 6,
+     "assoc": 6,
+     "branch": 11,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 190,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 415,
+    "deletions": 253,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 55,
+     "sarl": 173,
+     "ei": 145,
+     "snc": 16,
+     "assoc": 7,
+     "branch": 16,
+     "other": 3
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 270,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2019-03",
+   "GE": {
+    "creations": 329,
+    "deletions": 267,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 64,
+     "sarl": 104,
+     "ei": 118,
+     "snc": 10,
+     "assoc": 11,
+     "branch": 17,
+     "other": 5
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 211,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 391,
+    "deletions": 269,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 62,
+     "sarl": 160,
+     "ei": 121,
+     "snc": 23,
+     "assoc": 8,
+     "branch": 16,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 270,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2019-04",
+   "GE": {
+    "creations": 302,
+    "deletions": 185,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 45,
+     "sarl": 115,
+     "ei": 103,
+     "snc": 14,
+     "assoc": 17,
+     "branch": 8,
+     "other": 0
+    },
+    "aiNames": 1,
+    "techNames": 0,
+    "namedEntities": 199,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 371,
+    "deletions": 180,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 64,
+     "sarl": 148,
+     "ei": 118,
+     "snc": 15,
+     "assoc": 7,
+     "branch": 17,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 253,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2019-05",
+   "GE": {
+    "creations": 330,
+    "deletions": 210,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 56,
+     "sarl": 112,
+     "ei": 121,
+     "snc": 13,
+     "assoc": 12,
+     "branch": 13,
+     "other": 3
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 209,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 432,
+    "deletions": 290,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 81,
+     "sarl": 162,
+     "ei": 139,
+     "snc": 22,
+     "assoc": 13,
+     "branch": 14,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 293,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2019-06",
+   "GE": {
+    "creations": 324,
+    "deletions": 196,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 65,
+     "sarl": 114,
+     "ei": 98,
+     "snc": 13,
+     "assoc": 16,
+     "branch": 17,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 226,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 344,
+    "deletions": 241,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 66,
+     "sarl": 136,
+     "ei": 110,
+     "snc": 11,
+     "assoc": 7,
+     "branch": 12,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 3,
+    "namedEntities": 234,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2019-07",
+   "GE": {
+    "creations": 388,
+    "deletions": 253,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 88,
+     "sarl": 134,
+     "ei": 121,
+     "snc": 15,
+     "assoc": 15,
+     "branch": 14,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 267,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 484,
+    "deletions": 338,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 115,
+     "sarl": 215,
+     "ei": 120,
+     "snc": 11,
+     "assoc": 7,
+     "branch": 16,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 364,
+    "seatTransferMentions": 6
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2019-08",
+   "GE": {
+    "creations": 262,
+    "deletions": 210,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 56,
+     "sarl": 81,
+     "ei": 98,
+     "snc": 8,
+     "assoc": 11,
+     "branch": 7,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 164,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 320,
+    "deletions": 301,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 59,
+     "sarl": 121,
+     "ei": 111,
+     "snc": 8,
+     "assoc": 7,
+     "branch": 13,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 209,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2019-09",
+   "GE": {
+    "creations": 270,
+    "deletions": 177,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 52,
+     "sarl": 79,
+     "ei": 97,
+     "snc": 15,
+     "assoc": 21,
+     "branch": 6,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 173,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 331,
+    "deletions": 275,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 56,
+     "sarl": 115,
+     "ei": 117,
+     "snc": 21,
+     "assoc": 9,
+     "branch": 11,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 214,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2019-10",
+   "GE": {
+    "creations": 342,
+    "deletions": 249,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 78,
+     "sarl": 108,
+     "ei": 112,
+     "snc": 12,
+     "assoc": 19,
+     "branch": 11,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 230,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 400,
+    "deletions": 336,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 68,
+     "sarl": 154,
+     "ei": 139,
+     "snc": 14,
+     "assoc": 12,
+     "branch": 11,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 261,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2019-11",
+   "GE": {
+    "creations": 333,
+    "deletions": 183,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 86,
+     "sarl": 112,
+     "ei": 99,
+     "snc": 8,
+     "assoc": 12,
+     "branch": 15,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 234,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 338,
+    "deletions": 303,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 65,
+     "sarl": 123,
+     "ei": 113,
+     "snc": 10,
+     "assoc": 7,
+     "branch": 19,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 225,
+    "seatTransferMentions": 2
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2019-12",
+   "GE": {
+    "creations": 367,
+    "deletions": 237,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 111,
+     "sarl": 123,
+     "ei": 90,
+     "snc": 6,
+     "assoc": 26,
+     "branch": 9,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 277,
+    "seatTransferMentions": 2
+   },
+   "VD": {
+    "creations": 429,
+    "deletions": 314,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 67,
+     "sarl": 185,
+     "ei": 132,
+     "snc": 23,
+     "assoc": 11,
+     "branch": 10,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 297,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2020-01",
+   "GE": {
+    "creations": 331,
+    "deletions": 239,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 70,
+     "sarl": 102,
+     "ei": 124,
+     "snc": 15,
+     "assoc": 10,
+     "branch": 8,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 207,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 375,
+    "deletions": 248,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 68,
+     "sarl": 118,
+     "ei": 150,
+     "snc": 25,
+     "assoc": 9,
+     "branch": 4,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 225,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2020-02",
+   "GE": {
+    "creations": 369,
+    "deletions": 180,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 75,
+     "sarl": 123,
+     "ei": 130,
+     "snc": 12,
+     "assoc": 16,
+     "branch": 11,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 239,
+    "seatTransferMentions": 4
+   },
+   "VD": {
+    "creations": 373,
+    "deletions": 236,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 56,
+     "sarl": 162,
+     "ei": 133,
+     "snc": 6,
+     "assoc": 7,
+     "branch": 8,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 240,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2020-03",
+   "GE": {
+    "creations": 316,
+    "deletions": 216,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 54,
+     "sarl": 146,
+     "ei": 76,
+     "snc": 8,
+     "assoc": 16,
+     "branch": 14,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 240,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 411,
+    "deletions": 207,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 67,
+     "sarl": 179,
+     "ei": 130,
+     "snc": 10,
+     "assoc": 9,
+     "branch": 16,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 281,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2020-04",
+   "GE": {
+    "creations": 135,
+    "deletions": 126,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 46,
+     "sarl": 50,
+     "ei": 25,
+     "snc": 1,
+     "assoc": 3,
+     "branch": 9,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 110,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 211,
+    "deletions": 228,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 31,
+     "sarl": 89,
+     "ei": 70,
+     "snc": 5,
+     "assoc": 4,
+     "branch": 12,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 141,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2020-05",
+   "GE": {
+    "creations": 237,
+    "deletions": 155,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 37,
+     "sarl": 93,
+     "ei": 85,
+     "snc": 5,
+     "assoc": 12,
+     "branch": 4,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 152,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 289,
+    "deletions": 169,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 44,
+     "sarl": 121,
+     "ei": 103,
+     "snc": 5,
+     "assoc": 4,
+     "branch": 11,
+     "other": 1
+    },
+    "aiNames": 1,
+    "techNames": 0,
+    "namedEntities": 186,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2020-06",
+   "GE": {
+    "creations": 381,
+    "deletions": 201,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 100,
+     "sarl": 107,
+     "ei": 135,
+     "snc": 12,
+     "assoc": 19,
+     "branch": 7,
+     "other": 1
+    },
+    "aiNames": 1,
+    "techNames": 1,
+    "namedEntities": 246,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 437,
+    "deletions": 196,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 73,
+     "sarl": 159,
+     "ei": 167,
+     "snc": 17,
+     "assoc": 5,
+     "branch": 14,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 270,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2020-07",
+   "GE": {
+    "creations": 371,
+    "deletions": 248,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 86,
+     "sarl": 139,
+     "ei": 109,
+     "snc": 12,
+     "assoc": 12,
+     "branch": 8,
+     "other": 5
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 262,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 468,
+    "deletions": 292,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 78,
+     "sarl": 209,
+     "ei": 137,
+     "snc": 9,
+     "assoc": 13,
+     "branch": 20,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 331,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2020-08",
+   "GE": {
+    "creations": 277,
+    "deletions": 156,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 60,
+     "sarl": 112,
+     "ei": 82,
+     "snc": 12,
+     "assoc": 9,
+     "branch": 2,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 195,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 327,
+    "deletions": 146,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 57,
+     "sarl": 130,
+     "ei": 119,
+     "snc": 8,
+     "assoc": 5,
+     "branch": 7,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 208,
+    "seatTransferMentions": 5
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2020-09",
+   "GE": {
+    "creations": 340,
+    "deletions": 193,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 93,
+     "sarl": 112,
+     "ei": 108,
+     "snc": 8,
+     "assoc": 6,
+     "branch": 11,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 232,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 363,
+    "deletions": 182,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 56,
+     "sarl": 131,
+     "ei": 133,
+     "snc": 19,
+     "assoc": 9,
+     "branch": 9,
+     "other": 6
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 230,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2020-10",
+   "GE": {
+    "creations": 358,
+    "deletions": 178,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 76,
+     "sarl": 140,
+     "ei": 112,
+     "snc": 12,
+     "assoc": 11,
+     "branch": 7,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 246,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 406,
+    "deletions": 186,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 59,
+     "sarl": 172,
+     "ei": 134,
+     "snc": 17,
+     "assoc": 7,
+     "branch": 17,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 272,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2020-11",
+   "GE": {
+    "creations": 368,
+    "deletions": 173,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 94,
+     "sarl": 126,
+     "ei": 116,
+     "snc": 15,
+     "assoc": 8,
+     "branch": 8,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 252,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 345,
+    "deletions": 196,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 83,
+     "sarl": 142,
+     "ei": 86,
+     "snc": 11,
+     "assoc": 13,
+     "branch": 9,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 259,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2020-12",
+   "GE": {
+    "creations": 388,
+    "deletions": 235,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 84,
+     "sarl": 160,
+     "ei": 112,
+     "snc": 15,
+     "assoc": 10,
+     "branch": 4,
+     "other": 3
+    },
+    "aiNames": 0,
+    "techNames": 3,
+    "namedEntities": 276,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 428,
+    "deletions": 238,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 98,
+     "sarl": 197,
+     "ei": 97,
+     "snc": 8,
+     "assoc": 12,
+     "branch": 15,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 331,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2021-01",
+   "GE": {
+    "creations": 276,
+    "deletions": 232,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 46,
+     "sarl": 107,
+     "ei": 102,
+     "snc": 13,
+     "assoc": 6,
+     "branch": 2,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 174,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 338,
+    "deletions": 223,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 59,
+     "sarl": 134,
+     "ei": 114,
+     "snc": 8,
+     "assoc": 13,
+     "branch": 10,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 224,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2021-02",
+   "GE": {
+    "creations": 358,
+    "deletions": 208,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 65,
+     "sarl": 115,
+     "ei": 153,
+     "snc": 10,
+     "assoc": 6,
+     "branch": 7,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 205,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 441,
+    "deletions": 255,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 76,
+     "sarl": 188,
+     "ei": 128,
+     "snc": 22,
+     "assoc": 13,
+     "branch": 13,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 313,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2021-03",
+   "GE": {
+    "creations": 397,
+    "deletions": 252,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 83,
+     "sarl": 123,
+     "ei": 152,
+     "snc": 15,
+     "assoc": 13,
+     "branch": 9,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 245,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 471,
+    "deletions": 284,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 76,
+     "sarl": 197,
+     "ei": 161,
+     "snc": 16,
+     "assoc": 11,
+     "branch": 9,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 310,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2021-04",
+   "GE": {
+    "creations": 366,
+    "deletions": 168,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 77,
+     "sarl": 118,
+     "ei": 130,
+     "snc": 14,
+     "assoc": 12,
+     "branch": 13,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 236,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 426,
+    "deletions": 217,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 67,
+     "sarl": 179,
+     "ei": 134,
+     "snc": 17,
+     "assoc": 8,
+     "branch": 18,
+     "other": 3
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 292,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2021-05",
+   "GE": {
+    "creations": 352,
+    "deletions": 150,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 72,
+     "sarl": 126,
+     "ei": 121,
+     "snc": 11,
+     "assoc": 10,
+     "branch": 12,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 231,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 379,
+    "deletions": 195,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 70,
+     "sarl": 163,
+     "ei": 110,
+     "snc": 12,
+     "assoc": 10,
+     "branch": 11,
+     "other": 3
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 269,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2021-06",
+   "GE": {
+    "creations": 424,
+    "deletions": 173,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 103,
+     "sarl": 146,
+     "ei": 130,
+     "snc": 11,
+     "assoc": 19,
+     "branch": 15,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 294,
+    "seatTransferMentions": 2
+   },
+   "VD": {
+    "creations": 418,
+    "deletions": 187,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 78,
+     "sarl": 180,
+     "ei": 118,
+     "snc": 14,
+     "assoc": 15,
+     "branch": 13,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 300,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2021-07",
+   "GE": {
+    "creations": 338,
+    "deletions": 201,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 81,
+     "sarl": 150,
+     "ei": 67,
+     "snc": 12,
+     "assoc": 9,
+     "branch": 15,
+     "other": 4
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 271,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 437,
+    "deletions": 362,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 87,
+     "sarl": 206,
+     "ei": 103,
+     "snc": 9,
+     "assoc": 10,
+     "branch": 21,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 334,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2021-08",
+   "GE": {
+    "creations": 298,
+    "deletions": 159,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 77,
+     "sarl": 104,
+     "ei": 86,
+     "snc": 7,
+     "assoc": 17,
+     "branch": 6,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 212,
+    "seatTransferMentions": 2
+   },
+   "VD": {
+    "creations": 314,
+    "deletions": 162,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 58,
+     "sarl": 121,
+     "ei": 108,
+     "snc": 8,
+     "assoc": 9,
+     "branch": 10,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 206,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2021-09",
+   "GE": {
+    "creations": 297,
+    "deletions": 151,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 66,
+     "sarl": 112,
+     "ei": 83,
+     "snc": 6,
+     "assoc": 19,
+     "branch": 9,
+     "other": 2
+    },
+    "aiNames": 1,
+    "techNames": 1,
+    "namedEntities": 214,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 382,
+    "deletions": 176,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 56,
+     "sarl": 135,
+     "ei": 166,
+     "snc": 10,
+     "assoc": 5,
+     "branch": 10,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 216,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2021-10",
+   "GE": {
+    "creations": 329,
+    "deletions": 211,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 71,
+     "sarl": 124,
+     "ei": 108,
+     "snc": 6,
+     "assoc": 12,
+     "branch": 8,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 221,
+    "seatTransferMentions": 2
+   },
+   "VD": {
+    "creations": 344,
+    "deletions": 152,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 53,
+     "sarl": 130,
+     "ei": 120,
+     "snc": 16,
+     "assoc": 9,
+     "branch": 12,
+     "other": 4
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 224,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2021-11",
+   "GE": {
+    "creations": 315,
+    "deletions": 170,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 65,
+     "sarl": 130,
+     "ei": 85,
+     "snc": 12,
+     "assoc": 9,
+     "branch": 13,
+     "other": 1
+    },
+    "aiNames": 1,
+    "techNames": 1,
+    "namedEntities": 230,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 430,
+    "deletions": 231,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 73,
+     "sarl": 160,
+     "ei": 157,
+     "snc": 13,
+     "assoc": 10,
+     "branch": 17,
+     "other": 0
+    },
+    "aiNames": 1,
+    "techNames": 1,
+    "namedEntities": 273,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2021-12",
+   "GE": {
+    "creations": 373,
+    "deletions": 184,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 103,
+     "sarl": 153,
+     "ei": 77,
+     "snc": 12,
+     "assoc": 21,
+     "branch": 7,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 296,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 445,
+    "deletions": 246,
+    "bankruptcies": null,
+    "legalForms": {
+     "sa": 83,
+     "sarl": 209,
+     "ei": 114,
+     "snc": 10,
+     "assoc": 13,
+     "branch": 16,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 331,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {}
+   }
+  },
+  {
+   "month": "2022-01",
+   "GE": {
+    "creations": 281,
+    "deletions": 188,
+    "bankruptcies": 80,
+    "legalForms": {
+     "sa": 47,
+     "sarl": 111,
+     "ei": 85,
+     "snc": 12,
+     "assoc": 14,
+     "branch": 11,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 196,
+    "seatTransferMentions": 2
+   },
+   "VD": {
+    "creations": 381,
+    "deletions": 254,
+    "bankruptcies": 41,
+    "legalForms": {
+     "sa": 51,
+     "sarl": 138,
+     "ei": 152,
+     "snc": 18,
+     "assoc": 9,
+     "branch": 13,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 229,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 394,
+    "kkDebtorTypes": {
+     "company": 122,
+     "person": 272
+    }
+   }
+  },
+  {
+   "month": "2022-02",
+   "GE": {
+    "creations": 336,
+    "deletions": 151,
+    "bankruptcies": 58,
+    "legalForms": {
+     "sa": 72,
+     "sarl": 127,
+     "ei": 101,
+     "snc": 10,
+     "assoc": 11,
+     "branch": 13,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 235,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 428,
+    "deletions": 209,
+    "bankruptcies": 66,
+    "legalForms": {
+     "sa": 68,
+     "sarl": 178,
+     "ei": 142,
+     "snc": 14,
+     "assoc": 8,
+     "branch": 18,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 286,
+    "seatTransferMentions": 2
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 383,
+    "kkDebtorTypes": {
+     "company": 141,
+     "person": 242
+    }
+   }
+  },
+  {
+   "month": "2022-03",
+   "GE": {
+    "creations": 404,
+    "deletions": 212,
+    "bankruptcies": 70,
+    "legalForms": {
+     "sa": 85,
+     "sarl": 147,
+     "ei": 126,
+     "snc": 10,
+     "assoc": 17,
+     "branch": 19,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 278,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 468,
+    "deletions": 238,
+    "bankruptcies": 48,
+    "legalForms": {
+     "sa": 77,
+     "sarl": 195,
+     "ei": 155,
+     "snc": 10,
+     "assoc": 13,
+     "branch": 16,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 313,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 415,
+    "kkDebtorTypes": {
+     "person": 266,
+     "company": 149
+    }
+   }
+  },
+  {
+   "month": "2022-04",
+   "GE": {
+    "creations": 306,
+    "deletions": 164,
+    "bankruptcies": 55,
+    "legalForms": {
+     "sa": 67,
+     "sarl": 120,
+     "ei": 82,
+     "snc": 10,
+     "assoc": 19,
+     "branch": 5,
+     "other": 3
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 224,
+    "seatTransferMentions": 4
+   },
+   "VD": {
+    "creations": 370,
+    "deletions": 186,
+    "bankruptcies": 48,
+    "legalForms": {
+     "sa": 63,
+     "sarl": 150,
+     "ei": 121,
+     "snc": 15,
+     "assoc": 9,
+     "branch": 8,
+     "other": 4
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 249,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 346,
+    "kkDebtorTypes": {
+     "person": 216,
+     "company": 130
+    }
+   }
+  },
+  {
+   "month": "2022-05",
+   "GE": {
+    "creations": 374,
+    "deletions": 226,
+    "bankruptcies": 76,
+    "legalForms": {
+     "sa": 75,
+     "sarl": 141,
+     "ei": 111,
+     "snc": 13,
+     "assoc": 22,
+     "branch": 10,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 263,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 416,
+    "deletions": 232,
+    "bankruptcies": 28,
+    "legalForms": {
+     "sa": 64,
+     "sarl": 173,
+     "ei": 141,
+     "snc": 17,
+     "assoc": 8,
+     "branch": 12,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 3,
+    "namedEntities": 275,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 362,
+    "kkDebtorTypes": {
+     "company": 144,
+     "person": 218
+    }
+   }
+  },
+  {
+   "month": "2022-06",
+   "GE": {
+    "creations": 356,
+    "deletions": 177,
+    "bankruptcies": 52,
+    "legalForms": {
+     "sa": 88,
+     "sarl": 127,
+     "ei": 98,
+     "snc": 8,
+     "assoc": 18,
+     "branch": 16,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 258,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 433,
+    "deletions": 227,
+    "bankruptcies": 53,
+    "legalForms": {
+     "sa": 80,
+     "sarl": 179,
+     "ei": 135,
+     "snc": 6,
+     "assoc": 14,
+     "branch": 18,
+     "other": 1
+    },
+    "aiNames": 1,
+    "techNames": 1,
+    "namedEntities": 298,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 388,
+    "kkDebtorTypes": {
+     "company": 156,
+     "person": 232
+    }
+   }
+  },
+  {
+   "month": "2022-07",
+   "GE": {
+    "creations": 324,
+    "deletions": 263,
+    "bankruptcies": 44,
+    "legalForms": {
+     "sa": 88,
+     "sarl": 126,
+     "ei": 80,
+     "snc": 14,
+     "assoc": 7,
+     "branch": 8,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 244,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 429,
+    "deletions": 295,
+    "bankruptcies": 67,
+    "legalForms": {
+     "sa": 73,
+     "sarl": 208,
+     "ei": 108,
+     "snc": 5,
+     "assoc": 15,
+     "branch": 19,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 321,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 387,
+    "kkDebtorTypes": {
+     "person": 237,
+     "company": 150
+    }
+   }
+  },
+  {
+   "month": "2022-08",
+   "GE": {
+    "creations": 277,
+    "deletions": 197,
+    "bankruptcies": 40,
+    "legalForms": {
+     "sa": 61,
+     "sarl": 101,
+     "ei": 92,
+     "snc": 12,
+     "assoc": 6,
+     "branch": 5,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 185,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 340,
+    "deletions": 203,
+    "bankruptcies": 30,
+    "legalForms": {
+     "sa": 55,
+     "sarl": 135,
+     "ei": 119,
+     "snc": 13,
+     "assoc": 9,
+     "branch": 7,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 221,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 363,
+    "kkDebtorTypes": {
+     "person": 240,
+     "company": 123
+    }
+   }
+  },
+  {
+   "month": "2022-09",
+   "GE": {
+    "creations": 327,
+    "deletions": 163,
+    "bankruptcies": 38,
+    "legalForms": {
+     "sa": 55,
+     "sarl": 142,
+     "ei": 91,
+     "snc": 10,
+     "assoc": 18,
+     "branch": 11,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 236,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 389,
+    "deletions": 199,
+    "bankruptcies": 61,
+    "legalForms": {
+     "sa": 60,
+     "sarl": 149,
+     "ei": 144,
+     "snc": 8,
+     "assoc": 9,
+     "branch": 19,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 245,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 364,
+    "kkDebtorTypes": {
+     "company": 127,
+     "person": 237
+    }
+   }
+  },
+  {
+   "month": "2022-10",
+   "GE": {
+    "creations": 342,
+    "deletions": 177,
+    "bankruptcies": 43,
+    "legalForms": {
+     "sa": 74,
+     "sarl": 138,
+     "ei": 101,
+     "snc": 9,
+     "assoc": 13,
+     "branch": 6,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 241,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 380,
+    "deletions": 202,
+    "bankruptcies": 31,
+    "legalForms": {
+     "sa": 53,
+     "sarl": 149,
+     "ei": 143,
+     "snc": 5,
+     "assoc": 18,
+     "branch": 10,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 237,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 380,
+    "kkDebtorTypes": {
+     "company": 124,
+     "person": 256
+    }
+   }
+  },
+  {
+   "month": "2022-11",
+   "GE": {
+    "creations": 373,
+    "deletions": 236,
+    "bankruptcies": 39,
+    "legalForms": {
+     "sa": 69,
+     "sarl": 159,
+     "ei": 112,
+     "snc": 7,
+     "assoc": 17,
+     "branch": 9,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 261,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 381,
+    "deletions": 243,
+    "bankruptcies": 46,
+    "legalForms": {
+     "sa": 61,
+     "sarl": 166,
+     "ei": 112,
+     "snc": 18,
+     "assoc": 10,
+     "branch": 11,
+     "other": 3
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 269,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 351,
+    "kkDebtorTypes": {
+     "company": 131,
+     "person": 220
+    }
+   }
+  },
+  {
+   "month": "2022-12",
+   "GE": {
+    "creations": 405,
+    "deletions": 189,
+    "bankruptcies": 38,
+    "legalForms": {
+     "sa": 111,
+     "sarl": 154,
+     "ei": 113,
+     "snc": 7,
+     "assoc": 13,
+     "branch": 6,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 292,
+    "seatTransferMentions": 2
+   },
+   "VD": {
+    "creations": 438,
+    "deletions": 182,
+    "bankruptcies": 40,
+    "legalForms": {
+     "sa": 74,
+     "sarl": 185,
+     "ei": 150,
+     "snc": 13,
+     "assoc": 8,
+     "branch": 7,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 288,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 274,
+    "kkDebtorTypes": {
+     "company": 95,
+     "person": 179
+    }
+   }
+  },
+  {
+   "month": "2023-01",
+   "GE": {
+    "creations": 242,
+    "deletions": 221,
+    "bankruptcies": 37,
+    "legalForms": {
+     "sa": 43,
+     "sarl": 81,
+     "ei": 84,
+     "snc": 14,
+     "assoc": 10,
+     "branch": 9,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 158,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 404,
+    "deletions": 224,
+    "bankruptcies": 58,
+    "legalForms": {
+     "sa": 50,
+     "sarl": 167,
+     "ei": 152,
+     "snc": 14,
+     "assoc": 10,
+     "branch": 11,
+     "other": 0
+    },
+    "aiNames": 1,
+    "techNames": 2,
+    "namedEntities": 252,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 465,
+    "kkDebtorTypes": {
+     "company": 144,
+     "person": 321
+    }
+   }
+  },
+  {
+   "month": "2023-02",
+   "GE": {
+    "creations": 366,
+    "deletions": 219,
+    "bankruptcies": 27,
+    "legalForms": {
+     "sa": 75,
+     "sarl": 154,
+     "ei": 115,
+     "snc": 4,
+     "assoc": 9,
+     "branch": 9,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 251,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 426,
+    "deletions": 217,
+    "bankruptcies": 47,
+    "legalForms": {
+     "sa": 63,
+     "sarl": 180,
+     "ei": 150,
+     "snc": 13,
+     "assoc": 10,
+     "branch": 10,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 276,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 299,
+    "kkDebtorTypes": {
+     "person": 200,
+     "company": 99
+    }
+   }
+  },
+  {
+   "month": "2023-03",
+   "GE": {
+    "creations": 444,
+    "deletions": 255,
+    "bankruptcies": 49,
+    "legalForms": {
+     "sa": 96,
+     "sarl": 170,
+     "ei": 147,
+     "snc": 10,
+     "assoc": 12,
+     "branch": 8,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 297,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 493,
+    "deletions": 221,
+    "bankruptcies": 68,
+    "legalForms": {
+     "sa": 78,
+     "sarl": 200,
+     "ei": 171,
+     "snc": 22,
+     "assoc": 8,
+     "branch": 12,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 3,
+    "namedEntities": 322,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 416,
+    "kkDebtorTypes": {
+     "company": 163,
+     "person": 253
+    }
+   }
+  },
+  {
+   "month": "2023-04",
+   "GE": {
+    "creations": 306,
+    "deletions": 194,
+    "bankruptcies": 43,
+    "legalForms": {
+     "sa": 64,
+     "sarl": 98,
+     "ei": 101,
+     "snc": 17,
+     "assoc": 13,
+     "branch": 11,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 205,
+    "seatTransferMentions": 2
+   },
+   "VD": {
+    "creations": 302,
+    "deletions": 197,
+    "bankruptcies": 48,
+    "legalForms": {
+     "sa": 50,
+     "sarl": 107,
+     "ei": 114,
+     "snc": 13,
+     "assoc": 8,
+     "branch": 9,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 188,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 350,
+    "kkDebtorTypes": {
+     "company": 126,
+     "person": 224
+    }
+   }
+  },
+  {
+   "month": "2023-05",
+   "GE": {
+    "creations": 352,
+    "deletions": 172,
+    "bankruptcies": 27,
+    "legalForms": {
+     "sa": 64,
+     "sarl": 134,
+     "ei": 118,
+     "snc": 11,
+     "assoc": 13,
+     "branch": 11,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 234,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 419,
+    "deletions": 211,
+    "bankruptcies": 33,
+    "legalForms": {
+     "sa": 60,
+     "sarl": 196,
+     "ei": 136,
+     "snc": 11,
+     "assoc": 8,
+     "branch": 7,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 283,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 333,
+    "kkDebtorTypes": {
+     "person": 227,
+     "company": 106
+    }
+   }
+  },
+  {
+   "month": "2023-06",
+   "GE": {
+    "creations": 388,
+    "deletions": 233,
+    "bankruptcies": 39,
+    "legalForms": {
+     "sa": 75,
+     "sarl": 159,
+     "ei": 114,
+     "snc": 12,
+     "assoc": 10,
+     "branch": 18,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 274,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 445,
+    "deletions": 208,
+    "bankruptcies": 52,
+    "legalForms": {
+     "sa": 67,
+     "sarl": 187,
+     "ei": 150,
+     "snc": 13,
+     "assoc": 12,
+     "branch": 14,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 295,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 422,
+    "kkDebtorTypes": {
+     "company": 135,
+     "person": 287
+    }
+   }
+  },
+  {
+   "month": "2023-07",
+   "GE": {
+    "creations": 236,
+    "deletions": 198,
+    "bankruptcies": 29,
+    "legalForms": {
+     "sa": 56,
+     "sarl": 93,
+     "ei": 67,
+     "snc": 6,
+     "assoc": 6,
+     "branch": 8,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 169,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 438,
+    "deletions": 273,
+    "bankruptcies": 55,
+    "legalForms": {
+     "sa": 80,
+     "sarl": 207,
+     "ei": 116,
+     "snc": 7,
+     "assoc": 11,
+     "branch": 16,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 322,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 337,
+    "kkDebtorTypes": {
+     "person": 217,
+     "company": 120
+    }
+   }
+  },
+  {
+   "month": "2023-08",
+   "GE": {
+    "creations": 328,
+    "deletions": 208,
+    "bankruptcies": 40,
+    "legalForms": {
+     "sa": 85,
+     "sarl": 144,
+     "ei": 79,
+     "snc": 9,
+     "assoc": 6,
+     "branch": 2,
+     "other": 3
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 249,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 414,
+    "deletions": 186,
+    "bankruptcies": 46,
+    "legalForms": {
+     "sa": 79,
+     "sarl": 184,
+     "ei": 105,
+     "snc": 13,
+     "assoc": 11,
+     "branch": 22,
+     "other": 0
+    },
+    "aiNames": 1,
+    "techNames": 2,
+    "namedEntities": 309,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 359,
+    "kkDebtorTypes": {
+     "company": 118,
+     "person": 241
+    }
+   }
+  },
+  {
+   "month": "2023-09",
+   "GE": {
+    "creations": 291,
+    "deletions": 171,
+    "bankruptcies": 43,
+    "legalForms": {
+     "sa": 62,
+     "sarl": 110,
+     "ei": 95,
+     "snc": 12,
+     "assoc": 5,
+     "branch": 6,
+     "other": 1
+    },
+    "aiNames": 2,
+    "techNames": 1,
+    "namedEntities": 196,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 378,
+    "deletions": 212,
+    "bankruptcies": 51,
+    "legalForms": {
+     "sa": 59,
+     "sarl": 155,
+     "ei": 130,
+     "snc": 13,
+     "assoc": 10,
+     "branch": 8,
+     "other": 3
+    },
+    "aiNames": 1,
+    "techNames": 1,
+    "namedEntities": 248,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 355,
+    "kkDebtorTypes": {
+     "company": 130,
+     "person": 225
+    }
+   }
+  },
+  {
+   "month": "2023-10",
+   "GE": {
+    "creations": 373,
+    "deletions": 186,
+    "bankruptcies": 61,
+    "legalForms": {
+     "sa": 79,
+     "sarl": 137,
+     "ei": 119,
+     "snc": 7,
+     "assoc": 18,
+     "branch": 11,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 254,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 438,
+    "deletions": 213,
+    "bankruptcies": 56,
+    "legalForms": {
+     "sa": 57,
+     "sarl": 185,
+     "ei": 158,
+     "snc": 12,
+     "assoc": 16,
+     "branch": 9,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 280,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 396,
+    "kkDebtorTypes": {
+     "person": 243,
+     "company": 153
+    }
+   }
+  },
+  {
+   "month": "2023-11",
+   "GE": {
+    "creations": 349,
+    "deletions": 188,
+    "bankruptcies": 52,
+    "legalForms": {
+     "sa": 73,
+     "sarl": 130,
+     "ei": 111,
+     "snc": 13,
+     "assoc": 15,
+     "branch": 7,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 238,
+    "seatTransferMentions": 2
+   },
+   "VD": {
+    "creations": 431,
+    "deletions": 232,
+    "bankruptcies": 50,
+    "legalForms": {
+     "sa": 72,
+     "sarl": 183,
+     "ei": 136,
+     "snc": 13,
+     "assoc": 12,
+     "branch": 13,
+     "other": 2
+    },
+    "aiNames": 1,
+    "techNames": 1,
+    "namedEntities": 295,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 429,
+    "kkDebtorTypes": {
+     "person": 280,
+     "company": 149
+    }
+   }
+  },
+  {
+   "month": "2023-12",
+   "GE": {
+    "creations": 372,
+    "deletions": 173,
+    "bankruptcies": 36,
+    "legalForms": {
+     "sa": 95,
+     "sarl": 160,
+     "ei": 83,
+     "snc": 5,
+     "assoc": 17,
+     "branch": 10,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 289,
+    "seatTransferMentions": 2
+   },
+   "VD": {
+    "creations": 435,
+    "deletions": 251,
+    "bankruptcies": 13,
+    "legalForms": {
+     "sa": 68,
+     "sarl": 211,
+     "ei": 117,
+     "snc": 11,
+     "assoc": 10,
+     "branch": 16,
+     "other": 2
+    },
+    "aiNames": 1,
+    "techNames": 1,
+    "namedEntities": 318,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 277,
+    "kkDebtorTypes": {
+     "company": 95,
+     "person": 182
+    }
+   }
+  },
+  {
+   "month": "2024-01",
+   "GE": {
+    "creations": 262,
+    "deletions": 226,
+    "bankruptcies": 36,
+    "legalForms": {
+     "sa": 44,
+     "sarl": 116,
+     "ei": 77,
+     "snc": 15,
+     "assoc": 4,
+     "branch": 6,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 185,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 422,
+    "deletions": 282,
+    "bankruptcies": 60,
+    "legalForms": {
+     "sa": 46,
+     "sarl": 179,
+     "ei": 159,
+     "snc": 16,
+     "assoc": 9,
+     "branch": 13,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 263,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 401,
+    "kkDebtorTypes": {
+     "person": 257,
+     "company": 144
+    }
+   }
+  },
+  {
+   "month": "2024-02",
+   "GE": {
+    "creations": 355,
+    "deletions": 195,
+    "bankruptcies": 41,
+    "legalForms": {
+     "sa": 63,
+     "sarl": 132,
+     "ei": 125,
+     "snc": 13,
+     "assoc": 9,
+     "branch": 10,
+     "other": 3
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 230,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 488,
+    "deletions": 286,
+    "bankruptcies": 43,
+    "legalForms": {
+     "sa": 62,
+     "sarl": 196,
+     "ei": 183,
+     "snc": 15,
+     "assoc": 14,
+     "branch": 15,
+     "other": 3
+    },
+    "aiNames": 2,
+    "techNames": 1,
+    "namedEntities": 305,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 332,
+    "kkDebtorTypes": {
+     "person": 212,
+     "company": 120
+    }
+   }
+  },
+  {
+   "month": "2024-03",
+   "GE": {
+    "creations": 321,
+    "deletions": 229,
+    "bankruptcies": 51,
+    "legalForms": {
+     "sa": 86,
+     "sarl": 104,
+     "ei": 99,
+     "snc": 10,
+     "assoc": 18,
+     "branch": 4,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 222,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 464,
+    "deletions": 202,
+    "bankruptcies": 51,
+    "legalForms": {
+     "sa": 70,
+     "sarl": 178,
+     "ei": 170,
+     "snc": 13,
+     "assoc": 22,
+     "branch": 11,
+     "other": 0
+    },
+    "aiNames": 1,
+    "techNames": 1,
+    "namedEntities": 294,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 417,
+    "kkDebtorTypes": {
+     "company": 146,
+     "person": 271
+    }
+   }
+  },
+  {
+   "month": "2024-04",
+   "GE": {
+    "creations": 379,
+    "deletions": 205,
+    "bankruptcies": 56,
+    "legalForms": {
+     "sa": 65,
+     "sarl": 148,
+     "ei": 121,
+     "snc": 18,
+     "assoc": 18,
+     "branch": 9,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 258,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 486,
+    "deletions": 223,
+    "bankruptcies": 39,
+    "legalForms": {
+     "sa": 77,
+     "sarl": 198,
+     "ei": 160,
+     "snc": 21,
+     "assoc": 13,
+     "branch": 15,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 326,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 420,
+    "kkDebtorTypes": {
+     "company": 160,
+     "person": 260
+    }
+   }
+  },
+  {
+   "month": "2024-05",
+   "GE": {
+    "creations": 351,
+    "deletions": 234,
+    "bankruptcies": 62,
+    "legalForms": {
+     "sa": 70,
+     "sarl": 130,
+     "ei": 107,
+     "snc": 10,
+     "assoc": 19,
+     "branch": 15,
+     "other": 0
+    },
+    "aiNames": 1,
+    "techNames": 1,
+    "namedEntities": 244,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 480,
+    "deletions": 230,
+    "bankruptcies": 43,
+    "legalForms": {
+     "sa": 76,
+     "sarl": 190,
+     "ei": 169,
+     "snc": 12,
+     "assoc": 14,
+     "branch": 16,
+     "other": 3
+    },
+    "aiNames": 1,
+    "techNames": 0,
+    "namedEntities": 311,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 353,
+    "kkDebtorTypes": {
+     "company": 141,
+     "person": 212
+    }
+   }
+  },
+  {
+   "month": "2024-06",
+   "GE": {
+    "creations": 324,
+    "deletions": 167,
+    "bankruptcies": 55,
+    "legalForms": {
+     "sa": 75,
+     "sarl": 131,
+     "ei": 90,
+     "snc": 10,
+     "assoc": 10,
+     "branch": 7,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 234,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 467,
+    "deletions": 225,
+    "bankruptcies": 48,
+    "legalForms": {
+     "sa": 71,
+     "sarl": 188,
+     "ei": 182,
+     "snc": 10,
+     "assoc": 8,
+     "branch": 7,
+     "other": 1
+    },
+    "aiNames": 2,
+    "techNames": 1,
+    "namedEntities": 285,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 415,
+    "kkDebtorTypes": {
+     "company": 148,
+     "person": 267
+    }
+   }
+  },
+  {
+   "month": "2024-07",
+   "GE": {
+    "creations": 347,
+    "deletions": 231,
+    "bankruptcies": 46,
+    "legalForms": {
+     "sa": 76,
+     "sarl": 119,
+     "ei": 120,
+     "snc": 9,
+     "assoc": 12,
+     "branch": 11,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 227,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 496,
+    "deletions": 325,
+    "bankruptcies": 67,
+    "legalForms": {
+     "sa": 97,
+     "sarl": 207,
+     "ei": 135,
+     "snc": 17,
+     "assoc": 11,
+     "branch": 27,
+     "other": 2
+    },
+    "aiNames": 1,
+    "techNames": 0,
+    "namedEntities": 361,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 318,
+    "kkDebtorTypes": {
+     "person": 192,
+     "company": 126
+    }
+   }
+  },
+  {
+   "month": "2024-08",
+   "GE": {
+    "creations": 331,
+    "deletions": 194,
+    "bankruptcies": 28,
+    "legalForms": {
+     "sa": 68,
+     "sarl": 131,
+     "ei": 102,
+     "snc": 5,
+     "assoc": 16,
+     "branch": 6,
+     "other": 3
+    },
+    "aiNames": 1,
+    "techNames": 0,
+    "namedEntities": 229,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 341,
+    "deletions": 199,
+    "bankruptcies": 64,
+    "legalForms": {
+     "sa": 51,
+     "sarl": 143,
+     "ei": 113,
+     "snc": 12,
+     "assoc": 10,
+     "branch": 11,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 228,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 410,
+    "kkDebtorTypes": {
+     "company": 160,
+     "person": 250
+    }
+   }
+  },
+  {
+   "month": "2024-09",
+   "GE": {
+    "creations": 340,
+    "deletions": 116,
+    "bankruptcies": 58,
+    "legalForms": {
+     "sa": 63,
+     "sarl": 138,
+     "ei": 95,
+     "snc": 7,
+     "assoc": 23,
+     "branch": 13,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 245,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 369,
+    "deletions": 196,
+    "bankruptcies": 50,
+    "legalForms": {
+     "sa": 59,
+     "sarl": 133,
+     "ei": 134,
+     "snc": 14,
+     "assoc": 16,
+     "branch": 12,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 235,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 345,
+    "kkDebtorTypes": {
+     "company": 151,
+     "person": 194
+    }
+   }
+  },
+  {
+   "month": "2024-10",
+   "GE": {
+    "creations": 389,
+    "deletions": 253,
+    "bankruptcies": 67,
+    "legalForms": {
+     "sa": 73,
+     "sarl": 132,
+     "ei": 138,
+     "snc": 11,
+     "assoc": 19,
+     "branch": 14,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 251,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 436,
+    "deletions": 271,
+    "bankruptcies": 58,
+    "legalForms": {
+     "sa": 73,
+     "sarl": 167,
+     "ei": 160,
+     "snc": 11,
+     "assoc": 11,
+     "branch": 11,
+     "other": 3
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 276,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 476,
+    "kkDebtorTypes": {
+     "person": 288,
+     "company": 188
+    }
+   }
+  },
+  {
+   "month": "2024-11",
+   "GE": {
+    "creations": 378,
+    "deletions": 212,
+    "bankruptcies": 48,
+    "legalForms": {
+     "sa": 91,
+     "sarl": 139,
+     "ei": 98,
+     "snc": 13,
+     "assoc": 28,
+     "branch": 8,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 280,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 413,
+    "deletions": 236,
+    "bankruptcies": 79,
+    "legalForms": {
+     "sa": 57,
+     "sarl": 175,
+     "ei": 144,
+     "snc": 9,
+     "assoc": 14,
+     "branch": 14,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 269,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 424,
+    "kkDebtorTypes": {
+     "person": 248,
+     "company": 176
+    }
+   }
+  },
+  {
+   "month": "2024-12",
+   "GE": {
+    "creations": 460,
+    "deletions": 235,
+    "bankruptcies": 71,
+    "legalForms": {
+     "sa": 129,
+     "sarl": 176,
+     "ei": 108,
+     "snc": 8,
+     "assoc": 21,
+     "branch": 16,
+     "other": 2
+    },
+    "aiNames": 1,
+    "techNames": 1,
+    "namedEntities": 352,
+    "seatTransferMentions": 2
+   },
+   "VD": {
+    "creations": 438,
+    "deletions": 319,
+    "bankruptcies": 41,
+    "legalForms": {
+     "sa": 75,
+     "sarl": 190,
+     "ei": 135,
+     "snc": 9,
+     "assoc": 13,
+     "branch": 14,
+     "other": 2
+    },
+    "aiNames": 1,
+    "techNames": 2,
+    "namedEntities": 303,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 320,
+    "kkDebtorTypes": {
+     "company": 154,
+     "person": 166
+    }
+   }
+  },
+  {
+   "month": "2025-01",
+   "GE": {
+    "creations": 303,
+    "deletions": 174,
+    "bankruptcies": 61,
+    "legalForms": {
+     "sa": 58,
+     "sarl": 132,
+     "ei": 88,
+     "snc": 7,
+     "assoc": 9,
+     "branch": 9,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 215,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 489,
+    "deletions": 219,
+    "bankruptcies": 75,
+    "legalForms": {
+     "sa": 61,
+     "sarl": 209,
+     "ei": 167,
+     "snc": 15,
+     "assoc": 17,
+     "branch": 19,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 322,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 451,
+    "kkDebtorTypes": {
+     "person": 243,
+     "company": 208
+    }
+   }
+  },
+  {
+   "month": "2025-02",
+   "GE": {
+    "creations": 401,
+    "deletions": 248,
+    "bankruptcies": 62,
+    "legalForms": {
+     "sa": 83,
+     "sarl": 148,
+     "ei": 123,
+     "snc": 10,
+     "assoc": 25,
+     "branch": 12,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 278,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 480,
+    "deletions": 261,
+    "bankruptcies": 57,
+    "legalForms": {
+     "sa": 64,
+     "sarl": 211,
+     "ei": 169,
+     "snc": 10,
+     "assoc": 13,
+     "branch": 8,
+     "other": 5
+    },
+    "aiNames": 1,
+    "techNames": 3,
+    "namedEntities": 311,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 499,
+    "kkDebtorTypes": {
+     "person": 302,
+     "company": 197
+    }
+   }
+  },
+  {
+   "month": "2025-03",
+   "GE": {
+    "creations": 414,
+    "deletions": 286,
+    "bankruptcies": 69,
+    "legalForms": {
+     "sa": 93,
+     "sarl": 168,
+     "ei": 106,
+     "snc": 11,
+     "assoc": 23,
+     "branch": 13,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 308,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 507,
+    "deletions": 243,
+    "bankruptcies": 47,
+    "legalForms": {
+     "sa": 86,
+     "sarl": 227,
+     "ei": 148,
+     "snc": 17,
+     "assoc": 14,
+     "branch": 14,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 359,
+    "seatTransferMentions": 5
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 451,
+    "kkDebtorTypes": {
+     "person": 272,
+     "company": 179
+    }
+   }
+  },
+  {
+   "month": "2025-04",
+   "GE": {
+    "creations": 380,
+    "deletions": 288,
+    "bankruptcies": 56,
+    "legalForms": {
+     "sa": 75,
+     "sarl": 147,
+     "ei": 115,
+     "snc": 6,
+     "assoc": 24,
+     "branch": 11,
+     "other": 2
+    },
+    "aiNames": 1,
+    "techNames": 1,
+    "namedEntities": 265,
+    "seatTransferMentions": 3
+   },
+   "VD": {
+    "creations": 414,
+    "deletions": 269,
+    "bankruptcies": 54,
+    "legalForms": {
+     "sa": 66,
+     "sarl": 196,
+     "ei": 115,
+     "snc": 7,
+     "assoc": 19,
+     "branch": 10,
+     "other": 1
+    },
+    "aiNames": 1,
+    "techNames": 0,
+    "namedEntities": 299,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 338,
+    "kkDebtorTypes": {
+     "company": 141,
+     "person": 197
+    }
+   }
+  },
+  {
+   "month": "2025-05",
+   "GE": {
+    "creations": 400,
+    "deletions": 217,
+    "bankruptcies": 77,
+    "legalForms": {
+     "sa": 82,
+     "sarl": 145,
+     "ei": 128,
+     "snc": 11,
+     "assoc": 21,
+     "branch": 12,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 272,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 436,
+    "deletions": 263,
+    "bankruptcies": 56,
+    "legalForms": {
+     "sa": 72,
+     "sarl": 184,
+     "ei": 145,
+     "snc": 9,
+     "assoc": 13,
+     "branch": 11,
+     "other": 2
+    },
+    "aiNames": 1,
+    "techNames": 1,
+    "namedEntities": 291,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 518,
+    "kkDebtorTypes": {
+     "company": 233,
+     "person": 285
+    }
+   }
+  },
+  {
+   "month": "2025-06",
+   "GE": {
+    "creations": 380,
+    "deletions": 201,
+    "bankruptcies": 69,
+    "legalForms": {
+     "sa": 74,
+     "sarl": 155,
+     "ei": 112,
+     "snc": 9,
+     "assoc": 21,
+     "branch": 9,
+     "other": 0
+    },
+    "aiNames": 2,
+    "techNames": 2,
+    "namedEntities": 268,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 391,
+    "deletions": 241,
+    "bankruptcies": 45,
+    "legalForms": {
+     "sa": 65,
+     "sarl": 177,
+     "ei": 117,
+     "snc": 8,
+     "assoc": 10,
+     "branch": 10,
+     "other": 4
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 274,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 329,
+    "kkDebtorTypes": {
+     "company": 132,
+     "person": 197
+    }
+   }
+  },
+  {
+   "month": "2025-07",
+   "GE": {
+    "creations": 405,
+    "deletions": 217,
+    "bankruptcies": 76,
+    "legalForms": {
+     "sa": 79,
+     "sarl": 166,
+     "ei": 101,
+     "snc": 7,
+     "assoc": 32,
+     "branch": 20,
+     "other": 0
+    },
+    "aiNames": 2,
+    "techNames": 0,
+    "namedEntities": 304,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 489,
+    "deletions": 398,
+    "bankruptcies": 75,
+    "legalForms": {
+     "sa": 107,
+     "sarl": 234,
+     "ei": 114,
+     "snc": 7,
+     "assoc": 11,
+     "branch": 16,
+     "other": 0
+    },
+    "aiNames": 1,
+    "techNames": 2,
+    "namedEntities": 375,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 593,
+    "kkDebtorTypes": {
+     "company": 252,
+     "person": 341
+    }
+   }
+  },
+  {
+   "month": "2025-08",
+   "GE": {
+    "creations": 346,
+    "deletions": 173,
+    "bankruptcies": 48,
+    "legalForms": {
+     "sa": 77,
+     "sarl": 141,
+     "ei": 88,
+     "snc": 12,
+     "assoc": 19,
+     "branch": 9,
+     "other": 0
+    },
+    "aiNames": 2,
+    "techNames": 1,
+    "namedEntities": 258,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 362,
+    "deletions": 201,
+    "bankruptcies": 43,
+    "legalForms": {
+     "sa": 62,
+     "sarl": 169,
+     "ei": 99,
+     "snc": 9,
+     "assoc": 14,
+     "branch": 7,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 263,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 361,
+    "kkDebtorTypes": {
+     "person": 184,
+     "company": 177
+    }
+   }
+  },
+  {
+   "month": "2025-09",
+   "GE": {
+    "creations": 347,
+    "deletions": 281,
+    "bankruptcies": 81,
+    "legalForms": {
+     "sa": 64,
+     "sarl": 130,
+     "ei": 116,
+     "snc": 9,
+     "assoc": 24,
+     "branch": 4,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 231,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 336,
+    "deletions": 197,
+    "bankruptcies": 52,
+    "legalForms": {
+     "sa": 52,
+     "sarl": 164,
+     "ei": 94,
+     "snc": 7,
+     "assoc": 12,
+     "branch": 6,
+     "other": 1
+    },
+    "aiNames": 1,
+    "techNames": 0,
+    "namedEntities": 242,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 333,
+    "kkDebtorTypes": {
+     "person": 162,
+     "company": 171
+    }
+   }
+  },
+  {
+   "month": "2025-10",
+   "GE": {
+    "creations": 399,
+    "deletions": 193,
+    "bankruptcies": 131,
+    "legalForms": {
+     "sa": 69,
+     "sarl": 157,
+     "ei": 129,
+     "snc": 9,
+     "assoc": 27,
+     "branch": 7,
+     "other": 1
+    },
+    "aiNames": 1,
+    "techNames": 2,
+    "namedEntities": 270,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 458,
+    "deletions": 290,
+    "bankruptcies": 59,
+    "legalForms": {
+     "sa": 74,
+     "sarl": 242,
+     "ei": 96,
+     "snc": 7,
+     "assoc": 20,
+     "branch": 19,
+     "other": 0
+    },
+    "aiNames": 1,
+    "techNames": 2,
+    "namedEntities": 362,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 525,
+    "kkDebtorTypes": {
+     "person": 323,
+     "company": 202
+    }
+   }
+  },
+  {
+   "month": "2025-11",
+   "GE": {
+    "creations": 390,
+    "deletions": 258,
+    "bankruptcies": 58,
+    "legalForms": {
+     "sa": 76,
+     "sarl": 166,
+     "ei": 92,
+     "snc": 12,
+     "assoc": 28,
+     "branch": 15,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 298,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 451,
+    "deletions": 227,
+    "bankruptcies": 52,
+    "legalForms": {
+     "sa": 81,
+     "sarl": 209,
+     "ei": 91,
+     "snc": 11,
+     "assoc": 20,
+     "branch": 38,
+     "other": 1
+    },
+    "aiNames": 1,
+    "techNames": 2,
+    "namedEntities": 360,
+    "seatTransferMentions": 1
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 481,
+    "kkDebtorTypes": {
+     "company": 252,
+     "person": 229
+    }
+   }
+  },
+  {
+   "month": "2025-12",
+   "GE": {
+    "creations": 435,
+    "deletions": 225,
+    "bankruptcies": 102,
+    "legalForms": {
+     "sa": 141,
+     "sarl": 153,
+     "ei": 102,
+     "snc": 5,
+     "assoc": 23,
+     "branch": 10,
+     "other": 1
+    },
+    "aiNames": 1,
+    "techNames": 0,
+    "namedEntities": 333,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 526,
+    "deletions": 288,
+    "bankruptcies": 39,
+    "legalForms": {
+     "sa": 92,
+     "sarl": 263,
+     "ei": 122,
+     "snc": 4,
+     "assoc": 24,
+     "branch": 20,
+     "other": 1
+    },
+    "aiNames": 1,
+    "techNames": 1,
+    "namedEntities": 404,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 652,
+    "kkDebtorTypes": {
+     "person": 422,
+     "company": 230
+    }
+   }
+  },
+  {
+   "month": "2026-01",
+   "GE": {
+    "creations": 336,
+    "deletions": 282,
+    "bankruptcies": 83,
+    "legalForms": {
+     "sa": 66,
+     "sarl": 132,
+     "ei": 93,
+     "snc": 9,
+     "assoc": 24,
+     "branch": 12,
+     "other": 0
+    },
+    "aiNames": 3,
+    "techNames": 1,
+    "namedEntities": 243,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 440,
+    "deletions": 274,
+    "bankruptcies": 103,
+    "legalForms": {
+     "sa": 74,
+     "sarl": 212,
+     "ei": 120,
+     "snc": 9,
+     "assoc": 8,
+     "branch": 16,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 320,
+    "seatTransferMentions": 2
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 411,
+    "kkDebtorTypes": {
+     "company": 189,
+     "person": 222
+    }
+   }
+  },
+  {
+   "month": "2026-02",
+   "GE": {
+    "creations": 383,
+    "deletions": 196,
+    "bankruptcies": 88,
+    "legalForms": {
+     "sa": 81,
+     "sarl": 149,
+     "ei": 112,
+     "snc": 7,
+     "assoc": 20,
+     "branch": 13,
+     "other": 1
+    },
+    "aiNames": 1,
+    "techNames": 1,
+    "namedEntities": 271,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 469,
+    "deletions": 275,
+    "bankruptcies": 83,
+    "legalForms": {
+     "sa": 51,
+     "sarl": 229,
+     "ei": 128,
+     "snc": 19,
+     "assoc": 25,
+     "branch": 17,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 341,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 661,
+    "kkDebtorTypes": {
+     "person": 357,
+     "company": 304
+    }
+   }
+  },
+  {
+   "month": "2026-03",
+   "GE": {
+    "creations": 458,
+    "deletions": 334,
+    "bankruptcies": 118,
+    "legalForms": {
+     "sa": 77,
+     "sarl": 187,
+     "ei": 124,
+     "snc": 15,
+     "assoc": 39,
+     "branch": 15,
+     "other": 1
+    },
+    "aiNames": 3,
+    "techNames": 1,
+    "namedEntities": 334,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 504,
+    "deletions": 288,
+    "bankruptcies": 98,
+    "legalForms": {
+     "sa": 58,
+     "sarl": 235,
+     "ei": 137,
+     "snc": 17,
+     "assoc": 29,
+     "branch": 27,
+     "other": 1
+    },
+    "aiNames": 2,
+    "techNames": 1,
+    "namedEntities": 367,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 659,
+    "kkDebtorTypes": {
+     "company": 310,
+     "person": 349
+    }
+   }
+  },
+  {
+   "month": "2026-04",
+   "GE": {
+    "creations": 368,
+    "deletions": 187,
+    "bankruptcies": 104,
+    "legalForms": {
+     "sa": 68,
+     "sarl": 143,
+     "ei": 109,
+     "snc": 11,
+     "assoc": 23,
+     "branch": 14,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 259,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 412,
+    "deletions": 254,
+    "bankruptcies": 68,
+    "legalForms": {
+     "sa": 60,
+     "sarl": 202,
+     "ei": 110,
+     "snc": 10,
+     "assoc": 11,
+     "branch": 18,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 2,
+    "namedEntities": 302,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 597,
+    "kkDebtorTypes": {
+     "company": 263,
+     "person": 334
+    }
+   }
+  },
+  {
+   "month": "2026-05",
+   "GE": {
+    "creations": 301,
+    "deletions": 378,
+    "bankruptcies": 93,
+    "legalForms": {
+     "sa": 67,
+     "sarl": 113,
+     "ei": 88,
+     "snc": 7,
+     "assoc": 22,
+     "branch": 4,
+     "other": 0
+    },
+    "aiNames": 1,
+    "techNames": 0,
+    "namedEntities": 213,
+    "seatTransferMentions": 1
+   },
+   "VD": {
+    "creations": 375,
+    "deletions": 238,
+    "bankruptcies": 71,
+    "legalForms": {
+     "sa": 68,
+     "sarl": 184,
+     "ei": 91,
+     "snc": 7,
+     "assoc": 10,
+     "branch": 15,
+     "other": 0
+    },
+    "aiNames": 2,
+    "techNames": 2,
+    "namedEntities": 284,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 621,
+    "kkDebtorTypes": {
+     "company": 297,
+     "person": 324
+    }
+   }
+  },
+  {
+   "month": "2026-06",
+   "GE": {
+    "creations": 388,
+    "deletions": 293,
+    "bankruptcies": 150,
+    "legalForms": {
+     "sa": 89,
+     "sarl": 164,
+     "ei": 100,
+     "snc": 8,
+     "assoc": 18,
+     "branch": 9,
+     "other": 0
+    },
+    "aiNames": 1,
+    "techNames": 0,
+    "namedEntities": 288,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 465,
+    "deletions": 300,
+    "bankruptcies": 85,
+    "legalForms": {
+     "sa": 66,
+     "sarl": 231,
+     "ei": 137,
+     "snc": 5,
+     "assoc": 17,
+     "branch": 8,
+     "other": 1
+    },
+    "aiNames": 5,
+    "techNames": 2,
+    "namedEntities": 328,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 667,
+    "kkDebtorTypes": {
+     "company": 326,
+     "person": 341
+    }
+   }
+  },
+  {
+   "month": "2026-07",
+   "GE": {
+    "creations": 377,
+    "deletions": 248,
+    "bankruptcies": 153,
+    "legalForms": {
+     "sa": 109,
+     "sarl": 148,
+     "ei": 85,
+     "snc": 5,
+     "assoc": 13,
+     "branch": 15,
+     "other": 2
+    },
+    "aiNames": 1,
+    "techNames": 0,
+    "namedEntities": 292,
+    "seatTransferMentions": 2
+   },
+   "VD": {
+    "creations": 513,
+    "deletions": 362,
+    "bankruptcies": 108,
+    "legalForms": {
+     "sa": 113,
+     "sarl": 265,
+     "ei": 99,
+     "snc": 8,
+     "assoc": 10,
+     "branch": 17,
+     "other": 1
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 414,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 601,
+    "kkDebtorTypes": {
+     "company": 314,
+     "person": 287
+    }
+   }
+  },
+  {
+   "month": "2026-08",
+   "GE": {
+    "creations": 291,
+    "deletions": 254,
+    "bankruptcies": 105,
+    "legalForms": {
+     "sa": 71,
+     "sarl": 104,
+     "ei": 80,
+     "snc": 6,
+     "assoc": 15,
+     "branch": 13,
+     "other": 2
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 211,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 372,
+    "deletions": 269,
+    "bankruptcies": 75,
+    "legalForms": {
+     "sa": 56,
+     "sarl": 183,
+     "ei": 104,
+     "snc": 3,
+     "assoc": 12,
+     "branch": 13,
+     "other": 1
+    },
+    "aiNames": 2,
+    "techNames": 2,
+    "namedEntities": 268,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 633,
+    "kkDebtorTypes": {
+     "company": 330,
+     "person": 303
+    }
+   }
+  },
+  {
+   "month": "2026-09",
+   "GE": {
+    "creations": 332,
+    "deletions": 188,
+    "bankruptcies": 188,
+    "legalForms": {
+     "sa": 60,
+     "sarl": 142,
+     "ei": 99,
+     "snc": 12,
+     "assoc": 15,
+     "branch": 4,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 0,
+    "namedEntities": 233,
+    "seatTransferMentions": 2
+   },
+   "VD": {
+    "creations": 393,
+    "deletions": 213,
+    "bankruptcies": 74,
+    "legalForms": {
+     "sa": 66,
+     "sarl": 180,
+     "ei": 112,
+     "snc": 10,
+     "assoc": 14,
+     "branch": 11,
+     "other": 0
+    },
+    "aiNames": 1,
+    "techNames": 0,
+    "namedEntities": 281,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 647,
+    "kkDebtorTypes": {
+     "company": 370,
+     "person": 277
+    }
+   }
+  },
+  {
+   "month": "2026-10",
+   "GE": {
+    "creations": 389,
+    "deletions": 262,
+    "bankruptcies": 166,
+    "legalForms": {
+     "sa": 87,
+     "sarl": 158,
+     "ei": 108,
+     "snc": 10,
+     "assoc": 21,
+     "branch": 5,
+     "other": 0
+    },
+    "aiNames": 1,
+    "techNames": 0,
+    "namedEntities": 281,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 384,
+    "deletions": 293,
+    "bankruptcies": 74,
+    "legalForms": {
+     "sa": 59,
+     "sarl": 202,
+     "ei": 101,
+     "snc": 5,
+     "assoc": 11,
+     "branch": 6,
+     "other": 0
+    },
+    "aiNames": 0,
+    "techNames": 1,
+    "namedEntities": 283,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 677,
+    "kkDebtorTypes": {
+     "person": 321,
+     "company": 356
+    }
+   }
+  },
+  {
+   "month": "2026-11",
+   "GE": {
+    "creations": 345,
+    "deletions": 193,
+    "bankruptcies": 135,
+    "legalForms": {
+     "sa": 101,
+     "sarl": 109,
+     "ei": 98,
+     "snc": 5,
+     "assoc": 17,
+     "branch": 13,
+     "other": 2
+    },
+    "aiNames": 2,
+    "techNames": 1,
+    "namedEntities": 247,
+    "seatTransferMentions": 0
+   },
+   "VD": {
+    "creations": 414,
+    "deletions": 232,
+    "bankruptcies": 100,
+    "legalForms": {
+     "sa": 83,
+     "sarl": 204,
+     "ei": 94,
+     "snc": 11,
+     "assoc": 12,
+     "branch": 8,
+     "other": 2
+    },
+    "aiNames": 2,
+    "techNames": 0,
+    "namedEntities": 320,
+    "seatTransferMentions": 0
+   },
+   "quality": {
+    "unmappedLegalForms": {},
+    "kkNotices": 649,
+    "kkDebtorTypes": {
+     "person": 279,
+     "company": 370
+    }
+   }
+  }
+ ]
+}
