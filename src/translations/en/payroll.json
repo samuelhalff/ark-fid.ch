@@ -51,10 +51,10 @@
         },
         {
           "Question": "What social insurance requirements must Swiss employers comply with (AVS, LPP, LAA)?",
-          "Answer": "Budget for AVS/AI/APG, unemployment and accident insurance, family allowances and occupational pensions if the threshold is met. Rates vary by canton and fund."
+          "Answer": "Budget for AVS/AI/APG, unemployment and accident insurance, family allowances and occupational pensions if the employee meets the conditions for compulsory coverage under the LPP. Rates vary by canton and fund."
         },
         {
-          "Question": "How does Swissdec compliance work and what are electronic payslip delivery requirements?",
+          "Question": "What is Swissdec used for and how does Ark deliver payslips?",
           "Answer": "Swissdec standardises electronic payroll reporting to institutions. For payslips we restrict access and use secure channels."
         },
         {

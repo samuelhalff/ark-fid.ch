@@ -16,6 +16,7 @@ import {
   LEAD_LIMITS,
   agentLeadContactWithinLimits,
   clearSubmissionId,
+  contactFields,
   createLeadDedupe,
   fetchLead,
   getSubmissionId,
@@ -146,6 +147,18 @@ const memoryStore = () => {
     removeItem: (key: string) => void values.delete(key),
   };
 };
+
+test("a contact retry without a source service keeps its r9 fingerprint and submission id", () => {
+  const store = memoryStore();
+  const previous = leadFingerprint(contactBase);
+  const id = getSubmissionId("contact", previous, store);
+  const retry = leadFingerprint(contactFields(contactBase, undefined));
+  assert.equal(retry, previous);
+  assert.equal(getSubmissionId("contact", retry, store), id);
+  const sourced = contactFields(contactBase, "payroll");
+  assert.equal(sourced.sourceService, "payroll");
+  assert.notEqual(leadFingerprint(sourced), previous);
+});
 
 test("submission id: the same submission keeps its id across retries; success or a change starts a new one", () => {
   const store = memoryStore();

@@ -51,10 +51,10 @@
         },
         {
           "Question": "Quelles sont les obligations d'assurances sociales pour les employeurs suisses (AVS, LPP, LAA) ?",
-          "Answer": "Prévoyez les cotisations AVS/AI/APG et chômage, l’assurance-accidents, les allocations familiales et la prévoyance professionnelle si le seuil est atteint. Les taux varient selon le canton et la caisse."
+          "Answer": "Prévoyez les cotisations AVS/AI/APG et chômage, l’assurance-accidents, les allocations familiales et la prévoyance professionnelle si les conditions d’assujettissement à la LPP sont remplies. Les taux varient selon le canton et la caisse."
         },
         {
-          "Question": "Comment fonctionne la conformité Swissdec et quelles sont les exigences de distribution électronique des bulletins ?",
+          "Question": "À quoi sert Swissdec et comment Ark transmet-elle les fiches de paie ?",
           "Answer": "Swissdec encadre la transmission électronique des données salariales aux institutions. Pour les fiches de paie, nous limitons les accès et utilisons des canaux sécurisés."
         },
         {

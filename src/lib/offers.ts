@@ -266,7 +266,7 @@ const scopeSources = (locale: Locale): Record<ScopeNamespace, ScopeSource> => {
         },
         { fr: "Comptes annuels", en: "Annual accounts", de: "Jahresabschluss", es: "Cuentas anuales", pt: "Contas anuais" },
       ],
-      excludedTitle: { fr: "Facturé à part", en: "Billed separately", de: "Separat verrechnet", es: "Facturado aparte", pt: "Faturado à parte" },
+      excludedTitle: { fr: "Hors forfait mensuel", en: "Outside the monthly fee", de: "Ausserhalb der Monatspauschale", es: "Fuera de la cuota mensual", pt: "Fora da mensalidade" },
       excluded: [
         { fr: "Décomptes de TVA", en: "VAT returns", de: "MWST-Abrechnungen", es: "Declaraciones de IVA", pt: "Declarações de IVA" },
         {
@@ -284,11 +284,11 @@ const scopeSources = (locale: Locale): Record<ScopeNamespace, ScopeSource> => {
           pt: `Salários (${payroll} por colaborador e por mês)`,
         },
         {
-          fr: `Ouverture du dossier (${opening}, une fois)`,
-          en: `File opening (${opening}, once)`,
-          de: `Dossiereröffnung (${opening}, einmalig)`,
-          es: `Apertura del expediente (${opening}, una sola vez)`,
-          pt: `Abertura do processo (${opening}, uma única vez)`,
+          fr: `Ouverture du dossier (${opening} une seule fois, déjà inclus dans le total de la première année)`,
+          en: `File opening (one-time fee of ${opening}, already included in the first-year total)`,
+          de: `Dossiereröffnung (einmalig ${opening}, bereits im Gesamtbetrag für das erste Jahr enthalten)`,
+          es: `Apertura del expediente (${opening} una sola vez, ya incluidos en el total del primer año)`,
+          pt: `Abertura do processo (${opening} uma única vez, já incluídos no total do primeiro ano)`,
         },
       ],
       note: {

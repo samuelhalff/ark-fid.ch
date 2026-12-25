@@ -51,10 +51,10 @@
         },
         {
           "Question": "¿Qué requisitos de seguros sociales deben cumplir los empleadores suizos (AVS, LPP, LAA)?",
-          "Answer": "Prevea las cotizaciones AVS/AI/APG, el desempleo, el seguro de accidentes, las asignaciones familiares y la previsión profesional si se alcanza el umbral. Los tipos varían según el cantón y la caja."
+          "Answer": "Prevea las cotizaciones AVS/AI/APG, el desempleo, el seguro de accidentes, las asignaciones familiares y la previsión profesional si se cumplen las condiciones de afiliación obligatoria a la LPP. Los tipos varían según el cantón y la caja."
         },
         {
-          "Question": "¿Cómo funciona el cumplimiento Swissdec y cuáles son los requisitos de entrega electrónica de nóminas?",
+          "Question": "¿Para qué sirve Swissdec y cómo entrega Ark las nóminas?",
           "Answer": "Swissdec normaliza la transmisión electrónica de datos salariales a las instituciones. Para las nóminas limitamos el acceso y usamos canales seguros."
         },
         {

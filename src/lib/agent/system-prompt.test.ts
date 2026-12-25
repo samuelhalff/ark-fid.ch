@@ -8,6 +8,7 @@ import { offerStatement, VAT_EXCLUDED, fillOfferTokens, FEES, formatChf, OFFERS 
 import { conversationLanguage } from "./language.ts";
 import { renderCard, cardKeys } from "./fees.ts";
 import { checkedTranscript, displayReply, renderReply } from "./pricing.ts";
+import historicalCards from "./historical-starter-cards.json" with { type: "json" };
 import { chatHistory, readChatStorage, STORAGE_KEY } from "./chat-history.ts";
 import { createAgentLeadConfirmer } from "./lead-confirmation.ts";
 
@@ -204,6 +205,19 @@ test("strong switches control each turn, ambiguous Spanish follow-ups inherit th
     user("What about onboarding?"), {role: "assistant" as const, content: "Our fee is CHF 900."}];
   assert.deepEqual(checkedTranscript(messages, "fr").map(m => m.content),
     [spanish.content, renderCard("payroll", "es"), messages[2].content, content("en", "agent").Chat.UnverifiedPrice]);
+});
+
+test("r9 and original r10 Starter replies survive transcript checks byte for byte in every locale", () => {
+  for (const locale of locales) {
+    for (const card of [historicalCards.r9[locale], historicalCards.r10[locale]]) {
+      const saved = [{ role: "assistant" as const, content: `Starter\n\n${card}\n\n…` }];
+      assert.deepEqual(checkedTranscript(saved, locale === "fr" ? "en" : "fr"), saved);
+      assert.notEqual(displayReply(card, locale), card);
+      const altered = card.replace("CHF 149", "CHF 999");
+      const [checked] = checkedTranscript([{ role: "assistant", content: altered }], locale);
+      assert.doesNotMatch(checked.content, /CHF 999/);
+    }
+  }
 });
 
 test("unvalidated v2 history never restores", () => {

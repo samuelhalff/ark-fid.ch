@@ -1,5 +1,6 @@
 import { locales, type Locale } from "../i18n-locales";
 import { cardKeys, isPriceCard, renderCard, type PriceCard } from "./fees";
+import historicalCards from "./historical-starter-cards.json" with { type: "json" };
 import { AGENT_CHAT_MESSAGE_MAX_LENGTH } from "./chat-history";
 import { conversationLanguage } from "./language";
 import type { AgentChatMessage } from "./request-validation";
@@ -79,6 +80,9 @@ function quoteFor(sentence: string): PriceCard | "fallback" | undefined {
 // A rolling transcript may no longer include the turn that established the
 // language. Only complete, byte-identical registry blocks can bypass parsing.
 const approved = new Set(locales.flatMap(locale => cardKeys.map(key => renderCard(key, locale))));
+// Frozen renderCard("starter") outputs from 6271d0ba and 87f5d2e4. Never
+// authorise a retired card in a new reply, even if the model echoes it.
+const transcriptCards = new Set([...approved, ...Object.values(historicalCards).flatMap(cards => Object.values(cards))]);
 
 function compatible(label: string, key: PriceCard): boolean {
   if (!label || approved.has(label) || marker.test(label)) return true;
@@ -110,7 +114,7 @@ function sentences(line: string) {
 }
 
 /** Validate prose first. Never substitute digits or units inside a sentence. */
-export function renderReply(reply: string, locale: Locale): string {
+export function renderReply(reply: string, locale: Locale, cards = approved): string {
   const fallback = translations[locale].Chat.UnverifiedPrice;
   let previous = "";
   const lines = reply.split("\n").flatMap(line => {
@@ -118,7 +122,7 @@ export function renderReply(reply: string, locale: Locale): string {
     if (!trimmed) return line;
     const label = previous;
     previous = trimmed;
-    if (approved.has(line) || !/\d|\[\[/.test(line)) return line;
+    if (cards.has(line) || !/\d|\[\[/.test(line)) return line;
     const key = marker.exec(trimmed)?.[1];
     if (key) return isPriceCard(key) && compatible(label, key) ? renderCard(key, locale) : fallback;
 
@@ -142,7 +146,7 @@ export function renderReply(reply: string, locale: Locale): string {
     return blocks;
   });
   // Prevent Markdown lazy continuation from attaching prose to a quote.
-  const standalone = (line: string) => approved.has(line) || line === fallback;
+  const standalone = (line: string) => cards.has(line) || line === fallback;
   return lines.map((line, i) => {
     if (!line || !lines[i - 1]) return line;
     return standalone(line) || standalone(lines[i - 1]) ? "\n" + line : line;
@@ -163,6 +167,6 @@ export function displayReply(raw: string, locale: Locale): string {
 export function checkedTranscript(messages: AgentChatMessage[], page: string) {
   return messages.map((message, index) => message.role === "user" ? message : {
     ...message,
-    content: renderReply(message.content, conversationLanguage(messages.slice(0, index), page)),
+    content: renderReply(message.content, conversationLanguage(messages.slice(0, index), page), transcriptCards),
   });
 }

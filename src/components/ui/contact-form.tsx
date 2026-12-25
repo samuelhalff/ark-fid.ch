@@ -7,6 +7,7 @@ import { getAttributionPayload } from "@/src/lib/attribution";
 import { hasEffectiveConsent } from "@/src/lib/consent-mode";
 import {
   clearSubmissionId,
+  contactFields,
   getSubmissionId,
   leadFingerprint,
   fetchLead,
@@ -336,7 +337,7 @@ const ContactForm: FC<ContactFormProps> = ({
     let tokenSent = false;
     try {
       const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...values } = data;
-      const fields = { ...values, sourceService };
+      const fields = contactFields(values, sourceService);
       let turnstileToken = "";
       if (TURNSTILE_SITE_KEY) {
         setCheckStarted(true);

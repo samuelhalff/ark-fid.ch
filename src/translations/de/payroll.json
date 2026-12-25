@@ -51,10 +51,10 @@
         },
         {
           "Question": "Welche Sozialversicherungsanforderungen müssen Schweizer Arbeitgeber erfüllen (AHV, BVG, UVG)?",
-          "Answer": "Planen Sie Beiträge für AHV/IV/EO, Arbeitslosen- und Unfallversicherung, Familienzulagen und bei Erreichen der Schwelle die berufliche Vorsorge ein. Die Sätze variieren je nach Kanton und Kasse."
+          "Answer": "Planen Sie Beiträge für AHV/IV/EO, Arbeitslosen- und Unfallversicherung sowie Familienzulagen ein. Berücksichtigen Sie auch die berufliche Vorsorge, wenn die Voraussetzungen für die Versicherungspflicht nach BVG erfüllt sind. Die Sätze variieren je nach Kanton und Kasse."
         },
         {
-          "Question": "Wie funktioniert die Swissdec-Compliance und was sind die Anforderungen für die elektronische Lohnauszustellung?",
+          "Question": "Wozu dient Swissdec und wie stellt Ark die Lohnabrechnungen zu?",
           "Answer": "Swissdec standardisiert die elektronische Lohnmeldung an Institutionen. Für Lohnabrechnungen beschränken wir den Zugriff und nutzen sichere Kanäle."
         },
         {
