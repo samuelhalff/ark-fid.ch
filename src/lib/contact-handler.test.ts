@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { formatLeadDescription, type WebsiteLeadInput } from "./odoo/leads.ts";
+import { CONTACT_SERVICE_IDS, contactHref } from "./contact-service.ts";
 import { createContactHandler } from "./contact-handler.ts";
 import { createFormGuard, type TurnstileResult } from "./form-guard.ts";
 import { createContactFormSchema } from "./contact-form-schema.ts";
@@ -17,10 +19,10 @@ function setup(options: { turnstile?: (token: string) => TurnstileResult; leadId
     createLead: async (input) => { calls.odoo.push(input); return options.leadId === undefined ? 4242 : options.leadId; },
     sendFormspark: async (payload) => { calls.formspark.push(payload); },
   });
-  const post = (body: unknown, ip = "203.0.113.7") =>
+  const post = (body: unknown, ip = "203.0.113.7", cookie = "") =>
     handler(new Request("https://ark-fid.ch/api/contact/", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-forwarded-for": ip },
+      headers: { "Content-Type": "application/json", "x-forwarded-for": ip, cookie },
       body: typeof body === "string" ? body : JSON.stringify(body),
     }));
   return { calls, post };
@@ -241,5 +243,30 @@ test("the request reaches both recipients, preserving subject and distinguishing
       assert.equal(received.phone, body.phone.trim());
       assert.equal(received.message, `Request: ${index ? "callback" : "written offer"}\n\n${body.message}`);
     }
+  }
+});
+
+test("service links carry only supported topics, preserved after refusal and subject edits", async () => {
+  for (const id of CONTACT_SERVICE_IDS) {
+    const { calls, post } = setup();
+    const sourceService = new URL(contactHref("/fr", id), "https://ark-fid.ch").searchParams.get("service");
+    const res = await post({
+      ...valid, sourceService, subject: "taxes", foundVia: "ai_assistant", foundViaDetail: "example",
+      attribution: { referrerDomain: "example.org", utm: { source: "example" } },
+    }, undefined, "ark_consent=declined");
+    assert.equal(res.status, 200);
+    const lead = calls.odoo[0] as WebsiteLeadInput;
+    assert.equal(lead.sourceService, id);
+    assert.equal(lead.subject, "taxes");
+    assert.ok(formatLeadDescription(lead).includes("Original service: " + id));
+    assert.doesNotMatch(JSON.stringify(calls), /foundVia|example|referrer|utm|attribution/i);
+  }
+});
+
+test("a forged service cannot reach either recipient", async () => {
+  for (const sourceService of ["__proto__", "mna", "payroll?utm=secret", "free text", ["taxes"]]) {
+    const { calls, post } = setup();
+    assert.equal((await post({ ...valid, sourceService })).status, 400);
+    nothingCreated(calls);
   }
 });

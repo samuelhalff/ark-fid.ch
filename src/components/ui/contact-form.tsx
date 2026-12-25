@@ -42,7 +42,6 @@ import { Textarea } from "@/src/components/ui/textarea";
 import { Turnstile } from "@/src/components/tax-questionnaire/Turnstile";
 import { useHydrated } from "@/src/lib/use-hydrated";
 import type { createContactFormSchema } from "@/src/lib/contact-form-schema";
-import { toContactServiceId } from "@/src/lib/contact-service";
 import { useLazyToaster } from "@/src/components/ui/lazy-toaster";
 import React from "react";
 import { CaretDown as ChevronDownIcon, CircleNotch } from "@/src/components/icons/lite-icons";
@@ -287,21 +286,16 @@ const ContactForm: FC<ContactFormProps> = ({
     }
   };
 
-  // ?service=<id> from a service page preselects the subject, only when the id is
-  // allowlisted and is one of this form's subjects; the visitor can still change it.
-  const subjectValues = useMemo(
-    () => (strings.subjects || []).map((subject) => subject.value),
-    [strings.subjects]
-  );
+  // Only the server's allow-listed options can supply a request topic.
+  // Keep the original service independent of edits to the subject.
+  const [sourceService, setSourceService] = React.useState<string>();
   React.useEffect(() => {
-    if (!subjectValues.length) return;
-    const id = toContactServiceId(
-      new URLSearchParams(window.location.search).get("service")
-    );
-    if (id && subjectValues.includes(id) && !form.getValues("subject")) {
-      form.setValue("subject", id);
-    }
-  }, [form, subjectValues]);
+    if (!strings.subjects) return;
+    const query = new URLSearchParams(window.location.search).get("service");
+    const id = strings.subjects.find(({ value }) => value === query)?.value;
+    setSourceService(id);
+    if (id && !form.getValues("subject")) form.setValue("subject", id);
+  }, [form, strings.subjects]);
 
   // Turnstile loads on the first interaction with the form (not with the page), and its token is
   // single-use: the widget is rendered again after every request that carried one.
@@ -341,7 +335,8 @@ const ContactForm: FC<ContactFormProps> = ({
     let failure: "error" | "verification" | "rateLimited" = "error";
     let tokenSent = false;
     try {
-      const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...fields } = data;
+      const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...values } = data;
+      const fields = { ...values, sourceService };
       let turnstileToken = "";
       if (TURNSTILE_SITE_KEY) {
         setCheckStarted(true);
@@ -605,6 +600,7 @@ const ContactForm: FC<ContactFormProps> = ({
                 aria-busy={sending || !hydrated || undefined}
               >
                 <p className="text-sm text-muted-foreground">{strings.labels.requiredFields}</p>
+                {sourceService && <input type="hidden" name="sourceService" value={sourceService} />}
                 {/* Honeypot: invisible to people and to screen readers; a value means a robot filled it. */}
                 <div
                   aria-hidden="true"
@@ -677,9 +673,6 @@ const ContactForm: FC<ContactFormProps> = ({
                     name="subject"
                     render={({ field }) => {
                       const subjects = strings.subjects || [];
-                      const selected = subjects.find(
-                        (subject) => subject.value === field.value
-                      );
                       return (
                         <FormItem>
                           <FormLabel className="form-label">
@@ -694,7 +687,7 @@ const ContactForm: FC<ContactFormProps> = ({
                                 aria-busy={!hydrated || undefined}
                                 className={cn(
                                   "flex h-10 w-full appearance-none rounded-md bg-surface-warm px-3 py-2 pr-9 text-base shadow-[inset_0_0_0_1px_rgba(20,16,14,0.06),0_1px_2px_rgba(20,16,14,0.04)] outline-none transition-[background-color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-card dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.22)]",
-                                  !selected && "text-muted-foreground"
+                                  !field.value && "text-muted-foreground"
                                 )}
                               >
                                 <option value="">

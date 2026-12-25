@@ -16,6 +16,7 @@ import {
 import { headers } from "next/headers";
 import PageHero from "@/src/components/site/page-hero";
 import DirectAnswer from "@/src/components/site/direct-answer";
+import { toContactServiceId } from "@/src/lib/contact-service";
 import services from "@/app/[locale]/home/components/services-items";
 import { ActionCard } from "@/src/components/ui/surface";
 const BOOKING_URL =
@@ -114,10 +115,10 @@ export default async function ContactPage(
             showSubtitle={false}
             strings={{
               ...formStrings,
-              subjects: services.map((service) => ({
-                label: tServices(service.titleKey) as string,
-                value: service.href.replace("/services/", ""),
-              })),
+              subjects: services.flatMap((service) => {
+                const value = toContactServiceId(service.href.replace("/services/", ""));
+                return value ? [{ label: tServices(service.titleKey) as string, value }] : [];
+              }),
               title: agent("Request"),
             }}
             cardClassName="rounded-[24px] bg-card shadow-sm"

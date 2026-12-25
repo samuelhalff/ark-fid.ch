@@ -1,3 +1,4 @@
+import type { ContactServiceId } from "../contact-service";
 import { isSubmissionIdentity, type LeadRef } from "../lead-contract";
 
 export type LeadTranscriptMessage = {
@@ -19,6 +20,7 @@ export type WebsiteLeadInput = {
   companyName?: string;
   phone?: string;
   subject?: string;
+  sourceService?: ContactServiceId;
   message?: string;
   sourceDetail: string;
   /** Page of a lead outside the site's forms (lba.ark-fid.ch); never sent by the contact form nor the assistant. */
@@ -170,6 +172,7 @@ export function formatLeadDescription(input: WebsiteLeadInput) {
     input.companyName ? `Company: ${escapeText(input.companyName)}` : null,
     input.phone ? `Phone: ${escapeText(input.phone)}` : null,
     input.subject ? `Subject: ${escapeText(input.subject)}` : null,
+    input.sourceService ? `Original service: ${escapeText(input.sourceService)}` : null,
     input.pageUrl ? `Page: ${escapeText(input.pageUrl)}` : null,
     sanitizeAttributionValue(input.channel)
       ? `Channel: ${sanitizeAttributionValue(input.channel)}`

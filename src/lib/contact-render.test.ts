@@ -4,6 +4,8 @@ import test from "node:test";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { renderToReadableStream } from "react-dom/server";
 
+import { CONTACT_SERVICE_IDS } from "./contact-service.ts";
+
 const LOCALES = ["fr", "en", "de", "es", "pt"] as const;
 
 test("contact action cards take their names from visible text in every locale", async (context) => {
@@ -15,6 +17,10 @@ test("contact action cards take their names from visible text in every locale", 
     const stream = await renderToReadableStream(page);
     await stream.allReady;
     const doc = parseDocument(await new Response(stream).text());
+    const select = DomUtils.findOne(el => el.name === "select" && el.attribs.name === "subject", doc.children);
+    assert.ok(select && "disabled" in select.attribs, locale);
+    const options = DomUtils.getElementsByTagName("option", select).map(el => el.attribs.value).filter(Boolean);
+    assert.deepEqual(options.sort(), [...CONTACT_SERVICE_IDS].sort(), locale);
     const cards = DomUtils.findAll(el => el.attribs["data-surface"] === "action-card", doc.children);
     assert.equal(cards.length, 3, locale);
     for (const card of cards) {
