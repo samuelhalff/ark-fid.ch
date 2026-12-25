@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useCallback, type FocusEvent } from "react";
-import { CaretDown } from "@phosphor-icons/react";
+import { CaretDown } from "@/src/components/icons/lite-icons";
 
 import type { NavData } from "@/src/components/navigation/types";
 

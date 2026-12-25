@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import StructuredData from "@/src/components/seo/StructuredData";
 import { getTranslations, isValidLocale, type Locale } from "@/src/lib/i18n";
-import { generateMetadataForPage } from "@/src/lib/metadata";
+import { getPageMetadata } from "@/src/lib/metadata";
 import { buildBreadcrumbList } from "@/src/lib/structuredData";
 import { buildInternalUrl } from "@/src/lib/paths";
 
@@ -26,8 +26,20 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const params = await props.params;
   const locale = isValidLocale(params.locale) ? params.locale : "fr";
-  return generateMetadataForPage(locale, "/ai-profile");
+  // The profile is written in French and English only (src/translations/<lang>/ai-profile.json);
+  // the other languages show the English text, so they are not indexed nor listed as alternates
+  // (same rule as the sitemap).
+  const metadata = await getPageMetadata(locale, "/ai-profile", {
+    validLocales: [...AI_PROFILE_LOCALES],
+  });
+  if ((AI_PROFILE_LOCALES as readonly string[]).includes(locale)) return metadata;
+  return {
+    ...metadata,
+    robots: { index: false, follow: true, googleBot: { index: false, follow: true } },
+  };
 }
+
+const AI_PROFILE_LOCALES = ["fr", "en"] as const satisfies readonly Locale[];
 
 export default async function AiProfilePage(
   props: {
@@ -58,12 +70,12 @@ export default async function AiProfilePage(
   ]);
 
   return (
-    <main className="mx-auto w-full max-w-[980px] px-5 py-12 sm:px-8 md:py-16">
+    <div className="mx-auto w-full max-w-[980px] px-5 py-12 sm:px-8 md:py-16 relative z-0">
       <StructuredData
         nonce={nonce}
         data={breadcrumbJsonLd}
       />
-      <nav aria-label="Breadcrumb" className="mb-8">
+      <nav aria-label={tNav("Breadcrumb") as string} className="mb-8">
         <ol className="flex items-center gap-1 text-sm text-muted-foreground">
           <li>
             <a href={`${localePrefix}/`} className="hover:underline">
@@ -71,7 +83,7 @@ export default async function AiProfilePage(
             </a>
           </li>
           <li className="flex items-center gap-1">
-            <span className="text-muted-foreground/60">/</span>
+            <span className="text-muted-foreground">/</span>
             <span aria-current="page" className="font-medium text-foreground">
               AI profile
             </span>
@@ -80,7 +92,7 @@ export default async function AiProfilePage(
       </nav>
 
       <header className="space-y-5 border-b border-border/60 pb-8">
-        <p className="font-mono text-[10px] uppercase leading-5 tracking-[0.14em] text-muted-foreground/70">
+        <p className="font-mono text-[10px] uppercase leading-5 tracking-[0.14em] text-muted-foreground">
           Ark Fiduciaire SA
         </p>
         <h1 className="text-balance text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
@@ -138,6 +150,6 @@ export default async function AiProfilePage(
         </ul>
       </section>
       <PageFaq locale={params.locale as Locale} ns="ai-profile" />
-    </main>
+    </div>
   );
 }

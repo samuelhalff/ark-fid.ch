@@ -215,3 +215,29 @@ export const isReviewCurrent = (article: {
   }
   return true;
 };
+
+/** ISO 639-1 codes for the language names stored on team members. */
+const LANGUAGE_CODES: Record<string, string> = {
+  French: "fr",
+  English: "en",
+  German: "de",
+  Italian: "it",
+  Spanish: "es",
+  Portuguese: "pt",
+};
+
+/**
+ * Shows a team member's language in the page language ("English" becomes
+ * « anglais » on French pages). Unknown names are returned unchanged.
+ */
+export const localizeLanguageName = (name: string, locale: string): string => {
+  const code = LANGUAGE_CODES[name];
+  if (!code) return name;
+  try {
+    const label = new Intl.DisplayNames([locale], { type: "language" }).of(code);
+    if (!label) return name;
+    return label.charAt(0).toLocaleUpperCase(locale) + label.slice(1);
+  } catch {
+    return name;
+  }
+};

@@ -1,7 +1,7 @@
 import { runWithTimeout } from "@/src/lib/agent/resilience";
 import { createContactHandler, type FormsparkPayload } from "@/src/lib/contact-handler";
 import { checkTurnstile, createFormGuard } from "@/src/lib/form-guard";
-import { createOdooWebsiteLead } from "@/src/lib/odoo/leads";
+import { findOrCreateOdooWebsiteLead } from "@/src/lib/odoo/leads";
 
 export const runtime = "nodejs";
 export const revalidate = 0;
@@ -43,7 +43,7 @@ const handleContact = createContactHandler({
     name: "contact",
     turnstile: turnstileOn() ? (token, ip) => checkTurnstile(turnstileSecret(), token, ip) : null,
   }),
-  createLead: createOdooWebsiteLead,
+  createLead: findOrCreateOdooWebsiteLead,
   sendFormspark: submitFormspark,
   debug: process.env.DEBUG_AGENT === "1",
 });

@@ -16,15 +16,19 @@ import {
   teamMembers,
   getMemberSlug,
   getTeamMembersSortedByLastName,
+  localizeLanguageName,
 } from "@/src/lib/team";
 import { teamImageMap } from "@/src/lib/teamImages";
 import {
+  arkOrganization,
+  zefixEntry,
   buildTeamListPerson,
   buildTeamPersonId,
 } from "@/src/lib/structuredData";
 import teamBlurData from "@/src/lib/teamBlurData.json";
 import PageHero from "@/src/components/site/page-hero";
 import Reveal from "@/src/components/motion/reveal";
+
 
 export const revalidate = false;
 
@@ -53,6 +57,14 @@ export default async function TeamPage(
   const t = await getTranslations(locale, "team");
   const tNav = await getTranslations(locale, "navbar");
   const tRessources = await getTranslations(locale, "ressources");
+  // Localized short bio (team-bios.json), as on the member pages; the English
+  // text in src/lib/team.ts is only the fallback.
+  const tBios = await getTranslations(locale, "team-bios");
+  const localBio = (slug: string, fallback?: string) => {
+    const key = `Bios.${slug}.short`;
+    const value = tBios(key) as string;
+    return value && value !== key ? value : fallback;
+  };
   const nonce = (await headers()).get("x-nonce") || undefined;
   const baseUrl = "https://ark-fid.ch";
   const localePrefix = params?.locale ? `/${params.locale}` : "/fr";
@@ -124,14 +136,6 @@ export default async function TeamPage(
 
   return (
     <div className="mx-auto w-full max-w-[1240px] px-5 py-10 sm:px-8 sm:py-12">
-      <link
-        rel="preload"
-        as="image"
-        href={
-          orderedTeamMembers[0]?.profilePic ||
-          "/assets/abstract-background-light.webp"
-        }
-      />
       <script
         type="application/ld+json"
         nonce={nonce}
@@ -144,7 +148,7 @@ export default async function TeamPage(
           __html: JSON.stringify(teamItemListJsonLd),
         }}
       />
-      <nav aria-label="Breadcrumb" className="px-0 mt-2 mb-6">
+      <nav aria-label={tNav("Breadcrumb") as string} className="px-0 mt-2 mb-6">
         <ol className="flex items-center gap-1 text-sm text-muted-foreground justify-center">
           <li>
             <a href={`${localePrefix}/`} className="hover:underline">
@@ -152,7 +156,7 @@ export default async function TeamPage(
             </a>
           </li>
           <li className="flex items-center gap-1">
-            <span className="text-muted-foreground/60">/</span>
+            <span className="text-muted-foreground">/</span>
             <span aria-current="page" className="font-medium text-foreground">
               {title}
             </span>
@@ -163,17 +167,17 @@ export default async function TeamPage(
         <PageHero
           eyebrow={title}
           title={subtitle}
-          description={
-            locale === "fr"
-              ? "Une équipe expérimentée à Genève et à Lausanne au service des entreprises en Suisse romande et à l'international."
-              : undefined
-          }
         />
+        <p className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm">
+          <a className="underline underline-offset-4" href={zefixEntry}>{arkOrganization.legalName} · Zefix</a>
+          <a className="underline underline-offset-4" href={arkOrganization.uidUrl}>{arkOrganization.taxID}</a>
+        </p>
       </Reveal>
 
       <div className="mb-24 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {orderedTeamMembers.map((member, index) => {
           const slug = getMemberSlug(member);
+          const bioShort = localBio(slug, member.bioShort);
           return (
             <Reveal key={member.name} delay={Math.min(index * 0.05, 0.25)}>
               <Link
@@ -196,13 +200,16 @@ export default async function TeamPage(
                             member.profilePic
                           ] || member.profilePic
                         }
-                        alt={`Portrait of ${member.name}`}
+                        alt={(tNav("PortraitOf") as string).replace("{name}", member.name)}
                         className="h-full w-full object-cover object-top"
                         fill
                         sizes="(max-width: 768px) 100vw, 33vw"
-                        loading="lazy"
+                        // First portrait: the largest element of the first
+                        // mobile screen (LCP), so it loads at once.
+                        {...(index === 0 ? { priority: true } : { loading: "lazy" as const })}
                         fallbackVariant="initials"
                         fallbackInitialsName={member.name}
+                        fallbackInitialsLabel={(tNav("AvatarPlaceholder") as string).replace("{name}", member.name)}
                         fallbackClassName="absolute inset-0"
                         placeholder={
                           (teamBlurData as Record<string, string>)[
@@ -229,16 +236,17 @@ export default async function TeamPage(
                   </CardHeader>
                   <CardContent className="space-y-3 px-4 pb-2">
                     <div>
-                      <h3 className="scroll-m-20 text-2xl font-semibold tracking-tight">
+                      {/* h2: the cards sit directly under the page h1. */}
+                      <h2 className="scroll-m-20 text-2xl font-semibold tracking-tight">
                         {member.name}
-                      </h3>
+                      </h2>
                       <p className="mt-1 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-brand-hover">
                         {(t(`Role.${member.role}`) as string) || member.role}
                       </p>
                     </div>
-                    {member.bioShort ? (
+                    {bioShort ? (
                       <p className="text-sm leading-6 text-muted-foreground">
-                        {member.bioShort}
+                        {bioShort}
                       </p>
                     ) : null}
                     {member.languages?.length ? (
@@ -248,7 +256,7 @@ export default async function TeamPage(
                             key={language}
                             className="rounded-full bg-background/80 px-2.5 py-1 text-[0.7rem] font-medium uppercase tracking-[0.16em] text-muted-foreground"
                           >
-                            {language}
+                            {localizeLanguageName(language, locale)}
                           </span>
                         ))}
                       </div>

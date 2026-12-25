@@ -1,48 +1,48 @@
 {
     "Accounting": {
         "Title": "Contabilidad",
-        "Description": "Servicios contables integrales, incluyendo teneduría de libros y reportes financieros. Nos basamos en herramientas de IA personalizadas para ganar eficiencia y facilitar su vida."
+        "Description": "Contabilidad, conciliación bancaria y cuentas anuales."
     },
     "TaxesCompanyPersonal": {
         "Title": "Impuestos",
-        "Description": "Manejamos todos los aspectos del cumplimiento fiscal, incluyendo registro de IVA, declaraciones de impuestos corporativos y declaraciones de impuestos sobre la renta personal."
+        "Description": "Declaraciones fiscales de empresas y particulares y liquidaciones de IVA."
     },
     "PayrollHR": {
         "Title": "Nómina y RR. HH.",
-        "Description": "Gestionamos el procesamiento de nóminas, incluyendo cálculos salariales, generación de recibos de pago y cumplimiento con las regulaciones suizas de seguridad social."
+        "Description": "Nóminas, seguros sociales y retenciones fiscales."
     },
     "OutsourcingServices": {
         "Title": "Servicios de externalización",
-        "Description": "Proporcionamos servicios de externalización para tareas legales, administrativas y contables, permitiéndole enfocarse en sus actividades comerciales principales mientras nosotros manejamos las funciones de back-office necesarias."
+        "Description": "Gestión de facturación, nóminas y tareas administrativas."
     },
     "MAServices": {
         "Title": "Fusiones y adquisiciones",
-        "Description": "Asesoría M&A para PYMES suizas con mandatos buy-side y sell-side, valoraciones, apoyo en due diligence e integración posterior a la operación."
+        "Description": "Valoración de empresas y preparación de ventas o adquisiciones."
     },
     "ShowMore": "Más información",
     "ShowLess": "Ver menos",
     "CorporateServices": {
         "Title": "Servicios corporativos",
-        "Description": "Ofrecemos una gama de servicios corporativos, incluyendo formación de empresas, gestión de cumplimiento y soporte de gobernanza corporativa para asegurar que su negocio opere sin problemas."
+        "Description": "Organización de juntas y seguimiento de acuerdos del consejo."
     },
     "Incorporation": {
         "Title": "Constitución de empresa",
-        "Description": "Le asistimos en todo el proceso de constitución de empresa, asegurando el cumplimiento de la normativa suiza y brindando soporte continuo."
+        "Description": "Constitución de sociedades hasta la inscripción en el registro mercantil."
     },
     "ImmigrationServices": {
         "Title": "Inmigración y permisos",
-        "Description": "Apoyo para permisos de residencia y trabajo en Suiza, casos ANobAG, coordinación con autoridades y onboarding administrativo en Ginebra y la Suiza francófona."
+        "Description": "Trámites para permisos de residencia y trabajo."
     },
     "DomiciliationServices": {
         "Title": "Servicios de domiciliación",
-        "Description": "Los servicios de domiciliación proporcionan a las empresas una dirección registrada. Estos servicios permiten a las empresas establecer su sede oficial sin necesidad de una oficina física en la ubicación."
+        "Description": "Domicilio social en Ginebra y gestión del correo."
     },
     "OdooImplementation": {
         "Title": "Implementación de Odoo",
-        "Description": "Somos socios oficiales de Odoo, proporcionando servicios completos de implementación y configuración para asegurar que su configuración de Odoo cumpla con los estándares contables suizos."
+        "Description": "Configuración contable y automatización de tareas en Odoo."
     },
     "FamilyOffice": {
         "Title": "Family office",
-        "Description": "Servicios de family office centrados en gobernanza y coordinación administrativa para familias de alto patrimonio. Reporting, cumplimiento, pagos, sucesión, sin gestión de activos."
+        "Description": "Coordinación administrativa de asuntos familiares."
     }
 }

@@ -37,6 +37,7 @@ export default async function TermsPage(
   const params = await props.params;
   const locale = params.locale as Locale;
   const t = await getTranslations(locale, "legal");
+  const tFooter = await getTranslations(locale, "footer");
   const r = (key: string, fallback: string) => (t(key) as string) || fallback;
 
   return (
@@ -400,7 +401,7 @@ export default async function TermsPage(
                 <a
                   href="tel:+41225125050"
                   className="text-brand-hover dark:text-brand hover:underline"
-                  aria-label="Call us at +41 22 512 50 50"
+                  aria-label={(tFooter("CallUs") as string).replace("{phone}", "+41 22 512 50 50")}
                 >
                   +41 22 512 50 50
                 </a>

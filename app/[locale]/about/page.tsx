@@ -30,7 +30,7 @@ type DNAValueItem = {
 };
 
 const dnaIconClasses =
-  "flex size-11 items-center justify-center rounded-full bg-[#f5dfd5] text-[#b6542b] shadow-sm dark:bg-[#3b241c] dark:text-[#f2b294]";
+  "flex size-11 items-center justify-center rounded-full bg-[#f5dfd5] text-brand-hover shadow-sm dark:bg-[#3b241c]";
 
 const DNAIcons = [Medal, Users, Lightbulb, Handshake];
 
@@ -94,7 +94,7 @@ export default async function AboutUsPage(props: {
       />
 
       <div className="mx-auto max-w-[1200px] px-6 py-10 md:py-14">
-        <nav aria-label="Breadcrumb" className="mb-6">
+        <nav aria-label={tNav("Breadcrumb") as string} className="mb-6">
           <ol className="flex items-center gap-1 text-sm text-muted-foreground">
             <li>
               <Link href={`${localePrefix}/`} className="hover:underline">
@@ -102,7 +102,7 @@ export default async function AboutUsPage(props: {
               </Link>
             </li>
             <li className="flex items-center gap-1">
-              <span className="text-muted-foreground/60">/</span>
+              <span className="text-muted-foreground">/</span>
               <span aria-current="page" className="font-medium text-foreground">
                 {text("Hero.Title", "About Ark Fiduciaire")}
               </span>

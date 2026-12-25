@@ -1,5 +1,4 @@
 {
-    "ImageAlt": "Roter Zug überquert im Winter ein hohes Alpenviadukt, Schweiz",
     "Hero": {
         "Badge": "Odoo-Implementierung",
         "BadgeTwo": "Digitalisierung & ERP",
@@ -7,14 +6,15 @@
         "Description": "Ark Fiduciaire, Treuhand und Odoo-Integrator in Genf, unterstützt Sie bei der Integration, Anpassung und Weiterentwicklung Ihrer Odoo-Lösung. Optimieren Sie Ihre Prozesse, automatisieren Sie Aufgaben und verwalten Sie Ihr Unternehmen mit einem vollständigen und skalierbaren ERP.",
         "CTA": "Mein Odoo-Projekt beschleunigen",
         "SecondaryCTA": "Team kennenlernen",
-        "OdooPartnerBadge": "Offizieller Odoo-Partner"
+        "OdooListingBadge": "Im Odoo-Verzeichnis für Treuhandfirmen aufgeführt",
+        "OdooLogoAlt": "Odoo-Logo"
     },
     "Presentation": {
         "Title": "Odoo in der schweiz: implementierung und module",
         "Subtitle": "Eine vollständige und skalierbare ERP-Lösung, implementiert von Ihrer Treuhand",
         "Intro": [
             "Odoo ist eine modulare und flexible ERP-Lösung, ideal für die Digitalisierung und Optimierung Ihrer Unternehmensverwaltung. Ark Fiduciaire, Treuhand und Odoo-Integrator in Genf, unterstützt Sie bei der Integration, Anpassung und Weiterentwicklung Ihres Odoo-Systems.",
-            "Wir analysieren Ihre Bedürfnisse, konfigurieren die richtigen Module und schulen Ihre Teams, um eine schnelle und effektive Einführung zu gewährleisten. Unser technischer Support gewährleistet die Kontinuität und Sicherheit Ihrer Odoo-Umgebung.",
+            "Wir analysieren Ihre Bedürfnisse, konfigurieren die passenden Module und schulen Ihre Teams in deren Nutzung. Nach dem Start bleibt unser technischer Support Ihr Ansprechpartner für Ihre Odoo-Umgebung.",
             "Ihr Team bleibt autonom: Routineaufgaben automatisieren, Daten aus Rechnungen und Belegen automatisch auslesen und einfache Auswertungen ohne IT erstellen.",
             "Geht Ihr Projekt weiter, etwa mit einer KI, die Lieferantenrechnungen sortiert, oder einem Agenten, der an Ihr Odoo-CRM angebunden ist, arbeiten wir mit [den KI-Beratern von houle.ai](https://houle.ai/de/services/ai-consulting/) in Genf zusammen, die solche Werkzeuge bei uns eingerichtet haben."
         ],

@@ -3,7 +3,7 @@
     "About": "Über uns",
     "Services": "Dienstleistungen",
     "AllServices": "Alle Dienstleistungen",
-    "Agent": "Sofortangebot",
+    "Agent": "Offertassistent",
     "Contact": "Kontakt",
     "Team": "Team",
     "Our partners": "Unsere Partner",
@@ -51,5 +51,17 @@
         "Light": "Hell",
         "Dark": "Dunkel",
         "System": "System"
-    }
+    },
+    "SkipToContent": "Zum Inhalt springen",
+    "PrimaryNavigation": "Hauptnavigation",
+    "OpenMenu": "Menü öffnen",
+    "ToggleTheme": "Farbschema wechseln",
+    "Appearance": "Darstellung",
+    "SwitchLanguage": "Sprache wechseln zu {language}",
+    "Breadcrumb": "Brotkrümelnavigation",
+    "BackToTop": "Nach oben",
+    "LinkedInProfile": "LinkedIn-Profil",
+    "PortraitOf": "Porträt von {name}",
+    "AvatarPlaceholder": "Platzhalter-Avatar für {name}",
+    "Email": "E-Mail"
 }

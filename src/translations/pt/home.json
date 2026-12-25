@@ -1,23 +1,23 @@
 {
     "Meta": {
         "Title": "Início | Ark Fiduciaire",
-        "Description": "Aconselhamento fiduciário em Genebra e Lausana. Contabilidade, impostos, folha de pagamento, domiciliação e consultoria ERP para empresas suíças e internacionais."
+        "Description": "Aconselhamento fiduciário em Genebra e na Suíça francófona. Contabilidade, impostos, folha de pagamento, domiciliação e consultoria ERP para empresas suíças e internacionais."
     },
     "Hero": {
         "Title": "Serviços Fiduciários em Genebra – Parceiro de Confiança para PMEs",
         "Description": "Acompanhamento fiduciário com precisão suíça e eficiência digital para gerir contabilidade, fiscalidade, folha de pagamento e governação corporativa desde a criação até à expansão.",
-        "CTA": "Entre em contacto",
-        "SecondaryCTA": "Obtenha um orçamento instantâneo",
+        "CTA": "Contactar",
+        "SecondaryCTA": "Abrir o assistente de orçamentos",
         "Badge": "Fabricado na Suíça",
         "BadgeTwo": "Potenciado por IA",
         "OdooBadge": "Soluções digitais e ERP",
-        "OdooPartnerBadge": "Parceiro Odoo oficial",
+        "OdooListingBadge": "Incluída no diretório de empresas de contabilidade da Odoo",
         "ImageAlt": "Profissionais da Ark Fiduciaire a prestar serviços fiduciários, contabilísticos e fiscais a empresas suíças",
         "ScrollHint": "Descobrir mais",
         "Facts": {
             "Implantation": {
                 "Label": "// Localização",
-                "Value": "Genebra · Lausanne",
+                "Value": "Genebra",
                 "Sub": "Presença na Suíça romanda para PMEs suíças e empresas internacionais."
             },
             "Expertises": {
@@ -28,7 +28,7 @@
             "Solutions": {
                 "Label": "// Tecnologia",
                 "Value": "Odoo · IA",
-                "Sub": "Parceiro oficial Odoo e ferramentas digitais para acelerar a execução com precisão."
+                "Sub": "Usamos o Odoo e a IA para automatizar tarefas repetitivas."
             }
         }
     },
@@ -45,33 +45,33 @@
         },
         "Odoo": {
             "Title": "Odoo",
-            "Description": "Parceiro oficial para contabilidade, automações e reporting."
+            "Description": "A Ark Fiduciaire SA consta do diretório de empresas de contabilidade da Odoo."
         },
         "Gaap": {
             "Title": "Swiss GAAP FER",
-            "Description": "Demonstrações financeiras claras, coerentes e auditáveis."
+            "Description": "Contas anuais segundo as normas Swiss GAAP FER para empresas que as aplicam."
         }
     },
     "About": {
         "Eyebrow": "Sobre nós",
         "Title": "Por que escolher a Ark Fiduciaire?",
         "Content": [
-            "A Ark Fiduciaire baseia-se numa profunda experiência local e ferramentas tecnológicas de ponta para apoiar empreendedores, empresas familiares, ONGs e grupos internacionais na segurança da sua contabilidade e conformidade suíça. Atuamos como uma equipa fiduciária integrada que compreende as realidades operacionais da Romandie enquanto coordena com as partes interessadas no estrangeiro.",
-            "Os nossos especialistas multidisciplinares cobrem contabilidade, fiscalidade, salários, administração de RH, governação e secretariado corporativo. Beneficia de contabilistas certificados, consultores fiscais e consultores que transformam regras complexas em planos de ação pragmáticos para a sua organização.",
+            "A Ark Fiduciaire acompanha empreendedores, empresas familiares, ONG e grupos internacionais na contabilidade, na fiscalidade e nas suas obrigações na Suíça, com ferramentas digitais (Odoo, tratamento de documentos assistido por IA). Atuamos como uma equipa fiduciária integrada que conhece a realidade da Suíça francófona e coordena os intervenientes no estrangeiro.",
+            "Os nossos especialistas multidisciplinares cobrem contabilidade, fiscalidade, salários, administração de RH, governação e secretariado corporativo. Trabalha com contabilistas, consultores fiscais e consultores que transformam regras complexas em planos de ação pragmáticos para a sua organização.",
             "Cada mandato começa com uma fase de análise durante a qual mapeamos os seus objetivos, processos internos e apetite pelo risco. Depois concebemos um plano de serviços evolutivo, desde a formação e manutenção contabilística até ao reporte consolidado, estratégia de IVA ou externalização de RH.",
             "O quadro regulamentar suíço evolui rapidamente. Seguimos as atualizações dos OAR / SRO, do AVS e dos cantões, implementamos os ajustes necessários e documentamos os controlos necessários para que esteja preparado para uma auditoria. Os nossos clientes contam connosco para antecipar prazos, evitar penalizações e manter uma documentação impecável.",
             "A tecnologia está no coração do nosso modelo. Combinando processamento documental assistido por IA e integrações ERP Odoo, encurtamos os tempos de fecho, automatizamos reconciliações repetitivas e produzimos dashboards para impulsionar as suas decisões em tempo real, sem comprometer a segurança dos dados.",
-            "Ancorados em Genebra e Lausana, coordenamos regularmente com advogados, auditores e consultores fiscais na Suíça, Europa e América. O apoio multilingue em francês, inglês, alemão, espanhol e português assegura uma comunicação fluida para equipas distribuídas.",
+            "Ancorados em Genebra, coordenamos regularmente com advogados, auditores e consultores fiscais na Suíça, Europa e América. O apoio multilingue em francês, inglês, alemão, espanhol e português assegura uma comunicação fluida para equipas distribuídas.",
             "Os nossos clientes apreciam a nossa tarifação transparente, contactos dedicados e clareza dos entregáveis. Sabe sempre a pessoa responsável por cada tarefa, o estado dos processos em curso e as próximas datas limite de conformidade no calendário.",
             "Escolher a Ark Fiduciaire significa associar-se a uma firma fiduciária que combina precisão suíça, ferramentas inovadoras e apoio humano. Tratamos da contabilidade, fiscalidade, salários e administração empresarial para que possa concentrar-se na estratégia, nos seus clientes e num crescimento sustentável."
         ],
         "Quality": {
-            "Title": "Padrões de qualidade suíços",
-            "Content": "Operamos segundo os princípios contabilísticos Swiss GAAP FER, mantemos controlos internos robustos e documentamos cada processo para que auditores e autoridades recebam informação completa e atempada. Formação contínua, revisões cruzadas e checklists inspiradas em ISO asseguram a precisão e fiabilidade esperadas."
+            "Title": "Método de trabalho",
+            "Content": "Mantemos a contabilidade segundo o Código das Obrigações e, quando a sua sociedade as aplica, segundo as normas Swiss GAAP FER ou IFRS. Cada processo é documentado para que o órgão de revisão e as autoridades recebam os comprovativos dentro dos prazos. Um segundo membro da equipa revê os trabalhos antes da entrega."
         },
         "Innovation": {
             "Title": "Soluções impulsionadas por tecnologia",
-            "Content": "A integração de ferramentas com IA e sistemas ERP modernos permite-nos prestar serviços mais rápidos e precisos sem perder o contacto humano essencial. Portais seguros, fluxos automatizados e análises avançadas oferecem visibilidade imediata sem perturbar a sua governação."
+            "Content": "Usamos o Odoo e ferramentas de IA nas tarefas repetitivas: registo de documentos, reconciliações bancárias, painéis de controlo. O seu processo continua a ser acompanhado por uma pessoa da equipa que conhece."
         }
     },
     "FAQ": {
@@ -80,5 +80,10 @@
     },
     "Testimonials": {
         "SectionTitle": "Testemunhos"
+    },
+    "DirectAnswer": {
+        "Start": "Para começar: {quote} ou {contact}.",
+        "Quote": "obtenha um orçamento instantâneo",
+        "Contact": "entre em contacto"
     }
 }

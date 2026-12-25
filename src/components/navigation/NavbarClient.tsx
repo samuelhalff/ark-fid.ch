@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import TrackedLink from "@/src/components/ui/tracked-link";
-import Image from "next/image";
 import Defer from "@/src/components/Defer";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -61,30 +60,36 @@ export default function NavbarClient({
             aria-label={navData.labels.home}
           >
             <span className="site-logo flex items-center w-[100px] h-[32px]">
-              <Image
+              {/* eslint-disable-next-line @next/next/no-img-element -- SVG logo: next/image serves it unchanged, without its client code */}
+              <img
                 className="hidden dark:block"
                 src="/assets/arkfid--light.svg"
                 width={100}
                 height={32}
                 alt="Ark Fiduciaire"
-                sizes="(max-width: 768px) 88px, 100px"
                 decoding="async"
+                loading="lazy"
+                data-nimg="1"
+                style={{ color: "transparent" }}
               />
-              <Image
+              {/* eslint-disable-next-line @next/next/no-img-element -- SVG logo: next/image serves it unchanged, without its client code */}
+              <img
                 className="dark:hidden"
                 src="/assets/arkfid--color.svg"
                 width={100}
                 height={32}
                 alt="Ark Fiduciaire"
-                sizes="(max-width: 768px) 88px, 100px"
                 decoding="async"
+                loading="lazy"
+                data-nimg="1"
+                style={{ color: "transparent" }}
               />
             </span>
           </Link>
 
           {/* Desktop primary navigation (server-rendered) */}
           <div className="hidden min-w-0 flex-1 md:block">
-            <nav aria-label="Primary">
+            <nav aria-label={navData.labels.primaryNavigation}>
               <ul className="flex min-w-0 items-center justify-end gap-1">
                 <li>
                   <Link
@@ -174,7 +179,7 @@ export default function NavbarClient({
                   </Link>
                 </li>
                 <li className="site-header-controls ml-1">
-              <HeaderControls />
+              <HeaderControls labels={navData.labels} />
                 </li>
               </ul>
             </nav>

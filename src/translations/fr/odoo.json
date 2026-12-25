@@ -1,5 +1,4 @@
 {
-  "ImageAlt": "Train rouge traversant un viaduc alpin en hiver, Suisse",
   "Hero": {
     "Badge": "Implémentation Odoo",
     "BadgeTwo": "Digitalisation & ERP",
@@ -7,14 +6,15 @@
     "Description": "Ark Fiduciaire, fiduciaire et intégrateur Odoo à Genève, vous accompagne dans l'intégration, la personnalisation et l'évolution de votre solution Odoo. Optimisez vos processus, automatisez les tâches et gérez votre entreprise avec un ERP complet et évolutif.",
     "CTA": "Accélérer mon projet Odoo",
     "SecondaryCTA": "Rencontrer l'Équipe",
-    "OdooPartnerBadge": "Partenaire Odoo officiel"
+    "OdooListingBadge": "Référencée dans l’annuaire des fiduciaires Odoo",
+    "OdooLogoAlt": "Logo Odoo"
   },
   "Presentation": {
     "Title": "Odoo suisse: implémentation et modules métiers",
     "Subtitle": "L'ERP complet et évolutif, intégré par votre fiduciaire",
     "Intro": [
       "Odoo est une solution ERP modulaire et flexible, idéale pour digitaliser et optimiser la gestion de votre entreprise. Ark Fiduciaire, fiduciaire et intégrateur Odoo à Genève, vous accompagne dans l'intégration, la personnalisation et l'évolution de votre système Odoo.",
-      "Nous analysons vos besoins, configurons les bons modules et formons vos équipes pour assurer une adoption rapide et efficace. Notre support technique garantit la continuité et la sécurité de votre environnement Odoo.",
+      "Nous analysons vos besoins, configurons les modules utiles et formons vos équipes à leur utilisation. Après la mise en service, notre support technique reste votre interlocuteur pour votre environnement Odoo.",
       "Vos équipes restent autonomes : automatiser les tâches répétitives, extraire automatiquement les données des factures et reçus, et créer des rapports simples sans informatique.",
       "Si votre projet va plus loin, par exemple le tri automatique des factures fournisseurs par un modèle d'IA ou un agent relié à votre CRM Odoo, nous travaillons avec [les consultants en IA de houle.ai](https://houle.ai/fr/services/ai-consulting/), à Genève, qui ont mis en place ce type d'outils chez nous."
     ],
@@ -75,7 +75,7 @@
         "Title": "Facteurs de coût",
         "Body": [
           "Les coûts dépendent du nombre de modules, des intégrations, de la qualité des données, des règles TVA, du reporting attendu et du niveau d’accompagnement.",
-          "Ark Fiduciaire intervient comme partenaire Odoo avec une lecture comptable et fiduciaire suisse."
+          "Ark Fiduciaire SA est référencée dans l’annuaire des fiduciaires Odoo."
         ]
       }
     ]

@@ -15,7 +15,8 @@ function applySecurityHeaders(
 ) {
   response.headers.set("x-nonce", nonce);
   response.headers.set("Content-Security-Policy", csp);
-  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  // Also covers the standalone LBA chat and analytics beacons without fetch options.
+  response.headers.set("Referrer-Policy", "origin");
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "SAMEORIGIN");
   response.headers.set("X-DNS-Prefetch-Control", "on");

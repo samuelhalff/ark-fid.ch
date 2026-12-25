@@ -63,6 +63,9 @@ export function trackEvent(name: string, params?: AnalyticsParams) {
  */
 export function leadContext(): AnalyticsParams {
   const out: AnalyticsParams = {};
+  // After "Refuser", no campaign or AI-source value leaves with an event
+  // (same rule as the stored attribution, cleared on refusal).
+  if (!hasEffectiveConsent()) return out;
   try {
     const utm = getAttribution()?.utm;
     if (utm) {

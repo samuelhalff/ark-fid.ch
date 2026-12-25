@@ -1,3 +1,5 @@
+import { isSubmissionIdentity, type LeadRef } from "../lead-contract";
+
 export type LeadTranscriptMessage = {
   role: "user" | "assistant";
   content: string;
@@ -19,18 +21,31 @@ export type WebsiteLeadInput = {
   subject?: string;
   message?: string;
   sourceDetail: string;
+  /** Page of a lead outside the site's forms (lba.ark-fid.ch); never sent by the contact form nor the assistant. */
   pageUrl?: string;
+  /**
+   * First-touch attribution of the contact form and the assistant (src/lib/attribution.ts),
+   * present only when the visitor has not refused cookies: channel, referring domain,
+   * utm_*, landing pathname, AI label. Never a page list, a gclid or a GA client id.
+   */
+  channel?: string;
   referrer?: string;
-  gaClientId?: string;
   utm?: LeadUtmParams;
-  /** First-party attribution (pathnames only, see src/lib/attribution.ts). */
   landingPage?: string;
-  gclid?: string;
-  pagesViewed?: string[];
+  aiSource?: string;
   /** Self-declared channel (src/lib/found-via.ts) and optional detail. */
   foundVia?: string;
   foundViaDetail?: string;
   transcript?: LeadTranscriptMessage[];
+  /** Zero-based position of the first visible message in a rolling conversation. */
+  transcriptOffset?: number;
+  /**
+   * Identity of the website submission (submissionKey in src/lib/lead-contract.ts:
+   * id | form | fields hash), written in the description so a lead committed by
+   * Odoo before a timeout or gateway error can be found again, exactly, instead
+   * of created twice.
+   */
+  submission?: string;
   assignedUserId?: number;
   sourceId?: number;
   tagId?: number;
@@ -111,6 +126,36 @@ export const externalRefLine = (ref: string) => `[Formspark submission ${ref}]`;
 const escapeText = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+const submissionLine = (identity: string) => `Submission ID: ${identity}`;
+
+/**
+ * Lead fields from the validated attribution of a site form (request-validation's
+ * attributionSchema): absent after a refusal, so nothing is added.
+ */
+export function leadAttributionFields(attribution?: {
+  canal?: string;
+  referrerDomain?: string;
+  utm?: LeadUtmParams;
+  landingPage?: string;
+  aiSource?: string;
+}): Pick<WebsiteLeadInput, "channel" | "referrer" | "utm" | "landingPage" | "aiSource"> {
+  if (!attribution) return {};
+  const out: Pick<WebsiteLeadInput, "channel" | "referrer" | "utm" | "landingPage" | "aiSource"> = {};
+  if (attribution.canal) out.channel = attribution.canal;
+  if (attribution.referrerDomain) out.referrer = attribution.referrerDomain;
+  if (attribution.utm && Object.values(attribution.utm).some(Boolean)) out.utm = attribution.utm;
+  if (attribution.landingPage) out.landingPage = attribution.landingPage;
+  if (attribution.aiSource) out.aiSource = attribution.aiSource;
+  return out;
+}
+
+function transcriptLines(input: WebsiteLeadInput) {
+  return (input.transcript ?? []).map(({ role, content }, index) => {
+    const prefix = input.transcriptOffset === undefined ? "" : `${input.transcriptOffset + index + 1}. `;
+    return `${prefix}${role}: ${escapeText(content.trim())}`;
+  });
+}
+
 export function formatLeadDescription(input: WebsiteLeadInput) {
   const lines = [
     // First line, before anything a visitor typed (see descriptionHasExternalRef).
@@ -119,27 +164,23 @@ export function formatLeadDescription(input: WebsiteLeadInput) {
       : null,
     `Source: ${escapeText(trim(input.website) || WEBSITE_SOURCE)}`,
     `Source detail: ${escapeText(input.sourceDetail)}`,
+    isSubmissionIdentity(input.submission) ? submissionLine(input.submission) : null,
     input.name ? `Name: ${escapeText(input.name)}` : null,
     `Email: ${escapeText(input.email)}`,
     input.companyName ? `Company: ${escapeText(input.companyName)}` : null,
     input.phone ? `Phone: ${escapeText(input.phone)}` : null,
     input.subject ? `Subject: ${escapeText(input.subject)}` : null,
     input.pageUrl ? `Page: ${escapeText(input.pageUrl)}` : null,
+    sanitizeAttributionValue(input.channel)
+      ? `Channel: ${sanitizeAttributionValue(input.channel)}`
+      : null,
     input.referrer ? `Referrer: ${escapeText(input.referrer)}` : null,
-    // Joins this lead to GA acquisition data for offline conversion import.
-    input.gaClientId ? `GA Client ID: ${escapeText(input.gaClientId)}` : null,
     formatUtmLine(input.utm),
     sanitizeAttributionValue(input.landingPage)
       ? `Landing page: ${sanitizeAttributionValue(input.landingPage)}`
       : null,
-    sanitizeAttributionValue(input.gclid)
-      ? `GCLID: ${sanitizeAttributionValue(input.gclid)}`
-      : null,
-    input.pagesViewed?.length
-      ? `Pages viewed: ${input.pagesViewed
-          .map((page) => sanitizeAttributionValue(page))
-          .filter(Boolean)
-          .join(" > ")}`
+    sanitizeAttributionValue(input.aiSource)
+      ? `AI source: ${sanitizeAttributionValue(input.aiSource)}`
       : null,
     sanitizeAttributionValue(input.foundVia)
       ? `Found via: ${sanitizeAttributionValue(input.foundVia)}${
@@ -153,12 +194,7 @@ export function formatLeadDescription(input: WebsiteLeadInput) {
   ].filter(Boolean);
 
   if (input.transcript?.length) {
-    lines.push(
-      "Conversation:",
-      ...input.transcript.map(
-        (message) => `${message.role}: ${escapeText(message.content.trim())}`,
-      ),
-    );
+    lines.push("Conversation:", ...transcriptLines(input));
   }
 
   return lines.join("\n\n");
@@ -402,9 +438,130 @@ const getWebsiteTagId = async (config: OdooConfig, website?: string) => {
   }
 };
 
-export async function createOdooWebsiteLead(input: WebsiteLeadInput) {
+// A gateway in front of Odoo can answer one of these after Odoo committed.
+const GATEWAY_STATUSES = new Set([502, 503, 504]);
+
+/**
+ * True when the request may have reached Odoo and been committed: a timeout, a
+ * network failure or a gateway error (502, 503, 504). Any other error status is
+ * Odoo's own answer: the transaction rolled back.
+ */
+export const isAmbiguousOdooFailure = (error: unknown) => {
+  const message = error instanceof Error ? error.message : String(error);
+  const status = /^Odoo \S+ failed \((\d{3})\)/.exec(message)?.[1];
+  return status === undefined || GATEWAY_STATUSES.has(Number(status));
+};
+
+/** Text lines of an Odoo HTML description (tags as line breaks, basic entities decoded). */
+export const descriptionLines = (html: unknown) =>
+  typeof html === "string"
+    ? html
+        .replace(/<[^>]*>/g, "\n")
+        .replace(/&nbsp;/g, " ")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&amp;/g, "&")
+        .split("\n")
+        .map((line) => line.trim())
+    : [];
+
+/**
+ * Lead already created for this exact submission, or null: same address and,
+ * as the first "Submission ID:" line of its description, exactly this line
+ * (identity includes form and fields hash). The site writes that line before
+ * any visitor text, so a copy typed in a message can never stand for it. The
+ * search is a pre-filter; every candidate is checked here.
+ */
+async function findOdooLeadBySubmission(
+  config: OdooConfig,
+  email: string,
+  identity: string,
+): Promise<{ id: number; description: string } | null> {
+  const line = submissionLine(identity);
+  const payload = await odooJson2(config, "crm.lead", "search_read", {
+    domain: [
+      ["email_from", "=ilike", trim(email)],
+      ["description", "ilike", line],
+    ],
+    fields: ["id", "email_from", "description"],
+    limit: 5,
+    context: { active_test: false },
+  });
+  const result = unwrapOdooResult(payload);
+  if (!Array.isArray(result)) throw new Error("Invalid lead lookup response");
+  const wanted = trim(email).toLowerCase();
+  for (const record of result as Array<{ id?: unknown; email_from?: unknown; description?: unknown }>) {
+    const id = Number(record?.id);
+    if (!Number.isSafeInteger(id) || id <= 0) continue;
+    if (typeof record.email_from !== "string" || record.email_from.trim().toLowerCase() !== wanted) continue;
+    if (typeof record.description === "string" &&
+        descriptionLines(record.description).find((text) => text.startsWith("Submission ID:")) === line) {
+      return { id, description: record.description };
+    }
+  }
+  return null;
+}
+
+/**
+ * Compare against Odoo itself, including after a restart or a write whose answer was lost.
+ * Match the longest already-recorded prefix of the incoming window. Positions distinguish
+ * repeated questions, and older clients without positions still match by role and text.
+ */
+export async function syncOdooLeadTranscript(leadId: number, input: WebsiteLeadInput) {
+  const config = getOdooConfig();
+  if (!config || !input.submission) throw new Error("Missing lead identity");
+  const lead = await findOdooLeadBySubmission(config, input.email, input.submission);
+  if (!lead || lead.id !== leadId) throw new Error("Lead identity mismatch");
+
+  const incoming = transcriptLines(input);
+  const lines = descriptionLines(lead.description).filter(Boolean);
+  const stored = "\n" + lines.slice(lines.indexOf("Conversation:") + 1).join("\n") + "\n";
+  let overlap = incoming.length;
+  while (overlap > 0) {
+    const prefix = descriptionLines(incoming.slice(0, overlap).join("\n")).filter(Boolean).join("\n");
+    if (stored.includes("\n" + prefix + "\n")) break;
+    overlap--;
+  }
+  if (overlap === incoming.length) return;
+  const addition = incoming.slice(overlap).join("\n\n").replace(/\n/g, "<br>");
+  const result = await odooJson2(config, "crm.lead", "write", {
+    ids: [leadId],
+    vals: { description: lead.description + "<br><br>" + addition },
+  });
+  if (unwrapOdooResult(result) !== true) throw new Error("Lead transcript update failed");
+}
+
+/**
+ * Lead of a website submission: `existing` when an earlier attempt of exactly
+ * this submission had already created it (no second lead, no second
+ * notification), false when this call created it.
+ */
+export type OdooLeadRef = LeadRef;
+
+/**
+ * Durable idempotency. With a submission identity, Odoo itself is the replay
+ * store: before every create the lead is looked up by its "Submission ID" line
+ * (same address, exact line), so a retry after a restart of the site, or after
+ * the in-memory replay (src/lib/lead-contract.ts) expired, finds the first lead
+ * instead of creating a second one. Assistant retries must wait for a successful
+ * lookup. The contact form keeps its existing fallback on lookup failure.
+ */
+export async function findOrCreateOdooWebsiteLead(input: WebsiteLeadInput): Promise<OdooLeadRef | null> {
   const config = getOdooConfig();
   if (!config || shouldSkipInternalLead(input.email, config)) return null;
+
+  const submissionId = isSubmissionIdentity(input.submission) ? input.submission : null;
+  if (submissionId) {
+    try {
+      const existing = await findOdooLeadBySubmission(config, input.email, submissionId);
+      if (existing) return { id: existing.id, existing: true };
+    } catch (error) {
+      if (input.sourceDetail === "instant_quote") throw error;
+      // Odoo unreachable for the contact lookup: try the create.
+    }
+  }
 
   // Independent lookups run together (cold cache: one round trip instead of four).
   const [fields, assignedUserId, sourceId, tagId] = await Promise.all([
@@ -430,13 +587,29 @@ export async function createOdooWebsiteLead(input: WebsiteLeadInput) {
     // The source is the point of a relayed lead: never create one without it.
     throw new Error("odoo_source_field_missing");
   }
-  const payload = await odooJson2(config, "crm.lead", "create", {
-    vals_list: [values],
-  });
+  let payload: unknown;
+  try {
+    payload = await odooJson2(config, "crm.lead", "create", {
+      vals_list: [values],
+    });
+  } catch (error) {
+    // Timeout, network or gateway failure after sending: Odoo may have created
+    // the lead. Look for this exact submission once before reporting a failure.
+    // Found, it is this attempt's lead (its notification is still to send).
+    if (submissionId && isAmbiguousOdooFailure(error)) {
+      const existing = await findOdooLeadBySubmission(config, input.email, submissionId).catch(() => null);
+      if (existing) return { id: existing.id, existing: false };
+    }
+    throw error;
+  }
   const result = unwrapOdooResult(payload);
-  if (Array.isArray(result) && result[0]) return Number(result[0]);
-  if (typeof result === "number") return result;
-  return null;
+  const id = Array.isArray(result) ? Number(result[0]) : typeof result === "number" ? result : NaN;
+  return Number.isSafeInteger(id) && id > 0 ? { id, existing: false } : null;
+}
+
+/** Id of the submission's lead (found or created), or null. */
+export async function createOdooWebsiteLead(input: WebsiteLeadInput) {
+  return (await findOrCreateOdooWebsiteLead(input))?.id ?? null;
 }
 
 /** True when Odoo is configured. */

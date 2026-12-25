@@ -1,12 +1,12 @@
 {
   "default": {
     "/": {
-      "title": "Fiduciary Geneva Lausanne | Accounting & Tax Services",
-      "description": "Professional fiduciary firm in Geneva and Lausanne. Accounting, tax, payroll and corporate services. Contact us for a free quote.",
+      "title": "Fiduciary in Geneva | Accounting & Tax Services",
+      "description": "Professional fiduciary firm in Geneva. Accounting, tax, payroll and corporate services. Contact us for a free quote.",
       "keywords": "fiduciary geneva, fiduciary lausanne, romandy, accounting, tax"
     },
-    "title": "Ark Fiduciaire | Fiduciary in Geneva & Lausanne",
-    "description": "Fiduciary firm in Geneva and Lausanne delivering accounting, tax, payroll, corporate administration and domiciliation for Swiss SMEs and international groups.",
+    "title": "Ark Fiduciaire | Fiduciary in Geneva & Romandy",
+    "description": "Fiduciary firm in Geneva: accounting, tax, payroll, corporate administration and domiciliation for Swiss SMEs and international groups.",
     "keywords": "fiduciary geneva, fiduciary lausanne, romandy, switzerland, accounting, tax, payroll, corporate, domiciliation",
     "topics": [
       "fiduciary geneva",
@@ -31,7 +31,7 @@
     },
     "/contact": {
       "title": "Contact Ark Fiduciaire Geneva | English-Speaking Fiduciary",
-      "description": "Contact Ark Fiduciaire in Geneva and Lausanne for accounting, tax, payroll and incorporation services. English, French and German-speaking advisors.",
+      "description": "Contact Ark Fiduciaire in Geneva for accounting, tax, payroll and incorporation services. English, French and German-speaking advisors.",
       "keywords": "contact fiduciary geneva, english speaking fiduciary lausanne, geneva accounting services, fiduciary contact, multilingual accountants"
     },
     "/team": {
@@ -49,9 +49,14 @@
       "description": "Guides and articles on accounting, tax and payroll in Switzerland with actionable insights for SMEs and entrepreneurs in Romandy.",
       "keywords": "fiduciary resources, tax guides geneva, accounting insights, swiss tax regulations, lausanne fiduciary"
     },
+    "/ressources/articles": {
+      "title": "Articles and practical guides | Ark Fiduciaire",
+      "description": "All our articles and practical guides on accounting, tax, payroll and company law in Switzerland, written for SMEs and entrepreneurs.",
+      "keywords": "fiduciary articles, practical guides, swiss accounting, tax, payroll"
+    },
     "/agent": {
       "title": "Instant Quote – AI Assistant | Ark Fiduciaire Geneva",
-      "description": "Get an instant quote for accounting, tax, payroll and fiduciary services in Geneva and Lausanne. Our AI assistant gives immediate estimates for your business.",
+      "description": "Get an instant quote for accounting, tax, payroll and fiduciary services in Geneva and Lausanne. Our AI assistant gives you an immediate estimate.",
       "keywords": "instant quote fiduciary, ai quote assistant, online accounting quote geneva, instant tax estimate, payroll quote switzerland, business services quote lausanne, fiduciary cost estimate"
     },
     "/services": {
@@ -91,7 +96,7 @@
     },
     "/services/outsourcing": {
       "title": "Back-office outsourcing in Romandy | Ark Fiduciaire",
-      "description": "Back-office outsourcing in french-speaking switzerland. We handle your accounting, payroll and administrative management so you can focus on business growth.",
+      "description": "Back-office outsourcing in French-speaking Switzerland. We handle your accounting, payroll and administration so you can focus on growing your business.",
       "keywords": "back office outsourcing switzerland, accounting outsourcing switzerland, administrative outsourcing, outsourcing geneva, back office switzerland"
     },
     "/services/mergers-acquisitions": {
@@ -120,8 +125,8 @@
       ]
     },
     "/services/immigration": {
-      "title": "Immigration and work permits in geneva | Ark Fiduciaire",
-      "description": "Immigration and work permits in geneva. We help entrepreneurs, executives and families secure their move to Switzerland with a pragmatic, compliant approach.",
+      "title": "Immigration and work permits in Geneva | Ark Fiduciaire",
+      "description": "Immigration and work permits in Geneva. We help entrepreneurs, executives and families move to Switzerland with a pragmatic, compliant approach.",
       "keywords": "swiss immigration, work permit geneva, residence permit switzerland, anobag switzerland, immigration geneva"
     },
     "/legal/privacy": {

@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+import { buildAgentSystemPrompt } from "./system-prompt.ts";
+
+test("instructions de l'assistant : aucune coordonnée du visiteur envoyée au modèle", () => {
+  const prompt = buildAgentSystemPrompt();
+  assert.match(prompt, /Ark Fiduciaire's assistant/);
+  assert.doesNotMatch(prompt, /@|\b(Email|E-mail|Phone|Company|Name)\s*:|Client details/i);
+  assert.equal(buildAgentSystemPrompt.length, 0, "aucune donnée de la requête en entrée");
+});
+
+test("route de l'assistant : messages et instructions seuls, sans e-mail, téléphone, nom ni entreprise", () => {
+  const route = readFileSync(new URL("../../../app/api/agent/chat/route.ts", import.meta.url), "utf8");
+  const start = route.indexOf("const buildConversationItems");
+  const items = route.slice(start, route.indexOf("\n};", start));
+  assert.ok(start > 0 && items.includes("buildAgentSystemPrompt()"));
+  assert.doesNotMatch(items, /email|phone|companyName|\.name\b|payload|data\./);
+  assert.match(route, /buildConversationItems\(messages\)/);
+  assert.doesNotMatch(route, /Client details|`(Email|Phone|Company|Name): \$\{/);
+});
+
+test("politique de confidentialité : messages transmis tels qu'écrits, questions sans identification, coordonnées de la demande non ajoutées", () => {
+  const expected: Record<string, RegExp[]> = {
+    fr: [/transmis tels que vous les écrivez/, /coordonnées saisies pour demander une offre ou un rappel ne sont pas ajoutées/, /sans vous identifier/],
+    en: [/sent as you write them/, /details entered to ask for an offer or a callback are not added/, /without identifying yourself/],
+    de: [/so übermittelt werden, wie Sie sie schreiben/, /Kontaktdaten, die Sie für eine Offerte oder einen Rückruf angeben, werden dem Gespräch nicht hinzugefügt/, /ohne sich zu identifizieren/],
+    es: [/transmitidos tal como los escribe/, /introducidos para pedir una oferta o una llamada no se añaden/, /sin identificarse/],
+    pt: [/transmitidas tal como as escreve/, /introduzidos para pedir uma proposta ou um contacto telefónico não são acrescentados/, /sem se identificar/],
+  };
+  for (const [locale, patterns] of Object.entries(expected)) {
+    const legal = readFileSync(new URL(`../../translations/${locale}/legal.json`, import.meta.url), "utf8");
+    const azure = legal.split("\n").find((line) => line.includes("Azure AI Foundry")) ?? "";
+    for (const re of patterns) assert.match(azure, re, locale);
+    assert.doesNotMatch(azure, /seuls messages|messages only|allein aus|únicamente a partir|apenas a partir/, `${locale}: promesse trop large`);
+  }
+});

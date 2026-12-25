@@ -132,8 +132,8 @@
                     "Dados de uso (páginas visitadas, tempo gasto, fontes de referência)",
                     "Cookies e tecnologias de rastreamento similares",
                     "Envios de formulários de contato e comunicações",
-                    "Conteúdo do chat de IA e dados de contato (email, nome, empresa, telefone) registrados no nosso sistema de gestão de leads (Microsoft 365/SharePoint) para responder à sua solicitação",
-                    "Como você chegou ao nosso site (primeira página visitada, domínio de origem, parâmetros de campanha e páginas vistas durante a visita), enviado apenas junto com sua solicitação"
+                    "Pedidos enviados pelo formulário de contacto, ou ao assistente de IA quando pede uma proposta escrita ou que o contactemos por telefone: os seus contactos (nome, e-mail, empresa, telefone), a sua mensagem e, no caso do assistente, a conversa até ao seu pedido e as mensagens seguintes, registados como potencial cliente no nosso software de gestão Odoo para responder ao seu pedido; para que possa retomar a conversa, o seu navegador guarda-a durante 24 horas (armazenamento local), com a sessão do assistente e os dados introduzidos, até clicar em «Nova conversa»",
+                    "Como você chegou ao nosso site (canal de chegada, domínio de origem, parâmetros de campanha, primeira página visitada e, se for o caso, o assistente de IA que o enviou até nós), enviado apenas junto com sua solicitação e apenas se você não recusou os cookies"
                 ]
             }
         },
@@ -141,9 +141,9 @@
             "Title": "Análise do site e origem das solicitações",
             "Content": [
                 "Medimos o uso do nosso site e a eficácia dos nossos anúncios com o Google Analytics 4, o Google Tag Manager, o PostHog e o pixel de medição de anúncios do ChatGPT (OpenAI). Para todos os visitantes, seja qual for o país, essa medição fica ativa desde a primeira página, a menos que você clique em \"Recusar\" no aviso de cookies, ou mais tarde no link \"Cookies\" no rodapé da página. Nunca registramos o que você digita num campo, e a gravação de sessões do PostHog não funciona nas páginas que contêm dados de clientes. A nossa política de cookies detalha o que é medido, por quanto tempo é guardado e as transferências para os Estados Unidos. A mesma regra vale para o nosso subdomínio lba.ark-fid.ch.",
-                "Quando você envia uma solicitação pelo nosso formulário de contato ou pelo nosso assistente, acrescentamos como você chegou ao nosso site: a primeira página visitada, o site de origem (apenas o domínio), os parâmetros de campanha (utm_source, utm_medium, utm_campaign, utm_term, utm_content), o identificador de clique do Google Ads (gclid), se houver, e até 20 páginas vistas durante a visita. Nesta atribuição, nunca guardamos endereços completos nem outros parâmetros de URL.",
-                "Essas informações ficam na memória do seu navegador durante a visita (e, a menos que você tenha recusado os cookies, no armazenamento de sessão, apagado ao fechar a aba). Elas só nos são enviadas com a sua solicitação e são guardadas junto com ela. Usamos essas informações, com base no nosso interesse legítimo, para entender quais canais nos trazem solicitações.",
-                "A menos que você tenha recusado a análise, acrescentamos também o identificador do Google Analytics guardado no seu navegador à solicitação que você nos envia, para relacioná-la às nossas estatísticas de visitas. Recusar não impede que você entre em contato conosco."
+                "Quando você envia uma solicitação pelo nosso formulário de contato, ou pede ao nosso assistente uma proposta escrita ou um contacto telefónico, acrescentamos, exceto se você recusou os cookies, como você chegou ao nosso site: o canal de chegada (por exemplo Google, um assistente de IA, uma rede social, outro site ou um acesso direto), o site de origem (apenas o domínio), os parâmetros de campanha (utm_source, utm_medium, utm_campaign, utm_term, utm_content), a primeira página visitada (o seu caminho, sem parâmetros) e, se for o caso, o nome do assistente de IA que o enviou até nós. Nunca acrescentamos a lista de páginas vistas, o identificador de clique do Google Ads (gclid), o identificador do Google Analytics, o endereço da página a partir da qual envia, endereços completos nem outros parâmetros de URL. Se você clicou em «Recusar» no aviso de cookies, nesta visita ou numa anterior, não acrescentamos nada disso à sua solicitação.",
+                "Essas informações ficam na memória e no armazenamento de sessão do seu navegador (apagado ao fechar a aba) durante a visita; recusar os cookies apaga-as de imediato. Fora da medição de audiência descrita acima, que recebe as mesmas informações com os seus eventos, salvo se recusar os cookies, elas só nos são enviadas com a sua solicitação e são guardadas junto com ela. Usamos essas informações, com base no nosso interesse legítimo, para entender quais canais nos trazem solicitações.",
+                "Recusar os cookies não impede que você entre em contato conosco nem que use o assistente."
             ]
         },
         "LegalBasis": {
@@ -166,7 +166,7 @@
                     "Preparação de demonstrações financeiras e relatórios",
                     "Gestão de obrigações de conformidade",
                     "Comunicação sobre seus serviços e conta",
-                    "Responder pedidos do assistente de IA, registrar a conversa e preparar orçamentos de acompanhamento"
+                    "Responder às perguntas feitas ao assistente de IA e, quando pede uma proposta escrita ou um contacto telefónico, registrar a conversa e preparar orçamentos de acompanhamento"
                 ]
             },
             "BusinessOperations": {
@@ -187,8 +187,12 @@
                 "Autoridades fiscais suíças e órgãos reguladores (conforme legalmente exigido)",
                 "Bancos e instituições financeiras (para processamento de pagamentos)",
                 "Prestadores de serviços profissionais (auditores, assessoria jurídica, suporte de TI)",
-                "Odoo SA e parceiros certificados (para serviços ERP)",
-                "Provedores de serviços em nuvem com salvaguardas apropriadas, incluindo Microsoft 365/SharePoint para gestão de leads"
+                "Odoo, o nosso software de gestão: cada pedido enviado pelo formulário de contacto é aí registado como potencial cliente; no caso do assistente, apenas quando pede uma proposta escrita ou um contacto telefónico, com a conversa até esse momento, e as mensagens seguintes são acrescentadas a essa ficha",
+                "Formspark, que nos envia por e-mail uma cópia do seu pedido (os campos que preencheu, sem dados de proveniência nem identificadores)",
+                "Microsoft (Azure AI Foundry), que gera as respostas do assistente a partir das suas mensagens, transmitidas tal como as escreve (incluindo os dados de contacto que nelas indicar). Pode fazer as suas perguntas sem se identificar: essas mensagens são então enviadas apenas à Microsoft para gerar as respostas, com um identificador de segurança aleatório, e não as guardamos nem no Odoo nem no SharePoint. Os dados de contacto introduzidos para pedir uma proposta ou um contacto telefónico não são acrescentados à conversa (a Microsoft recebe depois apenas uma impressão do seu e-mail obtida por hash, como identificador de segurança). Microsoft 365 (SharePoint), onde a sessão do assistente (nome, e-mail, mensagens) é conservada após um pedido desses para continuar a conversa",
+                "Cloudflare (Turnstile), que verifica que um envio do formulário ou do assistente não vem de um robô",
+                "PostHog, que só recebe do assistente medições técnicas (tempo de resposta, volume tratado), nunca o conteúdo das mensagens",
+                "Odoo SA e os seus parceiros, para os serviços ERP que prestamos aos nossos clientes"
             ],
             "NoSelling": "Não vendemos dados pessoais para terceiros. Todo compartilhamento é conduzido com acordos de confidencialidade apropriados e medidas de proteção de dados em vigor."
         },
@@ -458,47 +462,47 @@
         "IELink": "Como desabilitar cookies no Internet Explorer"
     },
     "AppPrivacy": {
-        "Title": "Cadence app: privacy policy",
-        "LastUpdated": "Last updated",
+        "Title": "Aplicação Cadence: política de privacidade",
+        "LastUpdated": "Última atualização",
         "Supplement": {
-            "Before": "Supplements ",
-            "Link": "Ark Fiduciaire SA's privacy policy",
+            "Before": "Complementa a ",
+            "Link": "política de privacidade da Ark Fiduciaire SA",
             "After": "."
         },
         "Controller": {
-            "Title": "Controller",
-            "Content": "The organisation that gave you access to Cadence (for example Ark Fiduciaire SA, 26 boulevard Georges-Favon, 1204 Geneva, info@ark-fid.ch) decides why data is processed; Cadence is the tool it uses. Applicable law: Swiss FADP and, where relevant, GDPR."
+            "Title": "Responsável pelo tratamento",
+            "Content": "A organização que lhe deu acesso ao Cadence (por exemplo Ark Fiduciaire SA, 26 boulevard Georges-Favon, 1204 Genebra, info@ark-fid.ch) decide as finalidades do tratamento; o Cadence é a ferramenta que ela utiliza. Lei aplicável: LPD suíça e, quando aplicável, RGPD."
         },
         "Processing": {
-            "Title": "What the app processes",
+            "Title": "O que a aplicação trata",
             "Items": [
-                "Sign-in identity: name, email address and identifier of your work Microsoft (Entra) account, to sign you in and give you your rights. The session token stays on your phone, in the iPhone Keychain or the Android Keystore; it is not backed up off the device.",
-                "Client data of the firm entered or received as part of the work (invoices, bank statements, emails attached to a file, hours, documents, engagement letters). Stored in the firm's Odoo database and on the firm's infrastructure; Cadence does not sell it or use it for advertising.",
-                "Photos and documents you choose to upload (camera or files).",
-                "Voice dictation: if you use the microphone, the recording is sent to Azure OpenAI (Microsoft) for transcription. Cadence does not store the recording: it is processed in memory and discarded by Cadence once transcribed. Microsoft's processing is governed by its Azure OpenAI terms.",
-                "Notification token linked to your account (Apple Push Notification service on iPhone, Google's Firebase Cloud Messaging on Android), to deliver notifications. Notification content carries no client data. The token is deleted when you sign out.",
-                "Error reports (Sentry): technical crash information, no identity, no screen recording; email addresses and IBANs are masked before sending.",
-                "Optional app lock (Face ID / Touch ID on iPhone; fingerprint, face or screen lock on Android), processed on the device only; no biometric data leaves the phone."
+                "Identidade de início de sessão: nome, endereço de e-mail e identificador da sua conta profissional Microsoft (Entra), para iniciar a sua sessão e atribuir-lhe os seus direitos. O token de sessão permanece no seu telemóvel, no Porta-chaves (Keychain) do iPhone ou no armazenamento de chaves (Keystore) do Android; não é guardado fora do dispositivo.",
+                "Dados dos clientes do escritório introduzidos ou recebidos no âmbito do trabalho (faturas, extratos bancários, e-mails associados a um processo, horas, documentos, cartas de mandato). São armazenados na base de dados Odoo do escritório e na infraestrutura do escritório; o Cadence não os vende nem os utiliza para publicidade.",
+                "Fotografias e documentos que decida enviar (câmara ou ficheiros).",
+                "Ditado por voz: se utilizar o microfone, a gravação é enviada para o Azure OpenAI (Microsoft) para ser transcrita. O Cadence não conserva a gravação: é processada em memória e apagada pelo Cadence depois de transcrita. O tratamento pela Microsoft rege-se pelas suas condições do Azure OpenAI.",
+                "Token de notificação associado à sua conta (Apple Push Notification service no iPhone, Firebase Cloud Messaging da Google no Android), para lhe enviar as notificações. O conteúdo das notificações não contém dados de clientes. O token é eliminado quando termina a sessão.",
+                "Relatórios de erros (Sentry): informações técnicas sobre uma falha, sem identidade nem gravação de ecrã; endereços de e-mail e IBAN são ocultados antes do envio.",
+                "Bloqueio opcional da aplicação (Face ID / Touch ID no iPhone; impressão digital, rosto ou bloqueio de ecrã no Android), processado apenas no dispositivo; nenhum dado biométrico sai do telemóvel."
             ]
         },
         "NotDone": {
-            "Title": "What the app does not do",
-            "Content": "No advertising, no tracking across apps or websites, no advertising identifier, no location."
+            "Title": "O que a aplicação não faz",
+            "Content": "Nenhuma publicidade, nenhum rastreamento entre aplicações ou sites, nenhum identificador publicitário, nenhuma localização."
         },
         "Processors": {
-            "Title": "Processors",
-            "Content": "Microsoft (sign-in, Azure, SharePoint, Graph), Odoo SA (accounting), Apple and Google (notifications), Sentry (error reports), depending on the modules your organisation enables."
+            "Title": "Subcontratantes",
+            "Content": "Microsoft (início de sessão, Azure, SharePoint, Graph), Odoo SA (contabilidade), Apple e Google (notificações), Sentry (relatórios de erros), consoante os módulos ativados pela sua organização."
         },
         "Retention": {
-            "Title": "Retention",
-            "Content": "According to the organisation's legal retention duties; push tokens are deleted on sign-out."
+            "Title": "Prazo de conservação",
+            "Content": "De acordo com as obrigações legais de conservação da organização; os tokens de notificação são eliminados quando termina a sessão."
         },
         "Rights": {
-            "Title": "Your rights",
-            "Content": "Access, rectification, erasure: contact your organisation, or info@ark-fid.ch. You may lodge a complaint with the FDPIC (Federal Data Protection and Information Commissioner)."
+            "Title": "Os seus direitos",
+            "Content": "Acesso, retificação, apagamento: contacte a sua organização ou info@ark-fid.ch. Pode apresentar uma reclamação ao PFPDT (Comissário Federal para a Proteção de Dados e a Transparência)."
         },
         "Contact": {
-            "Title": "Contact",
+            "Title": "Contacto",
             "Content": "info@ark-fid.ch"
         }
     }

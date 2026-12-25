@@ -47,11 +47,11 @@ export default async function ServicesListServer({
         const desc = rest.join(":").trim();
         const IconNode = icons && icons[idx % icons.length] ? icons[idx % icons.length] : DefaultIcons[idx % DefaultIcons.length];
         return (
-          <div key={idx} className="my-5 flex items-center gap-5 overflow-hidden rounded-xl bg-card px-6 py-6 shadow-sm transition-colors hover:bg-surface-warm sm:gap-6 sm:px-8 dark:bg-muted/50">
+          <div key={idx} className="flex items-start gap-5 py-6 sm:gap-6">
             <span className="ui-icon inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground ring-1 ring-primary/20 dark:bg-primary/10 dark:text-primary shrink-0">
               {IconNode}
             </span>
-            <div className="min-w-0">
+            <div className="grid min-w-0 flex-1 lg:grid-cols-[2fr_3fr] lg:gap-10">
               <span className="font-semibold text-base sm:text-lg text-foreground block mb-2 break-anywhere">{title}</span>
               {desc && <span className="text-sm sm:text-base text-muted-foreground break-anywhere leading-relaxed">{desc}</span>}
             </div>

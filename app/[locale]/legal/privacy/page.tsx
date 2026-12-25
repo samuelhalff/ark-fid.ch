@@ -37,7 +37,12 @@ export default async function PrivacyPage(
   const params = await props.params;
   const locale = params.locale as Locale;
   const t = await getTranslations(locale, "legal");
+  const tFooter = await getTranslations(locale, "footer");
   const r = (key: string, fallback: string) => (t(key) as string) || fallback;
+  const rawRecipients = t("Privacy.DataSharing.Recipients") as unknown;
+  const recipients = Array.isArray(rawRecipients)
+    ? rawRecipients.filter((x): x is string => typeof x === "string" && x.length > 0)
+    : [];
 
   return (
     <div className="mx-auto px-5 py-16 sm:px-8 max-w-[var(--breakpoint-xl)]">
@@ -50,7 +55,7 @@ export default async function PrivacyPage(
         </p>
         <p className="text-xs dark:text-white mb-2">
           {r("Privacy.LastUpdated", "Last updated")}:{" "}
-          {formatDate("2026-11-23", locale)}
+          {formatDate("2026-12-24", locale)}
         </p>
         <p className="text-xs dark:text-white mb-2">
           {r("Privacy.AppLink.Before", "Cadence app: see its ")}
@@ -201,13 +206,13 @@ export default async function PrivacyPage(
                 <li>
                   {r(
                     "Privacy.DataCollection.WebsiteData.Items.4",
-                    "AI assistant chat content and lead details (email, name, optional company and phone) saved in our lead management system (Microsoft 365/SharePoint) to follow up on your request"
+                    "Requests sent through the contact form, or to the AI assistant when you ask for a written offer or a callback: your contact details (name, e-mail, company, phone), your message and, for the assistant, the conversation up to your request and the messages that follow, saved as a lead in our Odoo management software to answer your request; so that you can pick up the exchange again, your browser keeps it for 24 hours (local storage), with the assistant session and the details you entered, until you click “New conversation”"
                   )}
                 </li>
                 <li>
                   {r(
                     "Privacy.DataCollection.WebsiteData.Items.5",
-                    "How you found our website (first page visited, referring domain, campaign parameters and pages viewed during the visit), sent with your request"
+                    "How you found our website (arrival channel, referring domain, campaign parameters, first page visited and, where relevant, the AI assistant that sent you to us), sent only with your request and only if you have not refused cookies"
                   )}
                 </li>
               </ul>
@@ -371,36 +376,10 @@ export default async function PrivacyPage(
               )}
             </p>
             <ul className="list-disc pl-6 space-y-2">
-              <li>
-                {r(
-                  "Privacy.DataSharing.Recipients.0",
-                  "Swiss tax authorities and regulatory bodies (as legally required)"
-                )}
-              </li>
-              <li>
-                {r(
-                  "Privacy.DataSharing.Recipients.1",
-                  "Banks and financial institutions (for payment processing)"
-                )}
-              </li>
-              <li>
-                {r(
-                  "Privacy.DataSharing.Recipients.2",
-                  "Professional service providers (auditors, legal counsel, IT support)"
-                )}
-              </li>
-              <li>
-                {r(
-                  "Privacy.DataSharing.Recipients.3",
-                  "Odoo SA and certified partners (for ERP services)"
-                )}
-              </li>
-              <li>
-                {r(
-                  "Privacy.DataSharing.Recipients.4",
-                  "Cloud service providers with appropriate safeguards"
-                )}
-              </li>
+              {/* One item per recipient (legal.json Privacy.DataSharing.Recipients). */}
+              {recipients.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
             </ul>
             <p>
               {r(
@@ -697,7 +676,7 @@ export default async function PrivacyPage(
                 <a
                   href="tel:+41225125050"
                   className="text-brand-hover dark:text-brand hover:underline"
-                  aria-label="Call us at +41 22 512 50 50"
+                  aria-label={(tFooter("CallUs") as string).replace("{phone}", "+41 22 512 50 50")}
                 >
                   +41 22 512 50 50
                 </a>

@@ -1,18 +1,20 @@
 "use client";
-import {
-  NavigationMenu,
-  NavigationMenuList,
-} from "@/src/components/navigation/NavigationComponents";
 import LangSwitch from "@/src/components/navigation/LangSwitch";
 import ThemeToggle from "@/src/components/navigation/ThemeToggle";
+import type { NavData } from "@/src/components/navigation/types";
 
-export default function HeaderControls() {
+export default function HeaderControls({ labels }: { labels: NavData["labels"] }) {
   return (
-    <NavigationMenu viewport={false} style={{ zIndex: 10 }}>
-      <NavigationMenuList className="text-md gap-1 space-x-0">
-        <LangSwitch />
-        <ThemeToggle />
-      </NavigationMenuList>
-    </NavigationMenu>
+    <ul className="relative z-10 flex list-none items-center justify-center gap-1 text-md">
+      <LangSwitch switchLanguage={labels.switchLanguage} />
+      <ThemeToggle
+        labels={{
+          toggle: labels.toggleTheme,
+          light: labels.themeLight,
+          dark: labels.themeDark,
+          system: labels.themeSystem,
+        }}
+      />
+    </ul>
   );
 }

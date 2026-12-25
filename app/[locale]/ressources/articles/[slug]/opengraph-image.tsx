@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { notFound } from "next/navigation";
 import { isValidLocale, type Locale } from "@/src/lib/i18n";
-import { loadRessourcesData } from "@/src/lib/ressources";
+import { getArticle, isArticleRenderable } from "@/src/lib/articles";
 
 // Route Segment Config
 export const runtime = "nodejs";
@@ -9,35 +9,6 @@ export const runtime = "nodejs";
 export const revalidate = 86400; // 60 * 60 * 24 = 24h
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-
-interface ArticleData {
-  slug: string;
-  title: string;
-  description?: string;
-  content?: string;
-  date?: string;
-}
-
-interface RessourcesData {
-  Articles?: ArticleData[];
-}
-
-/**
- * Check if an article in a non-canonical locale is a genuine translation.
- * Returns true if the article has meaningfully different content from FR.
- */
-function isGenuineTranslation(
-  article: ArticleData,
-  canonicalArticle: ArticleData
-): boolean {
-  const sameTitle = (article.title || "") === (canonicalArticle.title || "");
-  const sameDesc =
-    (article.description || "") === (canonicalArticle.description || "");
-  const sameContent =
-    (article.content || "") === (canonicalArticle.content || "");
-  // If all three are identical, it's a duplicate, not a translation
-  return !(sameTitle && sameDesc && sameContent);
-}
 
 /**
  * Dynamic Open Graph image for article pages.
@@ -52,29 +23,11 @@ export default async function Image({
   const { slug } = params;
   const locale: Locale = isValidLocale(params.locale) ? params.locale : "fr";
   
-  // Load locale-specific translations
-  const ressources = loadRessourcesData(locale) as RessourcesData;
-  const article = ressources.Articles?.find((entry) => entry.slug === slug);
-  
-  // If article doesn't exist in this locale, return 404
-  if (!article) {
-    notFound();
-  }
-  
-  // For non-French locales, check if it's a genuine translation
-  if (locale !== "fr") {
-    try {
-      const frRessources = loadRessourcesData("fr") as RessourcesData;
-      const frArticle = frRessources.Articles?.find((a) => a.slug === slug);
-      
-      // If we can compare to FR and it's a duplicate, return 404
-      if (frArticle && !isGenuineTranslation(article, frArticle)) {
-        notFound();
-      }
-    } catch {
-      // If FR translations can't be loaded, continue with the image
-    }
-  }
+  // Same rule as the article page: 404 exactly when the page is a 404, and
+  // the French article for a locale without its own version.
+  if (!isArticleRenderable(locale, slug)) notFound();
+  const article = getArticle(locale, slug) ?? getArticle("fr", slug);
+  if (!article) notFound();
 
   const brand = "Ark Fiduciaire";
   const bg =
@@ -121,7 +74,11 @@ export default async function Image({
             {brand}
           </div>
           <div style={{ fontSize: 20, opacity: 0.85, display: "flex" }}>
-            {locale.toUpperCase()} · {new Date().getFullYear()}
+            {locale.toUpperCase()}
+            {/* Year of the article's own date, never the render date. */}
+            {/^\d{4}/.test(article.updated ?? article.date ?? "")
+              ? ` · ${(article.updated ?? article.date ?? "").slice(0, 4)}`
+              : ""}
           </div>
         </div>
       </div>

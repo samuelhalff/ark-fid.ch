@@ -8,6 +8,7 @@ import fs from "fs";
 import path from "path";
 import type { FAQEntry } from "./structuredData";
 import type { Locale } from "./i18n-locales";
+import { fillOfferTokens } from "./offers";
 
 export type PageFaq = { title: string; entries: FAQEntry[] };
 
@@ -15,7 +16,8 @@ type RawFaq = { Title?: unknown; Questions?: unknown };
 
 function readJson(locale: string, ns: string): Record<string, unknown> | null {
   try {
-    return JSON.parse(fs.readFileSync(path.join(process.cwd(), "src", "translations", locale, `${ns}.json`), "utf8"));
+    const raw = JSON.parse(fs.readFileSync(path.join(process.cwd(), "src", "translations", locale, `${ns}.json`), "utf8"));
+    return fillOfferTokens(raw, locale); // prices: src/lib/offers.ts
   } catch {
     return null;
   }
@@ -43,4 +45,31 @@ export function getPageFaq(locale: Locale, ns: string, memberSlug?: string): Pag
     return parseFaq(members?.[memberSlug]);
   }
   return parseFaq(data.Faq);
+}
+
+/** Highest question number read from faq.json (Question1/Answer1 … Question16/Answer16). */
+const HOME_FAQ_MAX = 16;
+
+export type HomeFaq = PageFaq & { subtitle: string };
+
+/**
+ * Home page FAQ (faq.json: Title, Subtitle, QuestionN/AnswerN). The same
+ * entries feed the visible section and its FAQPage JSON-LD
+ * (app/[locale]/home/components/faq.tsx).
+ */
+export function parseHomeFaq(raw: Record<string, unknown> | null): HomeFaq | null {
+  if (!raw) return null;
+  const s = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const entries: FAQEntry[] = [];
+  for (let i = 1; i <= HOME_FAQ_MAX; i++) {
+    const question = s(raw[`Question${i}`]);
+    const answer = s(raw[`Answer${i}`]);
+    if (question && answer) entries.push({ question, answer });
+  }
+  if (!entries.length) return null;
+  return { title: s(raw.Title) || "FAQ", subtitle: s(raw.Subtitle), entries };
+}
+
+export function getHomeFaq(locale: Locale): HomeFaq | null {
+  return parseHomeFaq(readJson(locale, "faq") ?? readJson("en", "faq"));
 }

@@ -3,7 +3,7 @@
     "About": "Acerca de",
     "Services": "Servicios",
     "AllServices": "Todos los servicios",
-    "Agent": "Presupuesto instantáneo",
+    "Agent": "Asistente de presupuestos",
     "Contact": "Contacto",
     "Team": "Equipo",
     "Our partners": "Nuestros socios",
@@ -51,5 +51,17 @@
         "Light": "Claro",
         "Dark": "Oscuro",
         "System": "Sistema"
-    }
+    },
+    "SkipToContent": "Saltar al contenido",
+    "PrimaryNavigation": "Navegación principal",
+    "OpenMenu": "Abrir el menú",
+    "ToggleTheme": "Cambiar de tema",
+    "Appearance": "Apariencia",
+    "SwitchLanguage": "Cambiar el idioma a {language}",
+    "Breadcrumb": "Ruta de navegación",
+    "BackToTop": "Volver arriba",
+    "LinkedInProfile": "Perfil de LinkedIn",
+    "PortraitOf": "Retrato de {name}",
+    "AvatarPlaceholder": "Avatar provisional de {name}",
+    "Email": "Correo electrónico"
 }

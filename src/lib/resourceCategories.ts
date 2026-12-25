@@ -10,6 +10,7 @@ export type ResourceCategoryId =
   | "ma"
   | "family-office"
   | "incorporation"
+  | "liquidation"
   | "immigration"
   | "finance"
   | "regulatory"
@@ -38,6 +39,7 @@ const categoryOrder: ResourceCategoryId[] = [
   "ma",
   "family-office",
   "incorporation",
+  "liquidation",
   "immigration",
   "finance",
   "regulatory",

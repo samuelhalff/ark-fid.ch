@@ -102,7 +102,7 @@ function FormLabel({
   );
 }
 
-function FormControl({ ...props }: React.ComponentProps<typeof Slot>) {
+function FormControl({ described = true, ...props }: React.ComponentProps<typeof Slot> & { described?: boolean }) {
   const { error, formItemId, formDescriptionId, formMessageId } =
     useFormField();
 
@@ -111,9 +111,7 @@ function FormControl({ ...props }: React.ComponentProps<typeof Slot>) {
       data-slot="form-control"
       id={formItemId}
       aria-describedby={
-        !error
-          ? `${formDescriptionId}`
-          : `${formDescriptionId} ${formMessageId}`
+        [described && formDescriptionId, error && formMessageId].filter(Boolean).join(" ") || undefined
       }
       aria-invalid={!!error}
       {...props}
@@ -144,6 +142,7 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
 
   return (
     <p
+      role="alert"
       data-slot="form-message"
       id={formMessageId}
       className={cn("text-destructive text-sm", className)}

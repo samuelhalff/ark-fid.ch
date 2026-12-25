@@ -12,6 +12,7 @@ import { buildInternalUrl } from "@/src/lib/paths";
 import PageHero from "@/src/components/site/page-hero";
 import SectionHeading from "@/src/components/site/section-heading";
 import Reveal from "@/src/components/motion/reveal";
+import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import {
   buildResourceCategories,
   fallbackCategoryLabel,
@@ -19,6 +20,7 @@ import {
   type ResourceCategoryLabels,
 } from "@/src/lib/resourceCategories";
 import { loadRessourcesData } from "@/src/lib/ressources";
+import { isArticleRenderable } from "@/src/lib/articles";
 
 type ArticlesSearchParams = Record<string, string | string[] | undefined>;
 
@@ -30,6 +32,7 @@ interface RessourceArticle {
   date?: string;
   category?: string;
   tags?: string[];
+  series?: string;
 }
 
 interface FAQEntry {
@@ -50,6 +53,7 @@ interface RessourcesLinks {
 
 interface RessourcesData {
   IntroTitle?: string;
+  IntroLead?: string;
   IntroText?: string;
   IntroShort?: string;
   ArticlesShort?: string;
@@ -114,6 +118,7 @@ async function loadRessources(locale: Locale): Promise<RessourcesData> {
 
     return {
       IntroTitle: data.IntroTitle,
+      IntroLead: data.IntroLead,
       IntroText: data.IntroText,
       IntroShort: data.IntroShort,
       ArticlesShort: data.ArticlesShort,
@@ -162,8 +167,12 @@ export default async function RessourcesPage(
   const articlesMap = new Map(
     articlesLocale.map((article) => [article.slug, article])
   );
+  // Only articles whose page renders in this locale: a data report (series)
+  // without a local version, or a copy identical to the French one, is a 404 there.
   const articlesCanonical = [...articlesFr]
+    .filter((article) => !article.series || articlesMap.has(article.slug))
     .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+    .filter((article) => isArticleRenderable(locale, article.slug))
     .map((article) => articlesMap.get(article.slug) ?? article);
 
   const labels = {
@@ -196,9 +205,21 @@ export default async function RessourcesPage(
     }))
     .filter((category) => category.articles.length > 0);
   const faqItems = ressources.FAQ?.Items || [];
+  // The client grid only needs what a card shows (and what its category filter reads):
+  // never the article bodies, which made the HTML ~500 KB.
+  const articleCards = articlesCanonical.map(
+    ({ slug, title, description, author, date, category }) => ({
+      slug,
+      title,
+      description,
+      author,
+      date,
+      category,
+    }),
+  );
 
   return (
-    <main className="mx-auto max-w-[1240px] px-5 py-10 sm:px-8">
+    <div className="mx-auto max-w-[1240px] px-5 py-10 sm:px-8 relative z-0">
       <script
         type="application/ld+json"
         nonce={nonce}
@@ -243,7 +264,7 @@ export default async function RessourcesPage(
           }}
         />
       )}
-      <nav aria-label="Breadcrumb" className="mt-8 mb-8">
+      <nav aria-label={(tNav("Breadcrumb") as string) || "Breadcrumb"} className="mt-8 mb-8">
         <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
           <li>
             <a
@@ -254,19 +275,99 @@ export default async function RessourcesPage(
             </a>
           </li>
           <li className="flex items-center gap-1">
-            <span className="text-muted-foreground/60">/</span>
+            <span className="text-muted-foreground">/</span>
             <span aria-current="page" className="font-medium text-foreground">
               {resourcesLabel}
             </span>
           </li>
         </ol>
       </nav>
-      <Reveal className="mb-16">
+      {/* The articles come first (#11 of the round-5 reviews): a one-line
+          lead under the H1, then the list; the longer note follows it. */}
+      <Reveal className="mb-8">
         <PageHero
           eyebrow={ressources.IntroShort || "Ressources"}
           title={ressources.IntroTitle || "Resources"}
-          description={ressources.IntroText || "Helpful resources and documents"}
+          description={ressources.IntroLead || ressources.IntroText || ""}
+        />
+      </Reveal>
+
+      <section id="articles" className="mb-20">
+        <Reveal className="mb-6 max-w-3xl">
+          <SectionHeading
+            title={ressources.ArticlesTitle || "Articles"}
+            align="left"
+            titleClassName="text-3xl sm:text-4xl"
+          />
+        </Reveal>
+        <Suspense
+          fallback={
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-8">
+              <div className="h-40 rounded-lg bg-muted/40" />
+              <div className="h-40 rounded-lg bg-muted/40" />
+              <div className="h-40 rounded-lg bg-muted/40" />
+            </div>
+          }
         >
+          <ProgressiveResourceGrid
+            articles={articleCards}
+            locale={locale}
+            labels={labels}
+            categoryLabels={categoryLabels}
+            step={12}
+            loadMoreLabel={ressources.LoadMoreArticles || "Load more articles"}
+            showAllLabel={ressources.ShowAllArticles || "Show all"}
+          />
+        </Suspense>
+        <nav
+          aria-label={ressources.ArticlesTitle || resourcesLabel}
+          className="mt-12 border-t border-border/70 pt-8 text-sm"
+        >
+          {/* Full directory, one native disclosure per category: every
+              article link stays in the HTML without repeating the list above
+              at full length. */}
+          <div className="grid items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {articlesByCategory.map((category) => (
+              <details
+                key={category.id}
+                data-resource-directory
+                className="group rounded-2xl bg-surface-warm px-4 py-3 shadow-sm dark:bg-card"
+              >
+                <summary className="flex list-none cursor-pointer select-none items-center [&::-webkit-details-marker]:hidden justify-between gap-3 rounded-sm py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                  <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    {category.label ||
+                      categoryLabels[category.id as ResourceCategoryId] ||
+                      fallbackCategoryLabel(category.id)}
+                    <span className="ml-2 font-normal tabular-nums">
+                      ({category.articles.length})
+                    </span>
+                  </h3>
+                  <CaretDown
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                  />
+                </summary>
+                <ul className="mt-3 space-y-2 pb-2">
+                  {category.articles.map((article) => (
+                    <li key={article.slug}>
+                      <a
+                        href={buildInternalUrl(
+                          `/ressources/articles/${article.slug}`,
+                          locale,
+                        )}
+                        className="text-foreground underline-offset-4 hover:underline"
+                      >
+                        {article.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
+        </nav>
+        <div className="mt-12 max-w-3xl space-y-4 text-base leading-7 text-muted-foreground">
+          {ressources.IntroText ? <p>{ressources.IntroText}</p> : null}
           <div className="flex flex-wrap gap-2">
             {[
               {
@@ -291,70 +392,9 @@ export default async function RessourcesPage(
               </a>
             ))}
           </div>
-        </PageHero>
-      </Reveal>
-
-      <section id="articles" className="mb-20">
-        <Reveal className="mb-8 max-w-3xl">
-          <SectionHeading
-            eyebrow={ressources.ArticlesShort || "Articles"}
-            title={ressources.ArticlesTitle || "Articles"}
-            align="left"
-            titleClassName="text-3xl sm:text-4xl"
-          />
-        </Reveal>
-        <Suspense
-          fallback={
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-8">
-              <div className="h-40 rounded-lg bg-muted/40" />
-              <div className="h-40 rounded-lg bg-muted/40" />
-              <div className="h-40 rounded-lg bg-muted/40" />
-            </div>
-          }
-        >
-          <ProgressiveResourceGrid
-            articles={articlesCanonical}
-            locale={locale}
-            labels={labels}
-            categoryLabels={categoryLabels}
-            step={12}
-            loadMoreLabel={ressources.LoadMoreArticles || "Load more articles"}
-            showAllLabel={ressources.ShowAllArticles || "Show all"}
-          />
-        </Suspense>
-        <nav
-          aria-label={`${resourcesLabel} articles`}
-          className="mt-12 border-t border-border/70 pt-8 text-sm"
-        >
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {articlesByCategory.map((category) => (
-              <div key={category.id}>
-                <h3 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  {category.label ||
-                    categoryLabels[category.id as ResourceCategoryId] ||
-                    fallbackCategoryLabel(category.id)}
-                </h3>
-                <ul className="space-y-2">
-                  {category.articles.map((article) => (
-                    <li key={article.slug}>
-                      <a
-                        href={buildInternalUrl(
-                          `/ressources/articles/${article.slug}`,
-                          locale,
-                        )}
-                        className="text-foreground underline-offset-4 hover:underline"
-                      >
-                        {article.title}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </nav>
+        </div>
       </section>
-      <FAQSection faq={ressources.FAQ || {}} locale={locale} nonce={nonce} />
+      <FAQSection faq={ressources.FAQ || {}} locale={locale} />
 
       <ContactSection
         locale={locale}
@@ -374,7 +414,7 @@ export default async function RessourcesPage(
           "Get an instant quote"
         }
       />
-    </main>
+    </div>
   );
 }
 

@@ -1,45 +1,69 @@
 {
     "Title": "Presupuesto instantáneo",
-    "Subtitle": "Obtén una estimación rápida para tu solicitud.",
-    "Intro": "Describe tu necesidad y recibe los próximos pasos.",
+    "Subtitle": "Obtenga una estimación orientativa sin dar sus datos de contacto.",
+    "Intro": "Tras la primera respuesta, puede solicitar una oferta por escrito o pedir que le llamemos.",
+    "EstimateTitle": "Estimación orientativa",
+    "EstimateTips": "Indique el servicio, la forma jurídica y el número mensual de facturas o nóminas.",
     "Lead": {
-        "Title": "Abrir el chat",
-        "Description": "Introduce tu correo para acceder al chat.",
-        "Helper": "Lo usamos para enviarte la estimación y contactarte si es necesario.",
+        "Title": "Hablar con nuestro asistente",
+        "Description": "Indique su nombre y su correo para recibir una respuesta por escrito.",
+        "Helper": "Los usamos solo para responder a esta solicitud.",
         "VerificationLabel": "Verificación",
         "VerificationRequired": "Completa la verificación.",
         "Fields": {
             "Name": "Nombre",
-            "Email": "Correo"
+            "Email": "Correo",
+            "Phone": "Teléfono"
         },
         "Placeholders": {
             "Name": "Tu nombre",
-            "Email": "correo@ejemplo.com"
+            "Email": "correo@ejemplo.com",
+            "Phone": "+41..."
         },
-        "Button": "Abrir el chat",
-        "Confirmed": "Chat listo"
+        "Button": "Enviar mi solicitud",
+        "Cancel": "Cancelar",
+        "Notice": "Haga su pregunta sin identificarse. Solo le pedimos sus datos si desea una oferta escrita o que le llamemos.",
+        "Confirmed": "Gracias, Ark Fiduciaire ha recibido su solicitud. Solemos responder en 24 horas. Puede continuar la conversación aquí.",
+        "OfferButton": "Recibir una oferta escrita",
+        "CallbackButton": "Que me llamen",
+        "ActionsLabel": "Dar seguimiento a esta conversación",
+        "OfferTitle": "Recibir una oferta escrita",
+        "OfferDescription": "Indique su nombre y su correo. Le enviaremos una oferta escrita a partir de esta conversación, que se adjunta a su solicitud.",
+        "CallbackTitle": "Que me llamen",
+        "CallbackDescription": "Indique su nombre, su correo y su número de teléfono. Le llamaremos sobre esta conversación, que se adjunta a su solicitud."
     },
     "Chat": {
         "Placeholder": "Describe tu solicitud...",
+        "InputLabel": "Tu mensaje al asistente",
         "Send": "Enviar",
         "Thinking": "Pensando...",
         "Error": "No pudimos contactar al asistente. Inténtalo de nuevo.",
         "RateLimit": "Demasiadas solicitudes. Espera un momento.",
-        "StartHint": "Introduce tu correo para empezar.",
+        "StartHint": "Complete los campos obligatorios para enviar su solicitud.",
         "InvalidEmailDomain": "Utiliza un dominio de correo profesional válido.",
         "PayloadTooLarge": "Acorta tu mensaje antes de enviarlo.",
         "ReadyHint": "Chat listo. Puedes empezar a escribir abajo.",
         "ClearHistory": "Se produjo un error. Borrar historial.",
-        "Reconnect": "Reconectar"
+        "Reconnect": "Reconectar",
+        "NewConversation": "Nueva conversación",
+        "NewConversationConfirm": "¿Borrar esta conversación y tus datos en este dispositivo para empezar una nueva solicitud?",
+        "NewConversationConfirmButton": "Borrar y empezar de nuevo",
+        "NewConversationCancel": "Mantener la conversación"
     },
     "Suggestions": {
-        "Title": "Prueba una de estas preguntas",
+        "Title": "Ejemplos para adaptar antes de enviar",
         "Items": [
-            "Estimación del coste de una domiciliación en Ginebra",
-            "¿Qué documentos se necesitan para constituir una empresa en Suiza?",
-            "Necesitamos nóminas para 12 empleados: ¿cuál es el siguiente paso?"
+            "¿Cuánto cuesta una domiciliación en Ginebra?",
+            "¿Cómo constituyo una sociedad limitada?",
+            "¿Cuánto cuesta gestionar las nóminas?"
+        ],
+        "ServiceContext": "Tu solicitud se refiere a: {service}",
+        "ServiceItems": [
+            "{service}: quisiera una estimación para mi situación",
+            "{service}: ¿qué información necesitan para una estimación?",
+            "{service}: ¿cómo solicito una oferta por escrito?"
         ]
     },
-    "Disclaimer": "Las respuestas son orientativas y serán confirmadas por un especialista.",
-    "AttributionNotice": "Junto con su solicitud enviamos también cómo llegó a nuestro sitio (sitio de origen, campaña, páginas vistas durante esta visita). Más detalles en nuestra política de privacidad."
+    "Disclaimer": "Las respuestas son orientativas. Si solicita una oferta por escrito, un especialista confirma el presupuesto.",
+    "AttributionNotice": "Junto con su solicitud enviamos también cómo llegó a nuestro sitio (canal de llegada, sitio de origen, campaña, primera página visitada), salvo si ha rechazado las cookies: nunca la lista de páginas vistas. Más detalles en nuestra política de privacidad."
 }

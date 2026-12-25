@@ -20,6 +20,8 @@ type Props = {
     shareEmail: string;
     copyLink: string;
     copied: string;
+    /** Visible name of the e-mail button. */
+    email?: string;
   };
 };
 
@@ -90,16 +92,16 @@ export default function ShareButtons({ url, title, className, labels }: Props) {
         <WhatsappLogo className="h-4 w-4" weight="fill" aria-hidden="true" />
         WhatsApp
       </a>
-      <a className={baseBtn} href={links.mailto} aria-label={text.shareEmail}>
+      {/* The accessible name contains the visible word (WCAG 2.5.3, label in name). */}
+      <a className={baseBtn} href={links.mailto} aria-label={`Email, ${text.shareEmail}`}>
         <EnvelopeSimple className="h-4 w-4" aria-hidden="true" />
-        Email
+        {text.email ?? "Email"}
       </a>
       <button
         type="button"
         className={baseBtn}
         onClick={copyLink}
         aria-live="polite"
-        aria-label={text.copyLink}
       >
         <LinkSimple className="h-4 w-4" aria-hidden="true" />
         {copied ? text.copied : text.copyLink}

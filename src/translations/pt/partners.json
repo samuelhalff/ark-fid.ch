@@ -4,7 +4,8 @@
     "Hero": {
         "Badge": "Parcerias Estratégicas",
         "CTA": "Fazer Parceria Conosco",
-        "SecondaryCTA": "Conhecer nossa equipe"
+        "SecondaryCTA": "Conhecer nossa equipe",
+        "ImageAlt": ""
     },
     "Presentation": {
         "Title": "Construindo Parcerias Fortes",
@@ -87,5 +88,7 @@
                 "Answer": "Sim, a página está aberta a oportunidades de parceria: escreva-nos através da página de contacto para falarmos."
             }
         ]
-    }
+    },
+    "LogoAlt": "Logótipo de {name}",
+    "VisitWebsite": "Visitar o site"
 }

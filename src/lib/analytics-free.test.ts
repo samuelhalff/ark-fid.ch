@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import { ANALYTICS_FREE_HEADER, analyticsFreeCsp, isAnalyticsFree } from "./analytics-free.ts";
@@ -44,6 +44,12 @@ test("the client can send files to SharePoint (uploads go browser → upload ses
   }
 });
 
+test("analytics beacons and standalone LBA chat inherit an origin-only referrer", () => {
+  const middleware = readFileSync(new URL("../../middleware.ts", import.meta.url), "utf8");
+  assert.match(middleware, /response\.headers\.set\("Referrer-Policy", "origin"\)/);
+  assert.match(middleware, /applySecurityHeaders\(response, \{ nonce: "", csp: LBA_PAGE_CSP/);
+});
+
 test("middleware and root layout are wired to the analytics-free rule", () => {
   const middleware = readFileSync(new URL("../../middleware.ts", import.meta.url), "utf8");
   // kyc. branch, tax. branch and the main-host branch all use the header and the strict CSP.
@@ -54,11 +60,31 @@ test("middleware and root layout are wired to the analytics-free rule", () => {
   const layout = readFileSync(new URL("../../app/layout.tsx", import.meta.url), "utf8");
   assert.match(layout, /ANALYTICS_FREE_HEADER/);
   assert.match(layout, /analyticsFree \? null : \(\s*<script[\s\S]*?buildConsentBootstrap/);
-  const gated = layout.slice(layout.indexOf("{analyticsFree ? null : (\n                <>"));
-  for (const tracker of ["<CookieConsent", "<OpenAiPixel", "<AttributionTracker", "<EngagementTracker"]) {
+  const gated = layout.match(/\{analyticsFree \? null : \(\s*<>([\s\S]*?)<\/>\s*\)\}/)?.[1];
+  assert.ok(gated, "the trackers block is gated on analyticsFree");
+  // The banner and the late trackers are rendered once, inside the gate only.
+  for (const tracker of ["<CookieConsent", "<LateTrackers"]) {
     assert.ok(gated.includes(tracker), `${tracker} is rendered only outside analytics-free pages`);
     assert.equal(layout.split(tracker).length, 2, `${tracker} rendered once`);
   }
+  // The pixel, the attribution copy and the engagement tracker live in LateTrackers only
+  // (loaded after idle / first interaction): never directly in the root layout.
+  const late = readFileSync(new URL("../components/LateTrackers.tsx", import.meta.url), "utf8");
+  for (const tracker of ["OpenAiPixel", "AttributionTracker", "EngagementTracker"]) {
+    assert.equal(late.split(`<${tracker}`).length, 2, `${tracker} rendered once in LateTrackers`);
+    assert.doesNotMatch(layout, new RegExp(`\\b${tracker}\\b`), `${tracker} is not imported or rendered by the layout`);
+  }
+  // Nowhere else in the app renders them (a page could otherwise bypass the gate).
+  const root = new URL("../../", import.meta.url);
+  const renderers: string[] = [];
+  for (const dir of ["app", "src"]) {
+    for (const file of readdirSync(new URL(`${dir}/`, root), { recursive: true }) as string[]) {
+      if (!/\.(tsx|ts|jsx|js)$/.test(file) || /\.test\.[jt]sx?$/.test(file)) continue;
+      const src = readFileSync(new URL(`${dir}/${file}`, root), "utf8");
+      if (/<(LateTrackers|OpenAiPixel|AttributionTracker|EngagementTracker|CookieConsent)\b/.test(src)) renderers.push(`${dir}/${file}`);
+    }
+  }
+  assert.deepEqual(renderers.sort(), ["app/layout.tsx", "src/components/LateTrackers.tsx"]);
   assert.equal(ANALYTICS_FREE_HEADER, "x-analytics-free");
 });
 

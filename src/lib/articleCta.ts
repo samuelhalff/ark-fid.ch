@@ -9,6 +9,7 @@ export const categoryServicePath: Partial<Record<ResourceCategoryId, string>> =
     tax: "/services/taxes",
     payroll: "/services/payroll",
     audit: "/services/accounting",
+    liquidation: "/services/corporate",
     corporate: "/services/corporate",
     domiciliation: "/services/domiciliation",
     outsourcing: "/services/outsourcing",
@@ -26,3 +27,14 @@ export const getCategoryServicePath = (
   category
     ? categoryServicePath[category as ResourceCategoryId]
     : undefined;
+
+// Articles whose category does not match the help a reader needs at the
+// mid-article CTA: use the existing corporate service copy for liquidation.
+export const articleCtaCategoryOverride: Record<string, ResourceCategoryId> = {
+  "liquidation-societe-suisse": "corporate",
+};
+
+export const getArticleCtaCategory = (
+  slug: string,
+  category: string | undefined,
+): string => articleCtaCategoryOverride[slug] ?? category ?? "";

@@ -1,45 +1,69 @@
 {
     "Title": "Instant quote",
-    "Subtitle": "Get a quick estimate for your request.",
-    "Intro": "Describe what you need and receive the next steps.",
+    "Subtitle": "Ask without giving contact details. You get an indicative estimate.",
+    "Intro": "After the first reply, you can request a written offer or a callback.",
+    "EstimateTitle": "Indicative estimate",
+    "EstimateTips": "Include the service, legal structure and monthly invoice or payroll volume.",
     "Lead": {
         "Title": "Speak to our agent",
-        "Description": "Add your email to speak to our agent.",
-        "Helper": "We use it to send your estimate and follow up if needed.",
+        "Description": "Enter your name and e-mail to get a written answer.",
+        "Helper": "We use them only to answer this request.",
         "VerificationLabel": "Verification",
         "VerificationRequired": "Please complete the verification.",
         "Fields": {
             "Name": "Name",
-            "Email": "Email"
+            "Email": "Email",
+            "Phone": "Phone"
         },
         "Placeholders": {
             "Name": "Your name",
-            "Email": "email@example.com"
+            "Email": "email@example.com",
+            "Phone": "+41..."
         },
-        "Button": "Speak to our agent",
-        "Confirmed": "Chat ready"
+        "Button": "Send my request",
+        "Cancel": "Cancel",
+        "Notice": "Ask your question without identifying yourself. We only ask for your details if you want a written offer or a callback.",
+        "Confirmed": "Thank you, Ark Fiduciaire has received your request. We usually reply within 24 hours. You can continue the conversation here.",
+        "OfferButton": "Get a written offer",
+        "CallbackButton": "Request a callback",
+        "ActionsLabel": "Follow up on this conversation",
+        "OfferTitle": "Get a written offer",
+        "OfferDescription": "Enter your name and e-mail. We will send you a written offer based on this conversation, which is attached to your request.",
+        "CallbackTitle": "Request a callback",
+        "CallbackDescription": "Enter your name, e-mail and phone number. We will call you back about this conversation, which is attached to your request."
     },
     "Chat": {
         "Placeholder": "Describe your request...",
+        "InputLabel": "Your message to the assistant",
         "Send": "Send",
         "Thinking": "Thinking...",
         "Error": "We couldn't reach the assistant. Please try again.",
         "RateLimit": "Too many requests. Please wait a moment.",
-        "StartHint": "Enter your email to start.",
+        "StartHint": "Complete the required fields to send your request.",
         "InvalidEmailDomain": "Please use a valid business email domain.",
         "PayloadTooLarge": "Please shorten your message before sending.",
         "ReadyHint": "Chat ready. You can start typing below.",
         "ClearHistory": "An error occurred. Clear history.",
-        "Reconnect": "Reconnect"
+        "Reconnect": "Reconnect",
+        "NewConversation": "New conversation",
+        "NewConversationConfirm": "Clear this conversation and your details on this device to start a new request?",
+        "NewConversationConfirmButton": "Clear and start again",
+        "NewConversationCancel": "Keep the conversation"
     },
     "Suggestions": {
-        "Title": "Try one of these questions",
+        "Title": "Examples to adapt before sending",
         "Items": [
-            "Estimate the cost for domiciliation in Geneva",
-            "What documents are needed to incorporate a company in Switzerland?",
-            "We need payroll for 12 employees—what's the next step?"
+            "How much is a registered office in Geneva?",
+            "How do I set up a Swiss LLC?",
+            "How much should I budget for payroll?"
+        ],
+        "ServiceContext": "Your request concerns: {service}",
+        "ServiceItems": [
+            "{service}: I would like an estimate for my situation",
+            "{service}: what information do you need for an estimate?",
+            "{service}: how do I request a written offer?"
         ]
     },
-    "Disclaimer": "Responses are indicative and will be confirmed by a specialist.",
-    "AttributionNotice": "With your request we also send how you found our site (referring site, campaign, pages viewed during this visit). Details in our privacy policy."
+    "Disclaimer": "Responses are indicative. If you request a written offer, a specialist confirms the quote.",
+    "AttributionNotice": "With your request we also send how you found our site (arrival channel, referring site, campaign, first page visited), unless you have refused cookies: never the list of pages viewed. Details in our privacy policy."
 }

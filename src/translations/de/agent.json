@@ -1,45 +1,69 @@
 {
     "Title": "Sofortangebot",
-    "Subtitle": "Erhalten Sie eine schnelle Schätzung für Ihre Anfrage.",
-    "Intro": "Beschreiben Sie Ihr Anliegen und erhalten Sie die nächsten Schritte.",
+    "Subtitle": "Sie erhalten eine unverbindliche Schätzung, ohne Kontaktdaten anzugeben.",
+    "Intro": "Nach der ersten Antwort können Sie eine schriftliche Offerte oder einen Rückruf anfordern.",
+    "EstimateTitle": "Unverbindliche Schätzung",
+    "EstimateTips": "Nennen Sie die Leistung, die Rechtsform und die monatliche Anzahl Rechnungen oder Lohnabrechnungen.",
     "Lead": {
-        "Title": "Chat freischalten",
-        "Description": "Geben Sie Ihre E-Mail ein, um den Chat zu nutzen.",
-        "Helper": "Wir nutzen sie, um Ihre Schätzung zu senden und bei Bedarf nachzufassen.",
+        "Title": "Mit unserem Assistenten sprechen",
+        "Description": "Geben Sie Ihren Namen und Ihre E-Mail ein, um eine schriftliche Antwort zu erhalten.",
+        "Helper": "Wir nutzen sie nur, um diese Anfrage zu beantworten.",
         "VerificationLabel": "Bestätigung",
         "VerificationRequired": "Bitte schliessen Sie die Verifizierung ab.",
         "Fields": {
             "Name": "Name",
-            "Email": "E-Mail"
+            "Email": "E-Mail",
+            "Phone": "Telefon"
         },
         "Placeholders": {
             "Name": "Ihr Name",
-            "Email": "email@beispiel.com"
+            "Email": "email@beispiel.com",
+            "Phone": "+41..."
         },
-        "Button": "Chat freischalten",
-        "Confirmed": "Chat bereit"
+        "Button": "Anfrage senden",
+        "Cancel": "Abbrechen",
+        "Notice": "Stellen Sie Ihre Frage, ohne sich zu identifizieren. Ihre Kontaktdaten fragen wir nur ab, wenn Sie eine schriftliche Offerte oder einen Rückruf wünschen.",
+        "Confirmed": "Vielen Dank, Ark Fiduciaire hat Ihre Anfrage erhalten. Wir antworten in der Regel innerhalb von 24 Stunden. Sie können das Gespräch hier fortsetzen.",
+        "OfferButton": "Schriftliche Offerte erhalten",
+        "CallbackButton": "Rückruf erhalten",
+        "ActionsLabel": "Dieses Gespräch weiterverfolgen",
+        "OfferTitle": "Schriftliche Offerte erhalten",
+        "OfferDescription": "Geben Sie Ihren Namen und Ihre E-Mail ein. Wir senden Ihnen eine schriftliche Offerte auf Grundlage dieses Gesprächs, das Ihrer Anfrage beigefügt wird.",
+        "CallbackTitle": "Rückruf erhalten",
+        "CallbackDescription": "Geben Sie Ihren Namen, Ihre E-Mail und Ihre Telefonnummer ein. Wir rufen Sie zu diesem Gespräch zurück, das Ihrer Anfrage beigefügt wird."
     },
     "Chat": {
         "Placeholder": "Beschreiben Sie Ihre Anfrage...",
+        "InputLabel": "Ihre Nachricht an den Assistenten",
         "Send": "Senden",
         "Thinking": "Einen Moment...",
         "Error": "Der Assistent ist derzeit nicht erreichbar. Bitte versuchen Sie es erneut.",
         "RateLimit": "Zu viele Anfragen. Bitte kurz warten.",
-        "StartHint": "Geben Sie Ihre E-Mail ein, um zu starten.",
+        "StartHint": "Füllen Sie die Pflichtfelder aus, um die Anfrage zu senden.",
         "InvalidEmailDomain": "Bitte verwenden Sie eine gültige geschäftliche E-Mail-Domain.",
         "PayloadTooLarge": "Bitte kürzen Sie Ihre Nachricht vor dem Senden.",
         "ReadyHint": "Chat bereit. Sie können unten losschreiben.",
         "ClearHistory": "Ein Fehler ist aufgetreten. Verlauf löschen.",
-        "Reconnect": "Erneut verbinden"
+        "Reconnect": "Erneut verbinden",
+        "NewConversation": "Neue Unterhaltung",
+        "NewConversationConfirm": "Diese Unterhaltung und Ihre Angaben auf diesem Gerät löschen, um eine neue Anfrage zu beginnen?",
+        "NewConversationConfirmButton": "Löschen und neu beginnen",
+        "NewConversationCancel": "Unterhaltung behalten"
     },
     "Suggestions": {
-        "Title": "Probieren Sie eine dieser Fragen",
+        "Title": "Beispiele zum Anpassen vor dem Senden",
         "Items": [
-            "Kosten für eine Domizilierung in Genf schätzen",
-            "Welche Dokumente braucht man für eine Firmengründung in der Schweiz?",
-            "Wir brauchen Lohnbuchhaltung für 12 Mitarbeitende – wie geht es weiter?"
+            "Was kostet ein Firmensitz in Genf?",
+            "Wie gründe ich eine GmbH?",
+            "Wie viel kostet die Lohnabrechnung?"
+        ],
+        "ServiceContext": "Ihre Anfrage betrifft: {service}",
+        "ServiceItems": [
+            "{service}: Ich möchte eine Schätzung für meine Situation",
+            "{service}: Welche Angaben brauchen Sie für eine Schätzung?",
+            "{service}: Wie fordere ich eine schriftliche Offerte an?"
         ]
     },
-    "Disclaimer": "Antworten sind indikativ und werden von einem Spezialisten bestätigt.",
-    "AttributionNotice": "Mit Ihrer Anfrage übermitteln wir auch, wie Sie auf unsere Website gekommen sind (verweisende Website, Kampagne, während dieses Besuchs angesehene Seiten). Details in unserer Datenschutzerklärung."
+    "Disclaimer": "Die Antworten sind unverbindlich. Wenn Sie eine schriftliche Offerte anfordern, bestätigt eine Fachperson die Offerte.",
+    "AttributionNotice": "Mit Ihrer Anfrage übermitteln wir auch, wie Sie auf unsere Website gekommen sind (Zugangskanal, verweisende Website, Kampagne, erste besuchte Seite), ausser wenn Sie Cookies abgelehnt haben: nie die Liste der angesehenen Seiten. Details in unserer Datenschutzerklärung."
 }

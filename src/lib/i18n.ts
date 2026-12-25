@@ -3,6 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { headers } from "next/headers";
 import { locales } from "./i18n-locales";
+import { fillOfferTokens } from "./offers";
 import type { Locale } from "./i18n-locales";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -52,7 +53,8 @@ function loadNamespace(locale: string, namespace: string): Record<string, unknow
 
   try {
     const fileContent = fs.readFileSync(filePath, "utf8");
-    const data = JSON.parse(fileContent);
+    // Prices come from src/lib/offers.ts ([[offer.*]] tokens).
+    const data = fillOfferTokens(JSON.parse(fileContent), locale);
     cache.set(cacheKey, data);
     return data;
   } catch {

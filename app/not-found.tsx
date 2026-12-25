@@ -4,5 +4,11 @@
 import LocaleNotFound from "@/app/[locale]/not-found";
 
 export default function NotFound() {
-  return <LocaleNotFound />;
+  // Outside app/[locale] there is no localized layout, hence no <main>: give the page its
+  // landmark and the skip-link target here. pt-0 keeps the spacing of the localized 404.
+  return (
+    <main id="main-content" className="pt-0">
+      <LocaleNotFound />
+    </main>
+  );
 }

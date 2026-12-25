@@ -14,6 +14,7 @@ import {
   findMemberBySlug,
   getMemberSlug,
   isPartnerRole,
+  localizeLanguageName,
 } from "@/src/lib/team";
 import { getPageMetadata } from "@/src/lib/metadata";
 import { Card, CardContent } from "@/src/components/ui/card";
@@ -205,7 +206,7 @@ export default async function TeamMemberPage(props: { params: Promise<Params> })
         nonce={nonce}
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
       />
-      <nav aria-label="Breadcrumb" className="px-0 mt-2 mb-6">
+      <nav aria-label={tNav("Breadcrumb") as string} className="px-0 mt-2 mb-6">
         <ol className="flex items-center gap-1 text-sm text-muted-foreground justify-center">
           <li>
             <a href={`${localePrefix}/`} className="hover:underline">
@@ -213,13 +214,13 @@ export default async function TeamMemberPage(props: { params: Promise<Params> })
             </a>
           </li>
           <li className="flex items-center gap-1">
-            <span className="text-muted-foreground/60">/</span>
+            <span className="text-muted-foreground">/</span>
             <a href={`${localePrefix}/team/`} className="hover:underline">
               {(t("Title") as string) || "Team"}
             </a>
           </li>
           <li className="flex items-center gap-1">
-            <span className="text-muted-foreground/60">/</span>
+            <span className="text-muted-foreground">/</span>
             <span aria-current="page" className="font-medium text-foreground">
               {title}
             </span>
@@ -234,7 +235,7 @@ export default async function TeamMemberPage(props: { params: Promise<Params> })
                 <>
                   <ImageWithFallback
                     src={mappedProfileImage as any}
-                    alt={`Portrait of ${member.name}`}
+                    alt={(tNav("PortraitOf") as string).replace("{name}", member.name)}
                     fill
                     priority
                     fetchPriority="high"
@@ -242,6 +243,7 @@ export default async function TeamMemberPage(props: { params: Promise<Params> })
                     className="object-cover object-top"
                     fallbackVariant="initials"
                     fallbackInitialsName={member.name}
+                    fallbackInitialsLabel={(tNav("AvatarPlaceholder") as string).replace("{name}", member.name)}
                     fallbackClassName="absolute inset-0"
                   />
                 </>
@@ -264,7 +266,7 @@ export default async function TeamMemberPage(props: { params: Promise<Params> })
                   href={member.social.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="LinkedIn profile"
+                  aria-label={tNav("LinkedInProfile") as string}
                   className="inline-flex items-center justify-center rounded-full hover:opacity-90 transition-opacity"
                 >
                   <Image
@@ -309,7 +311,9 @@ export default async function TeamMemberPage(props: { params: Promise<Params> })
                       <h3 className="text-sm font-semibold tracking-wide text-muted-foreground">
                         {(t("Labels.Languages") as string) || "Languages"}
                       </h3>
-                      <p className="mt-2 text-sm">{languages.join(", ")}</p>
+                      <p className="mt-2 text-sm">{languages
+                          .map((language) => localizeLanguageName(String(language), locale))
+                          .join(", ")}</p>
                     </div>
                   ) : null}
                   {memberships.length ? (
@@ -347,7 +351,7 @@ export default async function TeamMemberPage(props: { params: Promise<Params> })
 
       {/* PBM attribution note at the very bottom */}
       {isPartnerRole(member.role) ? (
-        <p className="mt-10 text-center text-xs text-muted-foreground/80">
+        <p className="mt-10 text-center text-xs text-muted-foreground">
           {(t("PBM.Note") as string) || "Senior partner at PBM law firm."}{" "}
           <a
             className="underline hover:no-underline"

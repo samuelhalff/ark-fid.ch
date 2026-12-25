@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { CookieIcon } from "@/src/components/icons/CookieIcon";
 import { cn } from "@/src/lib/utils";
 import {
+  clearAiSource,
   CONSENT_KEY,
   normaliseStoredConsent,
   readStoredConsentValue,
@@ -42,14 +43,19 @@ function setConsent(value: ConsentValue) {
 
 export default function CookieConsent({ locale = "fr", labels }: Props) {
   const [consent, setConsentState] = useState<ConsentValue | null>(null);
+  // Until the stored choice is read, the banner carries a class that CSS hides
+  // when the consent bootstrap found a stored choice (html[data-consent-stored]).
+  const [hydrated, setHydrated] = useState(false);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const manageBtnRef = useRef<HTMLButtonElement | null>(null);
   const pathname = usePathname();
   const hideManageButton = /(^|\/)agent(\/|$)/.test(pathname || "");
   // 44px hit area (button) around a 36px neutral disc (span), bottom-left so it
-  // never sits on the WhatsApp/chat bubbles or the sticky CTA.
+  // never sits on the WhatsApp/chat bubbles or the sticky CTA. Not shown under
+  // 640px, where it covered page content: the footer link "Paramètres"
+  // (#cookie-settings) opens the same settings there.
   const cookieButtonPositionClasses =
-    "fixed left-3 bottom-[var(--floating-whatsapp-bottom)] z-40 sm:left-5";
+    "fixed left-3 bottom-[var(--floating-whatsapp-bottom)] z-40 max-sm:hidden sm:left-5";
   const cookieButtonLayoutClasses =
     "group flex size-11 items-center justify-center rounded-full";
   const cookieButtonFocusClasses =
@@ -74,6 +80,7 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
   };
 
   useEffect(() => {
+    setHydrated(true);
     const stored = getStoredConsent();
     if (stored === "declined") {
       setConsent("minimal");
@@ -161,6 +168,8 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
       );
     } catch {}
     updateConsentMode("refused");
+    // Here and not only in AttributionTracker, which may not be mounted yet.
+    clearAiSource();
     setTimeout(() => focusWithoutScroll(manageBtnRef.current), 0);
   };
 
@@ -201,7 +210,10 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
       {/* Banner */}
       {consent === null && (
         <div
-          className="fixed inset-x-0 bottom-0 z-50"
+          className={cn(
+            "fixed inset-x-0 bottom-0 z-50",
+            !hydrated && "cookie-banner-prehydration",
+          )}
           role="dialog"
           aria-modal="true"
           aria-labelledby="cookie-consent-title"

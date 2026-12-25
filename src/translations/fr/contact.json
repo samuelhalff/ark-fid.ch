@@ -17,6 +17,13 @@
         "CompanyName": "Nom de l'entreprise (optionnel)",
         "Phone": "Numéro de téléphone (optionnel)",
         "Message": "Message",
+        "Subject": "Sujet (facultatif)",
+        "ChooseSubject": "Choisir un sujet",
+        "MessageHelp": "Pour un devis, précisez la forme juridique et le nombre de factures ou de salaires par mois.",
+        "RequiredFields": "* Champs obligatoires",
+        "ExtraDetails": "Informations complémentaires",
+        "DataUse": "Données transmises avec votre demande",
+        "MoreDetails": "Ajouter des précisions (facultatif)",
         "Placeholders": {
             "Name": "Votre nom",
             "Email": "votre@email.com",
@@ -27,11 +34,11 @@
         "Consent": "J'accepte d'être contacté concernant ma demande",
         "Submit": "Envoyer le message",
         "Sending": "Envoi en cours",
-        "Success": "Message envoyé avec succès !",
+        "Success": "Merci, Ark Fiduciaire a bien reçu votre message. Nous répondons généralement dans les 24 heures.",
         "Error": "Échec de l'envoi du message. Veuillez réessayer.",
         "VerificationError": "Vérification impossible. Veuillez réessayer, ou écrivez-nous à info@ark-fid.ch.",
         "RateLimited": "Trop d'envois depuis votre connexion. Réessayez plus tard, ou écrivez-nous à info@ark-fid.ch.",
-        "AttributionNotice": "Avec votre message, nous transmettons aussi la façon dont vous avez trouvé notre site (site d'origine, campagne, pages consultées pendant cette visite). Détails dans notre politique de confidentialité.",
+        "AttributionNotice": "Avec votre demande, nous transmettons aussi la façon dont vous avez trouvé notre site (canal d'arrivée, site d'origine, campagne, première page visitée), sauf si vous avez refusé les cookies : jamais la liste des pages consultées. Détails dans notre politique de confidentialité.",
         "FoundVia": {
             "Label": "Comment nous avez-vous trouvés ? (facultatif)",
             "Placeholder": "Choisir",
@@ -45,7 +52,8 @@
             "DetailLabel": "Précisez (facultatif)",
             "DetailPlaceholderAi": "Par exemple, ce que vous avez demandé à l'IA",
             "DetailPlaceholderOther": "Par exemple, un salon, un article, un partenaire"
-        }
+        },
+        "Notifications": "Notifications"
     },
     "Errors": {
         "Required": "Ce champ est obligatoire",

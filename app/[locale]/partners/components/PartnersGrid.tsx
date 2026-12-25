@@ -11,9 +11,12 @@ interface Partner {
 
 interface PartnersGridProps {
   partners: Partner[];
+  /** Template with a {name} placeholder. */
+  logoAlt: string;
+  visitWebsite: string;
 }
 
-const PartnersGrid = ({ partners }: PartnersGridProps) => {
+const PartnersGrid = ({ partners, logoAlt, visitWebsite }: PartnersGridProps) => {
   return (
     <div className="grid md:grid-cols-2 gap-6">
       {partners.map((partner, index) => (
@@ -27,7 +30,10 @@ const PartnersGrid = ({ partners }: PartnersGridProps) => {
           <div className="h-full rounded-xl bg-white p-6 shadow-md transition-colors duration-200 hover:bg-surface-warm dark:bg-gray-800 dark:hover:bg-card">
             <div className="flex items-center gap-4 mb-4">
               <div className="flex-shrink-0">
-                <PartnerLogo logo={partner.logo} title={partner.title} />
+                <PartnerLogo
+                  logo={partner.logo}
+                  alt={logoAlt.replace("{name}", partner.title)}
+                />
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="text-lg font-semibold leading-tight group-hover:text-brand-hover dark:group-hover:text-brand transition-colors text-gray-900 dark:text-white">
@@ -45,7 +51,7 @@ const PartnersGrid = ({ partners }: PartnersGridProps) => {
 
             <div className="mt-4 rounded-full bg-surface-warm/70 px-3 py-2">
               <span className="text-sm text-brand-hover dark:text-brand font-medium group-hover:underline">
-                Visit Website →
+                {visitWebsite} →
               </span>
             </div>
           </div>

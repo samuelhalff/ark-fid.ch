@@ -1,5 +1,4 @@
 {
-    "ImageAlt": "Castelo de Spiez no Lago de Thun com montanhas, Suíça",
     "Presentation": {
         "Title": "Constituição de sociedades na suíça francófona",
         "Subtitle": "Abertura rápida e conforme para seu negócio",
@@ -128,7 +127,8 @@
                 "Situation": "Um empresário estrangeiro quer constituir uma SA em Genebra e não conhece as etapas suíças.",
                 "WhatWeDo": "Escolha da estrutura, sede social, conta de consignação do capital, escritura notarial e inscrição no registo comercial, e depois contabilidade e secretariado jurídico após o registo."
             }
-        ]
+        ],
+        "PriceNote": "[[offer.sarlFormation.summary]] [[offer.saFormation.summary]]"
     },
     "Faq": {
         "Title": "Perguntas frequentes",
@@ -143,7 +143,7 @@
             },
             {
                 "Question": "Quanto custa e quanto tempo demora criar uma sociedade?",
-                "Answer": "Os custos e os prazos dependem da forma escolhida, do número de fundadores, do banco, do notário, das autorizações e das necessidades de domiciliação. Preferimos uma lista de documentos curta e verificável para evitar atrasos no registo comercial."
+                "Answer": "O nosso preço de constituição é de [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]) para uma Sàrl e de [[offer.saFormation.price]] ([[offer.saFormation.vat]]) para uma SA, honorários notariais incluídos. [[scope.incorporation.excluded]] Os prazos dependem do número de fundadores, do banco, das autorizações e das necessidades de domiciliação. Preferimos uma lista de documentos curta e verificável para evitar atrasos no registo comercial."
             },
             {
                 "Question": "Podem ajudar-me a abrir uma conta bancária para a minha sociedade?",

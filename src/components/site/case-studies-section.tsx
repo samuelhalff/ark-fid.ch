@@ -38,13 +38,13 @@ const CaseStudiesSection = ({
 }: CaseStudiesSectionProps) => {
   return (
     <section>
-      <h3 className="text-xl xs:text-2xl md:text-2xl font-bold mb-4 md:leading-[2rem] tracking-tight">
+      <h2 className="text-xl xs:text-2xl md:text-2xl font-bold mb-4 md:leading-[2rem] tracking-tight">
         {tidyTitle(title)}
-      </h3>
+      </h2>
       <p className="mb-3 max-w-3xl text-base leading-8 text-muted-foreground sm:text-lg">
         {intro}
       </p>
-      <p className="mb-8 max-w-3xl text-sm leading-7 text-muted-foreground/80">
+      <p className="mb-8 max-w-3xl text-sm leading-7 text-muted-foreground">
         {getDisclaimer(locale)}
       </p>
       <div className="grid gap-6 lg:grid-cols-3">
@@ -53,13 +53,13 @@ const CaseStudiesSection = ({
             key={item.slug}
             className="rounded-[24px] border border-border/60 bg-surface-warm p-6 dark:bg-card"
           >
-            <h4 className="text-lg font-semibold tracking-tight text-foreground">
+            <h3 className="text-lg font-semibold tracking-tight text-foreground">
               {item.title}
-            </h4>
+            </h3>
             <p className="mt-4 text-sm leading-7 text-muted-foreground">
               {item.description}
             </p>
-            <p className="mt-4 text-sm leading-7 text-foreground/85">
+            <p className="mt-4 text-sm leading-7 text-foreground">
               {item.outcome}
             </p>
           </article>

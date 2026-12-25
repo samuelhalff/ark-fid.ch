@@ -39,16 +39,14 @@ const ResourceGrid: React.FC<ResourceGridProps> = ({
   return (
     <div>
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-        {articles.map((article, index) => (
-          <div
-            key={article.slug}
-            className={index < visibleCount ? undefined : "hidden"}
-          >
+        {/* Only the visible cards are rendered; every article stays linked in the
+            HTML index below the grid (crawlable without JavaScript). */}
+        {articles.slice(0, visibleCount).map((article, index) => (
+          <div key={article.slug}>
             <ResourceCard
               title={article.title}
               description={article.description}
               href={`${prefix}/ressources/articles/${article.slug}/`}
-              author={article.author}
               date={article.date}
               category={
                 categoryBySlug?.[article.slug] && categoryLabels

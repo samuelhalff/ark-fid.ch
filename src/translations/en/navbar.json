@@ -3,7 +3,7 @@
     "About": "About us",
     "Services": "Services",
     "AllServices": "All services",
-    "Agent": "Instant quote",
+    "Agent": "Quote assistant",
     "Contact": "Contact",
     "Team": "Team",
     "Our partners": "Our partners",
@@ -51,5 +51,17 @@
         "Light": "Light",
         "Dark": "Dark",
         "System": "System"
-    }
+    },
+    "SkipToContent": "Skip to content",
+    "PrimaryNavigation": "Primary navigation",
+    "OpenMenu": "Open menu",
+    "ToggleTheme": "Toggle theme",
+    "Appearance": "Appearance",
+    "SwitchLanguage": "Switch language to {language}",
+    "Breadcrumb": "Breadcrumb",
+    "BackToTop": "Back to top",
+    "LinkedInProfile": "LinkedIn profile",
+    "PortraitOf": "Portrait of {name}",
+    "AvatarPlaceholder": "Avatar placeholder for {name}",
+    "Email": "Email"
 }

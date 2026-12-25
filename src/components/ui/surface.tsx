@@ -26,8 +26,8 @@ const actionIconClasses: Record<ActionCardVariant, string> = {
 };
 
 const actionDescriptionClasses: Record<ActionCardVariant, string> = {
-  contrast: "text-background/75 dark:text-foreground/75",
-  warm: "text-foreground/80",
+  contrast: "text-muted-inverse",
+  warm: "text-muted-foreground",
   plain: "text-muted-foreground",
   whatsapp: "text-[#315c44] dark:text-[#bde7cc]",
 };
@@ -121,8 +121,8 @@ const bannerClasses: Record<CtaBannerVariant, string> = {
 };
 
 const bannerDescriptionClasses: Record<CtaBannerVariant, string> = {
-  contrast: "text-muted-foreground dark:text-foreground/78",
-  warm: "text-foreground/80",
+  contrast: "text-muted-foreground",
+  warm: "text-muted-foreground",
 };
 
 const bannerEyebrowClasses: Record<CtaBannerVariant, string> = {
@@ -148,6 +148,8 @@ type CtaBannerProps = {
   variant?: CtaBannerVariant;
   className?: string;
   titleClassName?: string;
+  /** "p" for a callout inside running text (not a section of the outline). */
+  titleAs?: "h2" | "p";
 };
 
 export function CtaBanner({
@@ -160,6 +162,7 @@ export function CtaBanner({
   variant = "warm",
   className,
   titleClassName,
+  titleAs: TitleTag = "h2",
 }: CtaBannerProps) {
   return (
     <section
@@ -183,14 +186,16 @@ export function CtaBanner({
             {eyebrow}
           </p>
         ) : null}
-        <h2
+        <TitleTag
           className={cn(
             "mt-3 text-2xl font-semibold tracking-tight sm:text-3xl",
+            // Same wrapping as the base heading rule (globals.css), so a "p" title looks identical.
+            TitleTag === "p" && "min-w-0 break-words text-balance",
             titleClassName,
           )}
         >
           {title}
-        </h2>
+        </TitleTag>
         {description ? (
           <p
             className={cn(
@@ -209,7 +214,7 @@ export function CtaBanner({
                 size="lg"
                 variant="brand"
                 className={cn(
-                  "w-full rounded-full sm:w-auto sm:min-w-[14rem]",
+                  "h-auto min-h-10 w-full rounded-full py-2 sm:w-auto sm:min-w-[14rem]",
                   "btn-main-cta",
                 )}
               >
@@ -219,7 +224,7 @@ export function CtaBanner({
                   locale={primary.locale}
                   prefetch={false}
                 >
-                  <span>{primary.label}</span>
+                  <span className="min-w-0 whitespace-normal">{primary.label}</span>
                 </TrackedLink>
               </Button>
             ) : null}
