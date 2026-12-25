@@ -31,7 +31,7 @@
     "Question14": "Como escolher entre Genebra e Lausana para a sede da minha empresa?",
     "Answer14": "Compare os espaços disponíveis, o valor da renda e a proximidade dos seus clientes e da sua equipa. O nosso escritório fica em Genebra. A partir daí, acompanhamos também empresas do cantão de Vaud, com reuniões em Lausana a pedido.",
     "Question15": "Quais são os custos de uma fiduciária em Genebra?",
-    "Answer15": "O nosso Pack Compta Starter começa em [[offer.accountingStarter.price]] por mês ([[offer.accountingStarter.vat]]), [[offer.accountingStarter.terms]]. [[scope.accounting.excluded]] [[scope.accounting.note]] Definimos o escopo desde o início e priorizamos preços fixos e transparentes quando a missão está bem delimitada.",
+    "Answer15": "[[offer.accountingStarter.statement]] Definimos o escopo desde o início e priorizamos preços fixos e transparentes quando a missão está bem delimitada.",
     "Question16": "Que aspetos devo ter em conta ao analisar a fiscalidade de uma sociedade suíça?",
     "Answer16": "Para preparar uma consulta fiscal, indique a sede da sociedade, a sua atividade, os dividendos previstos e o país de residência dos acionistas. Se a situação for internacional, especifique os países envolvidos."
 }

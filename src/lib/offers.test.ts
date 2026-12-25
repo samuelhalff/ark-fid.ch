@@ -12,6 +12,8 @@ import path from "node:path";
 import {
   FEES,
   OFFER_LIST,
+  OFFERS,
+  starterFirstYear,
   STARTER_ENTRIES_PER_YEAR,
   fillOfferTokens,
   fillOfferTokensInString,
@@ -100,7 +102,7 @@ test("the facts decided on 24.12.2026", () => {
   assert.deepEqual(FEES, { payrollPerEmployeeMonth: 40, fileOpening: 500 });
   assert.equal(
     offerSummary("accountingStarter", "fr"),
-    "Pack Compta Starter : dès CHF 149 par mois (hors TVA), jusqu'à 200 écritures par an, comptes annuels inclus.",
+    "Pack Compta Starter : dès CHF 149 par mois (hors TVA), jusqu'à 200 écritures par an, comptes annuels inclus. " + starterFirstYear("fr"),
   );
   assert.equal(offerSummary("sarlFormation", "fr"), "Création d'une Sàrl : CHF 2'750 (hors TVA), frais de notaire inclus, émoluments du registre du commerce en sus.");
   assert.equal(offerSummary("saFormation", "fr"), "Création d'une SA : CHF 3'500 (hors TVA), frais de notaire inclus, émoluments du registre du commerce en sus.");
@@ -113,6 +115,28 @@ test("the facts decided on 24.12.2026", () => {
     const inc = getOfferScope("incorporation", l)!;
     assert.equal(inc.included.length, 5);
     assert.equal(inc.excluded.length, 4);
+  }
+});
+
+test("Starter totals track changes to both registry amounts, including in the AI facts", () => {
+  const monthly = OFFERS.accountingStarter.amount;
+  const opening = FEES.fileOpening;
+  try {
+    for (const [amount, fileOpening] of [[monthly, opening], [monthly + 1, opening], [monthly, opening + 1]]) {
+      OFFERS.accountingStarter.amount = amount;
+      Object.assign(FEES, { fileOpening });
+      for (const locale of LOCALES) {
+        const line = starterFirstYear(locale);
+        assert.ok(line.includes(formatChf(amount * 12 + fileOpening, locale)));
+        assert.ok(line.includes(formatChf(fileOpening, locale)));
+        assert.ok(line.includes(VAT_EXCLUDED[locale]));
+        assert.ok(offerStatement("accountingStarter", locale).includes(line));
+      }
+      assert.ok(offerFactLines()[0].includes(starterFirstYear("en")));
+    }
+  } finally {
+    OFFERS.accountingStarter.amount = monthly;
+    Object.assign(FEES, { fileOpening: opening });
   }
 });
 
@@ -309,6 +333,7 @@ function missingConditions(id: OfferId, text: string, l: (typeof LOCALES)[number
   if (id === "accountingStarter") {
     const scope = getOfferScope("accounting", l)!;
     need.push(
+      ["first year including opening", has(starterFirstYear(l))],
       ["cap", text.includes(String(STARTER_ENTRIES_PER_YEAR))],
       ["annual accounts", has(scope.included[1])],
       ["payroll fee", text.includes(formatChf(FEES.payrollPerEmployeeMonth, l))],

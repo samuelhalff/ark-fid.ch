@@ -31,7 +31,7 @@
     "Question14": "How do I choose between Geneva and Lausanne for my registered office?",
     "Answer14": "Compare available premises, rent and proximity to clients and staff. We also serve Vaud companies from our Geneva office and meet in Lausanne on request.",
     "Question15": "What are the costs of a fiduciary in Geneva?",
-    "Answer15": "Our Pack Compta Starter starts from [[offer.accountingStarter.price]] per month ([[offer.accountingStarter.vat]]), [[offer.accountingStarter.terms]]. [[scope.accounting.excluded]] [[scope.accounting.note]] We scope the work upfront and keep pricing fixed and transparent whenever the perimeter is clear.",
+    "Answer15": "[[offer.accountingStarter.statement]] We scope the work upfront and keep pricing fixed and transparent whenever the perimeter is clear.",
     "Question16": "What should I consider when looking at Swiss company taxes?",
     "Answer16": "For a tax discussion, specify the registered office, business activities, planned dividends and where the shareholders live. For international situations, list the countries involved."
 }

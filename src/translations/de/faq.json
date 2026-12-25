@@ -31,7 +31,7 @@
     "Question14": "Genf oder Lausanne – wie wähle ich den Sitz meiner Gesellschaft?",
     "Answer14": "Vergleichen Sie verfügbare Räume, Mietkosten und die Nähe zu Kunden und Mitarbeitenden. Unser Büro in Genf betreut auch Waadtländer Unternehmen. Termine in Lausanne sind auf Wunsch möglich.",
     "Question15": "Was kostet eine Treuhand in Genf?",
-    "Answer15": "Unser Pack Compta Starter beginnt ab [[offer.accountingStarter.price]] pro Monat ([[offer.accountingStarter.vat]]), [[offer.accountingStarter.terms]]. [[scope.accounting.excluded]] [[scope.accounting.note]] Wir definieren den Leistungsumfang vorab und bevorzugen feste, transparente Preise, wenn der Auftrag klar abgegrenzt ist.",
+    "Answer15": "[[offer.accountingStarter.statement]] Wir definieren den Leistungsumfang vorab und bevorzugen feste, transparente Preise, wenn der Auftrag klar abgegrenzt ist.",
     "Question16": "Was ist bei der Besteuerung einer Schweizer Gesellschaft zu prüfen?",
     "Answer16": "Nennen Sie für das Steuergespräch den Sitz und die Tätigkeit der Gesellschaft, geplante Dividenden und die Wohnsitzländer der Aktionäre. Geben Sie bei internationalen Sachverhalten die beteiligten Länder an."
 }

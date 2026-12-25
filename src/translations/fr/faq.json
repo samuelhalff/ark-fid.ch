@@ -31,7 +31,7 @@
     "Question14": "Genève ou Lausanne : comment choisir le siège de ma société ?",
     "Answer14": "Comparez les locaux disponibles, le coût du bail et la proximité de vos clients et de votre équipe. Notre bureau est à Genève. Nous y suivons aussi les sociétés vaudoises, avec des rendez-vous à Lausanne sur demande.",
     "Question15": "Quels sont les coûts d’une fiduciaire à Genève ?",
-    "Answer15": "Notre Pack Compta Starter démarre dès [[offer.accountingStarter.price]] par mois ([[offer.accountingStarter.vat]]), [[offer.accountingStarter.terms]]. [[scope.accounting.excluded]] [[scope.accounting.note]] Nous cadrons le périmètre en amont et privilégions un prix fixe et transparent quand la mission est bien définie.",
+    "Answer15": "[[offer.accountingStarter.statement]] Nous cadrons le périmètre en amont et privilégions un prix fixe et transparent quand la mission est bien définie.",
     "Question16": "Quels éléments examiner pour la fiscalité d’une société suisse ?",
     "Answer16": "Pour préparer une discussion fiscale, indiquez le siège de la société, son activité, les dividendes envisagés et le pays de résidence des actionnaires. En cas de situation internationale, précisez les pays concernés."
 }

@@ -142,7 +142,7 @@ test("home FAQ: all locales have the same 16 question and answer IDs", () => {
       assert.deepEqual(keys.sort(), ids.map((id) => prefix + id).sort(), locale);
     }
     assert.equal(parseHomeFaq(raw)?.entries.length, ids.length, locale);
-    assert.match(raw.Answer15, /\[\[offer\.accountingStarter\.price\]\]/, locale);
+    assert.match(raw.Answer15, /\[\[offer\.accountingStarter\.statement\]\]/, locale);
   }
 });
 

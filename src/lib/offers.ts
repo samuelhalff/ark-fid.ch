@@ -95,6 +95,20 @@ const starterHeadlines = (p: string): Localized => ({
 
 export const starterHeadline = (locale: Locale) => starterHeadlines(offerPrice("accountingStarter", locale))[locale];
 
+/** Twelve monthly instalments and one opening fee, before other services. */
+export function starterFirstYear(locale: Locale): string {
+  const total = formatChf(12 * OFFERS.accountingStarter.amount + FEES.fileOpening, locale);
+  const opening = formatChf(FEES.fileOpening, locale);
+  const vat = VAT_EXCLUDED[locale];
+  return {
+    fr: `Dès ${total} pour les 12 premiers mois (${vat}), dont ${opening} d’ouverture de dossier.`,
+    en: `From ${total} for the first 12 months (${vat}), including the ${opening} file opening fee.`,
+    de: `Ab ${total} für die ersten 12 Monate (${vat}), davon ${opening} für die Dossiereröffnung.`,
+    es: `Desde ${total} por los primeros 12 meses (${vat}), incluidos ${opening} de apertura del expediente.`,
+    pt: `A partir de ${total} pelos primeiros 12 meses (${vat}), incluindo ${opening} de abertura do processo.`,
+  }[locale];
+}
+
 export const OFFERS: Record<OfferId, OfferFact> = {
   accountingStarter: {
     id: "accountingStarter",
@@ -108,11 +122,11 @@ export const OFFERS: Record<OfferId, OfferFact> = {
     summary: (p) => {
       const headline = starterHeadlines(p);
       return {
-        fr: `${headline.fr}, ${STARTER_TERMS.fr}.`,
-        en: `${headline.en}, ${STARTER_TERMS.en}.`,
-        de: `${headline.de}, ${STARTER_TERMS.de}.`,
-        es: `${headline.es}, ${STARTER_TERMS.es}.`,
-        pt: `${headline.pt}, ${STARTER_TERMS.pt}.`,
+        fr: `${headline.fr}, ${STARTER_TERMS.fr}. ${starterFirstYear("fr")}`,
+        en: `${headline.en}, ${STARTER_TERMS.en}. ${starterFirstYear("en")}`,
+        de: `${headline.de}, ${STARTER_TERMS.de}. ${starterFirstYear("de")}`,
+        es: `${headline.es}, ${STARTER_TERMS.es}. ${starterFirstYear("es")}`,
+        pt: `${headline.pt}, ${STARTER_TERMS.pt}. ${starterFirstYear("pt")}`,
       };
     },
   },

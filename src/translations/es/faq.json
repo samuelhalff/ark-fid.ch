@@ -31,7 +31,7 @@
     "Question14": "¿Cómo elegir entre Ginebra y Lausana para el domicilio social de mi empresa?",
     "Answer14": "Compare los locales disponibles, el coste del alquiler y la cercanía a sus clientes y a su equipo. Nuestra oficina está en Ginebra. Desde allí también atendemos a empresas del cantón de Vaud y ofrecemos reuniones en Lausana si lo solicita.",
     "Question15": "¿Cuáles son los costes de una fiduciaria en Ginebra?",
-    "Answer15": "Nuestro Pack Compta Starter empieza desde [[offer.accountingStarter.price]] al mes ([[offer.accountingStarter.vat]]), [[offer.accountingStarter.terms]]. [[scope.accounting.excluded]] [[scope.accounting.note]] Definimos el alcance desde el inicio y priorizamos precios fijos y transparentes cuando la misión está bien delimitada.",
+    "Answer15": "[[offer.accountingStarter.statement]] Definimos el alcance desde el inicio y priorizamos precios fijos y transparentes cuando la misión está bien delimitada.",
     "Question16": "¿Qué aspectos debo tener en cuenta al analizar la fiscalidad de una sociedad suiza?",
     "Answer16": "Para preparar una consulta fiscal, indique el domicilio social, la actividad de la sociedad, los dividendos previstos y el país de residencia de los accionistas. Si la situación es internacional, especifique los países implicados."
 }

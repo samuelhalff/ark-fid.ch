@@ -33,8 +33,8 @@ export function renderCard(key: PriceCard, locale: Locale): string {
   if (key === "starter") {
     const year = formatChf(OFFERS.accountingStarter.amount * 12, locale);
     const annual = {
-      en: `From ${year} per year`, fr: `Dès ${year} par an`, de: `Ab ${year} pro Jahr`,
-      es: `Desde ${year} al año`, pt: `A partir de ${year} por ano`,
+      en: `Recurring fees from ${year} per year`, fr: `Honoraires récurrents dès ${year} par an`, de: `Laufende Kosten ab ${year} pro Jahr`,
+      es: `Honorarios recurrentes desde ${year} al año`, pt: `Honorários recorrentes a partir de ${year} por ano`,
     };
     return `> ${offerStatement("accountingStarter", locale)} ${annual[locale]} (${vat}).`;
   }
