@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { servicePriceCard } from "@/src/lib/agent/fees";
 import { headers } from "next/headers";
 import StructuredData from "@/src/components/seo/StructuredData";
@@ -34,6 +35,8 @@ type Props = {
   caseStudies?: { title: string; intro: string; cases: CaseStudyCard[] };
   /** FAQ entries when they do not come from the namespace "Faq" key. */
   faq?: PageFaq & { intro?: string };
+  /** Short related block shown before the FAQ (e.g. the free templates). */
+  related?: ReactNode;
 };
 
 /**
@@ -53,6 +56,7 @@ export default async function ServicePageTemplate({
   breadcrumbLabel,
   caseStudies,
   faq: faqOverride,
+  related,
 }: Props) {
   const nonce = (await headers()).get("x-nonce") || undefined;
   const t = await getTranslations(locale, config.namespace);
@@ -128,6 +132,7 @@ export default async function ServicePageTemplate({
           </div>
         </div>
       </div>
+      {related ? <div className="mx-auto max-w-[1200px] px-6">{related}</div> : null}
       {faq ? <FaqSection faq={faq} intro={faqOverride?.intro} /> : null}
       <div className="mx-auto w-full max-w-[1240px] px-5 pb-12 sm:px-8 lg:pb-16">
         <div className="space-y-10 lg:space-y-14">

@@ -1,0 +1,299 @@
+{
+  "hub": {
+    "title": "Modèles gratuits pour SA et Sàrl | Ark Fiduciaire",
+    "description": "PV d'assemblée générale, décision de l'associé unique, réquisitions au registre du commerce, opting-out, démission et procuration : modèles Word gratuits.",
+    "h1": "Modèles gratuits pour sociétés",
+    "intro": "Des documents courts pour la vie d'une SA ou d'une Sàrl : approbation des comptes, décisions, registre du commerce. Chaque modèle cite sa base légale sur Fedlex et se télécharge en Word.",
+    "note": "Les modèles sont gratuits et libres d'utilisation. Vous pouvez les partager ou y renvoyer par un lien."
+  },
+  "labels": {
+    "home": "Accueil",
+    "hub": "Modèles",
+    "when": "Quand l'utiliser",
+    "where": "Où l'envoyer",
+    "download": "Télécharger en Word (.docx)",
+    "template": "Le modèle",
+    "notes": "À vérifier",
+    "legal": "Base légale",
+    "disclaimer": "Modèle à adapter, ne constitue pas un conseil.",
+    "help": "Besoin d'aide pour l'adapter ? Nous préparons les documents et les réquisitions pour nos clients.",
+    "contact": "Nous contacter",
+    "all": "Tous les modèles"
+  },
+  "templates": [
+    {
+      "slug": "pv-assemblee-generale-ordinaire",
+      "title": "Modèle de PV d'assemblée générale ordinaire (SA, Sàrl)",
+      "description": "Procès-verbal d'assemblée générale ordinaire pour SA ou Sàrl : approbation des comptes, emploi du bénéfice, décharge. Modèle Word gratuit à adapter.",
+      "h1": "PV d'assemblée générale ordinaire",
+      "summary": "Approbation des comptes annuels, emploi du bénéfice et décharge, en variante SA ou Sàrl.",
+      "when": "Chaque année, dans les six mois qui suivent la clôture de l'exercice.",
+      "where": "Au registre des procès-verbaux de la société ; une copie à l'administration fiscale si elle la demande avec les comptes.",
+      "variants": [
+        {
+          "label": "SA",
+          "file": "pv-assemblee-generale-ordinaire-sa",
+          "blocks": [
+            "**[Nom de la société] SA**\n[Adresse], [NPA Localité]\n[IDE CHE-…]",
+            "**Procès-verbal de l'assemblée générale ordinaire du [date]**",
+            "Lieu : [adresse]. Début : [heure]. Fin : [heure].\nPrésident : [Prénom Nom]. Rédacteur du procès-verbal : [Prénom Nom].",
+            "Sont présentes ou représentées [nombre] actions nominatives d'une valeur nominale de CHF [montant] chacune, soit l'ensemble du capital-actions de CHF [Montant CHF]. [L'assemblée a été convoquée le [date] / L'assemblée se tient en assemblée universelle, aucun actionnaire ne s'y opposant.] Elle peut valablement délibérer.",
+            "**1. Rapport annuel et comptes annuels [année]**\nL'assemblée approuve le rapport annuel et les comptes annuels de l'exercice clos le [date], qui présentent un [bénéfice / une perte] de CHF [Montant CHF]. [Le rapport de l'organe de révision a été présenté. / La société a renoncé au contrôle restreint.]",
+            "**2. Emploi du bénéfice résultant du bilan**\nL'assemblée décide de [reporter à nouveau CHF [Montant CHF] / verser un dividende de CHF [Montant CHF] / attribuer CHF [Montant CHF] à la réserve légale issue du bénéfice].",
+            "**3. Décharge au conseil d'administration**\nL'assemblée donne décharge aux membres du conseil d'administration pour l'exercice [année]. Les personnes qui ont pris part à la gestion ne votent pas.",
+            "**4. Organe de révision**\n[L'assemblée réélit [nom de l'organe de révision] pour l'exercice [année]. / Sans objet : renonciation au contrôle restreint.]",
+            "**5. Divers**\n[Néant.]",
+            "Toutes les décisions sont prises à [l'unanimité / la majorité des voix représentées]. Aucune question n'a été posée et aucune déclaration n'a été demandée au procès-verbal.",
+            "[Lieu], le [date]",
+            "Le président : ____________________          Le rédacteur : ____________________"
+          ]
+        },
+        {
+          "label": "Sàrl",
+          "file": "pv-assemblee-generale-ordinaire-sarl",
+          "blocks": [
+            "**[Nom de la société] Sàrl**\n[Adresse], [NPA Localité]\n[IDE CHE-…]",
+            "**Procès-verbal de l'assemblée ordinaire des associés du [date]**",
+            "Lieu : [adresse]. Début : [heure]. Fin : [heure].\nPrésident : [Prénom Nom]. Rédacteur du procès-verbal : [Prénom Nom].",
+            "Sont présentes ou représentées [nombre] parts sociales d'une valeur nominale de CHF [montant] chacune, soit l'ensemble du capital social de CHF [Montant CHF]. [L'assemblée a été convoquée le [date] / Tous les associés étant présents, l'assemblée se tient sans convocation préalable.] Elle peut valablement délibérer.",
+            "**1. Rapport annuel et comptes annuels [année]**\nL'assemblée approuve le rapport annuel et les comptes annuels de l'exercice clos le [date], qui présentent un [bénéfice / une perte] de CHF [Montant CHF].",
+            "**2. Emploi du bénéfice résultant du bilan**\nL'assemblée décide de [reporter à nouveau CHF [Montant CHF] / verser un dividende de CHF [Montant CHF] / attribuer CHF [Montant CHF] à la réserve légale issue du bénéfice].",
+            "**3. Décharge aux gérants**\nL'assemblée donne décharge aux gérants pour l'exercice [année]. Les personnes qui ont pris part à la gestion ne votent pas.",
+            "**4. Organe de révision**\n[L'assemblée réélit [nom de l'organe de révision] pour l'exercice [année]. / Sans objet : renonciation au contrôle restreint.]",
+            "Toutes les décisions sont prises à [l'unanimité / la majorité des voix représentées].",
+            "[Lieu], le [date]",
+            "Le président : ____________________          Le rédacteur : ____________________"
+          ]
+        }
+      ],
+      "notes": [
+        "Vérifiez les statuts : délai de convocation, quorum et majorités peuvent y être fixés.",
+        "Le procès-verbal est signé par le président et par la personne qui l'a rédigé.",
+        "Les comptes approuvés et le procès-verbal sont conservés avec les livres de la société."
+      ],
+      "legal": [
+        { "label": "Art. 698 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_698", "text": "compétences de l'assemblée générale (SA)" },
+        { "label": "Art. 699 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_699", "text": "convocation, dans les six mois après la clôture (SA)" },
+        { "label": "Art. 702 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_702", "text": "contenu et signature du procès-verbal" },
+        { "label": "Art. 804 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_804", "text": "compétences de l'assemblée des associés (Sàrl)" },
+        { "label": "Art. 805 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_805", "text": "convocation et renvoi aux règles de la SA (Sàrl)" }
+      ]
+    },
+    {
+      "slug": "decision-associe-unique",
+      "title": "Décision de l'actionnaire ou de l'associé unique (modèle)",
+      "description": "Modèle de décision écrite de l'actionnaire unique d'une SA ou de l'associé unique d'une Sàrl : comptes, bénéfice, décharge, organes. Word gratuit.",
+      "h1": "Décision de l'actionnaire ou de l'associé unique",
+      "summary": "La décision écrite qui remplace l'assemblée quand une seule personne détient la société.",
+      "when": "Quand une seule personne détient toutes les actions ou parts sociales et prend une décision de l'assemblée.",
+      "where": "Au registre des procès-verbaux ; jointe à la réquisition au registre du commerce si la décision doit y être inscrite.",
+      "variants": [
+        {
+          "label": "SA ou Sàrl",
+          "file": "decision-associe-unique",
+          "blocks": [
+            "**[Nom de la société] [SA / Sàrl]**\n[Adresse], [NPA Localité]\n[IDE CHE-…]",
+            "**Décision [de l'actionnaire unique / de l'associé unique] du [date]**",
+            "Le soussigné, [Prénom Nom], domicilié à [commune], seul [actionnaire / associé] de la société, détenant [nombre] [actions / parts sociales] représentant l'ensemble du capital, prend les décisions suivantes en lieu et place de [l'assemblée générale / l'assemblée des associés] :",
+            "1. Les comptes annuels de l'exercice clos le [date], présentant un [bénéfice / une perte] de CHF [Montant CHF], et le rapport annuel sont approuvés.",
+            "2. Le résultat est [reporté à nouveau / affecté comme suit : [affectation]].",
+            "3. Décharge est donnée [au conseil d'administration / aux gérants] pour l'exercice [année].",
+            "4. [Autre décision, par exemple : [Prénom Nom], de [lieu d'origine ou nationalité], à [commune], est nommé(e) [administrateur / gérant], avec signature [individuelle / collective à deux].]",
+            "[Lieu], le [date]",
+            "____________________\n[Prénom Nom], [actionnaire / associé] unique"
+          ]
+        }
+      ],
+      "notes": [
+        "La décision écrite est prise et signée par la seule personne qui détient le capital ; elle tient lieu de procès-verbal.",
+        "Si la décision doit être inscrite au registre du commerce (nomination d'un organe, par exemple), joignez-la à la réquisition, avec la déclaration d'acceptation de la personne nommée.",
+        "Une modification des statuts exige un acte authentique : ce modèle ne la remplace pas."
+      ],
+      "legal": [
+        { "label": "Art. 701 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_701", "text": "assemblée universelle et décisions prises par écrit (SA)" },
+        { "label": "Art. 805 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_805", "text": "règles de la SA applicables à la Sàrl, assemblée universelle comprise" },
+        { "label": "Art. 23 ORC", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/fr#art_23", "text": "décisions produites au registre du commerce" }
+      ]
+    },
+    {
+      "slug": "requisition-rc-changement-adresse",
+      "title": "Réquisition RC : changement d'adresse (modèle Word)",
+      "description": "Modèle de réquisition au registre du commerce pour une nouvelle adresse dans la même commune, signée par les personnes habilitées. Word gratuit.",
+      "h1": "Réquisition au registre du commerce : changement d'adresse",
+      "summary": "Nouvelle adresse de la société dans la commune du siège, sans modification des statuts.",
+      "when": "Quand la société déménage sans changer de commune de siège.",
+      "where": "À l'office du registre du commerce du canton du siège.",
+      "variants": [
+        {
+          "label": "SA ou Sàrl",
+          "file": "requisition-rc-changement-adresse",
+          "blocks": [
+            "**[Nom de la société]**\n[Ancienne adresse]\n[NPA Localité]",
+            "Office du registre du commerce du canton de [canton]\n[Adresse de l'office]",
+            "[Lieu], le [date]",
+            "**Réquisition d'inscription au registre du commerce**\n**[Nom de la société], à [siège] ([IDE CHE-…]) : nouvelle adresse**",
+            "Madame, Monsieur,",
+            "Les soussignés, [fonctions] de [Nom de la société], requièrent l'inscription de la modification suivante :",
+            "**1. Adresse**\nNouvelle adresse : [rue et numéro], [NPA] [commune du siège].\n[Si l'adresse est chez un tiers : c/o [nom du domiciliataire], [adresse].]\nLes autres inscriptions sont inchangées.",
+            "**2. Émoluments**\nLes émoluments sont à facturer à la société, à sa nouvelle adresse.",
+            "**3. Renseignements**\n[Prénom Nom], [téléphone], [e-mail].",
+            "Nous vous prions d'agréer, Madame, Monsieur, nos salutations distinguées.",
+            "**[Nom de la société]**",
+            "[Prénom Nom], [fonction]          [Prénom Nom], [fonction]\n____________________          ____________________",
+            "Annexe : [déclaration du domiciliataire, si c/o]"
+          ]
+        }
+      ],
+      "notes": [
+        "Signent les personnes habilitées selon leur mode de signature inscrit. Sur papier, les signatures sont légalisées ou données au guichet, sauf si elles ont déjà été déposées pour la société.",
+        "Si la société n'a pas de locaux propres à cette adresse (c/o), joignez la déclaration du domiciliataire qui accepte de lui fournir un domicile.",
+        "Un transfert de siège dans une autre commune, même dans le canton, modifie les statuts : il passe par un acte authentique chez le notaire, qui prépare alors la réquisition."
+      ],
+      "legal": [
+        { "label": "Art. 17 ORC", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/fr#art_17", "text": "personnes qui signent la réquisition" },
+        { "label": "Art. 18 ORC", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/fr#art_18", "text": "réquisition sur papier et légalisation" },
+        { "label": "Art. 117 ORC", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/fr#art_117", "text": "siège, adresse et domicile chez un tiers" },
+        { "label": "Art. 933 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_933", "text": "inscription de toute modification" }
+      ]
+    },
+    {
+      "slug": "demission-administrateur-gerant",
+      "title": "Démission d'un administrateur ou gérant et réquisition RC",
+      "description": "Deux modèles Word : la lettre de démission d'un administrateur de SA ou d'un gérant de Sàrl, et la réquisition de radiation au registre du commerce.",
+      "h1": "Démission d'un administrateur ou d'un gérant",
+      "summary": "La lettre de démission adressée à la société, puis la réquisition de radiation au registre du commerce.",
+      "when": "Quand un membre du conseil d'administration ou un gérant quitte sa fonction.",
+      "where": "La lettre à la société (au conseil d'administration ou aux gérants) ; la réquisition à l'office du registre du commerce du siège.",
+      "variants": [
+        {
+          "label": "Lettre de démission",
+          "file": "lettre-demission-administrateur-gerant",
+          "blocks": [
+            "[Prénom Nom]\n[Adresse]\n[NPA Localité]",
+            "Recommandé\n[Nom de la société]\n[Au conseil d'administration / Aux gérants]\n[Adresse]",
+            "[Lieu], le [date]",
+            "**Démission de ma fonction de [membre du conseil d'administration / gérant]**",
+            "Madame, Monsieur,",
+            "Je démissionne de ma fonction de [membre du conseil d'administration / gérant] de [Nom de la société] ([IDE CHE-…]) avec effet au [date].",
+            "Je vous prie de requérir sans délai la radiation de mon inscription et de ma signature au registre du commerce. À défaut, je la requerrai moi-même.",
+            "Veuillez agréer, Madame, Monsieur, mes salutations distinguées.",
+            "____________________\n[Prénom Nom]"
+          ]
+        },
+        {
+          "label": "Réquisition de radiation",
+          "file": "requisition-rc-radiation-demission",
+          "blocks": [
+            "**[Nom de la société]**\n[Adresse]\n[NPA Localité]",
+            "Office du registre du commerce du canton de [canton]\n[Adresse de l'office]",
+            "[Lieu], le [date]",
+            "**Réquisition d'inscription au registre du commerce**\n**[Nom de la société], à [siège] ([IDE CHE-…]) : démission**",
+            "Madame, Monsieur,",
+            "Les soussignés, [fonctions] de [Nom de la société], requièrent l'inscription de la modification suivante :",
+            "**1. Personne radiée**\n[Nom, Prénom] n'est plus [membre du conseil d'administration / gérant] ; sa signature est radiée.\nLes autres inscriptions sont inchangées.",
+            "**2. Émoluments**\nLes émoluments sont à facturer à la société, à son adresse.",
+            "**3. Renseignements**\n[Prénom Nom], [téléphone], [e-mail].",
+            "Nous vous prions d'agréer, Madame, Monsieur, nos salutations distinguées.",
+            "**[Nom de la société]**",
+            "[Prénom Nom], [fonction]          [Prénom Nom], [fonction]\n____________________          ____________________",
+            "Annexe : lettre de démission du [date] (copie)"
+          ]
+        }
+      ],
+      "notes": [
+        "La société doit rester représentée par une personne domiciliée en Suisse (art. 718 al. 4 CO pour la SA, art. 814 al. 3 CO pour la Sàrl). Prévoyez la nomination d'un successeur si nécessaire.",
+        "La personne qui quitte sa fonction peut aussi requérir elle-même sa radiation.",
+        "Le remplacement d'un administrateur ou d'un gérant exige une décision de l'assemblée et la déclaration d'acceptation de la personne nommée."
+      ],
+      "legal": [
+        { "label": "Art. 933 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_933", "text": "radiation requise par la personne qui quitte ses fonctions" },
+        { "label": "Art. 17 ORC", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/fr#art_17", "text": "personnes qui peuvent requérir l'inscription ou la radiation" },
+        { "label": "Art. 718 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_718", "text": "représentation de la SA par une personne domiciliée en Suisse" },
+        { "label": "Art. 814 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_814", "text": "représentation de la Sàrl" }
+      ]
+    },
+    {
+      "slug": "declaration-renonciation-controle-restreint",
+      "title": "Opting-out : déclaration de renonciation à la révision",
+      "description": "Modèle de déclaration pour renoncer au contrôle restreint (opting-out, art. 727a CO) et de consentement des actionnaires, avec les pièces à joindre.",
+      "h1": "Opting-out : renonciation au contrôle restreint",
+      "summary": "La déclaration du conseil d'administration ou des gérants pour renoncer à l'organe de révision.",
+      "when": "Quand la société compte au plus dix emplois à plein temps en moyenne annuelle et que tous les actionnaires ou associés renoncent au contrôle restreint.",
+      "where": "À l'office du registre du commerce du siège, avant le début de l'exercice concerné.",
+      "variants": [
+        {
+          "label": "Déclaration",
+          "file": "declaration-renonciation-controle-restreint",
+          "blocks": [
+            "**[Nom de la société] [SA / Sàrl]**\n[Adresse], [NPA Localité]\n[IDE CHE-…]",
+            "Office du registre du commerce du canton de [canton]\n[Adresse de l'office]",
+            "**Déclaration de renonciation au contrôle restreint**",
+            "[Le conseil d'administration / Les gérants] de [Nom de la société] déclare[nt] que :",
+            "a. la société ne remplit pas les conditions d'un contrôle ordinaire ;\nb. son effectif ne dépasse pas dix emplois à plein temps en moyenne annuelle ;\nc. l'ensemble des [actionnaires / associés] a consenti à renoncer au contrôle restreint.",
+            "La renonciation vaut à partir de l'exercice qui commence le [date].",
+            "[Si un organe de révision est inscrit : la radiation de [nom de l'organe de révision] comme organe de révision est requise.]",
+            "[Lieu], le [date]",
+            "____________________\n[Prénom Nom], [membre du conseil d'administration / gérant]",
+            "Annexes : comptes annuels du dernier exercice approuvés ; procès-verbal d'approbation des comptes ou extrait ; [rapport de révision du dernier exercice, le cas échéant] ; déclarations de renonciation des [actionnaires / associés] ou procès-verbal de l'assemblée."
+          ]
+        },
+        {
+          "label": "Consentement d'un actionnaire ou associé",
+          "file": "consentement-renonciation-controle-restreint",
+          "blocks": [
+            "**Consentement à la renonciation au contrôle restreint**",
+            "Le soussigné, [Prénom Nom ou raison sociale], [actionnaire / associé] de [Nom de la société] ([IDE CHE-…]), consent à ce que la société renonce au contrôle restreint à partir de l'exercice qui commence le [date].",
+            "[Lieu], le [date]",
+            "____________________\n[Prénom Nom]"
+          ]
+        }
+      ],
+      "notes": [
+        "La renonciation ne vaut que pour les exercices futurs ; l'inscription doit être requise avant le début de l'exercice.",
+        "Un seul membre du conseil d'administration ou un seul gérant peut signer la déclaration.",
+        "Chaque actionnaire ou associé peut exiger un contrôle restreint au plus tard dix jours avant l'assemblée générale."
+      ],
+      "legal": [
+        { "label": "Art. 727a CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_727a", "text": "contrôle restreint et renonciation" },
+        { "label": "Art. 818 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_818", "text": "révision de la Sàrl, renvoi aux règles de la SA" },
+        { "label": "Art. 62 ORC", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/fr#art_62", "text": "déclaration et pièces à joindre" }
+      ]
+    },
+    {
+      "slug": "procuration-simple",
+      "title": "Modèle de procuration simple pour une société (Word)",
+      "description": "Procuration simple par laquelle une SA, une Sàrl ou une personne autorise un mandataire à agir pour elle dans une affaire précise. Modèle Word gratuit.",
+      "h1": "Procuration simple",
+      "summary": "Pour autoriser une personne à agir au nom de la société ou d'un particulier dans une affaire précise.",
+      "when": "Quand une démarche est faite par quelqu'un d'autre : guichet du registre du commerce, banque, poste, autorité.",
+      "where": "Remise au mandataire, qui la présente à l'organisme concerné.",
+      "variants": [
+        {
+          "label": "Procuration",
+          "file": "procuration-simple",
+          "blocks": [
+            "**Procuration**",
+            "[Nom de la société], [forme juridique], à [siège] ([IDE CHE-…]), représentée par [Prénom Nom], [fonction], [ou : [Prénom Nom], domicilié à [adresse]],",
+            "donne procuration à [Prénom Nom ou raison sociale du mandataire], [adresse],",
+            "pour [objet précis, par exemple : déposer et retirer auprès de l'office du registre du commerce du canton de [canton] la réquisition du [date] et ses annexes].",
+            "Le mandataire peut faire tout ce qui est nécessaire à cette fin. [Il ne peut pas se substituer un tiers.]",
+            "La procuration est valable [jusqu'au [date] / jusqu'à révocation écrite].",
+            "[Lieu], le [date]",
+            "____________________\n[Prénom Nom], [fonction ; signature selon le registre du commerce]"
+          ]
+        }
+      ],
+      "notes": [
+        "Pour une société, signent les personnes habilitées selon leur mode de signature inscrit au registre du commerce.",
+        "Pour déposer une réquisition au registre du commerce, la procuration est signée par un ou plusieurs membres de l'organe supérieur de direction et jointe à la réquisition (art. 17 al. 3 ORC).",
+        "Certains organismes (banques, autorités étrangères) exigent une signature légalisée ou leur propre formulaire."
+      ],
+      "legal": [
+        { "label": "Art. 32 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_32", "text": "effets de la représentation" },
+        { "label": "Art. 33 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_33", "text": "étendue des pouvoirs" },
+        { "label": "Art. 34 CO", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_34", "text": "révocation et restriction" },
+        { "label": "Art. 17 ORC", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/fr#art_17", "text": "procuration jointe à une réquisition" }
+      ]
+    }
+  ]
+}

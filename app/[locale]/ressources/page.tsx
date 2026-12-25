@@ -1,3 +1,4 @@
+import ModelesLink from "@/src/components/site/modeles-link";
 import { contactHref } from "@/src/lib/contact-service";
 import React from "react";
 import { type Metadata } from "next";
@@ -292,6 +293,7 @@ export default async function RessourcesPage(
           description={ressources.IntroLead || ressources.IntroText || ""}
         />
         <a className="inline-block text-sm underline underline-offset-4" href={`/${locale}/agent/`}>{agent("Action")}</a>
+        <ModelesLink locale={locale as Locale} className="mt-6" />
       </Reveal>
 
       <section id="articles" className="mb-12">

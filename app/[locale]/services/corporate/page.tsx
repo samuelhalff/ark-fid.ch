@@ -1,3 +1,4 @@
+import ModelesLink from "@/src/components/site/modeles-link";
 import ServicePageTemplate from "@/src/components/service/service-page-template";
 import { SERVICE_PAGES } from "@/src/lib/service-pages";
 import { Metadata } from "next";
@@ -51,6 +52,7 @@ const Corporate = async (props: { params: Promise<{ locale: string }> }) => {
 
   return (
     <ServicePageTemplate
+      related={<ModelesLink locale={params.locale as Locale} className="my-10" />}
       config={SERVICE_PAGES["corporate"]}
       locale={params.locale as Locale}
       jsonLd={[serviceJsonLd]}

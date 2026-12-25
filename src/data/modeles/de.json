@@ -1,0 +1,263 @@
+{
+  "hub": {
+    "title": "Kostenlose Vorlagen für AG und GmbH | Ark Fiduciaire",
+    "description": "Protokoll der Generalversammlung, Beschluss des Alleinaktionärs, Handelsregisteranmeldungen, Opting-out, Rücktritt und Vollmacht: kostenlose Word-Vorlagen.",
+    "h1": "Kostenlose Vorlagen für Gesellschaften",
+    "intro": "Kurze Dokumente für den Alltag einer AG oder GmbH: Genehmigung der Jahresrechnung, Beschlüsse, Handelsregister. Jede Vorlage nennt ihre Rechtsgrundlage in Fedlex und steht als Word-Datei bereit.",
+    "note": "Die Vorlagen sind kostenlos und frei verwendbar. Sie dürfen sie weitergeben oder auf sie verlinken."
+  },
+  "labels": {
+    "home": "Startseite",
+    "hub": "Vorlagen",
+    "when": "Wann verwenden",
+    "where": "Wohin senden",
+    "download": "Als Word herunterladen (.docx)",
+    "template": "Die Vorlage",
+    "notes": "Zu prüfen",
+    "legal": "Rechtsgrundlage",
+    "disclaimer": "Vorlage zum Anpassen, keine Rechtsberatung.",
+    "help": "Brauchen Sie Hilfe beim Anpassen? Wir erstellen Dokumente und Handelsregisteranmeldungen für unsere Kunden.",
+    "contact": "Kontakt aufnehmen",
+    "all": "Alle Vorlagen"
+  },
+  "templates": [
+    {
+      "slug": "pv-assemblee-generale-ordinaire",
+      "title": "Vorlage: Protokoll der ordentlichen GV (AG, GmbH)",
+      "description": "Protokoll der ordentlichen Generalversammlung einer AG oder Gesellschafterversammlung einer GmbH: Jahresrechnung, Gewinnverwendung, Entlastung.",
+      "h1": "Protokoll der ordentlichen Generalversammlung",
+      "summary": "Genehmigung der Jahresrechnung, Verwendung des Bilanzgewinns und Entlastung, als AG- oder GmbH-Variante.",
+      "when": "Jedes Jahr, innert sechs Monaten nach Abschluss des Geschäftsjahres.",
+      "where": "Ins Protokollbuch der Gesellschaft; eine Kopie an die Steuerverwaltung, wenn sie sie mit der Jahresrechnung verlangt.",
+      "variants": [
+        { "label": "AG", "file": "pv-assemblee-generale-ordinaire-sa", "blocks": [
+          "**[Firma] AG**\n[Adresse], [PLZ Ort]\n[UID CHE-…]",
+          "**Protokoll der ordentlichen Generalversammlung vom [Datum]**",
+          "Ort: [Adresse]. Beginn: [Uhrzeit]. Ende: [Uhrzeit].\nVorsitz: [Vorname Name]. Protokoll: [Vorname Name].",
+          "Anwesend oder vertreten sind [Anzahl] Namenaktien zu nominal CHF [Betrag], das heisst das gesamte Aktienkapital von CHF [Betrag CHF]. [Die Versammlung wurde am [Datum] einberufen / Die Versammlung findet als Universalversammlung statt; kein Aktionär erhebt Widerspruch.] Sie ist beschlussfähig.",
+          "**1. Lagebericht und Jahresrechnung [Jahr]**\nDie Versammlung genehmigt den Lagebericht und die Jahresrechnung des am [Datum] abgeschlossenen Geschäftsjahres mit einem [Gewinn / Verlust] von CHF [Betrag CHF]. [Der Bericht der Revisionsstelle wurde vorgelegt. / Die Gesellschaft hat auf die eingeschränkte Revision verzichtet.]",
+          "**2. Verwendung des Bilanzgewinns**\nDie Versammlung beschliesst, [CHF [Betrag CHF] auf neue Rechnung vorzutragen / eine Dividende von CHF [Betrag CHF] auszuschütten / CHF [Betrag CHF] der gesetzlichen Gewinnreserve zuzuweisen].",
+          "**3. Entlastung des Verwaltungsrats**\nDie Versammlung erteilt den Mitgliedern des Verwaltungsrats für das Geschäftsjahr [Jahr] Entlastung. Personen, die an der Geschäftsführung teilgenommen haben, stimmen nicht mit.",
+          "**4. Revisionsstelle**\n[Die Versammlung wählt [Name der Revisionsstelle] für das Geschäftsjahr [Jahr] wieder. / Entfällt: Verzicht auf die eingeschränkte Revision.]",
+          "**5. Verschiedenes**\n[Keine.]",
+          "Alle Beschlüsse werden [einstimmig / mit der Mehrheit der vertretenen Stimmen] gefasst. Es wurden keine Fragen gestellt und keine Erklärungen zu Protokoll gegeben.",
+          "[Ort], [Datum]",
+          "Der Vorsitzende: ____________________          Der Protokollführer: ____________________"
+        ] },
+        { "label": "GmbH", "file": "pv-assemblee-generale-ordinaire-sarl", "blocks": [
+          "**[Firma] GmbH**\n[Adresse], [PLZ Ort]\n[UID CHE-…]",
+          "**Protokoll der ordentlichen Gesellschafterversammlung vom [Datum]**",
+          "Ort: [Adresse]. Beginn: [Uhrzeit]. Ende: [Uhrzeit].\nVorsitz: [Vorname Name]. Protokoll: [Vorname Name].",
+          "Anwesend oder vertreten sind [Anzahl] Stammanteile zu nominal CHF [Betrag], das heisst das gesamte Stammkapital von CHF [Betrag CHF]. [Die Versammlung wurde am [Datum] einberufen / Da alle Gesellschafter anwesend sind, findet die Versammlung ohne vorgängige Einberufung statt.] Sie ist beschlussfähig.",
+          "**1. Lagebericht und Jahresrechnung [Jahr]**\nDie Versammlung genehmigt den Lagebericht und die Jahresrechnung des am [Datum] abgeschlossenen Geschäftsjahres mit einem [Gewinn / Verlust] von CHF [Betrag CHF].",
+          "**2. Verwendung des Bilanzgewinns**\nDie Versammlung beschliesst, [CHF [Betrag CHF] auf neue Rechnung vorzutragen / eine Dividende von CHF [Betrag CHF] auszuschütten / CHF [Betrag CHF] der gesetzlichen Gewinnreserve zuzuweisen].",
+          "**3. Entlastung der Geschäftsführer**\nDie Versammlung erteilt den Geschäftsführern für das Geschäftsjahr [Jahr] Entlastung. Personen, die an der Geschäftsführung teilgenommen haben, stimmen nicht mit.",
+          "**4. Revisionsstelle**\n[Die Versammlung wählt [Name der Revisionsstelle] für das Geschäftsjahr [Jahr] wieder. / Entfällt: Verzicht auf die eingeschränkte Revision.]",
+          "Alle Beschlüsse werden [einstimmig / mit der Mehrheit der vertretenen Stimmen] gefasst.",
+          "[Ort], [Datum]",
+          "Der Vorsitzende: ____________________          Der Protokollführer: ____________________"
+        ] }
+      ],
+      "notes": [
+        "Prüfen Sie die Statuten: Einberufungsfrist, Quorum und Mehrheiten können dort geregelt sein.",
+        "Das Protokoll unterzeichnen der Vorsitzende und die protokollführende Person.",
+        "Genehmigte Jahresrechnung und Protokoll werden mit den Geschäftsbüchern aufbewahrt."
+      ],
+      "legal": [
+        { "label": "Art. 698 OR", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_698", "text": "Befugnisse der Generalversammlung (AG)" },
+        { "label": "Art. 699 OR", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_699", "text": "Einberufung innert sechs Monaten nach Abschluss (AG)" },
+        { "label": "Art. 702 OR", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_702", "text": "Inhalt und Unterzeichnung des Protokolls" },
+        { "label": "Art. 804 OR", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_804", "text": "Befugnisse der Gesellschafterversammlung (GmbH)" },
+        { "label": "Art. 805 OR", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_805", "text": "Einberufung und Verweis auf das Aktienrecht (GmbH)" }
+      ]
+    },
+    {
+      "slug": "decision-associe-unique",
+      "title": "Vorlage: Beschluss des Alleinaktionärs oder -gesellschafters",
+      "description": "Vorlage für den schriftlichen Beschluss des Alleinaktionärs einer AG oder des einzigen Gesellschafters einer GmbH: Jahresrechnung, Gewinn, Entlastung.",
+      "h1": "Beschluss des Alleinaktionärs oder einzigen Gesellschafters",
+      "summary": "Der schriftliche Beschluss, der die Versammlung ersetzt, wenn eine einzige Person die Gesellschaft hält.",
+      "when": "Wenn eine Person alle Aktien oder Stammanteile hält und einen Beschluss der Versammlung fasst.",
+      "where": "Ins Protokollbuch; als Beilage zur Handelsregisteranmeldung, wenn der Beschluss eingetragen werden muss.",
+      "variants": [
+        { "label": "AG oder GmbH", "file": "decision-associe-unique", "blocks": [
+          "**[Firma] [AG / GmbH]**\n[Adresse], [PLZ Ort]\n[UID CHE-…]",
+          "**Beschluss [des Alleinaktionärs / des einzigen Gesellschafters] vom [Datum]**",
+          "Der Unterzeichnende, [Vorname Name], wohnhaft in [Gemeinde], einziger [Aktionär / Gesellschafter] der Gesellschaft, Inhaber von [Anzahl] [Aktien / Stammanteilen], die das gesamte Kapital darstellen, fasst anstelle der [Generalversammlung / Gesellschafterversammlung] folgende Beschlüsse:",
+          "1. Die Jahresrechnung des am [Datum] abgeschlossenen Geschäftsjahres mit einem [Gewinn / Verlust] von CHF [Betrag CHF] und der Lagebericht werden genehmigt.",
+          "2. Das Ergebnis wird [auf neue Rechnung vorgetragen / wie folgt verwendet: [Verwendung]].",
+          "3. [Dem Verwaltungsrat / Den Geschäftsführern] wird für das Geschäftsjahr [Jahr] Entlastung erteilt.",
+          "4. [Weiterer Beschluss, zum Beispiel: [Vorname Name], von [Heimatort oder Staatsangehörigkeit], in [Gemeinde], wird zum [Mitglied des Verwaltungsrats / Geschäftsführer] mit [Einzelunterschrift / Kollektivunterschrift zu zweien] gewählt.]",
+          "[Ort], [Datum]",
+          "____________________\n[Vorname Name], [Alleinaktionär / einziger Gesellschafter]"
+        ] }
+      ],
+      "notes": [
+        "Der schriftliche Beschluss wird von der einzigen Person gefasst und unterzeichnet, die das Kapital hält; er gilt als Protokoll.",
+        "Muss der Beschluss ins Handelsregister eingetragen werden (etwa die Wahl eines Organs), legen Sie ihn der Anmeldung bei, zusammen mit der Annahmeerklärung der gewählten Person.",
+        "Eine Statutenänderung erfordert eine öffentliche Urkunde: Diese Vorlage ersetzt sie nicht."
+      ],
+      "legal": [
+        { "label": "Art. 701 OR", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_701", "text": "Universalversammlung und schriftliche Beschlüsse (AG)" },
+        { "label": "Art. 805 OR", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_805", "text": "Aktienrecht für die GmbH anwendbar, Universalversammlung eingeschlossen" },
+        { "label": "Art. 23 HRegV", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/de#art_23", "text": "Beschlüsse als Belege für das Handelsregister" }
+      ]
+    },
+    {
+      "slug": "requisition-rc-changement-adresse",
+      "title": "Handelsregisteranmeldung: Adressänderung (Vorlage)",
+      "description": "Vorlage für die Handelsregisteranmeldung einer neuen Geschäftsadresse in derselben Gemeinde, unterzeichnet von den Zeichnungsberechtigten. Word-Datei.",
+      "h1": "Handelsregisteranmeldung: Adressänderung",
+      "summary": "Neue Adresse der Gesellschaft in der Sitzgemeinde, ohne Statutenänderung.",
+      "when": "Wenn die Gesellschaft umzieht, ohne die Sitzgemeinde zu wechseln.",
+      "where": "An das Handelsregisteramt des Sitzkantons.",
+      "variants": [
+        { "label": "AG oder GmbH", "file": "requisition-rc-changement-adresse", "blocks": [
+          "**[Firma]**\n[Bisherige Adresse]\n[PLZ Ort]",
+          "Handelsregisteramt des Kantons [Kanton]\n[Adresse des Amts]",
+          "[Ort], [Datum]",
+          "**Anmeldung zur Eintragung ins Handelsregister**\n**[Firma], in [Sitz] ([UID CHE-…]): neue Adresse**",
+          "Sehr geehrte Damen und Herren",
+          "Die Unterzeichnenden, [Funktionen] der [Firma], melden folgende Änderung zur Eintragung an:",
+          "**1. Adresse**\nNeue Adresse: [Strasse und Nummer], [PLZ] [Sitzgemeinde].\n[Bei einer Adresse bei Dritten: c/o [Name des Domizilhalters], [Adresse].]\nDie übrigen Eintragungen bleiben unverändert.",
+          "**2. Gebühren**\nDie Gebühren sind der Gesellschaft an ihre neue Adresse in Rechnung zu stellen.",
+          "**3. Auskünfte**\n[Vorname Name], [Telefon], [E-Mail].",
+          "Freundliche Grüsse",
+          "**[Firma]**",
+          "[Vorname Name], [Funktion]          [Vorname Name], [Funktion]\n____________________          ____________________",
+          "Beilage: [Domizilhaltererklärung, falls c/o]"
+        ] }
+      ],
+      "notes": [
+        "Es unterzeichnen die Zeichnungsberechtigten gemäss eingetragener Zeichnungsart. Auf Papier werden die Unterschriften beglaubigt oder am Schalter geleistet, ausser sie sind für die Gesellschaft bereits hinterlegt.",
+        "Hat die Gesellschaft an dieser Adresse keine eigenen Büros (c/o), legen Sie die Erklärung des Domizilhalters bei, der ihr ein Rechtsdomizil gewährt.",
+        "Eine Sitzverlegung in eine andere Gemeinde, auch innerhalb des Kantons, ändert die Statuten: Sie erfordert eine öffentliche Urkunde, und die Urkundsperson bereitet die Anmeldung vor."
+      ],
+      "legal": [
+        { "label": "Art. 17 HRegV", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/de#art_17", "text": "Personen, welche die Anmeldung unterzeichnen" },
+        { "label": "Art. 18 HRegV", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/de#art_18", "text": "Anmeldung auf Papier und Beglaubigung" },
+        { "label": "Art. 117 HRegV", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/de#art_117", "text": "Sitz, Adresse und Domizil bei Dritten" },
+        { "label": "Art. 933 OR", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_933", "text": "Eintragung jeder Änderung" }
+      ]
+    },
+    {
+      "slug": "demission-administrateur-gerant",
+      "title": "Rücktritt als Verwaltungsrat oder Geschäftsführer (Vorlage)",
+      "description": "Zwei Word-Vorlagen: das Rücktrittsschreiben eines Verwaltungsrats der AG oder Geschäftsführers der GmbH und die Anmeldung der Löschung im Handelsregister.",
+      "h1": "Rücktritt eines Verwaltungsrats oder Geschäftsführers",
+      "summary": "Das Rücktrittsschreiben an die Gesellschaft, danach die Anmeldung der Löschung im Handelsregister.",
+      "when": "Wenn ein Mitglied des Verwaltungsrats oder ein Geschäftsführer sein Amt niederlegt.",
+      "where": "Das Schreiben an die Gesellschaft (Verwaltungsrat oder Geschäftsführer); die Anmeldung an das Handelsregisteramt am Sitz.",
+      "variants": [
+        { "label": "Rücktrittsschreiben", "file": "lettre-demission-administrateur-gerant", "blocks": [
+          "[Vorname Name]\n[Adresse]\n[PLZ Ort]",
+          "Einschreiben\n[Firma]\n[An den Verwaltungsrat / An die Geschäftsführer]\n[Adresse]",
+          "[Ort], [Datum]",
+          "**Rücktritt als [Mitglied des Verwaltungsrats / Geschäftsführer]**",
+          "Sehr geehrte Damen und Herren",
+          "Ich trete als [Mitglied des Verwaltungsrats / Geschäftsführer] der [Firma] ([UID CHE-…]) mit Wirkung auf den [Datum] zurück.",
+          "Bitte melden Sie die Löschung meines Eintrags und meiner Zeichnungsberechtigung im Handelsregister unverzüglich an. Andernfalls werde ich sie selbst anmelden.",
+          "Freundliche Grüsse",
+          "____________________\n[Vorname Name]"
+        ] },
+        { "label": "Anmeldung der Löschung", "file": "requisition-rc-radiation-demission", "blocks": [
+          "**[Firma]**\n[Adresse]\n[PLZ Ort]",
+          "Handelsregisteramt des Kantons [Kanton]\n[Adresse des Amts]",
+          "[Ort], [Datum]",
+          "**Anmeldung zur Eintragung ins Handelsregister**\n**[Firma], in [Sitz] ([UID CHE-…]): Rücktritt**",
+          "Sehr geehrte Damen und Herren",
+          "Die Unterzeichnenden, [Funktionen] der [Firma], melden folgende Änderung zur Eintragung an:",
+          "**1. Ausgeschiedene Person**\n[Name, Vorname] ist nicht mehr [Mitglied des Verwaltungsrats / Geschäftsführer]; die Unterschrift ist erloschen.\nDie übrigen Eintragungen bleiben unverändert.",
+          "**2. Gebühren**\nDie Gebühren sind der Gesellschaft an ihre Adresse in Rechnung zu stellen.",
+          "**3. Auskünfte**\n[Vorname Name], [Telefon], [E-Mail].",
+          "Freundliche Grüsse",
+          "**[Firma]**",
+          "[Vorname Name], [Funktion]          [Vorname Name], [Funktion]\n____________________          ____________________",
+          "Beilage: Rücktrittsschreiben vom [Datum] (Kopie)"
+        ] }
+      ],
+      "notes": [
+        "Die Gesellschaft muss durch eine Person mit Wohnsitz in der Schweiz vertreten bleiben (Art. 718 Abs. 4 OR für die AG, Art. 814 Abs. 3 OR für die GmbH). Planen Sie bei Bedarf eine Nachfolge.",
+        "Die ausscheidende Person kann ihre Löschung auch selbst anmelden.",
+        "Der Ersatz eines Verwaltungsrats oder Geschäftsführers erfordert einen Beschluss der Versammlung und die Annahmeerklärung der gewählten Person."
+      ],
+      "legal": [
+        { "label": "Art. 933 OR", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_933", "text": "Löschung auf Anmeldung der ausscheidenden Person" },
+        { "label": "Art. 17 HRegV", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/de#art_17", "text": "zur Anmeldung berechtigte Personen" },
+        { "label": "Art. 718 OR", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_718", "text": "Vertretung der AG durch eine Person mit Wohnsitz in der Schweiz" },
+        { "label": "Art. 814 OR", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_814", "text": "Vertretung der GmbH" }
+      ]
+    },
+    {
+      "slug": "declaration-renonciation-controle-restreint",
+      "title": "Opting-out: Erklärung zum Verzicht auf die Revision",
+      "description": "Vorlage für die Erklärung zum Verzicht auf die eingeschränkte Revision (Opting-out, Art. 727a OR) und die Zustimmung der Aktionäre, mit allen Beilagen.",
+      "h1": "Opting-out: Verzicht auf die eingeschränkte Revision",
+      "summary": "Die Erklärung des Verwaltungsrats oder der Geschäftsführer, um auf eine Revisionsstelle zu verzichten.",
+      "when": "Wenn die Gesellschaft im Jahresdurchschnitt nicht mehr als zehn Vollzeitstellen hat und alle Aktionäre oder Gesellschafter auf die eingeschränkte Revision verzichten.",
+      "where": "An das Handelsregisteramt am Sitz, vor Beginn des betreffenden Geschäftsjahres.",
+      "variants": [
+        { "label": "Erklärung", "file": "declaration-renonciation-controle-restreint", "blocks": [
+          "**[Firma] [AG / GmbH]**\n[Adresse], [PLZ Ort]\n[UID CHE-…]",
+          "Handelsregisteramt des Kantons [Kanton]\n[Adresse des Amts]",
+          "**Erklärung über den Verzicht auf die eingeschränkte Revision**",
+          "[Der Verwaltungsrat / Die Geschäftsführer] der [Firma] [erklärt / erklären]:",
+          "a. Die Gesellschaft erfüllt die Voraussetzungen für eine ordentliche Revision nicht;\nb. sie hat im Jahresdurchschnitt nicht mehr als zehn Vollzeitstellen;\nc. sämtliche [Aktionäre / Gesellschafter] haben dem Verzicht auf die eingeschränkte Revision zugestimmt.",
+          "Der Verzicht gilt ab dem Geschäftsjahr, das am [Datum] beginnt.",
+          "[Falls eine Revisionsstelle eingetragen ist: Die Löschung von [Name der Revisionsstelle] als Revisionsstelle wird angemeldet.]",
+          "[Ort], [Datum]",
+          "____________________\n[Vorname Name], [Mitglied des Verwaltungsrats / Geschäftsführer]",
+          "Beilagen: genehmigte Jahresrechnung des letzten Geschäftsjahres; Protokoll über die Genehmigung der Jahresrechnung oder Auszug; [Revisionsbericht zum letzten Geschäftsjahr, falls vorhanden]; Verzichtserklärungen der [Aktionäre / Gesellschafter] oder Protokoll der Versammlung."
+        ] },
+        { "label": "Zustimmung eines Aktionärs oder Gesellschafters", "file": "consentement-renonciation-controle-restreint", "blocks": [
+          "**Zustimmung zum Verzicht auf die eingeschränkte Revision**",
+          "Der Unterzeichnende, [Vorname Name oder Firma], [Aktionär / Gesellschafter] der [Firma] ([UID CHE-…]), stimmt zu, dass die Gesellschaft ab dem Geschäftsjahr, das am [Datum] beginnt, auf die eingeschränkte Revision verzichtet.",
+          "[Ort], [Datum]",
+          "____________________\n[Vorname Name]"
+        ] }
+      ],
+      "notes": [
+        "Der Verzicht gilt nur für künftige Geschäftsjahre; die Eintragung ist vor Beginn des Geschäftsjahres anzumelden.",
+        "Ein einziges Mitglied des Verwaltungsrats oder ein einziger Geschäftsführer kann die Erklärung unterzeichnen.",
+        "Jeder Aktionär oder Gesellschafter kann spätestens zehn Tage vor der Generalversammlung eine eingeschränkte Revision verlangen."
+      ],
+      "legal": [
+        { "label": "Art. 727a OR", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_727a", "text": "eingeschränkte Revision und Verzicht" },
+        { "label": "Art. 818 OR", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_818", "text": "Revision der GmbH, Verweis auf das Aktienrecht" },
+        { "label": "Art. 62 HRegV", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/de#art_62", "text": "Erklärung und Beilagen" }
+      ]
+    },
+    {
+      "slug": "procuration-simple",
+      "title": "Vorlage: einfache Vollmacht für eine Gesellschaft (Word)",
+      "description": "Einfache Vollmacht, mit der eine AG, eine GmbH oder eine Privatperson jemanden für eine bestimmte Angelegenheit bevollmächtigt. Kostenlose Word-Vorlage.",
+      "h1": "Einfache Vollmacht",
+      "summary": "Um eine Person zu ermächtigen, für die Gesellschaft oder eine Privatperson in einer bestimmten Sache zu handeln.",
+      "when": "Wenn jemand anderes einen Schritt erledigt: Schalter des Handelsregisteramts, Bank, Post, Behörde.",
+      "where": "An die bevollmächtigte Person, die sie der betreffenden Stelle vorlegt.",
+      "variants": [
+        { "label": "Vollmacht", "file": "procuration-simple", "blocks": [
+          "**Vollmacht**",
+          "[Firma], [Rechtsform], in [Sitz] ([UID CHE-…]), vertreten durch [Vorname Name], [Funktion], [oder: [Vorname Name], wohnhaft [Adresse]],",
+          "bevollmächtigt [Vorname Name oder Firma der bevollmächtigten Person], [Adresse],",
+          "[bestimmter Zweck, zum Beispiel: beim Handelsregisteramt des Kantons [Kanton] die Anmeldung vom [Datum] mit Beilagen einzureichen und abzuholen].",
+          "Die bevollmächtigte Person kann alles dafür Nötige tun. [Sie darf keine Untervollmacht erteilen.]",
+          "Die Vollmacht gilt [bis zum [Datum] / bis zum schriftlichen Widerruf].",
+          "[Ort], [Datum]",
+          "____________________\n[Vorname Name], [Funktion; Unterschrift gemäss Handelsregister]"
+        ] }
+      ],
+      "notes": [
+        "Für eine Gesellschaft unterzeichnen die Zeichnungsberechtigten gemäss eingetragener Zeichnungsart.",
+        "Für eine Handelsregisteranmeldung unterzeichnen ein oder mehrere Mitglieder des obersten Leitungs- oder Verwaltungsorgans die Vollmacht; sie wird der Anmeldung beigelegt (Art. 17 Abs. 3 HRegV).",
+        "Manche Stellen (Banken, ausländische Behörden) verlangen eine beglaubigte Unterschrift oder ihr eigenes Formular."
+      ],
+      "legal": [
+        { "label": "Art. 32 OR", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_32", "text": "Wirkung der Stellvertretung" },
+        { "label": "Art. 33 OR", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_33", "text": "Umfang der Ermächtigung" },
+        { "label": "Art. 34 OR", "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_34", "text": "Widerruf und Beschränkung" },
+        { "label": "Art. 17 HRegV", "url": "https://www.fedlex.admin.ch/eli/cc/2007/686/de#art_17", "text": "Vollmacht als Beilage zur Anmeldung" }
+      ]
+    }
+  ]
+}
