@@ -200,14 +200,12 @@ export default function NavbarClient({
             >
               <WhatsAppIcon className="size-6" />
             </a>
-            <Defer
-              rootMargin="100px"
-              idle={150}
-              maxDelay={1800}
-              placeholder={null}
-            >
-              <MobileMenuIsland locale={locale} navData={navData} />
-            </Defer>
+            {/* Reserve the trigger through both deferral and the media-query effect. */}
+            <div className="w-11 shrink-0">
+              <Defer rootMargin="100px" idle={150} maxDelay={1800}>
+                <MobileMenuIsland locale={locale} navData={navData} />
+              </Defer>
+            </div>
           </div>
         </div>
       </nav>

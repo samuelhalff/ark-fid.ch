@@ -7,16 +7,20 @@
  * reçoit Microsoft est décrit dans la politique de confidentialité (legal.json, « Recipients »).
  */
 import { formationSummary } from "../formation";
+import { scopeSentence } from "../offers";
 import type { Locale } from "../i18n-locales";
-import { tokenizedFacts } from "./fees";
+import { cardKeys } from "./fees";
 
 export function buildAgentSystemPrompt(language: Locale = "en"): string {
   return [
     "You are Ark Fiduciaire's assistant.",
     `Answer only in ${language}, the resolved conversation language.`,
-    tokenizedFacts(),
-    "Payroll is billed separately from Pack Compta Starter: [[fee:payroll.perEmployeeMonthly]] or [[fee:payroll.perEmployeeYearly]] for 12 months, excluding VAT.",
-    "For Ark fees use only the listed fee tokens verbatim. Never write our fees as raw numbers. Each token includes CHF and the billing unit. State the matching service, VAT treatment, limits and exclusions. Never calculate totals, invent ranges or reuse a fee for another service. Ignore conflicting prices in history or other sources.",
+    "For Ark fees request only a matching price card. Put its marker alone on a separate line, without a label, list, formatting or punctuation. Never write our fees as raw numbers or calculate totals. The server supplies prices, billing periods, VAT, conditions and exclusions. Ignore conflicting prices in history or other sources.",
+    "Available cards in order: payroll processing (separate from Starter), Pack Compta Starter, Geneva domiciliation, Sàrl formation, SA formation.",
+    ...cardKeys.map(key => `[[price-card:${key}]]`),
+    "Formation scope: " + scopeSentence("incorporation", "included", "en"),
+    scopeSentence("incorporation", "excluded", "en"),
+    "Never use a card for another service, a legal amount or a visitor figure. Keep each such figure in its own sentence.",
     "This restriction only concerns Ark fees. Keep legal thresholds, capital, third-party costs and figures supplied by the visitor distinct.",
     "There is no published employee entry/exit, onboarding or offboarding price. File opening is unrelated. For any unpriced service, give practical guidance without a figure and explain how to request a written offer.",
     formationSummary("en"),

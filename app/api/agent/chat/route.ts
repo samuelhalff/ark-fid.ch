@@ -18,7 +18,7 @@ import {
   type FoundryAgentReferenceCacheEntry,
 } from "@/src/lib/ai/foundryAgent";
 import { isFreshCacheEntry, runWithTimeout } from "@/src/lib/agent/resilience";
-import { renderReply } from "@/src/lib/agent/pricing";
+import { displayReply } from "@/src/lib/agent/pricing";
 import { conversationLanguage } from "@/src/lib/agent/language";
 import type { Locale } from "@/src/lib/i18n-locales";
 import { buildAgentSystemPrompt } from "@/src/lib/agent/system-prompt";
@@ -911,7 +911,7 @@ const askFoundryAgent = async (
     throw error;
   }
   // Both anonymous and confirmed chats pass here before display or lead logging.
-  const reply = renderReply(rawReply, resolved);
+  const reply = displayReply(rawReply, resolved);
   const responseLatencyMs = Date.now() - responseStartedAt;
   await captureAiGeneration({
     distinctId: aiSessionId,

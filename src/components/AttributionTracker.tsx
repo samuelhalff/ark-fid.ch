@@ -6,7 +6,7 @@ import {
   recordAttributionPage,
   syncAttributionStorage,
 } from "@/src/lib/attribution";
-import { clearAiSource, detectAiSource, hasEffectiveConsent } from "@/src/lib/consent-mode";
+import { detectAiSource, hasEffectiveConsent } from "@/src/lib/consent-mode";
 
 function currentAiSource(): string {
   try {
@@ -34,8 +34,7 @@ export default function AttributionTracker() {
     const onChange = () => {
       const consented = hasEffectiveConsent();
       syncAttributionStorage(consented);
-      if (!consented) clearAiSource();
-      else recordAttributionPage(window.location.pathname, true, currentAiSource());
+      if (consented) recordAttributionPage(window.location.pathname, true, currentAiSource());
     };
     window.addEventListener("cookie-consent-changed", onChange);
     return () => window.removeEventListener("cookie-consent-changed", onChange);
