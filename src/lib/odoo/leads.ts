@@ -49,6 +49,12 @@ export type WebsiteLeadInput = {
   assignedUserId?: number;
   sourceId?: number;
   tagId?: number;
+  /** Website the lead came from (utm.source and crm.tag name); defaults to ark-fid.ch. */
+  website?: string;
+  /** Create the utm.source when no source has this website's name (never for tags). */
+  createSourceIfMissing?: boolean;
+  /** Delivery id of the relaying service, written in the description for idempotency. */
+  externalRef?: string;
 };
 
 type OdooConfig = {
@@ -110,6 +116,12 @@ function formatUtmLine(utm?: LeadUtmParams) {
   return parts.length ? `UTM: ${parts.join(" ")}` : null;
 }
 
+/** Ids accepted as relayed delivery ids (callers reject anything else). */
+export const EXTERNAL_REF_RE = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** Description marker that identifies one relayed delivery. */
+export const externalRefLine = (ref: string) => `[Formspark submission ${ref}]`;
+
 // crm.lead.description is an HTML field: what a visitor typed is text, never markup.
 const escapeText = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -146,7 +158,11 @@ function transcriptLines(input: WebsiteLeadInput) {
 
 export function formatLeadDescription(input: WebsiteLeadInput) {
   const lines = [
-    `Source: ${WEBSITE_SOURCE}`,
+    // First line, before anything a visitor typed (see descriptionHasExternalRef).
+    input.externalRef && EXTERNAL_REF_RE.test(input.externalRef)
+      ? externalRefLine(input.externalRef)
+      : null,
+    `Source: ${escapeText(trim(input.website) || WEBSITE_SOURCE)}`,
     `Source detail: ${escapeText(input.sourceDetail)}`,
     isSubmissionIdentity(input.submission) ? submissionLine(input.submission) : null,
     input.name ? `Name: ${escapeText(input.name)}` : null,
@@ -353,8 +369,12 @@ const getDefaultLeadUserId = async (config: OdooConfig) => {
   return id;
 };
 
-const getWebsiteSourceId = async (config: OdooConfig) => {
-  const sourceName = trim(process.env.ODOO_LEAD_SOURCE_NAME || WEBSITE_SOURCE);
+const getWebsiteSourceId = async (
+  config: OdooConfig,
+  website?: string,
+  createIfMissing = false,
+) => {
+  const sourceName = trim(website) || trim(process.env.ODOO_LEAD_SOURCE_NAME || WEBSITE_SOURCE);
   if (!sourceName) return null;
 
   const cacheKey = `${config.url}::${config.db}::source::${sourceName.toLowerCase()}`;
@@ -367,10 +387,19 @@ const getWebsiteSourceId = async (config: OdooConfig) => {
     limit: 1,
   });
   const result = unwrapOdooResult(payload);
-  const id =
+  let id =
     Array.isArray(result) && typeof result[0]?.id === "number"
       ? result[0].id
       : null;
+  if (id === null && createIfMissing) {
+    const created = unwrapOdooResult(
+      await odooJson2(config, "utm.source", "create", {
+        vals_list: [{ name: sourceName }],
+      }),
+    );
+    const createdId = Array.isArray(created) ? Number(created[0]) : Number(created);
+    id = Number.isFinite(createdId) && createdId > 0 ? createdId : null;
+  }
   userCache.set(cacheKey, {
     id,
     expiresAt: Date.now() + FIELDS_CACHE_TTL_MS,
@@ -380,9 +409,9 @@ const getWebsiteSourceId = async (config: OdooConfig) => {
 
 // Exact-name lookup; never creates the tag. Any failure means "no tag" so it
 // can never block lead creation.
-const getWebsiteTagId = async (config: OdooConfig) => {
+const getWebsiteTagId = async (config: OdooConfig, website?: string) => {
   try {
-    const tagName = trim(process.env.ODOO_LEAD_TAG_NAME || WEBSITE_SOURCE);
+    const tagName = trim(website) || trim(process.env.ODOO_LEAD_TAG_NAME || WEBSITE_SOURCE);
     if (!tagName) return null;
 
     const cacheKey = `${config.url}::${config.db}::tag::${tagName}`;
@@ -412,15 +441,24 @@ const getWebsiteTagId = async (config: OdooConfig) => {
 // A gateway in front of Odoo can answer one of these after Odoo committed.
 const GATEWAY_STATUSES = new Set([502, 503, 504]);
 
+/** Read the status and exception class from the sanitized odooJson2 error. */
+export const odooFailure = (error: unknown) => {
+  const message = error instanceof Error ? error.message : String(error);
+  const match = /^Odoo \S+ failed \((\d{3})\)(?: ([\w.]+))?/.exec(message);
+  const status = match ? Number(match[1]) : undefined;
+  const validation = match?.[2] === "odoo.exceptions.ValidationError" ||
+    /^odoo\.exceptions\.ValidationError\b/.test(message);
+  return { status, validation };
+};
+
 /**
  * True when the request may have reached Odoo and been committed: a timeout, a
  * network failure or a gateway error (502, 503, 504). Any other error status is
  * Odoo's own answer: the transaction rolled back.
  */
 export const isAmbiguousOdooFailure = (error: unknown) => {
-  const message = error instanceof Error ? error.message : String(error);
-  const status = /^Odoo \S+ failed \((\d{3})\)/.exec(message)?.[1];
-  return status === undefined || GATEWAY_STATUSES.has(Number(status));
+  const { status } = odooFailure(error);
+  return status === undefined || GATEWAY_STATUSES.has(status);
 };
 
 /** Text lines of an Odoo HTML description (tags as line breaks, basic entities decoded). */
@@ -534,10 +572,17 @@ export async function findOrCreateOdooWebsiteLead(input: WebsiteLeadInput): Prom
     }
   }
 
+  // Stop on a failed fields_get before issuing any dependent requests.
   const fields = await getLeadFields(config);
-  const assignedUserId = input.assignedUserId || (await getDefaultLeadUserId(config));
-  const sourceId = input.sourceId || (await getWebsiteSourceId(config));
-  const tagId = input.tagId || (await getWebsiteTagId(config));
+  const [assignedUserId, sourceId, tagId] = await Promise.all([
+    input.assignedUserId || getDefaultLeadUserId(config),
+    input.sourceId ||
+      getWebsiteSourceId(config, input.website, input.createSourceIfMissing),
+    input.tagId || getWebsiteTagId(config, input.website),
+  ]);
+  if (input.createSourceIfMissing && !sourceId) {
+    throw new Error("odoo_source_unresolved");
+  }
   const values = buildOdooLeadValues(
     {
       ...input,
@@ -547,6 +592,10 @@ export async function findOrCreateOdooWebsiteLead(input: WebsiteLeadInput): Prom
     },
     fields,
   );
+  if (input.createSourceIfMissing && !values.source_id) {
+    // The source is the point of a relayed lead: never create one without it.
+    throw new Error("odoo_source_field_missing");
+  }
   let payload: unknown;
   try {
     payload = await odooJson2(config, "crm.lead", "create", {
@@ -570,6 +619,65 @@ export async function findOrCreateOdooWebsiteLead(input: WebsiteLeadInput): Prom
 /** Id of the submission's lead (found or created), or null. */
 export async function createOdooWebsiteLead(input: WebsiteLeadInput) {
   return (await findOrCreateOdooWebsiteLead(input))?.id ?? null;
+}
+
+/** True when Odoo is configured. */
+export const isOdooConfigured = () => getOdooConfig() !== null;
+
+/** Whether this address is one of ours (such leads are skipped unless captured on purpose). */
+export const isSkippedInternalEmail = (email: string) => {
+  const config = getOdooConfig();
+  return config ? shouldSkipInternalLead(email, config) : false;
+};
+
+/** Exact marker check on a description read back from Odoo (HTML or text). */
+export function descriptionHasExternalRef(description: unknown, ref: string) {
+  if (typeof description !== "string" || !EXTERNAL_REF_RE.test(ref)) return false;
+  // The marker is the very first text of the description: nothing a visitor
+  // types can come before it, whatever HTML wrapping Odoo adds.
+  const textOnly = description.replace(/<[^>]*>/g, " ").trimStart();
+  const marker = externalRefLine(ref);
+  return textOnly.startsWith(marker) && /^\s/.test(textOnly.slice(marker.length) || " ");
+}
+
+export class InvalidOdooLookupError extends Error {}
+
+/**
+ * Whether a lead (archived ones included) already carries this delivery id.
+ * Lets a retried delivery succeed without creating a second lead. ILIKE
+ * narrows the search; the exact marker is checked here.
+ */
+export async function findLeadByExternalRef(ref: string) {
+  const config = getOdooConfig();
+  if (!config) throw new Error("odoo_not_configured");
+  if (!EXTERNAL_REF_RE.test(ref)) return false;
+  // "_" is an ILIKE wildcard but still matches itself; the exact check below
+  // removes any wider match. No escaping, so it holds whatever Odoo does with it.
+  const pageSize = 50;
+  for (let offset = 0; ; offset += pageSize) {
+    const payload = await odooJson2(config, "crm.lead", "search_read", {
+      domain: [["description", "ilike", externalRefLine(ref)]],
+      fields: ["id", "description"],
+      context: { active_test: false },
+      order: "id desc",
+      limit: pageSize,
+      offset,
+    });
+    const result = unwrapOdooResult(payload);
+    if (
+      payload?.error ||
+      !Array.isArray(result) ||
+      result.some((row) =>
+        !Number.isSafeInteger(row?.id) || row.id <= 0 || typeof row.description !== "string"
+      )
+    ) {
+      throw new InvalidOdooLookupError("Invalid Odoo delivery lookup response");
+    }
+    if (result.some((row) => descriptionHasExternalRef(row.description, ref))) {
+      return true;
+    }
+    if (result.length < pageSize) return false;
+  }
 }
 
 export async function postOdooLeadNote(
