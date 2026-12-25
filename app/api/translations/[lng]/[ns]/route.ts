@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 
 import { locales, type Locale } from "@/src/lib/i18n-locales";
 import { namespaceSet, type Namespace } from "@/src/lib/i18n-namespaces";
+import { fillOfferTokens } from "@/src/lib/offers";
 
 const localeSet = new Set<Locale>(locales as readonly Locale[]);
 
@@ -25,7 +26,11 @@ export async function GET(_request: Request, props: { params: Promise<{ lng: str
   const filePath = resolveTranslationPath(lng, ns);
 
   try {
-    const file = await fs.readFile(filePath, "utf8");
+    const raw = await fs.readFile(filePath, "utf8");
+    // Prices come from src/lib/offers.ts ([[offer.*]] and [[scope.*]] tokens);
+    // French text also gets its punctuation spacing there (same as server rendering).
+    const hasTokens = raw.includes("[[offer.") || raw.includes("[[scope.");
+    const file = hasTokens || lng === "fr" ? JSON.stringify(fillOfferTokens(JSON.parse(raw), lng)) : raw;
     return new NextResponse(file, {
       status: 200,
       headers: {

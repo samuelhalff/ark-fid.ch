@@ -17,6 +17,13 @@
         "CompanyName": "Firmenname (optional)",
         "Phone": "Telefonnummer (optional)",
         "Message": "Nachricht",
+        "Subject": "Betreff (optional)",
+        "ChooseSubject": "Betreff wählen",
+        "MessageHelp": "Für eine Offerte nennen Sie die Rechtsform und die Anzahl Rechnungen oder Lohnabrechnungen pro Monat.",
+        "RequiredFields": "* Pflichtfelder",
+        "ExtraDetails": "Weitere Angaben",
+        "DataUse": "Übermittelte Daten zur Anfrage",
+        "MoreDetails": "Weitere Angaben hinzufügen (optional)",
         "Placeholders": {
             "Name": "Ihr Name",
             "Email": "ihre@email.com",
@@ -27,11 +34,11 @@
         "Consent": "Ich stimme zu, bezüglich meiner Anfrage kontaktiert zu werden",
         "Submit": "Nachricht senden",
         "Sending": "Senden",
-        "Success": "Nachricht erfolgreich gesendet!",
+        "Success": "Danke, Ark Fiduciaire hat Ihre Nachricht erhalten. Wir antworten normalerweise innerhalb von 24 Stunden.",
         "Error": "Fehler beim Senden der Nachricht. Bitte versuchen Sie es erneut.",
         "VerificationError": "Überprüfung nicht möglich. Bitte versuchen Sie es erneut oder schreiben Sie an info@ark-fid.ch.",
         "RateLimited": "Zu viele Nachrichten von Ihrem Anschluss. Bitte versuchen Sie es später erneut oder schreiben Sie an info@ark-fid.ch.",
-        "AttributionNotice": "Mit Ihrer Nachricht übermitteln wir auch, wie Sie auf unsere Website gekommen sind (verweisende Website, Kampagne, während dieses Besuchs angesehene Seiten). Details in unserer Datenschutzerklärung.",
+        "AttributionNotice": "Mit Ihrer Anfrage übermitteln wir auch, wie Sie auf unsere Website gekommen sind (Zugangskanal, verweisende Website, Kampagne, erste besuchte Seite), ausser wenn Sie Cookies abgelehnt haben: nie die Liste der angesehenen Seiten. Details in unserer Datenschutzerklärung.",
         "FoundVia": {
             "Label": "Wie haben Sie uns gefunden? (optional)",
             "Placeholder": "Auswählen",
@@ -45,7 +52,8 @@
             "DetailLabel": "Genauer (optional)",
             "DetailPlaceholderAi": "Zum Beispiel, was Sie die KI gefragt haben",
             "DetailPlaceholderOther": "Zum Beispiel eine Messe, ein Artikel, ein Partner"
-        }
+        },
+        "Notifications": "Benachrichtigungen"
     },
     "Errors": {
         "Required": "Dieses Feld ist erforderlich",

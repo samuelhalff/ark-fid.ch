@@ -8,7 +8,7 @@ import { Fragment, type ReactNode } from "react";
 const LINK_RE = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g;
 
 export const inlineLinkClass =
-  "font-medium text-[#b6542b] underline decoration-[#b6542b]/50 underline-offset-4 transition-colors hover:decoration-2 hover:decoration-[#b6542b] dark:text-[#f2b294] dark:decoration-[#f2b294]/60 dark:hover:decoration-[#f2b294]";
+  "font-medium text-brand-hover underline decoration-brand-hover/50 underline-offset-4 transition-colors hover:decoration-2 hover:decoration-brand-hover dark:decoration-brand-hover/60";
 
 export function renderInlineLinks(text: string): ReactNode {
   if (typeof text !== "string" || !text.includes("](")) return text;

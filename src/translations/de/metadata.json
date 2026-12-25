@@ -1,7 +1,7 @@
 {
   "default": {
-    "title": "Ark Fiduciaire | Treuhand in Genf und Lausanne",
-    "description": "Treuhandkanzlei in Genf und Lausanne: Buchhaltung, Steuern, Lohn, Corporate und Domizilierung für Schweizer KMU, Scale-ups und internationale Gruppen.",
+    "title": "Ark Fiduciaire | Treuhand in Genf und der Romandie",
+    "description": "Treuhandkanzlei in Genf: Buchhaltung, Steuern, Lohn, Corporate und Domizilierung für Schweizer KMU, Scale-ups und internationale Gruppen.",
     "keywords": "treuhand genf, treuhand lausanne, westschweiz, romandie, buchhaltung, steuern, lohn, corporate, domizilierung",
     "author": "Ark Fiduciaire",
     "siteName": "Ark Fiduciaire"
@@ -24,7 +24,7 @@
     },
     "/team": {
       "title": "Unser Team – Treuhand-Experten | Ark Fiduciaire",
-      "description": "Ein erfahrenes Team in Genf und Lausanne, das Unternehmen in der Romandie und international unterstützt.",
+      "description": "Ein erfahrenes Team in Genf, das Unternehmen in der Romandie und international unterstützt.",
       "keywords": "treuhand team genf, treuhand team lausanne, westschweiz"
     },
     "/partners": {
@@ -36,6 +36,11 @@
       "title": "Treuhand-Ressourcen – Romandie | Ark Fiduciaire",
       "description": "Leitfäden und Artikel zu Buchhaltung, Steuern und Lohn in der Romandie mit praxisnahen Einblicken.",
       "keywords": "treuhand ressourcen, westschweiz, steuerleitfäden, genf, lausanne"
+    },
+    "/ressources/articles": {
+      "title": "Artikel und Praxisleitfäden | Ark Fiduciaire",
+      "description": "Alle unsere Artikel und Praxisleitfäden zu Buchhaltung, Steuern, Lohn und Gesellschaftsrecht in der Schweiz, für KMU sowie Gründerinnen und Gründer.",
+      "keywords": "treuhand artikel, praxisleitfäden, buchhaltung schweiz, steuern, lohn"
     },
     "/agent": {
       "title": "Sofortangebot – KI-Assistent | Ark Fiduciaire Genf",
@@ -63,13 +68,13 @@
       "keywords": "corporate administration schweiz, gesellschaftssekretariat schweiz, corporate governance schweiz, gesellschaftsverwaltung genf, handelsregister schweiz"
     },
     "/services/domiciliation": {
-      "title": "Domizilierung in Genf und Lausanne | Ark Fiduciaire",
-      "description": "Domizilierung in Genf und Lausanne. Geschäftsadresse für Ihr Unternehmen mit Postverwaltung und administrativer Unterstützung.",
+      "title": "Domizilierung in Genf | Ark Fiduciaire",
+      "description": "Domizilierung in Genf. Geschäftsadresse für Ihr Unternehmen mit Postverwaltung und administrativer Unterstützung.",
       "keywords": "domizilierung genf, domizilierung lausanne, geschäftsadresse genf, domizilierung schweiz, domizilierung firma genf"
     },
     "/services/odoo": {
       "title": "Odoo-Treuhänder in Genf | Ark Fiduciaire",
-      "description": "Genfer Treuhandbüro, das direkt in Ihrem Odoo-ERP arbeitet: Schweizer Buchhaltung, MWST, QR-Rechnung, Löhne, Migration und ausgelagerte Buchhaltung in Odoo.",
+      "description": "Genfer Treuhandbüro, das direkt in Ihrem Odoo-ERP arbeitet: Schweizer Buchhaltung, MWST, QR-Rechnung, Löhne, Migration und ausgelagerte Buchhaltung.",
       "keywords": "odoo genf, odoo implementierung schweiz, odoo integrator genf, odoo für KMU schweiz, odoo buchhaltung schweiz"
     },
     "/services/outsourcing": {
@@ -108,9 +113,9 @@
       "keywords": "datenschutzrichtlinie, datenschutz, dsgvo konformität, personenbezogene daten"
     },
     "/legal/app-privacy": {
-      "title": "Cadence app: privacy policy - Ark Fiduciaire",
-      "description": "Privacy policy of the Cadence iPhone app: data processed, processors, retention and your rights.",
-      "keywords": "cadence, app, privacy policy, data protection"
+      "title": "Cadence-App: Datenschutzerklärung - Ark Fiduciaire",
+      "description": "Datenschutzerklärung der iPhone-App Cadence: bearbeitete Daten, Auftragsbearbeiter, Aufbewahrungsdauer und Ihre Rechte.",
+      "keywords": "cadence, app, datenschutzerklärung, datenschutz"
     },
     "/legal/terms": {
       "title": "Nutzungsbedingungen - Ark Fiduciaire",

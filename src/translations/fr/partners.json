@@ -5,7 +5,7 @@
         "Badge": "Partenariats Stratégiques",
         "CTA": "Partenariat avec nous",
         "SecondaryCTA": "Rencontrer notre équipe",
-        "ImageAlt": "Illustration des services fiduciaires professionnels offerts par Ark Fiduciaire"
+        "ImageAlt": ""
     },
     "Presentation": {
         "Title": "Construire des Partenariats Forts",
@@ -88,5 +88,7 @@
                 "Answer": "Oui, la page est ouverte aux opportunités de partenariat : écrivez-nous via la page contact pour en discuter."
             }
         ]
-    }
+    },
+    "LogoAlt": "Logo {name}",
+    "VisitWebsite": "Visiter le site"
 }

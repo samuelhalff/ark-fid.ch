@@ -3,6 +3,8 @@ import test from "node:test";
 
 import { createContactHandler } from "./contact-handler.ts";
 import { createFormGuard, type TurnstileResult } from "./form-guard.ts";
+import { createContactFormSchema } from "./contact-form-schema.ts";
+import { CONTACT_LIMITS } from "./lead-contract.ts";
 
 const quiet = () => {};
 const valid = { firstName: "Jeanne Martin", email: "jeanne@bluewin.ch", message: "Bonjour, je cherche une fiduciaire.", consent: true, turnstileToken: "good", contactRef: "" };
@@ -33,7 +35,7 @@ test("a real submission creates the lead and the notification, without the anti-
   const { calls, post } = setup();
   const res = await post({ ...valid, gaClientId: "123.456" });
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { ok: true });
+  assert.deepEqual(await res.json(), { ok: true, leadCreated: true });
   assert.equal(calls.odoo.length, 1);
   assert.equal(calls.formspark.length, 1);
   const lead = calls.odoo[0] as Record<string, unknown>;
@@ -74,7 +76,9 @@ test("honeypot filled by a robot (no confirmed token): answers like a success, n
 
 test("honeypot filled for a visitor Cloudflare confirmed: the lead is kept", async () => {
   const { calls, post } = setup();
-  assert.equal((await post({ ...valid, contactRef: "autofill" })).status, 200);
+  const res = await post({ ...valid, contactRef: "autofill" });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true, leadCreated: true });
   assert.equal(calls.odoo.length, 1);
 });
 
@@ -126,6 +130,7 @@ test("internal address: no Formspark mail, and a skipped Odoo lead is still a su
   const { calls, post } = setup({ leadId: null });
   const res = await post({ ...valid, email: "test@ark-fid.ch" });
   assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true }, "no leadCreated: an internal test is never a conversion");
   assert.equal(calls.formspark.length, 0);
 });
 
@@ -133,5 +138,74 @@ test("Odoo down for a real visitor: 502 so the form shows its error, no Formspar
   const { calls, post } = setup({ leadId: null });
   const res = await post(valid);
   assert.equal(res.status, 502);
+  assert.deepEqual(await res.json(), { error: "crm_unavailable" }, "no leadCreated: no conversion counted");
   assert.equal(calls.formspark.length, 0);
+});
+
+test("a retry of the same submission (lost answer, double click) creates one lead and gets the same answer", async () => {
+  const { calls, post } = setup();
+  const submissionId = "a".repeat(32);
+  const [first, second] = await Promise.all([post({ ...valid, submissionId }), post({ ...valid, submissionId })]);
+  const third = await post({ ...valid, submissionId });
+  for (const res of [first, second, third]) {
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { ok: true, leadCreated: true });
+  }
+  assert.equal(calls.odoo.length, 1, "one Odoo lead");
+  assert.equal(calls.formspark.length, 1, "one Formspark mail");
+  assert.equal("submissionId" in (calls.formspark[0] as Record<string, unknown>), false);
+  // Another submission is another lead.
+  await post({ ...valid, submissionId: "b".repeat(32) });
+  assert.equal(calls.odoo.length, 2);
+});
+
+test("a failed submission is not kept: the retry with the same id creates the lead", async () => {
+  let down = true;
+  const calls = { odoo: 0 };
+  const handler = createContactHandler({
+    guard: createFormGuard({ name: "contact", turnstile: async () => "ok", log: quiet }),
+    createLead: async () => { calls.odoo++; return down ? null : 99; },
+    sendFormspark: async () => {},
+  });
+  const post = () => handler(new Request("https://ark-fid.ch/api/contact/", {
+    method: "POST", headers: { "Content-Type": "application/json", "x-forwarded-for": "203.0.113.9" },
+    body: JSON.stringify({ ...valid, submissionId: "c".repeat(32) }),
+  }));
+  assert.equal((await post()).status, 502);
+  down = false;
+  const res = await post();
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true, leadCreated: true });
+  assert.equal(calls.odoo, 2);
+});
+
+test("a malformed submission id is ignored, never a refusal", async () => {
+  const { calls, post } = setup();
+  const res = await post({ ...valid, submissionId: "<script>" });
+  assert.equal(res.status, 200);
+  assert.equal(calls.odoo.length, 1);
+});
+
+test("browser and server agree: whitespace-only and over-long values are refused by both", async () => {
+  const schema = createContactFormSchema({ required: "r", invalidEmail: "e", maxLength: "m", consent: "c" });
+  const form = { firstName: "Jeanne", email: "jeanne@bluewin.ch", message: "Bonjour", consent: true, companyName: "", phone: "", subject: "" };
+  const cases: Array<[string, Record<string, unknown>]> = [
+    ["valid", {}],
+    ["whitespace-only name", { firstName: "   " }],
+    ["whitespace-only message", { message: " \n\t " }],
+    ["name at the limit", { firstName: "a".repeat(CONTACT_LIMITS.firstName) }],
+    ["name over the limit", { firstName: "a".repeat(CONTACT_LIMITS.firstName + 1) }],
+    ["message at the limit, padded", { message: `  ${"a".repeat(CONTACT_LIMITS.message)}  ` }],
+    ["message over the limit", { message: "a".repeat(CONTACT_LIMITS.message + 1) }],
+    ["company over the limit", { companyName: "a".repeat(CONTACT_LIMITS.companyName + 1) }],
+    ["phone over the limit", { phone: "1".repeat(CONTACT_LIMITS.phone + 1) }],
+    ["subject over the limit", { subject: "a".repeat(CONTACT_LIMITS.subject + 1) }],
+  ];
+  for (const [label, change] of cases) {
+    const values = { ...form, ...change };
+    const browserOk = schema.safeParse(values).success;
+    const { post } = setup();
+    const res = await post({ ...values, turnstileToken: "good", contactRef: "" }, `198.51.100.${cases.findIndex(([l]) => l === label) + 1}`);
+    assert.equal(browserOk, res.status === 200, `${label}: browser ${browserOk}, server ${res.status}`);
+  }
 });

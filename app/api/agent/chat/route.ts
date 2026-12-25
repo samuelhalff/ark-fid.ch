@@ -18,9 +18,11 @@ import {
   type FoundryAgentReferenceCacheEntry,
 } from "@/src/lib/ai/foundryAgent";
 import { isFreshCacheEntry, runWithTimeout } from "@/src/lib/agent/resilience";
+import { buildAgentSystemPrompt } from "@/src/lib/agent/system-prompt";
 import { turnstileForeignHostname } from "@/src/lib/form-guard";
 import {
-  parseAgentChatRequest,
+  readAgentChatRequest,
+  resolveLeadMessage,
   type AgentChatMessage,
   type AgentChatRequest,
 } from "@/src/lib/agent/request-validation";
@@ -32,8 +34,12 @@ import {
   verifyOdooLeadToken,
   verifySyntheticLeadToken,
 } from "@/src/lib/lead-session";
+import { refusedInCookieHeader } from "@/src/lib/consent-mode";
+import { agentLeadMessage, createAgentLeadConfirmer } from "@/src/lib/agent/lead-confirmation";
+import { agentRequestKind, handleAnonymousRequest } from "@/src/lib/agent/anonymous-chat";
 import {
-  createOdooWebsiteLead,
+  findOrCreateOdooWebsiteLead,
+  syncOdooLeadTranscript,
   postOdooLeadNote,
 } from "@/src/lib/odoo/leads";
 
@@ -221,31 +227,9 @@ const graphTokenCache: GraphTokenCache = { token: "", expiresAt: 0 };
 const graphSiteCache = { id: "", expiresAt: 0 };
 const graphListCache = new Map<string, { id: string; expiresAt: number }>();
 
-const buildSystemPrompt = (data: AgentChatRequest) => {
-  const profile = [
-    data.name ? `Name: ${data.name}` : null,
-    data.email ? `Email: ${data.email}` : null,
-    data.companyName ? `Company: ${data.companyName}` : null,
-    data.phone ? `Phone: ${data.phone}` : null,
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  return [
-    "You are Ark Fiduciaire's assistant.",
-    "Always answer in the user's language and do not mix languages.",
-    "Use the language of the latest user message in the conversation.",
-    profile ? `Client details:\n${profile}` : null,
-  ]
-    .filter(Boolean)
-    .join("\n");
-};
-
-const buildConversationItems = (
-  data: AgentChatRequest,
-  messages: AgentChatMessage[]
-) => {
-  const systemPrompt = buildSystemPrompt(data);
+// Coordonnées de l'identification non ajoutées (src/lib/agent/system-prompt.ts) ; messages transmis tels qu'écrits.
+const buildConversationItems = (messages: AgentChatMessage[]) => {
+  const systemPrompt = buildAgentSystemPrompt();
   return [
     {
       type: "message",
@@ -466,7 +450,7 @@ const buildLeadCreateFields = (
   setLeadField(fields, leadFieldMap.name, payload.name);
   setLeadField(fields, leadFieldMap.status, "new");
   setLeadField(fields, leadFieldMap.source, "AI agent chat");
-  setLeadField(fields, leadFieldMap.initialMessage, payload.leadMessage);
+  setLeadField(fields, leadFieldMap.initialMessage, agentLeadMessage(payload.leadIntent, ""));
   setLeadField(fields, leadFieldMap.tokenHash, leadTokenHash);
   return fields;
 };
@@ -699,41 +683,7 @@ const verifyTurnstile = async (token: string, ip?: string) => {
   return payload.success === true && !turnstileForeignHostname(payload);
 };
 
-const createOdooLeadSafe = async (
-  payload: AgentChatRequest,
-  message: string,
-) => {
-  try {
-    return await createOdooWebsiteLead({
-      name: payload.name,
-      email: payload.email,
-      companyName: payload.companyName,
-      phone: payload.phone,
-      message,
-      sourceDetail: "instant_quote",
-      pageUrl: payload.pageUrl,
-      referrer: payload.referrer,
-      gaClientId: payload.gaClientId,
-      utm: payload.utm,
-      landingPage: payload.attribution?.landingPage || undefined,
-      gclid: payload.attribution?.gclid || undefined,
-      pagesViewed: payload.attribution?.pages,
-    });
-  } catch (error) {
-    // A failed create can cost the lead entirely (crm_unavailable below), so
-    // it must always be visible in logs — message only, no contact data.
-    console.error(
-      "[agent] Odoo lead creation failed:",
-      error instanceof Error ? error.message : String(error),
-    );
-    return null;
-  }
-};
-
-const submitLead = async (
-  payload: AgentChatRequest,
-  message?: string
-) => {
+const submitLead = async (payload: AgentChatRequest) => {
   if (!FORMSPARK_ACTION_URL) {
     throw new Error("Missing FORMSPARK_ACTION_URL");
   }
@@ -742,7 +692,7 @@ const submitLead = async (
     email: payload.email,
     companyName: payload.companyName || "",
     phone: payload.phone || "",
-    message: message || "",
+    message: agentLeadMessage(payload.leadIntent, ""),
     source: "AI agent chat",
   };
   const res = await runWithTimeout(
@@ -767,6 +717,29 @@ const submitLead = async (
     throw new Error("Lead submission failed");
   }
 };
+
+// Lead-only confirmation (src/lib/agent/lead-confirmation.ts): Odoo lead looked up by its
+// submission identity before every create, in-memory replay as the fast path.
+const confirmLead = createAgentLeadConfirmer({
+  isInternal: isInternalEmail,
+  syntheticSession: () => buildSyntheticLeadSession(LEAD_TOKEN_SECRET),
+  createLead: findOrCreateOdooWebsiteLead,
+  syncTranscript: syncOdooLeadTranscript,
+  chatSession: createSharePointLead,
+  // Only Odoo receives the question. The notification carries the request type.
+  notify: async (payload) => {
+    if (!FORMSPARK_ACTION_URL) return;
+    try {
+      await submitLead(payload);
+    } catch (error) {
+      if (DEBUG_VALIDATION) {
+        console.warn("[agent] Formspark submission failed", error);
+      }
+      throw error;
+    }
+  },
+  signOdooLead: (leadId, odooLeadId) => signOdooLeadToken(LEAD_TOKEN_SECRET, leadId, odooLeadId),
+});
 
 const postJson = async (
   url: string,
@@ -807,6 +780,154 @@ const buildSafetyIdentifier = (email: string) => {
   return hash;
 };
 
+/**
+ * One answer of the Foundry agent for the conversation (system prompt first, the
+ * visitor's messages as written). safetyIdentifier: a hash, never an address in clear.
+ * Throws Error("missing_configuration") without an agent, and the model's errors with
+ * their `status` (429 for its rate limit).
+ */
+const askFoundryAgent = async (
+  messages: AgentChatMessage[],
+  safetyIdentifier: string,
+  aiSessionKey: string,
+): Promise<string> => {
+  const azureEndpoint = getEnv("AZURE_AGENT_ENDPOINT");
+  const agentName = getEnv("AZURE_AGENT_CHAT_NAME", getEnv("AZURE_AGENT_NAME"));
+  const apiVersion =
+    getEnv("AZURE_AGENT_CHAT_RESPONSES_API_VERSION") ||
+    getEnv("AZURE_AGENT_RESPONSES_API_VERSION", "2025-11-15-preview");
+  const timeoutMs = Number.parseInt(
+    getEnv("AZURE_AGENT_RESPONSES_TIMEOUT_MS", "45000"),
+    10
+  );
+  const maxOutputTokens = Number.parseInt(
+    getEnv("AZURE_AGENT_RESPONSES_MAX_OUTPUT_TOKENS", "0"),
+    10
+  );
+  if (!azureEndpoint || !agentName || isLegacyAssistantId(agentName)) {
+    throw new Error("missing_configuration");
+  }
+
+  const apiKey = getEnv("AZURE_AGENT_API_KEY");
+  let accessToken: string | undefined;
+  let authHeaders: Record<string, string> | undefined;
+  try {
+    const credential = getAzureCredentialFromEnv();
+    accessToken = await getFoundryAccessToken(credential);
+    authHeaders = { Authorization: `Bearer ${accessToken}` };
+  } catch (error) {
+    if (!apiKey) {
+      throw error;
+    }
+    if (DEBUG_VALIDATION) {
+      console.warn("[agent] Azure token acquisition failed; using API key");
+    }
+    authHeaders = { "api-key": apiKey };
+  }
+  if (!authHeaders) {
+    throw new Error("missing_configuration");
+  }
+
+  const baseUrl = `${azureEndpoint.replace(/\/+$/, "")}/openai`;
+  let agentRef;
+  try {
+    agentRef = await resolveFoundryAgentReference({
+      endpoint: azureEndpoint,
+      agentName,
+      apiVersion,
+      token: accessToken,
+      headers: authHeaders,
+      cache: agentReferenceCache,
+    });
+  } catch (error) {
+    if (DEBUG_VALIDATION) {
+      console.warn("[agent] Agent metadata lookup failed; using name-only ref");
+    }
+    agentRef = parseAgentReference(agentName);
+  }
+
+  const aiInput = buildConversationItems(messages).map(
+    (message) => ({
+      role: message.role as AiChatMessage["role"],
+      content: message.content,
+    })
+  );
+  const aiSessionId = getAiSessionId("agent", aiSessionKey);
+  const aiTraceId = randomUUID();
+  const conversation = await postJson(
+    `${baseUrl}/conversations?api-version=${apiVersion}`,
+    authHeaders,
+    { items: aiInput },
+    timeoutMs
+  );
+
+  const responseStartedAt = Date.now();
+  let response: unknown;
+  try {
+    response = await postJson(
+      `${baseUrl}/responses?api-version=${apiVersion}`,
+      authHeaders,
+      {
+        conversation: conversation.id,
+        agent: agentRef,
+        safety_identifier: safetyIdentifier,
+        ...(Number.isFinite(maxOutputTokens) && maxOutputTokens > 0
+          ? { max_output_tokens: maxOutputTokens }
+          : {}),
+      },
+      timeoutMs
+    );
+  } catch (error) {
+    await captureAiGeneration({
+      distinctId: aiSessionId,
+      sessionId: aiSessionId,
+      traceId: aiTraceId,
+      spanName: "azure_foundry_agent_response",
+      input: aiInput,
+      latencyMs: Date.now() - responseStartedAt,
+      error,
+    });
+    throw error;
+  }
+
+  const reply = extractResponseText(response);
+  if (!reply) {
+    const error = new Error("Empty response from agent");
+    await captureAiGeneration({
+      distinctId: aiSessionId,
+      sessionId: aiSessionId,
+      traceId: aiTraceId,
+      spanName: "azure_foundry_agent_response",
+      input: aiInput,
+      response,
+      latencyMs: Date.now() - responseStartedAt,
+      error,
+    });
+    throw error;
+  }
+  const responseLatencyMs = Date.now() - responseStartedAt;
+  await captureAiGeneration({
+    distinctId: aiSessionId,
+    sessionId: aiSessionId,
+    traceId: aiTraceId,
+    spanName: "azure_foundry_agent_response",
+    input: aiInput,
+    output: reply,
+    response,
+    latencyMs: responseLatencyMs,
+  });
+  emitPostHogLog({
+    body: "Instant quote assistant response completed",
+    severityNumber: SeverityNumber.INFO,
+    attributes: {
+      event: "agent_response_completed",
+      route: "/api/agent/chat",
+      duration_ms: responseLatencyMs,
+    },
+  });
+  return reply;
+};
+
 export async function POST(request: Request) {
   if (!enforceOrigin(request)) {
     return NextResponse.json(
@@ -829,41 +950,52 @@ export async function POST(request: Request) {
     );
   }
 
-  const azureEndpoint = getEnv("AZURE_AGENT_ENDPOINT");
-  const agentName = getEnv("AZURE_AGENT_CHAT_NAME", getEnv("AZURE_AGENT_NAME"));
-  const apiVersion =
-    getEnv("AZURE_AGENT_CHAT_RESPONSES_API_VERSION") ||
-    getEnv("AZURE_AGENT_RESPONSES_API_VERSION", "2025-11-15-preview");
-  const timeoutMs = Number.parseInt(
-    getEnv("AZURE_AGENT_RESPONSES_TIMEOUT_MS", "45000"),
-    10
-  );
-  const maxOutputTokens = Number.parseInt(
-    getEnv("AZURE_AGENT_RESPONSES_MAX_OUTPUT_TOKENS", "0"),
-    10
-  );
+  const validation = await readAgentChatRequest(request);
+  if (!validation.success) {
+    return NextResponse.json({ error: validation.error }, { status: validation.status });
+  }
+  let payload = validation.data;
+  // A refusal stored in the cookies wins over what the page sent (src/lib/lead-contract.ts).
+  if (refusedInCookieHeader(request.headers.get("cookie"))) payload = { ...payload, attribution: undefined };
 
-  let payload: AgentChatRequest;
-  try {
-    const validation = parseAgentChatRequest(await request.json());
-    if (!validation.success) {
-      return NextResponse.json(
-        { error: validation.error },
-        { status: validation.status },
-      );
+  // Anonymous start and anonymous messages (src/lib/agent/anonymous-chat.ts): a first answer
+  // before any contact details; nothing goes to Odoo, SharePoint or Formspark.
+  const kind = agentRequestKind(payload);
+  if (kind === "anonymous_start" || kind === "anonymous_chat") {
+    const result = await handleAnonymousRequest(payload, {
+      secret: LEAD_TOKEN_SECRET,
+      turnstileConfigured: Boolean(TURNSTILE_SECRET_KEY),
+      production: process.env.NODE_ENV === "production",
+      verifyTurnstile: (token) => verifyTurnstile(token, rateKey),
+      reply: (messages, safetyIdentifier) =>
+        askFoundryAgent(messages, safetyIdentifier, payload.leadId || ""),
+      rateLimit: applyRateLimit,
+    });
+    if (result.status >= 500 || result.status === 429) {
+      emitPostHogLog({
+        body: "Instant quote assistant response failed",
+        severityNumber: SeverityNumber.ERROR,
+        attributes: {
+          event: "agent_response_failed",
+          route: "/api/agent/chat",
+          status_code: result.status,
+        },
+      });
     }
-    payload = validation.data;
-  } catch (error) {
-    return NextResponse.json(
-      { error: "invalid_request" },
-      { status: 400 }
-    );
+    return NextResponse.json(result.body, {
+      status: result.status,
+      headers: { "Cache-Control": "no-store, no-cache, must-revalidate", ...(result.headers ?? {}) },
+    });
   }
 
+  // Set once the chat request is authenticated: if the assistant then fails, the visitor's
+  // message still reaches the Odoo lead (the page tells them their request was received).
+  let unansweredNote: { odooLeadId: number; message: string } | undefined;
   try {
     // Email is validated by zod, so a single "@" is safe to split.
     // Internal company domains bypass DNS validation since they are trusted.
-    const emailDomain = getEmailDomain(payload.email);
+    const email = payload.email ?? "";
+    const emailDomain = getEmailDomain(email);
     if (
       !emailDomain ||
       (!INTERNAL_DOMAINS.has(emailDomain) &&
@@ -889,7 +1021,7 @@ export async function POST(request: Request) {
     const lastUserMessage = messages
       .filter((message) => message.role === "user")
       .at(-1)?.content;
-    const leadMessage = payload.leadMessage || lastUserMessage || "";
+    const leadMessage = resolveLeadMessage(payload);
     const sharePointEnabled = isSharePointConfigured();
     const missingLeadTokenField = !leadFieldMap.tokenHash;
     const missingTranscriptField =
@@ -911,60 +1043,15 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "missing_configuration" }, { status: 500 });
       }
 
-      // Internal company domains (ark-fid.ch, pbm.law) use the chat but must
-      // NOT create prospect records; return a synthetic signed session.
-      if (isInternalEmail(payload.email)) {
-        const syntheticLead = buildSyntheticLeadSession(LEAD_TOKEN_SECRET);
-        return NextResponse.json(
-          {
-            ok: true,
-            leadId: syntheticLead.leadId,
-            leadToken: syntheticLead.leadToken,
-          },
-          { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
-        );
-      }
-
-      const odooLeadId = await createOdooLeadSafe(payload, leadMessage);
-      if (!odooLeadId) {
-        console.error(
-          "[agent] Lead lost: CRM unavailable during lead-only confirmation",
-        );
-        return NextResponse.json({ error: "crm_unavailable" }, { status: 502 });
-      }
-      let lead = buildSyntheticLeadSession(LEAD_TOKEN_SECRET);
-      if (sharePointEnabled && !missingLeadTokenField) {
-        try {
-          lead = await createSharePointLead(payload);
-        } catch (error) {
-          if (DEBUG_VALIDATION) {
-            console.warn("[agent] SharePoint lead creation failed", error);
-          }
-        }
-      }
-      if (FORMSPARK_ACTION_URL) {
-        try {
-          await submitLead(payload, leadMessage);
-        } catch (error) {
-          if (DEBUG_VALIDATION) {
-            console.warn("[agent] Formspark submission failed", error);
-          }
-        }
-      }
-      return NextResponse.json(
-        {
-          ok: true,
-          leadId: lead.leadId,
-          leadToken: lead.leadToken,
-          odooLeadId,
-          odooLeadToken: signOdooLeadToken(
-            LEAD_TOKEN_SECRET,
-            lead.leadId,
-            odooLeadId,
-          ),
-        },
-        { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
-      );
+      // A retry of the same confirmation (same submission id, fields, service and chat session,
+      // after a lost answer or a restart) gets the first lead back: one Odoo lead, one notification.
+      const leadResult = await confirmLead(payload, leadMessage, {
+        persistentSession: sharePointEnabled && !missingLeadTokenField,
+      });
+      return NextResponse.json(leadResult.body, {
+        status: leadResult.status,
+        headers: { "Cache-Control": "no-store, no-cache, must-revalidate" },
+      });
     }
 
     // Synthetic sessions (SharePoint unavailable, or internal testers) skip
@@ -986,19 +1073,6 @@ export async function POST(request: Request) {
           { status: 500 }
         );
       }
-    }
-
-    if (!azureEndpoint || !agentName) {
-      return NextResponse.json(
-        { error: "missing_configuration" },
-        { status: 500 }
-      );
-    }
-    if (isLegacyAssistantId(agentName)) {
-      return NextResponse.json(
-        { error: "missing_configuration" },
-        { status: 500 }
-      );
     }
 
     // Authenticate the lead session BEFORE any Azure/Foundry call, so a forged
@@ -1069,46 +1143,8 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-
-    const apiKey = getEnv("AZURE_AGENT_API_KEY");
-    let accessToken: string | undefined;
-    let authHeaders: Record<string, string> | undefined;
-    try {
-      const credential = getAzureCredentialFromEnv();
-      accessToken = await getFoundryAccessToken(credential);
-      authHeaders = { Authorization: `Bearer ${accessToken}` };
-    } catch (error) {
-      if (!apiKey) {
-        throw error;
-      }
-      if (DEBUG_VALIDATION) {
-        console.warn("[agent] Azure token acquisition failed; using API key");
-      }
-      authHeaders = { "api-key": apiKey };
-    }
-    if (!authHeaders) {
-      return NextResponse.json(
-        { error: "missing_configuration" },
-        { status: 500 }
-      );
-    }
-
-    const baseUrl = `${azureEndpoint.replace(/\/+$/, "")}/openai`;
-    let agentRef;
-    try {
-      agentRef = await resolveFoundryAgentReference({
-        endpoint: azureEndpoint,
-        agentName,
-        apiVersion,
-        token: accessToken,
-        headers: authHeaders,
-        cache: agentReferenceCache,
-      });
-    } catch (error) {
-      if (DEBUG_VALIDATION) {
-        console.warn("[agent] Agent metadata lookup failed; using name-only ref");
-      }
-      agentRef = parseAgentReference(agentName);
+    if (boundOdooLeadId) {
+      unansweredNote = { odooLeadId: boundOdooLeadId, message: lastUserMessage };
     }
 
     // Log user message (skip for internal users – no SharePoint record exists)
@@ -1120,7 +1156,7 @@ export async function POST(request: Request) {
           role: "user",
           content: lastUserMessage,
           sessionId: payload.sessionId || "",
-          email: payload.email,
+          email,
           existingTranscript: includeTranscript
             ? (leadFields?.[leadFieldMap.transcript] as string | undefined)
             : undefined,
@@ -1132,85 +1168,8 @@ export async function POST(request: Request) {
       }
     }
 
-    const aiInput = buildConversationItems(payload, messages).map(
-      (message) => ({
-        role: message.role as AiChatMessage["role"],
-        content: message.content,
-      })
-    );
-    const aiSessionId = getAiSessionId("agent", payload.leadId || "");
-    const aiTraceId = randomUUID();
-    const conversation = await postJson(
-      `${baseUrl}/conversations?api-version=${apiVersion}`,
-      authHeaders,
-      { items: aiInput },
-      timeoutMs
-    );
-
-    const responseStartedAt = Date.now();
-    let response: unknown;
-    try {
-      response = await postJson(
-        `${baseUrl}/responses?api-version=${apiVersion}`,
-        authHeaders,
-        {
-          conversation: conversation.id,
-          agent: agentRef,
-          safety_identifier: buildSafetyIdentifier(payload.email),
-          ...(Number.isFinite(maxOutputTokens) && maxOutputTokens > 0
-            ? { max_output_tokens: maxOutputTokens }
-            : {}),
-        },
-        timeoutMs
-      );
-    } catch (error) {
-      await captureAiGeneration({
-        distinctId: aiSessionId,
-        sessionId: aiSessionId,
-        traceId: aiTraceId,
-        spanName: "azure_foundry_agent_response",
-        input: aiInput,
-        latencyMs: Date.now() - responseStartedAt,
-        error,
-      });
-      throw error;
-    }
-
-    const reply = extractResponseText(response);
-    if (!reply) {
-      const error = new Error("Empty response from agent");
-      await captureAiGeneration({
-        distinctId: aiSessionId,
-        sessionId: aiSessionId,
-        traceId: aiTraceId,
-        spanName: "azure_foundry_agent_response",
-        input: aiInput,
-        response,
-        latencyMs: Date.now() - responseStartedAt,
-        error,
-      });
-      throw error;
-    }
-    const responseLatencyMs = Date.now() - responseStartedAt;
-    await captureAiGeneration({
-      distinctId: aiSessionId,
-      sessionId: aiSessionId,
-      traceId: aiTraceId,
-      spanName: "azure_foundry_agent_response",
-      input: aiInput,
-      output: reply,
-      response,
-      latencyMs: responseLatencyMs,
-    });
-    emitPostHogLog({
-      body: "Instant quote assistant response completed",
-      severityNumber: SeverityNumber.INFO,
-      attributes: {
-        event: "agent_response_completed",
-        route: "/api/agent/chat",
-        duration_ms: responseLatencyMs,
-      },
-    });
+    const reply = await askFoundryAgent(messages, buildSafetyIdentifier(email), payload.leadId || "");
+    unansweredNote = undefined;
 
     // Log assistant reply (skip for internal users – no SharePoint record)
     if (!syntheticSession) {
@@ -1220,7 +1179,7 @@ export async function POST(request: Request) {
           role: "assistant",
           content: reply,
           sessionId: payload.sessionId || "",
-          email: payload.email,
+          email,
           existingTranscript: includeTranscript ? updatedTranscript : undefined,
         });
       } catch (error) {
@@ -1264,9 +1223,25 @@ export async function POST(request: Request) {
     if (DEBUG_VALIDATION) {
       console.warn("[agent] Agent request failed", error);
     }
+    // Awaited: `messageSaved` tells the page the message is in the Odoo lead, the only case
+    // where it says the request was received (src/components/agent/AgentChat.tsx).
+    const messageSaved = unansweredNote
+      ? await postOdooLeadNote(
+          unansweredNote.odooLeadId,
+          [
+            "Instant quote: the assistant could not answer",
+            "",
+            `User: ${unansweredNote.message}`,
+          ].join("\n"),
+        )
+      : false;
+    const saved = messageSaved ? { messageSaved: true } : {};
+    if (error instanceof Error && error.message === "missing_configuration") {
+      return NextResponse.json({ error: "missing_configuration", ...saved }, { status: 500 });
+    }
     if (status === 429) {
       return NextResponse.json(
-        { error: "rate_limited" },
+        { error: "rate_limited", ...saved },
         {
           status: 429,
           headers: {
@@ -1276,7 +1251,7 @@ export async function POST(request: Request) {
       );
     }
     return NextResponse.json(
-      { error: "agent_error" },
+      { error: "agent_error", ...saved },
       { status: 500 }
     );
   }

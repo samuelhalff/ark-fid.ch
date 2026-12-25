@@ -110,6 +110,25 @@ const baseConfig = {
         : false,
     reactRemoveProperties: true,
   },
+  // First-load JS: the root layout and the [locale] layout are separate entries,
+  // and webpack's default 20 KB minimum keeps the small modules they share
+  // (theme provider, icons, analytics helper, next/dynamic runtime…) copied
+  // into each of them. Both load on every page, so one shared chunk is never
+  // a waste: put those modules in it once.
+  webpack(config, { isServer, dev }) {
+    const splitChunks = config.optimization && config.optimization.splitChunks;
+    if (!isServer && !dev && splitChunks && splitChunks.cacheGroups) {
+      splitChunks.cacheGroups.layoutShared = {
+        name: "layout-shared",
+        chunks: "all",
+        minChunks: 2,
+        enforce: true,
+        priority: 20,
+        test: /[\\/]node_modules[\\/](next-themes|clsx)[\\/]|[\\/]node_modules[\\/]next[\\/]dist[\\/](esm[\\/])?(shared[\\/]lib[\\/](lazy-dynamic[\\/]|app-dynamic)|api[\\/]app-dynamic)|[\\/]src[\\/]lib[\\/](analytics|utils|paths)\.ts$|[\\/]src[\\/]components[\\/](Defer|icons[\\/]lite-icons|ui[\\/]tracked-link)\.tsx$/,
+      };
+    }
+    return config;
+  },
   async redirects() {
     // Redirect old FR English-slugged URLs to localized French slugs
     return [

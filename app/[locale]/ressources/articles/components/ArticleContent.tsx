@@ -41,7 +41,7 @@ export default function ArticleContent({ slug, locale }: ArticleContentProps) {
   const readingStats = estimateReadingTime(article.content || "");
 
   return (
-    <main className="max-w-3xl mx-auto px-5 py-12 sm:px-8">
+    <div className="max-w-3xl mx-auto px-5 py-12 sm:px-8 relative z-0">
       <h1 className="text-3xl sm:text-4xl font-bold mb-4 text-center">
         {article.title}
       </h1>
@@ -57,10 +57,10 @@ export default function ArticleContent({ slug, locale }: ArticleContentProps) {
         </p>
         {readingStats && (
           <p>
-            {((t("ReadingTime") as string) || "Reading time") + ": "}
-            {readingStats.minutes}
-            {" " + ((t("Minutes") as string) || "min") + " "}
-            ({readingStats.words} words)
+            {((t("ReadingTimeValue") as string) || "{minutes} min").replace(
+              "{minutes}",
+              String(readingStats.minutes)
+            )}
           </p>
         )}
       </div>
@@ -84,7 +84,7 @@ export default function ArticleContent({ slug, locale }: ArticleContentProps) {
         }
         buttonText={(t("Contact.ButtonText") as string) || "Contact Our Team"}
       />
-    </main>
+    </div>
   );
 }
 

@@ -4,10 +4,10 @@ import Image from "next/image";
 
 interface PartnerLogoProps {
   logo?: string;
-  title: string;
+  alt: string;
 }
 
-const PartnerLogo = ({ logo, title }: PartnerLogoProps) => {
+const PartnerLogo = ({ logo, alt }: PartnerLogoProps) => {
   if (!logo) {
     return (
       <div className="w-12 h-12 p-3 bg-white dark:bg-gray-900/50 rounded-lg flex items-center justify-center">
@@ -28,7 +28,7 @@ const PartnerLogo = ({ logo, title }: PartnerLogoProps) => {
     >
       <Image
         src={logo}
-        alt={`${title} logo`}
+        alt={alt}
         width={isWide ? 120 : 30}
         height={30}
         className="h-full w-auto max-w-full object-contain rounded"

@@ -1,10 +1,9 @@
 {
-  "ImageAlt": "Crête de montagne émergeant au-dessus des nuages dans les Alpes suisses",
   "Hero": {
     "Badge": "Domiciliation",
     "BadgeTwo": "Adresse suisse",
     "Title": "Domiciliation d'entreprise à Genève",
-    "Description": "Ark Fiduciaire offre des services de domiciliation pour votre entreprise en Suisse. Bénéficiez d'une adresse prestigieuse et d'un support administratif complet pour votre entreprise. Notre bureau est à Genève ; nous accompagnons aussi les entreprises actives à Lausanne et dans le canton de Vaud.",
+    "Description": "Ark Fiduciaire offre des services de domiciliation pour votre entreprise en Suisse. Bénéficiez d'une adresse prestigieuse et d'un support administratif complet pour votre entreprise. Bureaux à Genève ; rendez-vous à Lausanne sur demande ; clients vaudois servis depuis Genève. Nous accompagnons les entreprises actives dans tout le canton de Vaud.",
     "CTA": "Obtenir une adresse suisse",
     "SecondaryCTA": "Rencontrer l'équipe"
   },
@@ -37,7 +36,7 @@
       },
       {
         "Title": "Conformité et sécurité",
-        "Desc": "Nous nous assurons que votre entreprise respecte toutes les exigences légales de domiciliation."
+        "Desc": "Nous vérifions avec vous les exigences légales de la domiciliation : contrat, attestation et inscription au registre du commerce."
       },
       {
         "Title": "Flexibilité et services",
@@ -63,15 +62,14 @@
       {
         "Title": "Combien coûte une domiciliation d'entreprise à Genève ?",
         "Body": [
-          "Le prix d'une domiciliation dépend d'abord des prestations incluses : simple adresse de siège, ou service complet avec réception, numérisation et réexpédition du courrier, appui administratif et accès à des salles de réunion.",
-          "D'autres facteurs influencent le tarif : le volume de courrier à traiter, la complexité de la structure, le niveau de substance attendu par les banques et les autorités, ainsi que les services fiduciaires associés comme la comptabilité ou les déclarations fiscales.",
-          "Plutôt que d'afficher un forfait standard qui masque des suppléments, nous établissons un devis transparent adapté à votre situation. Utilisez notre devis instantané en ligne sur la page /agent ou contactez-nous pour recevoir une offre détaillée sous 24 heures ouvrables."
+          "Chez Ark Fiduciaire, la domiciliation du siège à Genève coûte [[offer.domiciliation.price]] par année civile ([[offer.domiciliation.vat]]). Le devis précise ce qui est compris et ce qui est facturé selon l'usage, par exemple une salle de réunion.",
+          "Utilisez notre devis instantané en ligne sur la page /agent ou contactez-nous pour recevoir une offre détaillée sous 24 heures ouvrables."
         ]
       },
       {
-        "Title": "Domiciliation à Lausanne et dans le canton de Vaud",
+        "Title": "Clients du canton de Vaud",
         "Body": [
-          "Notre bureau se trouve à Genève, et nous accompagnons aussi les entreprises actives à Lausanne et dans le canton de Vaud : domiciliation à Genève pour des dirigeants établis ailleurs en Suisse romande, transfert de siège d'un canton à l'autre, ou coordination avec vos partenaires locaux.",
+          "Bureaux à Genève ; rendez-vous à Lausanne sur demande ; clients vaudois servis depuis Genève. Nous accompagnons les entreprises actives dans tout le canton de Vaud : domiciliation à Genève pour des dirigeants établis ailleurs en Suisse romande, transfert de siège d'un canton à l'autre, ou coordination avec vos partenaires locaux.",
           "Pour de nombreuses sociétés de services, une adresse de siège à Genève combinée à une gestion du courrier à distance constitue une alternative efficace à la location de bureaux. Nous vous aidons à choisir la solution la plus adaptée à votre activité et à vos obligations."
         ]
       },
@@ -86,7 +84,7 @@
         "Title": "Limites",
         "Body": [
           "La domiciliation ne remplace pas une présence opérationnelle lorsque la situation exige de la substance économique réelle, par exemple pour certaines activités réglementées ou certaines exigences fiscales.",
-          "Les coûts dépendent du volume de courrier, des demandes administratives, de la complexité de la structure et des services associés ; nous les précisons dans le devis avant tout engagement."
+          "En plus du prix annuel de la domiciliation, ce qui est facturé selon l'usage, comme une salle de réunion, et les services associés sont précisés dans le devis avant tout engagement."
         ]
       },
       {
@@ -97,19 +95,11 @@
           "En combien de temps la domiciliation est-elle mise en place ? Une fois les documents d'identification et les informations sur la société réunis, la mise en place prend en général quelques jours ouvrables, attestation comprise. Pour une création de société, nous coordonnons la domiciliation avec la constitution afin que l'adresse soit disponible dès l'inscription au registre du commerce.",
           "Quelle est la différence entre domiciliation et location de bureaux ? La domiciliation fournit une adresse de siège légale et la gestion du courrier, sans poste de travail permanent ; des salles de réunion restent disponibles à la demande. La location de bureaux s'impose lorsque votre équipe a besoin d'une présence physique quotidienne, et les deux solutions peuvent se combiner au fil de la croissance."
         ]
-      },
-      {
-        "Title": "Intentions de recherche",
-        "Body": [
-          "La recherche d’une domiciliation à Genève répond souvent au besoin d’obtenir une adresse professionnelle reconnue pour son entreprise. Les entrepreneurs et indépendants souhaitent bénéficier d’un siège social prestigieux, tout en optimisant leurs coûts. Une adresse à Genève permet de renforcer la crédibilité de l’entreprise auprès des partenaires et clients, tout en respectant les obligations légales suisses. Ce service s’adresse aussi bien aux sociétés qu’aux particuliers cherchant à établir leur domicile fiscal ou administratif dans la région genevoise.",
-          "De nombreux utilisateurs s’intéressent aux tarifs et aux différentes formules de domiciliation à Genève. Ils comparent les offres pour trouver une solution adaptée à leur budget, tout en bénéficiant de services complémentaires comme la gestion du courrier ou la location de boîtes postales. Les recherches incluent souvent des expressions telles que « domiciliation genève pas cher » ou « domiciliation entreprise genève prix », montrant l’importance du rapport qualité-prix pour les clients potentiels.",
-          "La gestion du courrier est un critère essentiel pour ceux qui choisissent la domiciliation à Genève. Les entreprises et indépendants recherchent des solutions fiables pour la réception, la réexpédition ou la numérisation de leur correspondance. Un service de courrier efficace permet de gagner du temps et d’assurer la confidentialité des documents. Les utilisateurs souhaitent également pouvoir accéder facilement à leur courrier, que ce soit sur place ou à distance, selon leurs besoins professionnels.",
-          "Enfin, la domiciliation à Genève intéresse aussi les particuliers et les indépendants qui souhaitent bénéficier d’une adresse stable pour leur activité. Cela peut concerner des professions libérales, des consultants ou des freelances qui n’ont pas besoin de locaux physiques, mais qui veulent une adresse professionnelle pour leur correspondance et leurs démarches administratives. La flexibilité et la simplicité du service sont des atouts majeurs pour ces profils, qui recherchent une solution rapide et sans engagement complexe."
-        ]
       }
     ]
   },
   "TypicalSituations": {
+    "PriceNote": "[[offer.domiciliation.summary]]",
     "Cases": [
       {
         "Situation": "Une société étrangère veut une filiale à Genève avec un siège stable, sans louer de bureaux tout de suite.",
@@ -130,7 +120,7 @@
       },
       {
         "Question": "Combien coûte une domiciliation d'entreprise à Genève ?",
-        "Answer": "Le prix dépend des prestations incluses (simple adresse de siège ou service complet), du volume de courrier, de la complexité de la structure et des services fiduciaires associés. Nous établissons un devis transparent et vous envoyons une offre détaillée sous 24 heures ouvrables."
+        "Answer": "Chez Ark Fiduciaire, la domiciliation du siège à Genève coûte [[offer.domiciliation.price]] par année civile ([[offer.domiciliation.vat]]). Le devis précise ce qui est compris et ce qui est facturé selon l'usage, par exemple une salle de réunion. Nous vous envoyons une offre détaillée sous 24 heures ouvrables."
       },
       {
         "Question": "Quelle est l'adresse de domiciliation et comment est géré le courrier ?",
@@ -138,7 +128,7 @@
       },
       {
         "Question": "Proposez-vous une domiciliation à Lausanne ou dans le canton de Vaud ?",
-        "Answer": "Notre bureau est à Genève, mais nous accompagnons aussi les entreprises actives à Lausanne et dans le canton de Vaud, par exemple pour un siège à Genève avec gestion du courrier à distance ou un transfert de siège d'un canton à l'autre."
+        "Answer": "Non : la domiciliation se fait uniquement à notre adresse de Genève. Bureaux à Genève ; rendez-vous à Lausanne sur demande ; clients vaudois servis depuis Genève. Nous accompagnons les entreprises actives dans tout le canton de Vaud, par exemple pour un siège à Genève avec gestion du courrier à distance ou un transfert de siège d'un canton à l'autre."
       },
       {
         "Question": "Une domiciliation suffit-elle si mon activité exige de la substance ?",

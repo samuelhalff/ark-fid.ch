@@ -8,6 +8,7 @@ import {
   detectAiSource,
   effectiveConsent,
   pickStoredConsent,
+  refusedInCookieHeader,
   buildSharedConsentCookie,
   sharedConsentDomain,
   normaliseStoredConsent,
@@ -78,6 +79,9 @@ function runBootstrap(opts: {
     getItem: (k: string) => (k in session ? session[k] : null),
     setItem: (k: string, v: string) => {
       session[k] = String(v);
+    },
+    removeItem: (k: string) => {
+      delete session[k];
     },
   };
   sandbox.window.dataLayer = dataLayer;
@@ -215,7 +219,11 @@ test("bootstrap sets ai_source as event param and user property before config", 
   assert.equal(kept.win.__aiSource, "claude");
   const refused = runBootstrap({ referrer: "https://claude.ai/", cookie: "cookieConsent=minimal" });
   assert.equal(refused.session.ai_source, undefined, "no storage after a refusal");
-  assert.equal(refused.win.__aiSource, "claude");
+  assert.equal(refused.win.__aiSource, undefined, "no AI source after a refusal");
+  assert.equal(refused.calls.some((c) => c[0] === "set" && JSON.stringify(c).includes("ai_source")), false);
+  const refusedLater = runBootstrap({ session: { ai_source: "claude" }, cookie: "cookieConsent=minimal" });
+  assert.equal(refusedLater.session.ai_source, undefined, "earlier copy wiped after a refusal");
+  assert.equal(refusedLater.win.__aiSource, undefined);
   const none = runBootstrap({ referrer: "https://www.google.com/" });
   assert.equal(none.calls.some((c) => c[0] === "set" && c[1] === "user_properties"), false);
 });
@@ -376,4 +384,16 @@ test("bootstrap: ?interne=1 counts even without storage, and a flag set before t
   late.fireGesture();
   late.flushIdle();
   assert.equal(late.scripts.length, 0);
+});
+
+test("refusedInCookieHeader: refusal read from the request cookies, shared cookie first", () => {
+  assert.equal(refusedInCookieHeader(null), false);
+  assert.equal(refusedInCookieHeader(""), false);
+  assert.equal(refusedInCookieHeader("ark_consent=declined"), true);
+  assert.equal(refusedInCookieHeader("cookieConsent=minimal"), true);
+  assert.equal(refusedInCookieHeader("cookieConsent=accepted"), false);
+  // The shared cookie (latest choice on any ark-fid.ch host) wins over the host cookie.
+  assert.equal(refusedInCookieHeader("cookieConsent=declined; ark_consent=accepted"), false);
+  assert.equal(refusedInCookieHeader("cookieConsent=accepted; ark_consent=declined"), true);
+  assert.equal(refusedInCookieHeader("ark_consent=garbage; cookieConsent=declined"), true);
 });

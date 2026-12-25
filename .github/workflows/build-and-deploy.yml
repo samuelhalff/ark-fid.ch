@@ -84,6 +84,9 @@ jobs:
       - name: Fast safety checks (article guardrails)
         run: npm run test:guardrails
 
+      - name: Exactitude guards (no keyword padding, no default stars, no hidden FAQ schema)
+        run: node --test scripts/exactitude-guards.test.js
+
       - name: Check malformed internal markdown links (blocking)
         run: node scripts/fix-article-internal-links.js --check
 
@@ -114,6 +117,26 @@ jobs:
 
       - name: Prepare artifact
         run: bash scripts/prepare-artifact.sh
+
+      # Blocking, before anything is uploaded: serves the built artifact
+      # locally and crawls it (internal links in 4xx/5xx, FAQPage questions
+      # missing from the HTML, Review/AggregateRating markup).
+      - name: Check internal links and JSON-LD on the built site
+        timeout-minutes: 6
+        run: |
+          pushd dist > /dev/null
+          PORT=5099 HOSTNAME=127.0.0.1 node server.js > "$RUNNER_TEMP/link-check-server.log" 2>&1 &
+          server_pid=$!
+          popd > /dev/null
+          for i in $(seq 1 30); do
+            curl -fsS -o /dev/null http://127.0.0.1:5099/fr/ && break
+            sleep 1
+          done
+          status=0
+          node scripts/check-site-links.mjs http://127.0.0.1:5099 || status=$?
+          kill "$server_pid" 2>/dev/null || true
+          if [ "$status" -ne 0 ]; then tail -50 "$RUNNER_TEMP/link-check-server.log"; fi
+          exit "$status"
 
       - name: Archive artifact
         run: tar -czf next-standalone.tar.gz -C dist .

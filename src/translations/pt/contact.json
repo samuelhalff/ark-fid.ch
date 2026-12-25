@@ -17,6 +17,13 @@
         "CompanyName": "Nome da empresa (opcional)",
         "Phone": "Número de telefone (opcional)",
         "Message": "Mensagem",
+        "Subject": "Assunto (opcional)",
+        "ChooseSubject": "Escolher um assunto",
+        "MessageHelp": "Para um orçamento, indique a forma jurídica e o número mensal de faturas ou recibos de vencimento.",
+        "RequiredFields": "* Campos obrigatórios",
+        "ExtraDetails": "Informações adicionais",
+        "DataUse": "Dados enviados com o pedido",
+        "MoreDetails": "Adicionar mais detalhes (opcional)",
         "Placeholders": {
             "Name": "Seu nome",
             "Email": "seu@email.com",
@@ -27,11 +34,11 @@
         "Consent": "Concordo em ser contactado sobre o meu pedido",
         "Submit": "Enviar mensagem",
         "Sending": "Enviando",
-        "Success": "Mensagem enviada com sucesso!",
+        "Success": "Obrigado, a Ark Fiduciaire recebeu a sua mensagem. Normalmente respondemos dentro de 24 horas.",
         "Error": "Falha ao enviar mensagem. Tente novamente.",
         "VerificationError": "Não foi possível concluir a verificação. Tente novamente ou escreva para info@ark-fid.ch.",
         "RateLimited": "Demasiados envios a partir da sua ligação. Tente mais tarde ou escreva para info@ark-fid.ch.",
-        "AttributionNotice": "Junto com sua mensagem, enviamos também como você chegou ao nosso site (site de origem, campanha, páginas vistas durante esta visita). Detalhes na nossa política de privacidade.",
+        "AttributionNotice": "Junto com sua solicitação, enviamos também como você chegou ao nosso site (canal de chegada, site de origem, campanha, primeira página visitada), exceto se você recusou os cookies: nunca a lista de páginas vistas. Detalhes na nossa política de privacidade.",
         "FoundVia": {
             "Label": "Como nos encontrou? (opcional)",
             "Placeholder": "Escolher",
@@ -45,7 +52,8 @@
             "DetailLabel": "Especifique (opcional)",
             "DetailPlaceholderAi": "Por exemplo, o que perguntou à IA",
             "DetailPlaceholderOther": "Por exemplo, uma feira, um artigo, um parceiro"
-        }
+        },
+        "Notifications": "Notificações"
     },
     "Errors": {
         "Required": "Este campo é obrigatório",

@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   // src/translations/<locale>/metadata.json, so a template would double the brand.
   title: "Ark Fiduciaire SA - Swiss Fiduciary Services",
   description:
-    "Expert fiduciary, accounting, and tax services in Switzerland. Corporate services, payroll management, domiciliation, and comprehensive business solutions for SMEs and international companies in Geneva and Lausanne.",
+    "Expert fiduciary, accounting, and tax services in Switzerland. Corporate services, payroll management, domiciliation, and comprehensive business solutions for SMEs and international companies in Geneva and French-speaking Switzerland.",
   keywords:
     "fiduciary services, accounting, tax services, Switzerland, corporate services, payroll, domiciliation",
   authors: [{ name: "Ark Fiduciaire SA" }],
@@ -93,6 +93,7 @@ export default async function RootLayout({
   const currentLocale = await getCurrentLocale();
 
   const tCookie = await getTranslations(currentLocale, "cookie");
+  const tNavbar = await getTranslations(currentLocale, "navbar");
   const tContact = await getTranslations(currentLocale, "contact");
   const cookieLabels = {
     Title: tCookie("Title"),
@@ -140,18 +141,8 @@ export default async function RootLayout({
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        <link
-          rel="preload"
-          href="/assets/abstract-background-light.avif"
-          as="image"
-          fetchPriority="high"
-        />
-        <link
-          rel="preload"
-          href="/assets/abstract-background-dark.avif"
-          as="image"
-          fetchPriority="high"
-        />
+        {/* No image preload here: the abstract backgrounds were preloaded at high priority on
+            every page but no page uses them, and they competed with the first screen. */}
       </head>
 
       <body className={inter.className}>
@@ -167,7 +158,7 @@ export default async function RootLayout({
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[999] focus:w-auto focus:h-auto focus:px-5 focus:py-3 focus:rounded-lg bg-primary text-primary-foreground focus:shadow-xl"
         >
-          Skip to content
+          {tNavbar("SkipToContent")}
         </a>
 
         {/* ✅ All inline JSON-LD scripts keep the same nonce */}

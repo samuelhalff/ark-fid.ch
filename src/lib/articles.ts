@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { cache } from "react";
 import { locales, type Locale } from "./i18n-locales";
+import { fillOfferTokens } from "./offers";
 import articleLocaleNoindex from "../data/article-locale-noindex.json";
 
 export const ARTICLE_CACHE_TTL_MS = 15 * 60 * 1000;
@@ -58,9 +59,11 @@ function readArticles(locale: Locale): ResourceArticle[] {
 
   try {
     if (!fs.existsSync(file)) return [];
-    const json = JSON.parse(fs.readFileSync(file, "utf8")) as {
-      Articles?: unknown;
-    };
+    // Prices come from src/lib/offers.ts ([[offer.*]] / [[scope.*]] tokens).
+    const json = fillOfferTokens(
+      JSON.parse(fs.readFileSync(file, "utf8")) as { Articles?: unknown },
+      locale,
+    );
     if (!Array.isArray(json.Articles)) return [];
     return json.Articles.filter((article): article is ResourceArticle => {
       if (!article || typeof article !== "object") return false;
@@ -111,6 +114,23 @@ export const isGenuineTranslation = cache((locale: Locale, slug: string) => {
   if (!article || !frArticle) return false;
 
   return !isDuplicateOfFr(article, frArticle);
+});
+
+/**
+ * Whether /{locale}/ressources/articles/{slug}/ renders a page (200) rather
+ * than a 404. Single source for the article page guards and for every list
+ * that links to articles in a given locale:
+ * - FR: the article exists;
+ * - other locales: a genuine translation, or no local copy at all with a
+ *   French article that is not a data report (data reports have no French
+ *   fallback); a local copy identical to the French one is a 404.
+ */
+export const isArticleRenderable = cache((locale: Locale, slug: string): boolean => {
+  const frArticle = getArticle("fr", slug);
+  if (locale === "fr") return Boolean(frArticle);
+  const localArticle = getArticle(locale, slug);
+  if (!localArticle) return Boolean(frArticle && !frArticle.series);
+  return !frArticle || isGenuineTranslation(locale, slug);
 });
 
 export const getValidLocalesForSlug = cache((slug: string): Locale[] =>

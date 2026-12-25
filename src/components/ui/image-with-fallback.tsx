@@ -11,6 +11,8 @@ type Props = Omit<ImageProps, "onError"> & {
   fallbackVariant?: "initials" | "image" | "none";
   /** The display name used to compute initials */
   fallbackInitialsName?: string;
+  /** Translated accessible name of the initials tile. */
+  fallbackInitialsLabel?: string;
   /** Optional className applied to the fallback wrapper */
   fallbackClassName?: string;
 };
@@ -21,6 +23,7 @@ export default function ImageWithFallback({
     "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
   fallbackVariant = "image",
   fallbackInitialsName,
+  fallbackInitialsLabel,
   fallbackClassName,
   ...props
 }: Props) {
@@ -35,7 +38,11 @@ export default function ImageWithFallback({
   const isBlank = !src || (typeof src === "string" && String(src).trim() === "");
   if ((error || isBlank) && fallbackVariant === "initials" && fallbackInitialsName) {
     return (
-      <InitialsTile name={fallbackInitialsName} className={fallbackClassName} />
+      <InitialsTile
+        name={fallbackInitialsName}
+        label={fallbackInitialsLabel}
+        className={fallbackClassName}
+      />
     );
   }
 

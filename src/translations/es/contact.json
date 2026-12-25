@@ -17,6 +17,13 @@
         "CompanyName": "Nombre de la empresa (opcional)",
         "Phone": "Número de teléfono (opcional)",
         "Message": "Mensaje",
+        "Subject": "Asunto (opcional)",
+        "ChooseSubject": "Elegir un asunto",
+        "MessageHelp": "Para un presupuesto, indique la forma jurídica y el número mensual de facturas o nóminas.",
+        "RequiredFields": "* Campos obligatorios",
+        "ExtraDetails": "Información adicional",
+        "DataUse": "Datos enviados con su solicitud",
+        "MoreDetails": "Añadir más detalles (opcional)",
         "Placeholders": {
             "Name": "Su nombre",
             "Email": "su@email.com",
@@ -27,11 +34,11 @@
         "Consent": "Acepto ser contactado sobre mi solicitud",
         "Submit": "Enviar mensaje",
         "Sending": "Enviando",
-        "Success": "¡Mensaje enviado exitosamente!",
+        "Success": "Gracias, Ark Fiduciaire ha recibido su mensaje. Normalmente respondemos en 24 horas.",
         "Error": "Error al enviar el mensaje. Por favor intente de nuevo.",
         "VerificationError": "No se pudo completar la verificación. Inténtelo de nuevo o escríbanos a info@ark-fid.ch.",
         "RateLimited": "Demasiados envíos desde su conexión. Inténtelo más tarde o escríbanos a info@ark-fid.ch.",
-        "AttributionNotice": "Junto con su mensaje enviamos también cómo llegó a nuestro sitio (sitio de origen, campaña, páginas vistas durante esta visita). Más detalles en nuestra política de privacidad.",
+        "AttributionNotice": "Junto con su solicitud enviamos también cómo llegó a nuestro sitio (canal de llegada, sitio de origen, campaña, primera página visitada), salvo si ha rechazado las cookies: nunca la lista de páginas vistas. Más detalles en nuestra política de privacidad.",
         "FoundVia": {
             "Label": "¿Cómo nos encontró? (opcional)",
             "Placeholder": "Elegir",
@@ -45,7 +52,8 @@
             "DetailLabel": "Precise (opcional)",
             "DetailPlaceholderAi": "Por ejemplo, lo que le preguntó a la IA",
             "DetailPlaceholderOther": "Por ejemplo, una feria, un artículo, un socio"
-        }
+        },
+        "Notifications": "Notificaciones"
     },
     "Errors": {
         "Required": "Este campo es obligatorio",

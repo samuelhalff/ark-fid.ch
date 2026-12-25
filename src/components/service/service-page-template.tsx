@@ -1,0 +1,146 @@
+import { headers } from "next/headers";
+import StructuredData from "@/src/components/seo/StructuredData";
+import { FaqSection } from "@/src/components/site/page-faq";
+import CaseStudiesSection, { type CaseStudyCard } from "@/src/components/site/case-studies-section";
+import Breadcrumbs, { serviceCrumbs } from "@/src/components/site/breadcrumbs";
+import ServiceTypicalSituations from "@/src/components/ui/service-typical-situations";
+import ServiceRelatedArticles from "@/src/components/ui/service-related-articles";
+import ServiceExpertBanner from "@/src/components/ui/service-expert-banner";
+import GoogleReviewsBadge from "@/src/components/ui/google-reviews-badge";
+import { getTranslations, type Locale } from "@/src/lib/i18n";
+import { getPageFaq, type PageFaq } from "@/src/lib/page-faq";
+import { getOfferScope, offerStatement, scopeSentence } from "@/src/lib/offers";
+import { localizePath } from "@/src/lib/paths";
+import {
+  AUDIENCE_TITLE,
+  dedupeLongForm,
+  readLongFormSections,
+  type ServicePageConfig,
+} from "@/src/lib/service-pages";
+import ServiceHero, { type HeroFacts } from "./service-hero";
+import ServiceScope from "./service-scope";
+import OfferScope, { offerScopeId } from "./offer-scope";
+import ServiceLongForm from "./service-longform";
+import ServiceMidCta from "./service-mid-cta";
+import { text } from "./text";
+
+type Props = {
+  config: ServicePageConfig;
+  locale: Locale;
+  /** JSON-LD nodes of the page (Service, HowTo…), built by the route; the BreadcrumbList comes with the visible breadcrumb. */
+  jsonLd: Record<string, unknown>[];
+  /** Current page label of the visible breadcrumb. */
+  breadcrumbLabel: string;
+  caseStudies?: { title: string; intro: string; cases: CaseStudyCard[] };
+  /** FAQ entries when they do not come from the namespace "Faq" key. */
+  faq?: PageFaq & { intro?: string };
+};
+
+/**
+ * One template for the 11 service pages, each fact said once, blocks in a
+ * fixed order: hero (price and what it leaves out before the actions on offer
+ * pages, then audience and next step) → breadcrumb (visible and JSON-LD from
+ * one array) → what the price includes (offer pages) → scope and deliverables →
+ * typical situations (illustrative) → compact mid-page prompt → onboarding,
+ * process and costs → evidence (Google rating) → FAQ (visible and FAQPage from
+ * the same entries) → one closing call to action → related reading.
+ * Everything is server-rendered.
+ */
+export default async function ServicePageTemplate({
+  config,
+  locale,
+  jsonLd,
+  breadcrumbLabel,
+  caseStudies,
+  faq: faqOverride,
+}: Props) {
+  const nonce = (await headers()).get("x-nonce") || undefined;
+  const t = await getTranslations(locale, config.namespace);
+  const tNav = await getTranslations(locale, "navbar");
+  const tServices = await getTranslations(locale, "services");
+  const tContact = await getTranslations(locale, "contact");
+  const localePrefix = `/${locale}`;
+
+  const longForm = readLongFormSections(t("Presentation.LongFormSections"));
+  const audienceSection = longForm.find((s) => AUDIENCE_TITLE.test(s.title));
+  const audience = audienceSection
+    ? { label: audienceSection.title, text: audienceSection.paragraphs[0] }
+    : undefined;
+  // The Starter statement already lists every inclusion, exclusion and fee.
+  const fullScopeInHero = config.offer === "accountingStarter";
+  const offerScope = config.offer && !fullScopeInHero ? getOfferScope(config.namespace, locale) : null;
+  const facts: HeroFacts = {
+    audience,
+    price: config.offer
+      ? text(t, "TypicalSituations.PriceNote") || offerStatement(config.offer, locale)
+      : undefined,
+    priceId: fullScopeInHero ? offerScopeId(config.namespace) : undefined,
+    priceScope: offerScope
+      ? {
+          text: scopeSentence(config.namespace, "excluded", locale),
+          linkLabel: offerScope.title,
+          href: `#${offerScopeId(config.namespace)}`,
+        }
+      : undefined,
+    nextStep: text(tContact, "Subtitle") || undefined,
+  };
+  const crumbs = serviceCrumbs(
+    locale,
+    { home: text(tNav, "Home") || "Home", services: text(tNav, "Services") || "Services" },
+    { name: breadcrumbLabel, path: `${localePrefix}${localizePath(config.basePath, locale)}/` },
+  );
+  const approach = dedupeLongForm(longForm, audience ? [audience.text] : []);
+  const faq = faqOverride ?? getPageFaq(locale, config.namespace);
+
+  return (
+    <div>
+      <StructuredData nonce={nonce} data={jsonLd} />
+      <ServiceHero
+        config={config}
+        locale={locale}
+        t={t}
+        instantQuote={text(tServices, "ExpertBanner.SecondaryCTA") || "Get an instant quote"}
+        facts={facts}
+      />
+      <Breadcrumbs
+        items={crumbs}
+        nonce={nonce}
+        className="mx-auto mb-6 mt-4 w-full max-w-[1240px] px-5 sm:px-8"
+      />
+      <div data-service-content className="w-full px-5 py-12 sm:px-8 lg:py-16">
+        <div className="mx-auto w-full max-w-[1240px] space-y-16">
+          {!fullScopeInHero && config.offer ? <OfferScope ns={config.namespace} locale={locale} /> : null}
+          <ServiceScope config={config} locale={locale} t={t} />
+          <ServiceTypicalSituations locale={locale} ns={config.namespace} />
+          {caseStudies ? (
+            <CaseStudiesSection
+              title={caseStudies.title}
+              intro={caseStudies.intro}
+              locale={locale}
+              cases={caseStudies.cases}
+            />
+          ) : null}
+          <ServiceMidCta locale={locale} service={config.id} />
+          <ServiceLongForm title={text(t, "Presentation.LongFormTitle")} sections={approach} />
+          <div className="flex justify-center">
+            <GoogleReviewsBadge locale={locale} />
+          </div>
+        </div>
+      </div>
+      {faq ? <FaqSection faq={faq} intro={faqOverride?.intro} /> : null}
+      <div className="w-full px-5 pb-12 sm:px-8 lg:pb-16">
+        <div className="mx-auto w-full max-w-[1240px] space-y-16">
+          <ServiceExpertBanner
+            locale={locale}
+            service={config.id}
+            className=""
+            title={text(t, "Presentation.CalloutTitle") || undefined}
+            description={text(t, "Presentation.CalloutText") || undefined}
+            primaryLabel={text(t, "Presentation.CalloutCTA") || undefined}
+          />
+          <ServiceRelatedArticles locale={locale} servicePath={config.basePath} />
+        </div>
+      </div>
+    </div>
+  );
+}

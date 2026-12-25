@@ -28,11 +28,10 @@ describe("canonical service URLs", () => {
 
   it("uses the shared localizer for Organization Offer and Service URLs", () => {
     const source = read("src/lib/structuredData.ts");
-    for (const pathName of ["accounting", "incorporation", "odoo"]) {
-      assert.match(
-        source,
-        new RegExp(`localizePath\\(\"/services/${pathName}\", locale as Locale\\)`),
-      );
+    // Service entities: one table of base paths, localized by the shared localizer (arkServiceUrl).
+    assert.match(source, /localizePath\(ARK_SERVICES\[key\]\.path, asLocale\(locale\)\)/);
+    for (const pathName of ["accounting", "incorporation", "domiciliation", "odoo"]) {
+      assert.match(source, new RegExp(`path: "/services/${pathName}",`));
     }
     assert.doesNotMatch(source, /url:\s*`[^`]*\/services\/(accounting|incorporation)\//);
   });
@@ -91,6 +90,33 @@ describe("sitemap eligibility", () => {
     assert.match(source, /localizePath/);
     assert.match(source, /pathLocales\.map/);
     assert.doesNotMatch(source, /opengraph-image|twitter-image|["']\/api\//);
+  });
+
+  it("gives every static, service and team URL its own content date, never one constant", () => {
+    const source = read("app/sitemap.xml/route.ts");
+    assert.doesNotMatch(source, /STATIC_LASTMOD/);
+    const block = (name) => source.match(new RegExp(`const ${name}: PathEntry\\[\\] = \\[([\\s\\S]*?)\\n\\];`))[1];
+    for (const name of ["staticPaths", "servicePaths"]) {
+      const entries = block(name).split("\n").filter((line) => /path:/.test(line));
+      assert.ok(entries.length > 5, name);
+      for (const line of entries) assert.match(line, /date: "\d{4}-\d\d-\d\d"/, line);
+    }
+    const dates = new Set(source.match(/date: "(\d{4}-\d\d-\d\d)"/g));
+    assert.ok(dates.size >= 5, "dates are per page, not one constant");
+  });
+
+  it("lists the indexable agent page and article index; AI profile only where it exists", () => {
+    const source = read("app/sitemap.xml/route.ts");
+    assert.match(source, /path: "\/agent"/);
+    assert.match(source, /path: "\/ressources\/articles"/);
+    assert.match(source, /path: "\/ai-profile",[^\n]*locales: \["fr", "en"\]/);
+    for (const locale of ["fr", "en"]) {
+      assert.equal(fs.existsSync(path.join(ROOT, `src/translations/${locale}/ai-profile.json`)), true);
+    }
+    for (const locale of ["de", "es", "pt"]) {
+      assert.equal(fs.existsSync(path.join(ROOT, `src/translations/${locale}/ai-profile.json`)), false,
+        `${locale} profile now exists: add it to the sitemap`);
+    }
   });
 
   it("does not block query URLs before crawlers can observe noindex", () => {

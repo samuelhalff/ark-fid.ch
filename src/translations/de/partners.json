@@ -4,7 +4,8 @@
     "Hero": {
         "Badge": "Strategische Partnerschaften",
         "CTA": "Partner werden",
-        "SecondaryCTA": "Unser Team kennenlernen"
+        "SecondaryCTA": "Unser Team kennenlernen",
+        "ImageAlt": ""
     },
     "Presentation": {
         "Title": "Starke Partnerschaften aufbauen",
@@ -87,5 +88,7 @@
                 "Answer": "Ja, die Seite ist offen für Partnerschaftsmöglichkeiten: Schreiben Sie uns über die Kontaktseite, um darüber zu sprechen."
             }
         ]
-    }
+    },
+    "LogoAlt": "{name}-Logo",
+    "VisitWebsite": "Website besuchen"
 }

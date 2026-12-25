@@ -16,6 +16,8 @@ interface ArticleResource {
   description: string;
   author?: string;
   date?: string;
+  /** Explicit category, read by the filter (src/lib/resourceCategories.ts). */
+  category?: string;
 }
 
 interface ProgressiveResourceGridProps {
@@ -65,14 +67,16 @@ export default function ProgressiveResourceGrid({
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap gap-2">
+      {/* One scrollable row on mobile (the wrapped pills took ~400 px before
+          the first article); wrapped from sm up. */}
+      <div className="-mx-5 mb-6 flex gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         <button
           type="button"
           onClick={() => setFilter("all")}
           className={cn(
-            "rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] shadow-sm transition-colors",
+            "shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] shadow-sm transition-colors",
             activeCategory === "all"
-              ? "bg-brand text-foreground"
+              ? "bg-brand text-brand-foreground"
               : "bg-surface-warm text-muted-foreground hover:text-foreground"
           )}
         >
@@ -84,9 +88,9 @@ export default function ProgressiveResourceGrid({
             type="button"
             onClick={() => setFilter(category.id)}
             className={cn(
-              "rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] shadow-sm transition-colors",
+              "shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] shadow-sm transition-colors",
               activeCategory === category.id
-                ? "bg-brand text-foreground"
+                ? "bg-brand text-brand-foreground"
                 : "bg-surface-warm text-muted-foreground hover:text-foreground"
             )}
           >

@@ -1,7 +1,7 @@
 {
   "default": {
-    "title": "Ark Fiduciaire | Fiduciaire à Genève et Lausanne",
-    "description": "Fiduciaire à Genève et Lausanne : comptabilité, fiscalité, paie, administration corporate et domiciliation pour PME suisses et groupes internationaux.",
+    "title": "Ark Fiduciaire | Fiduciaire à Genève et en Suisse romande",
+    "description": "Fiduciaire à Genève : comptabilité, fiscalité, paie, administration corporate et domiciliation pour PME suisses et groupes internationaux.",
     "keywords": "fiduciaire genève, fiduciaire lausanne, suisse romande, fiduciaire, comptabilité, fiscalité, services d'entreprise, paie, domiciliation, suisse",
     "topics": [
       "fiduciaire genève",
@@ -26,12 +26,12 @@
     },
     "/contact": {
       "title": "Contact Ark Fiduciaire Genève | Fiduciaire Multilingue",
-      "description": "Contactez Ark Fiduciaire à Genève et Lausanne pour la comptabilité, fiscalité et domiciliation. Conseillers francophones, anglophones et germanophones.",
+      "description": "Contactez Ark Fiduciaire à Genève pour la comptabilité, fiscalité et domiciliation. Conseillers francophones, anglophones et germanophones.",
       "keywords": "contact fiduciaire genève, fiduciaire anglophone lausanne, services comptables genève, contact fiduciaire, comptables multilingues"
     },
     "/team": {
       "title": "Notre équipe – Experts fiduciaires | Ark Fiduciaire",
-      "description": "Une équipe expérimentée à Genève et Lausanne au service des entreprises en Suisse romande et à l’international.",
+      "description": "Une équipe expérimentée à Genève au service des entreprises en Suisse romande et à l’international.",
       "keywords": "équipe fiduciaire genève, équipe fiduciaire lausanne, suisse romande"
     },
     "/partners": {
@@ -43,6 +43,11 @@
       "title": "Ressources – Suisse romande | Ark Fiduciaire",
       "description": "Guides et articles sur la comptabilité, la fiscalité et la paie en Suisse romande, avec perspectives et bonnes pratiques locales.",
       "keywords": "ressources fiduciaires, suisse romande, guides fiscaux, genève, lausanne"
+    },
+    "/ressources/articles": {
+      "title": "Articles et guides pratiques | Ark Fiduciaire",
+      "description": "Tous nos articles et guides pratiques sur la comptabilité, la fiscalité, la paie et le droit des sociétés en Suisse, pour les PME et les entrepreneurs.",
+      "keywords": "articles fiduciaires, guides pratiques, comptabilité suisse, fiscalité, paie"
     },
     "/agent": {
       "title": "Devis instantané – Assistant IA | Ark Fiduciaire Genève",
@@ -96,7 +101,7 @@
     },
     "/services/payroll": {
       "title": "Externalisation des salaires en Suisse | Ark Fiduciaire",
-      "description": "Externalisez vos salaires en Suisse : fiches de salaire, certificats, assurances sociales, ANOBAG et Swissdec. Gestion complète par une fiduciaire genevoise.",
+      "description": "Externalisez vos salaires en Suisse : fiches de salaire, certificats, assurances sociales, ANOBAG et Swissdec, gérés par une fiduciaire genevoise.",
       "keywords": "gestion salaires suisse, externalisation paie suisse, conformité paie suisse, gestion paie suisse, gestion salaire suisse, gestion paie multilingue suisse, paie numérique suisse, conseils gestion RH suisse, traitement fiche de paie suisse, obligations sociales employeur suisse, sécurité données paie suisse, optimisation processus paie suisse"
     },
     "/services/taxes": {

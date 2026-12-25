@@ -1,7 +1,6 @@
 import { Separator } from "@/src/components/ui/separator";
 import { WhatsAppIcon } from "@/src/components/icons/WhatsAppIcon";
 import Link from "next/link";
-import Image from "next/image";
 import CookieSettingsLink from "@/src/components/CookieSettingsLink";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { buildInternalUrl } from "@/src/lib/paths";
@@ -67,6 +66,13 @@ const footerSections = [
         href: "https://www.linkedin.com/company/ark-fiduciaire/",
         ns: "footer",
       },
+      // The AI profile exists in French and English only (noindex elsewhere).
+      {
+        titleKey: "Resources.AiProfile",
+        href: "/ai-profile/",
+        ns: "footer",
+        locales: ["fr", "en"],
+      },
     ],
   },
   {
@@ -101,25 +107,29 @@ const Footer = async ({ locale }: { locale?: string }) => {
           className="space-y-5 lg:pt-1"
         >
           <span className="block">
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG logo: next/image serves it unchanged, without its client code */}
+            <img
               className="hidden dark:block"
               src="/assets/arkfid--light.svg"
               width={100}
               height={40}
-              alt="Logo Ark Fiduciaire"
-              sizes="(max-width: 768px) 88px, 100px"
+              alt={tFooter("LogoAlt") as string}
               loading="lazy"
               decoding="async"
+              data-nimg="1"
+              style={{ color: "transparent" }}
             />
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG logo: next/image serves it unchanged, without its client code */}
+            <img
               className="dark:hidden"
               src="/assets/arkfid--color.svg"
               width={100}
               height={40}
-              alt="Logo Ark Fiduciaire"
-              sizes="(max-width: 768px) 88px, 100px"
+              alt={tFooter("LogoAlt") as string}
               loading="lazy"
               decoding="async"
+              data-nimg="1"
+              style={{ color: "transparent" }}
             />
           </span>
         </Link>
@@ -140,7 +150,7 @@ const Footer = async ({ locale }: { locale?: string }) => {
           <p>
             <a
               href="mailto:info@ark-fid.ch"
-              className="text-[#b6542b] hover:underline dark:text-[#f2b294]"
+              className="text-brand-hover hover:underline"
               itemProp="email"
             >
               info@ark-fid.ch
@@ -149,9 +159,9 @@ const Footer = async ({ locale }: { locale?: string }) => {
           <p>
             <a
               href="tel:+41225125050"
-              className="text-[#b6542b] hover:underline dark:text-[#f2b294]"
+              className="text-brand-hover hover:underline"
               itemProp="telephone"
-              aria-label="Call Ark Fiduciaire at +41 22 512 50 50"
+              aria-label={(tFooter("CallArk") as string).replace("{phone}", "+41 22 512 50 50")}
             >
               +41 22 512 50 50
             </a>
@@ -161,7 +171,7 @@ const Footer = async ({ locale }: { locale?: string }) => {
               href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-[#b6542b] hover:underline dark:text-[#f2b294]"
+              className="inline-flex items-center gap-2 text-brand-hover hover:underline"
               aria-label={tContact("WhatsApp.Open") as string}
             >
               <WhatsAppIcon className="size-4 text-[#1f9d55]" />
@@ -173,7 +183,7 @@ const Footer = async ({ locale }: { locale?: string }) => {
               href="https://maps.google.com/?cid=14946625157719331801"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#b6542b] hover:underline dark:text-[#f2b294]"
+              className="text-brand-hover hover:underline"
             >
               Google Maps
             </a>
@@ -186,11 +196,17 @@ const Footer = async ({ locale }: { locale?: string }) => {
             aria-label={tFooter(titleKey)}
             className="min-w-0 break-words"
           >
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#8f5f4a] dark:text-[#e1a488]">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-hover">
               {tFooter(titleKey)}
             </p>
             <ul className="mt-5 space-y-3">
-              {links.map(({ titleKey, href, ns }) => (
+              {links
+                .filter(
+                  (link) =>
+                    !("locales" in link) ||
+                    (link.locales as readonly string[]).includes(currentLocale)
+                )
+                .map(({ titleKey, href, ns }) => (
                 <li key={titleKey}>
                   {href.startsWith("http") ? (
                     <a
@@ -252,7 +268,8 @@ const Footer = async ({ locale }: { locale?: string }) => {
             className="mt-2 inline-flex items-center gap-1.5 text-xs hover:text-foreground"
           >
             <span>{tFooter("MadeBy")}</span>
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG logo: next/image serves it unchanged, without its client code */}
+            <img
               className="h-3.5 w-auto dark:hidden"
               src="/assets/houle-logo.svg"
               width={60}
@@ -260,8 +277,11 @@ const Footer = async ({ locale }: { locale?: string }) => {
               alt="houle.ai"
               loading="lazy"
               decoding="async"
+              data-nimg="1"
+              style={{ color: "transparent" }}
             />
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG logo: next/image serves it unchanged, without its client code */}
+            <img
               className="hidden h-3.5 w-auto dark:block"
               src="/assets/houle-logo-dark.svg"
               width={60}
@@ -269,6 +289,8 @@ const Footer = async ({ locale }: { locale?: string }) => {
               alt="houle.ai"
               loading="lazy"
               decoding="async"
+              data-nimg="1"
+              style={{ color: "transparent" }}
             />
           </a>
         </span>

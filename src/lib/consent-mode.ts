@@ -117,6 +117,32 @@ export function detectAiSource(referrer: string | null | undefined, utmSource: s
 
 export const AI_SOURCE_KEY = "ai_source";
 
+/**
+ * Refusal during the visit: the AI source set by the bootstrap is dropped from
+ * the page, the session copy and the analytics globals (GA4 and GTM).
+ */
+export function clearAiSource(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const w = window as unknown as {
+      __aiSource?: string;
+      gtag?: (...args: unknown[]) => void;
+      dataLayer?: unknown[];
+      gtmDataLayer?: unknown[];
+    };
+    delete w.__aiSource;
+    try {
+      window.sessionStorage.removeItem(AI_SOURCE_KEY);
+    } catch {}
+    if (typeof w.gtag === "function") {
+      w.gtag("set", "user_properties", { ai_source: null });
+      w.gtag("set", { ai_source: null });
+    }
+    // GTM keeps its own data layer: overwrite the value its tags would read.
+    if (Array.isArray(w.gtmDataLayer)) w.gtmDataLayer.push({ ai_source: undefined });
+  } catch {}
+}
+
 export function consentStateFor(granted: boolean): ConsentModeState {
   const value = granted ? "granted" : "denied";
   return {
@@ -125,6 +151,33 @@ export function consentStateFor(granted: boolean): ConsentModeState {
     ad_user_data: value,
     ad_personalization: value,
   };
+}
+
+/**
+ * Server side: true when the request's cookies hold a refusal (shared cookie first, then this
+ * host's, as pickStoredConsent). Any attribution sent with such a request is dropped, even from
+ * a page opened before the refusal.
+ */
+export function refusedInCookieHeader(cookieHeader: string | null | undefined): boolean {
+  if (!cookieHeader) return false;
+  const cookies = new Map<string, string>();
+  for (const part of cookieHeader.split(";")) {
+    const index = part.indexOf("=");
+    if (index < 0) continue;
+    const name = part.slice(0, index).trim();
+    if (!cookies.has(name)) cookies.set(name, part.slice(index + 1).trim());
+  }
+  const read = (name: string) => {
+    const raw = cookies.get(name);
+    if (raw === undefined) return null;
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw;
+    }
+  };
+  const stored = pickStoredConsent(null, read(CONSENT_KEY), true, read(SHARED_CONSENT_COOKIE));
+  return normaliseStoredConsent(stored) === "refused";
 }
 
 /** Maps any stored value (old or new) to a concrete choice, or null. */
@@ -399,6 +452,10 @@ export function buildConsentBootstrap(measurementId: string, gtmId?: string): st
     `try{var m=document.cookie.match(/(?:^|; )${CONSENT_KEY}=([^;]*)/);if(m)c=m[1];var n=document.cookie.match(/(?:^|; )${SHARED_CONSENT_COOKIE}=([^;]*)/);if(n)k=n[1];}catch(e){}`,
     "try{ce=navigator.cookieEnabled!==false;}catch(e){}",
     "if(ok(k)){c=k;}else if(!ok(c)){c=(!ce&&ok(l))?l:null;}",
+    // A visitor who already chose: the server-rendered cookie banner stays
+    // hidden until React confirms the stored choice (no flash, and the banner
+    // text is no longer the first large paint of the page).
+    "if(c){try{document.documentElement.setAttribute('data-consent-stored','');}catch(e){}}",
     `if(c==='accepted'){both('consent','update',${JSON.stringify(granted)});}`,
     `else if(c==='minimal'||c==='declined'){both('consent','update',${JSON.stringify(denied)});}`,
     // Client-side consent (same rule as hasEffectiveConsent) only decides
@@ -411,7 +468,10 @@ export function buildConsentBootstrap(measurementId: string, gtmId?: string): st
     "if(!ai){var rh='';try{rh=new URL(document.referrer).hostname;}catch(e){}ai=mh(rh);",
     "if(!ai){var us='';try{us=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase();}catch(e){}ai=mh(us);if(!ai){for(var j=0;j<A.length;j++){if(A[j][1]===us){ai=us;break;}}}}",
     `if(ai&&okc){try{window.sessionStorage.setItem(${JSON.stringify(AI_SOURCE_KEY)},ai);}catch(e){}}}`,
-    "if(ai){window.__aiSource=ai;gtag('set','user_properties',{ai_source:ai});gtag('set',{ai_source:ai});g.push({ai_source:ai});}",
+    // After a refusal the AI source is neither kept nor sent (no global
+    // parameter, no user property), and a copy from earlier is wiped.
+    `if(!okc){try{window.sessionStorage.removeItem(${JSON.stringify(AI_SOURCE_KEY)});}catch(e){}}`,
+    "if(ai&&okc){window.__aiSource=ai;gtag('set','user_properties',{ai_source:ai});gtag('set',{ai_source:ai});g.push({ai_source:ai});}",
     "gtag('js',new Date());",
     `gtag('config',${id});`,
     // gtag.js and gtm.js wait for the load event, the first gesture (8 s at

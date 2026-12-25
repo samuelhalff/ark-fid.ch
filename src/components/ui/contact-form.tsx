@@ -2,8 +2,17 @@
 
 import { FC, useMemo } from "react";
 import { cn } from "@/src/lib/utils";
-import { getGaClientId, trackEvent } from "@/src/lib/analytics";
-import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
+import { trackEvent } from "@/src/lib/analytics";
+import { getAttributionPayload } from "@/src/lib/attribution";
+import { hasEffectiveConsent } from "@/src/lib/consent-mode";
+import {
+  clearSubmissionId,
+  getSubmissionId,
+  leadFingerprint,
+  fetchLead,
+  projectLead,
+  readLeadOutcome,
+} from "@/src/lib/lead-contract";
 import {
   FOUND_VIA_DETAIL_MAX,
   FOUND_VIA_WITH_DETAIL,
@@ -13,31 +22,38 @@ import { Card, CardContent } from "@/src/components/ui/card";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/src/components/ui/form";
-import { SubmitHandler, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import {
+  SubmitHandler,
+  useForm,
+  type FieldError,
+  type FieldErrors,
+  type Resolver,
+} from "react-hook-form";
+import type { z } from "zod";
 import { Input } from "@/src/components/ui/input";
 import { Button } from "@/src/components/ui/button";
-import { Checkbox } from "@/src/components/ui/checkbox";
 import { Textarea } from "@/src/components/ui/textarea";
 import { Turnstile } from "@/src/components/tax-questionnaire/Turnstile";
-import { isImpossibleEmailDomain } from "@/src/lib/form-guard";
-import { toast, Toaster } from "sonner";
-import { useRouter } from "next/navigation";
+import { HydrationPending } from "@/src/components/ui/hydration-pending";
+import { useHydrated } from "@/src/lib/use-hydrated";
+import type { createContactFormSchema } from "@/src/lib/contact-form-schema";
+import { toContactServiceId } from "@/src/lib/contact-service";
+import { useLazyToaster } from "@/src/components/ui/lazy-toaster";
 import React from "react";
-import { CaretDown as ChevronDownIcon, CircleNotch } from "@phosphor-icons/react";
+import { CaretDown as ChevronDownIcon, CircleNotch } from "@/src/components/icons/lite-icons";
 
 // Anti-abuse check of /api/contact (src/lib/form-guard.ts). Empty in local development: no widget.
 const TURNSTILE_SITE_KEY = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "").trim();
 const TURNSTILE_WAIT_MS = 15_000;
 
 // We keep the types and defaults outside the component
-type FormValues = z.infer<ReturnType<typeof createFormSchema>>;
+type FormValues = z.infer<ReturnType<typeof createContactFormSchema>>;
 
 const defaultValues = {
   firstName: "",
@@ -51,36 +67,31 @@ const defaultValues = {
   foundViaDetail: "",
 };
 
-// Build the schema from provided error messages (server-supplied)
-const createFormSchema = (errors: {
-  required: string;
-  invalidEmail: string;
-  maxLength: string;
-  consent: string;
-}) =>
-  z.object({
-    firstName: z.string().min(1, { message: errors.required }),
-    email: z
-      .string()
-      .email({ message: errors.invalidEmail })
-      // Reserved domains (example.com, .test, .invalid…): the server refuses them too.
-      .refine((value) => !isImpossibleEmailDomain(value), {
-        message: errors.invalidEmail,
-      }),
-    companyName: z.string().optional(),
-    phone: z.string().optional(),
-    subject: z.string().optional(),
-    // Optional, never validated: it must not block a submission.
-    foundVia: z.string().optional(),
-    foundViaDetail: z.string().optional(),
-    message: z
-      .string()
-      .min(1, { message: errors.required })
-      .max(500, { message: errors.maxLength }),
-    consent: z.boolean().refine((val) => val === true, {
-      message: errors.consent,
+// Same trimming and limits as the server (src/lib/contact-form-schema.ts).
+// zod and the resolver (about 13 KB) are fetched when the visitor first
+// focuses the form, or at the latest on the first validation: react-hook-form
+// awaits an async resolver, so the checks and messages are unchanged.
+const VALIDATION_UNAVAILABLE = "validationUnavailable";
+let validationPromise: Promise<{
+  zodResolver: typeof import("@hookform/resolvers/zod").zodResolver;
+  createContactFormSchema: typeof createContactFormSchema;
+}> | null = null;
+const loadValidation = () => {
+  validationPromise ??= Promise.all([
+    import("@hookform/resolvers/zod"),
+    import("@/src/lib/contact-form-schema"),
+  ]).then(
+    ([resolvers, schema]) => ({
+      zodResolver: resolvers.zodResolver,
+      createContactFormSchema: schema.createContactFormSchema,
     }),
-  });
+    (error) => {
+      validationPromise = null; // let the next validation retry
+      throw error;
+    },
+  );
+  return validationPromise;
+};
 
 interface ContactFormProps {
   showTitle?: boolean;
@@ -100,6 +111,14 @@ interface ContactFormProps {
       sending: string;
       /** One-line notice about the attribution sent with the message. */
       attributionNotice?: string;
+      messageHelp?: string;
+      requiredFields: string;
+      extraDetails: string;
+      dataUse: string;
+      privacy: string;
+      privacyHref: string;
+      /** Summary of the disclosure holding the optional fields; without it they show directly. */
+      moreDetails?: string;
     };
     placeholders: {
       name: string;
@@ -122,6 +141,8 @@ interface ContactFormProps {
       verification: string;
       /** Too many submissions from this address. */
       rateLimited: string;
+      /** Accessible name of the notification region (sonner). */
+      notifications?: string;
     };
     subjects?: Array<{ label: string; value: string }>;
     /** Optional « Comment nous avez-vous trouvés ? » select (src/lib/found-via.ts). */
@@ -134,7 +155,6 @@ interface ContactFormProps {
       detailPlaceholderOther: string;
     };
   };
-  redirectPath?: string; // locale-aware redirect after success
   /** Additional classes merged into the inner Card element */
   cardClassName?: string;
 }
@@ -143,26 +163,94 @@ const ContactForm: FC<ContactFormProps> = ({
   showTitle = true,
   showSubtitle = true,
   strings,
-  redirectPath = "/",
   cardClassName,
 }) => {
-  const router = useRouter();
   const [sending, setSending] = React.useState(false);
-  const [subjectOpen, setSubjectOpen] = React.useState(false);
+  // Confirmation that stays on the page after a successful send (no automatic return to home).
+  const [sent, setSent] = React.useState(false);
+  const sentRef = React.useRef<HTMLParagraphElement>(null);
+  // Blocks a second submission while one is in flight (double click, Enter pressed twice).
+  const submittingRef = React.useRef(false);
 
-  // Memoize schema based on provided error strings
-  const formSchema = useMemo(
-    () => createFormSchema(strings.errors),
-    [strings.errors]
-  );
+  // Resolver built from the provided error strings once zod is loaded.
+  const resolver = useMemo<Resolver<FormValues>>(() => {
+    let inner: Resolver<FormValues> | null = null;
+    return async (values, context, options) => {
+      if (!inner) {
+        try {
+          const { zodResolver, createContactFormSchema } = await loadValidation();
+          inner = zodResolver(createContactFormSchema(strings.errors));
+        } catch {
+          // The checks could not be fetched (network): refuse this attempt
+          // with a visible message; the next one retries the download. Not
+          // under "root": handleSubmit drops root errors and would send.
+          return {
+            values: {},
+            errors: {
+              [VALIDATION_UNAVAILABLE]: { type: "network", message: strings.toasts.error },
+            } as unknown as FieldErrors<FormValues>,
+          };
+        }
+      }
+      return inner(values, context, options);
+    };
+  }, [strings.errors, strings.toasts.error]);
+  const toaster = useLazyToaster({
+    position: "top-center",
+    containerAriaLabel: strings.toasts.notifications,
+    toastOptions: {
+      style: {
+        marginTop: "1rem",
+      },
+    },
+    expand: true,
+    richColors: true,
+  });
 
+  const hydrated = useHydrated();
   const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+    resolver,
     defaultValues,
     mode: "onTouched",
   });
 
   const foundViaValue = form.watch("foundVia");
+
+  // The optional fields start folded; an error on one of them unfolds them.
+  const [detailsOpen, setDetailsOpen] = React.useState(false);
+  const fieldErrors = form.formState.errors;
+  // Shown only when the lazily loaded checks or toasts could not be fetched.
+  const formLevelError =
+    fieldErrors.root?.message ||
+    (fieldErrors as Record<string, FieldError | undefined>)[VALIDATION_UNAVAILABLE]?.message;
+  const optionalHasError = Boolean(
+    fieldErrors.companyName || fieldErrors.phone || fieldErrors.foundViaDetail
+  );
+  React.useEffect(() => {
+    if (optionalHasError) setDetailsOpen(true);
+  }, [optionalHasError]);
+  // Also on every refused submit, in case the visitor folded them again.
+  const openDetailsOnOptionalError = (errors: typeof fieldErrors) => {
+    if (errors.companyName || errors.phone || errors.foundViaDetail) {
+      setDetailsOpen(true);
+    }
+  };
+
+  // ?service=<id> from a service page preselects the subject, only when the id is
+  // allowlisted and is one of this form's subjects; the visitor can still change it.
+  const subjectValues = useMemo(
+    () => (strings.subjects || []).map((subject) => subject.value),
+    [strings.subjects]
+  );
+  React.useEffect(() => {
+    if (!subjectValues.length) return;
+    const id = toContactServiceId(
+      new URLSearchParams(window.location.search).get("service")
+    );
+    if (id && subjectValues.includes(id) && !form.getValues("subject")) {
+      form.setValue("subject", id);
+    }
+  }, [form, subjectValues]);
 
   // Turnstile loads on the first interaction with the form (not with the page), and its token is
   // single-use: the widget is rendered again after every request that carried one.
@@ -181,26 +269,30 @@ const ContactForm: FC<ContactFormProps> = ({
     return tokenRef.current;
   };
 
+  React.useEffect(() => {
+    if (sent) sentRef.current?.focus();
+  }, [sent]);
+
   const formStartTracked = React.useRef(false);
   const handleFormFocus = () => {
     if (formStartTracked.current) return;
+    void loadValidation().catch(() => {});
+    toaster.preload();
     formStartTracked.current = true;
     setCheckStarted(true);
     trackEvent("contact_form_start", { form_id: "contact" });
   };
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setSending(true);
+    setSent(false);
     let errorType = "network";
     let failure: "error" | "verification" | "rateLimited" = "error";
     let tokenSent = false;
-    const goHome = () => {
-      router.push(redirectPath);
-    };
     try {
-      const attribution = getAttributionPayload();
       const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...fields } = data;
-      const found = normalizeFoundVia(rawFoundVia, rawDetail);
       let turnstileToken = "";
       if (TURNSTILE_SITE_KEY) {
         setCheckStarted(true);
@@ -214,7 +306,20 @@ const ContactForm: FC<ContactFormProps> = ({
         }
         tokenSent = true;
       }
-      const res = await fetch("/api/contact/", {
+      // Read consent only now: a visitor may click Refuser while Turnstile runs.
+      const consented = hasEffectiveConsent();
+      const found = consented ? normalizeFoundVia(rawFoundVia, rawDetail) : {};
+      // Same id for every retry of this submission (src/lib/lead-contract.ts): the server
+      // replays its first result instead of creating a second lead.
+      const submissionId = getSubmissionId("contact", leadFingerprint({ ...fields, ...found }));
+      const { crm, analytics } = projectLead({
+        consented,
+        // After « Refuser »: undefined, the request carries no attribution at all.
+        attribution: getAttributionPayload(consented),
+        form: "contact",
+        foundVia: found.foundVia,
+      });
+      const res = await fetchLead("/api/contact/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -223,59 +328,180 @@ const ContactForm: FC<ContactFormProps> = ({
         body: JSON.stringify({
           ...fields,
           ...found,
-          pageUrl: currentPageUrl(),
-          referrer: attribution.referrer,
-          gaClientId: getGaClientId() || "",
-          attribution,
+          ...crm,
+          submissionId,
           turnstileToken,
           contactRef: honeypotRef.current?.value || "",
         }),
       });
-      if (!res.ok) {
-        errorType = res.status >= 500 ? "http_5xx" : "http_4xx";
-        const code = await res
-          .json()
-          .then((body: { error?: string }) => body?.error || "")
-          .catch(() => "");
-        if (code === "turnstile_required" || code === "turnstile_failed") {
+      // Success only once Odoo confirmed the lead (src/lib/lead-contract.ts);
+      // anything else is shown as an error, never as "message sent".
+      const outcome = readLeadOutcome(res.status, await res.json().catch(() => null));
+      if (outcome.status !== "confirmed") {
+        errorType = res.ok ? "lead_not_created" : res.status >= 500 ? "http_5xx" : "http_4xx";
+        if (outcome.status === "failed" && outcome.reason === "verification") {
           errorType = "turnstile";
           failure = "verification";
-        } else if (res.status === 429) {
+        } else if (outcome.status === "failed" && outcome.reason === "rateLimited") {
           errorType = "rate_limited";
           failure = "rateLimited";
         }
-        throw new Error("Network response was not ok");
+        throw new Error("Lead not confirmed");
       }
+      clearSubmissionId("contact");
       // Select value only: the free-text detail never goes to analytics.
-      trackEvent("generate_lead", {
-        method: "contact_form",
-        form_id: "contact",
-        ...(found.foundVia ? { found_via: found.foundVia } : {}),
-      });
+      if (!hasEffectiveConsent()) delete analytics.found_via;
+      trackEvent("generate_lead", analytics);
       form.reset(defaultValues);
-      toast.success(strings.toasts.success, {
-        action: { label: "Close", onClick: () => toast.dismiss },
-        duration: 5000,
-        onAutoClose: goHome,
-        onDismiss: goHome,
-      });
+      // One confirmation, on the page (announced once by role="status", focus moved to it).
+      setSent(true);
     } catch (e) {
       trackEvent("form_submit_error", { form_id: "contact", error_type: errorType });
-      toast.error(
+      const message =
         (failure === "verification"
           ? strings.toasts.verification
           : failure === "rateLimited"
             ? strings.toasts.rateLimited
-            : strings.toasts.error) || "Something went wrong.",
+            : strings.toasts.error) || "Something went wrong.";
+      toaster.ready().then(
+        ({ toast }) => toast.error(message),
+        () => form.setError("root", { type: "send", message }),
       );
     } finally {
       if (tokenSent) {
         tokenRef.current = "";
         setCheckKey((current) => current + 1);
       }
+      submittingRef.current = false;
       setSending(false);
     }
   };
+
+  // Company, phone and "how did you find us": optional, shown in the
+  // disclosure below the message when a summary label is given.
+  const optionalFields = (
+    <>
+      <FormField
+        control={form.control}
+        name="companyName"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel className="form-label">
+              {strings.labels.companyName}
+            </FormLabel>
+            <FormControl described={false}>
+              <Input
+                {...field}
+                type="text"
+                autoComplete="organization"
+                placeholder={strings.placeholders.companyName}
+                disabled={sending}
+                readOnly={!hydrated}
+                aria-busy={!hydrated || undefined}
+              />
+            </FormControl>
+            <FormMessage className="place-self-start text-primary-red m-1!" />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={form.control}
+        name="phone"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel className="form-label">
+              {strings.labels.phone}
+            </FormLabel>
+            <FormControl described={false}>
+              <Input
+                {...field}
+                type="tel"
+                autoComplete="tel"
+                placeholder={strings.placeholders.phone}
+                disabled={sending}
+                readOnly={!hydrated}
+                aria-busy={!hydrated || undefined}
+              />
+            </FormControl>
+            <FormMessage className="place-self-start text-primary-red m-1!" />
+          </FormItem>
+        )}
+      />
+      {strings.foundVia ? (
+        <div className="flex flex-col gap-3">
+          <FormField
+            control={form.control}
+            name="foundVia"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="form-label">
+                  {strings.foundVia!.label}
+                </FormLabel>
+                <div className="relative">
+                  <FormControl described={false}>
+                    <select
+                      {...field}
+                      autoComplete="off"
+                      disabled={sending || !hydrated}
+                      aria-busy={!hydrated || undefined}
+                      className={cn(
+                        "flex h-10 w-full appearance-none rounded-md bg-surface-warm px-3 py-2 pr-9 text-base shadow-[inset_0_0_0_1px_rgba(20,16,14,0.06),0_1px_2px_rgba(20,16,14,0.04)] outline-none transition-[background-color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-card dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.22)]",
+                        !field.value && "text-muted-foreground"
+                      )}
+                    >
+                      <option value="">{strings.foundVia!.placeholder}</option>
+                      {strings.foundVia!.options.map((option) => (
+                        <option
+                          key={option.value}
+                          value={option.value}
+                          className="text-foreground"
+                        >
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </FormControl>
+                  <ChevronDownIcon
+                    aria-hidden
+                    className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                  />
+                </div>
+              </FormItem>
+            )}
+          />
+          {foundViaValue && FOUND_VIA_WITH_DETAIL.has(foundViaValue) ? (
+            <FormField
+              control={form.control}
+              name="foundViaDetail"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="form-label">
+                    {strings.foundVia!.detailLabel}
+                  </FormLabel>
+                  <FormControl described={false}>
+                    <Input
+                      {...field}
+                      type="text"
+                      autoComplete="off"
+                      maxLength={FOUND_VIA_DETAIL_MAX}
+                      placeholder={
+                        foundViaValue === "ai_assistant"
+                          ? strings.foundVia!.detailPlaceholderAi
+                          : strings.foundVia!.detailPlaceholderOther
+                      }
+                      disabled={sending}
+                      readOnly={!hydrated}
+                      aria-busy={!hydrated || undefined}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+          ) : null}
+        </div>
+      ) : null}
+    </>
+  );
 
   return (
     <div className="w-full max-w-[var(--breakpoint-xl)] mx-auto">
@@ -292,24 +518,27 @@ const ContactForm: FC<ContactFormProps> = ({
       <div className="flex items-center justify-center">
         <Card className={cn("w-full max-w-[1200px] min-w-0 animate-in slide-in-from-bottom-7 duration-500", cardClassName)}>
           <CardContent>
-            <Toaster
-              position="top-center"
-              toastOptions={{
-                style: {
-                  marginTop: '1rem',
-                },
-              }}
-              expand={true}
-              richColors
-            />
+            {toaster.element}
+            {sent ? (
+              <p
+                ref={sentRef}
+                role="status"
+                tabIndex={-1}
+                className="mb-6 rounded-md border border-emerald-600/40 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 dark:bg-emerald-950/40 dark:text-emerald-100"
+              >
+                {strings.toasts.success}
+              </p>
+            ) : null}
             <Form {...form}>
               <form
-                className="ph-no-capture flex flex-col gap-6"
+                className="ph-no-capture flex flex-col gap-5 [&_input]:border [&_input]:border-border [&_select]:border [&_select]:border-border [&_textarea]:border [&_textarea]:border-border"
+                noValidate
                 id="contact-form"
-                onSubmit={form.handleSubmit(onSubmit)}
+                onSubmit={form.handleSubmit(onSubmit, openDetailsOnOptionalError)}
                 onFocusCapture={handleFormFocus}
-                aria-busy={sending}
+                aria-busy={sending || !hydrated || undefined}
               >
+                <p className="text-sm text-muted-foreground">{strings.labels.requiredFields}</p>
                 {/* Honeypot: invisible to people and to screen readers; a value means a robot filled it. */}
                 <div
                   aria-hidden="true"
@@ -334,13 +563,16 @@ const ContactForm: FC<ContactFormProps> = ({
                           {strings.labels.name}
                           <span className="text-green-600">*</span>
                         </FormLabel>
-                        <FormControl>
+                        <FormControl described={false}>
                           <Input
                             {...field}
                             type="text"
+                            required
                             autoComplete="name"
                             placeholder={strings.placeholders.name}
                             disabled={sending}
+                            readOnly={!hydrated}
+                            aria-busy={!hydrated || undefined}
                           />
                         </FormControl>
                         <FormMessage className="place-self-start text-primary-red m-1!" />
@@ -350,40 +582,23 @@ const ContactForm: FC<ContactFormProps> = ({
                 </div>
                 <FormField
                   control={form.control}
-                  name="companyName"
+                  name="email"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="form-label">
-                        {strings.labels.companyName}
+                        {strings.labels.email}
+                        <span className="text-green-600">*</span>
                       </FormLabel>
-                      <FormControl>
+                      <FormControl described={false}>
                         <Input
                           {...field}
-                          type="text"
-                          autoComplete="organization"
-                          placeholder={strings.placeholders.companyName}
+                          type="email"
+                          required
+                          autoComplete="email"
+                          placeholder={strings.placeholders.email}
                           disabled={sending}
-                        />
-                      </FormControl>
-                      <FormMessage className="place-self-start text-primary-red m-1!" />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="phone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="form-label">
-                        {strings.labels.phone}
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type="tel"
-                          autoComplete="tel"
-                          placeholder={strings.placeholders.phone}
-                          disabled={sending}
+                          readOnly={!hydrated}
+                          aria-busy={!hydrated || undefined}
                         />
                       </FormControl>
                       <FormMessage className="place-self-start text-primary-red m-1!" />
@@ -404,135 +619,28 @@ const ContactForm: FC<ContactFormProps> = ({
                           <FormLabel className="form-label">
                             {strings.labels.subject || "Sujet"}
                           </FormLabel>
-                          <FormControl>
-                            <div className="relative">
-                              <button
-                                type="button"
-                                disabled={sending}
-                                aria-haspopup="listbox"
-                                aria-expanded={subjectOpen}
-                                className="flex h-10 w-full items-center justify-between rounded-md bg-surface-warm px-3 py-2 text-left text-sm text-foreground shadow-[inset_0_0_0_1px_rgba(20,16,14,0.06),0_1px_2px_rgba(20,16,14,0.04)] transition-[background-color,box-shadow] hover:bg-surface-warm/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 dark:bg-card dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.22)]"
-                                onClick={() =>
-                                  setSubjectOpen((current) => !current)
-                                }
-                              >
-                                <span
-                                  className={cn(
-                                    "truncate",
-                                    !selected && "text-muted-foreground"
-                                  )}
-                                >
-                                  {selected?.label ||
-                                    strings.placeholders.subject ||
-                                    "Choisir un sujet"}
-                                </span>
-                                <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
-                              </button>
-                              {subjectOpen ? (
-                                <div
-                                  role="listbox"
-                                  className="absolute z-30 mt-2 max-h-72 w-full overflow-auto rounded-xl bg-popover p-1 text-popover-foreground shadow-lg"
-                                >
-                                  {subjects.map((subject) => (
-                                    <button
-                                      key={subject.value}
-                                      type="button"
-                                      role="option"
-                                      aria-selected={field.value === subject.value}
-                                      className={cn(
-                                        "flex w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted",
-                                        field.value === subject.value &&
-                                          "bg-brand-soft text-brand-hover dark:bg-brand/15 dark:text-brand"
-                                      )}
-                                      onClick={() => {
-                                        field.onChange(subject.value);
-                                        setSubjectOpen(false);
-                                      }}
-                                    >
-                                      {subject.label}
-                                    </button>
-                                  ))}
-                                </div>
-                              ) : null}
-                            </div>
-                          </FormControl>
-                          <FormMessage className="place-self-start text-primary-red m-1!" />
-                        </FormItem>
-                      );
-                    }}
-                  />
-                ) : null}
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="form-label">
-                        {strings.labels.email}
-                        <span className="text-green-600">*</span>
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type="email"
-                          autoComplete="email"
-                          placeholder={strings.placeholders.email}
-                          disabled={sending}
-                        />
-                      </FormControl>
-                      <FormMessage className="place-self-start text-primary-red m-1!" />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="message"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="form-label">
-                        {strings.labels.message}
-                        <span className="text-green-600">*</span>
-                      </FormLabel>
-                      <FormControl>
-                        <Textarea
-                          {...field}
-                          rows={8}
-                          placeholder={strings.placeholders.message}
-                          disabled={sending}
-                        />
-                      </FormControl>
-                      <FormMessage className="place-self-start text-primary-red m-1!" />
-                    </FormItem>
-                  )}
-                />
-                {strings.foundVia ? (
-                  <div className="flex flex-col gap-3">
-                    <FormField
-                      control={form.control}
-                      name="foundVia"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="form-label">
-                            {strings.foundVia!.label}
-                          </FormLabel>
                           <div className="relative">
-                            <FormControl>
+                            <FormControl described={false}>
                               <select
                                 {...field}
-                                disabled={sending}
+                                autoComplete="off"
+                                disabled={sending || !hydrated}
+                                aria-busy={!hydrated || undefined}
                                 className={cn(
                                   "flex h-10 w-full appearance-none rounded-md bg-surface-warm px-3 py-2 pr-9 text-base shadow-[inset_0_0_0_1px_rgba(20,16,14,0.06),0_1px_2px_rgba(20,16,14,0.04)] outline-none transition-[background-color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-card dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.22)]",
-                                  !field.value && "text-muted-foreground"
+                                  !selected && "text-muted-foreground"
                                 )}
                               >
-                                <option value="">{strings.foundVia!.placeholder}</option>
-                                {strings.foundVia!.options.map((option) => (
+                                <option value="">
+                                  {strings.placeholders.subject || "Choisir un sujet"}
+                                </option>
+                                {subjects.map((subject) => (
                                   <option
-                                    key={option.value}
-                                    value={option.value}
+                                    key={subject.value}
+                                    value={subject.value}
                                     className="text-foreground"
                                   >
-                                    {option.label}
+                                    {subject.label}
                                   </option>
                                 ))}
                               </select>
@@ -542,53 +650,87 @@ const ContactForm: FC<ContactFormProps> = ({
                               className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                             />
                           </div>
+                          <FormMessage className="place-self-start text-primary-red m-1!" />
                         </FormItem>
-                      )}
-                    />
-                    {foundViaValue && FOUND_VIA_WITH_DETAIL.has(foundViaValue) ? (
-                      <FormField
-                        control={form.control}
-                        name="foundViaDetail"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="form-label">
-                              {strings.foundVia!.detailLabel}
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                type="text"
-                                autoComplete="off"
-                                maxLength={FOUND_VIA_DETAIL_MAX}
-                                placeholder={
-                                  foundViaValue === "ai_assistant"
-                                    ? strings.foundVia!.detailPlaceholderAi
-                                    : strings.foundVia!.detailPlaceholderOther
-                                }
-                                disabled={sending}
-                              />
-                            </FormControl>
-                          </FormItem>
-                        )}
-                      />
-                    ) : null}
-                  </div>
+                      );
+                    }}
+                  />
                 ) : null}
+                <FormField
+                  control={form.control}
+                  name="message"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="form-label">
+                        {strings.labels.message}
+                        <span className="text-green-600">*</span>
+                      </FormLabel>
+                      {strings.labels.messageHelp && (
+                        <FormDescription className="leading-5 text-muted-foreground">{strings.labels.messageHelp}</FormDescription>
+                      )}
+                      <FormControl described={!!strings.labels.messageHelp}>
+                        <Textarea
+                          {...field}
+                          required
+                          autoComplete="off"
+                          rows={5}
+                          placeholder={strings.placeholders.message}
+                          disabled={sending}
+                          readOnly={!hydrated}
+                          aria-busy={!hydrated || undefined}
+                        />
+                      </FormControl>
+                      <FormMessage className="place-self-start text-primary-red m-1!" />
+                    </FormItem>
+                  )}
+                />
+                {/* Optional fields behind a native disclosure: same fields, same
+                    values submitted and same validation; it opens by itself when
+                    one of them has an error. */}
+                {strings.labels.moreDetails ? (
+                  <details
+                    data-contact-more-details
+                    open={detailsOpen}
+                    onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
+                    className="group"
+                  >
+                    <summary className="flex w-fit list-none cursor-pointer select-none items-center gap-2 rounded-sm text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand [&::-webkit-details-marker]:hidden">
+                      <ChevronDownIcon
+                        aria-hidden
+                        className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
+                      />
+                      {strings.labels.moreDetails}
+                    </summary>
+                    <fieldset className="mt-4 flex min-w-0 flex-col gap-6">
+                      <legend className="sr-only">{strings.labels.extraDetails}</legend>
+                      {optionalFields}
+                    </fieldset>
+                  </details>
+                ) : (
+                  optionalFields
+                )}
                 <FormField
                   control={form.control}
                   name="consent"
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
-                      <div className="flex flex-row content-center justify-items-start items-center gap-3">
-                        <FormControl>
-                          <Checkbox
+                      <div className="flex items-start gap-3">
+                        <FormControl described={false}>
+                          <input
+                            type="checkbox"
+                            name={field.name}
+                            ref={field.ref}
+                            onBlur={field.onBlur}
+                            required
+                            aria-required="true"
                             checked={field.value}
-                            onCheckedChange={field.onChange}
-                            disabled={sending}
-                            className="h-4 w-4 rounded-sm bg-background text-brand-hover focus-visible:ring-2 focus-visible:ring-brand dark:bg-muted"
+                            onChange={(event) => field.onChange(event.target.checked)}
+                            disabled={sending || !hydrated}
+                            aria-busy={!hydrated || undefined}
+                            className="mt-0.5 size-4 shrink-0 accent-primary focus-visible:ring-2 focus-visible:ring-brand"
                           />
                         </FormControl>
-                        <FormLabel className="mt-0! hover:cursor-pointer">
+                        <FormLabel className="block leading-5 hover:cursor-pointer">
                           {strings.labels.consent}
                           <span className="text-green-600">*</span>
                         </FormLabel>
@@ -598,9 +740,11 @@ const ContactForm: FC<ContactFormProps> = ({
                   )}
                 />
                 {strings.labels.attributionNotice ? (
-                  <p className="text-xs text-muted-foreground">
-                    {strings.labels.attributionNotice}
-                  </p>
+                  <details className="text-sm leading-6 text-muted-foreground">
+                    <summary className="cursor-pointer font-medium text-foreground">{strings.labels.dataUse}</summary>
+                    <p className="mt-2">{strings.labels.attributionNotice}</p>
+                    <a className="underline underline-offset-4" href={strings.labels.privacyHref}>{strings.labels.privacy}</a>
+                  </details>
                 ) : null}
                 {TURNSTILE_SITE_KEY && checkStarted ? (
                   <Turnstile
@@ -609,12 +753,21 @@ const ContactForm: FC<ContactFormProps> = ({
                     onToken={handleToken}
                   />
                 ) : null}
+                {formLevelError ? (
+                  <p role="alert" className="text-sm text-destructive">
+                    {formLevelError}
+                  </p>
+                ) : null}
+                {/* isSubmitting also covers the first validation, while its
+                    code may still be downloading: no second send. */}
                 <Button
                   type="submit"
                   name="submit"
-                  disabled={sending}
+                  disabled={sending || !hydrated || form.formState.isSubmitting}
+                  aria-busy={sending || !hydrated || undefined}
                   style={{ cursor: "pointer" }}
                 >
+                  <HydrationPending hydrated={hydrated} />
                   {sending ? (
                     <span className="inline-flex items-center gap-2">
                       <CircleNotch className="size-4 animate-spin" aria-hidden />

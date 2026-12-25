@@ -1,94 +1,54 @@
 {
-    "ImageAlt": "Luftaufnahme eines üppigen Waldes an einem türkisfarbenen Schweizer See",
     "Hero": {
         "Badge": "Outsourcing",
         "BadgeTwo": "BPO-Experten",
         "Title": "Backoffice-Outsourcing in der Romandie",
-        "Description": "Ark Fiduciaire bietet Outsourcing-Lösungen für Ihre Buchhaltungs-, Lohn- und Verwaltungsaufgaben. Konzentrieren Sie sich auf Ihr Kerngeschäft, während wir den Rest mit Expertise und Vertraulichkeit handhaben.",
-        "CTA": "Abläufe optimieren",
+        "Description": "Wir übernehmen Ihre Buchhaltung, Lohnabrechnung, Fakturierung und administrative Nachverfolgung, mit schriftlich festgelegtem Umfang, in Odoo oder in Ihren bestehenden Tools.",
+        "CTA": "Kontakt aufnehmen",
         "SecondaryCTA": "Team kennenlernen"
     },
     "Presentation": {
         "Title": "Administratives und finanzielles outsourcing für KMU",
-        "Subtitle": "Delegieren, fokussieren, wachsen",
-        "Intro": [
-            "An eine Treuhandgesellschaft können Sie Ihr gesamtes Backoffice auslagern: Buchhaltung, Lohnadministration und Sozialversicherungen, Fakturierung, Mehrwertsteuer und tägliche Administration. Der Nutzen ist doppelt: Sie erhalten spezialisiertes Know-how ohne Rekrutierung und verwandeln Fixkosten in eine Dienstleistung, die sich Ihrem tatsächlichen Volumen anpasst.",
-            "Von Genf aus begleitet Ark Fiduciaire KMU, Selbstständige und Tochtergesellschaften in Genf, Lausanne, im Kanton Waadt und in der gesamten Romandie – mit flexiblen Lösungen für Effizienz und Kostenkontrolle.",
-            "Wir vereinbaren einfache SLAs und senden einen monatlichen Status, damit Sie wissen, was erledigt ist."
-        ],
-        "ServicesTitle": "Unsere Outsourcing-Dienstleistungen",
+        "Handover": {
+            "Title": "Übernahme Ihrer Buchhaltung",
+            "Steps": [
+                "Bisherige Abläufe prüfen",
+                "Salden und bisherige Buchungen übernehmen",
+                "Kontenplan und Dokumentenflüsse einrichten",
+                "Kurzer Parallelbetrieb vor der vollständigen Übernahme"
+            ]
+        },
+        "ServicesTitle": "Aufgaben, die unser Team übernimmt",
         "Services": [
-            "Buchhaltungs-Outsourcing: Vollständige Verwaltung Ihrer Buchführung und Finanzberichterstattung",
-            "Lohnbuchhaltungs-Outsourcing: Vollständige Lohnverarbeitung und HR-Verwaltungsdienstleistungen",
-            "Verwaltungsmanagement: Umfassende Abwicklung aller Ihrer Verwaltungsaufgaben",
-            "Prozessoptimierung: Rationalisierung und Verbesserung Ihrer Geschäftsprozesse für Effizienz"
-        ],
-        "StrengthsTitle": "Unsere Stärken für Ihre Outsourcing-Bedürfnisse",
-        "Strengths": [
-            {
-                "Title": "Expertise und Zuverlässigkeit",
-                "Desc": "Unser Team garantiert hochwertige Dienstleistungen und strenge Vertraulichkeit."
-            },
-            {
-                "Title": "Kostenkontrolle",
-                "Desc": "Outsourcing ermöglicht es Ihnen, Ihre Kosten zu optimieren und von skalierbaren Lösungen zu profitieren."
-            },
-            {
-                "Title": "Flexibilität und Skalierbarkeit",
-                "Desc": "Unsere Dienstleistungen passen sich Ihren Bedürfnissen und der Entwicklung Ihres Unternehmens an."
-            },
-            {
-                "Title": "Fokus auf Ihr Kerngeschäft",
-                "Desc": "Delegieren Sie Verwaltungsaufgaben und konzentrieren Sie sich auf das Wichtigste: Ihr Wachstum."
-            }
+            "Buchhaltung: Erfassung und Buchführung, Lieferantenrechnungen, Spesen, Bankabstimmungen, MWST-Abrechnungen, Monats- oder Quartalsabschlüsse und Jahresrechnung nach Obligationenrecht.",
+            "Lohn: Monatliche Lohnabrechnungen, Sozialversicherungen (AHV, BVG, UVG, Familienzulagen), Quellensteuer, Lohnausweise, Ein- und Austritte, Arbeitgeberbescheinigungen und Korrespondenz mit den Ausgleichskassen.",
+            "Administration: Fakturierung, Mahnungen, Ablage, administrative Dokumente und Reporting, mit einer festen Ansprechperson, die bei Bedarf mit Ihrer Revisionsstelle, Ihrer Bank oder der Steuerverwaltung koordiniert."
         ],
         "LongFormTitle": "Backoffice auslagern, ohne die Kontrolle zu verlieren",
         "LongFormSections": [
             {
                 "Title": "Für wen",
                 "Body": [
-                    "KMU, Unternehmer und Tochtergesellschaften, die Buchhaltung, Lohn, Fakturierung, Ablage oder Administration delegieren möchten, ohne ein vollständiges internes Team aufzubauen.",
-                    "Das Angebot passt, wenn die administrative Last die Geschäftsleitung vom Kerngeschäft abhält."
-                ]
-            },
-            {
-                "Title": "Möglicher Umfang",
-                "Body": [
-                    "Laufende Buchhaltung, Lieferantenrechnungen, Spesen, Lohnabrechnung, Mahnwesen, administrative Dokumente, Reporting und Koordination mit externen Partnern.",
-                    "Der Umfang wird dokumentiert, um Grauzonen zwischen Ihrem Team und Ark Fiduciaire zu vermeiden."
+                    "KMU, Unternehmer und Tochtergesellschaften, die Buchhaltung, Lohn, Fakturierung, Ablage oder Administration delegieren möchten, ohne ein vollständiges internes Team aufzubauen."
                 ]
             },
             {
                 "Title": "Lohn-Outsourcing in Genf, Lausanne und der Romandie",
                 "Body": [
-                    "Die Auslagerung der Lohnbuchhaltung an eine Treuhandgesellschaft deckt den gesamten Lohnzyklus ab: monatliche Lohnabrechnungen, Deklarationen an die Sozialversicherungen (AHV, BVG, UVG, Familienzulagen), Verwaltung der Quellensteuer, jährliche Lohnausweise und elektronische Übermittlungen über Swissdec-zertifizierte Software. Wir übernehmen auch Ein- und Austritte von Mitarbeitenden, Arbeitgeberbescheinigungen und die Korrespondenz mit den Ausgleichskassen.",
-                    "Dieses Modell eignet sich für KMU, die keine interne Lohnfunktion aufbauen wollen, für Scale-ups mit schnell wachsendem Personalbestand und für internationale Gruppen, die einen lokalen Partner mit Schweizer Fachwissen suchen, einschliesslich der Beschäftigung von Grenzgängern.",
-                    "Die Lohnauslagerung schützt die Vertraulichkeit der Gehälter gegenüber internen Teams, sichert dauerhafte Compliance bei sich jährlich ändernden Sozial- und Steuervorschriften und garantiert die Kontinuität der Verarbeitung bei Abwesenheiten oder Austritten: Ihre Mitarbeitenden werden jeden Monat pünktlich und korrekt bezahlt.",
-                    "Unser Lohnteam arbeitet von unserem Büro in Genf aus und betreut Arbeitgeber in Lausanne, im ganzen Kanton Waadt und in der übrigen Romandie – remote über sichere Kanäle oder bei Bedarf vor Ort."
+                    "Die ausgelagerte Lohnabrechnung eignet sich für KMU ohne interne Lohnfunktion, für Unternehmen mit schnell wechselndem Personalbestand und für internationale Gruppen, die in der Schweiz Personal beschäftigen, Grenzgänger eingeschlossen.",
+                    "Die Löhne bleiben gegenüber internen Teams vertraulich, und eine Abwesenheit oder ein Austritt im Haus stoppt die Verarbeitung nicht. Wir wenden jedes Jahr die neuen Sozialversicherungs- und Steuersätze an; die Abrechnungen sind zum Zahltag bereit, wenn die Monatsdaten (Ein- und Austritte, Stunden, Absenzen) fristgerecht bei uns eintreffen."
                 ]
             },
             {
                 "Title": "Buchhaltung in der Romandie auslagern",
                 "Body": [
-                    "Das Buchhaltungs-Outsourcing umfasst die Erfassung und Führung der Bücher, die Verarbeitung von Lieferantenrechnungen und Spesen, Bankabstimmungen, Mehrwertsteuerabrechnungen, monatliche oder vierteljährliche Abschlüsse sowie die Erstellung des Jahresabschlusses nach Schweizer Obligationenrecht.",
-                    "Wir arbeiten vorrangig mit Odoo, worauf Ark Fiduciaire spezialisiert ist: digitalisierte Belege, automatische Rechnungserkennung, angebundene Bankfeeds und Dashboards in Echtzeit. Nutzen Sie bereits ein anderes Tool, arbeiten wir direkt in Ihrer bestehenden Umgebung.",
-                    "Die Umstellung folgt klaren Schritten: Analyse des Ist-Zustands, Übernahme von Salden und Historie, Einrichtung des Kontenplans, Definition der Dokumentenflüsse und eine kurze Parallelphase vor der vollständigen Übergabe. Ihre Daten bleiben Ihr Eigentum und sind jederzeit zugänglich.",
-                    "Das Ergebnis: eine aktuelle Buchhaltung, verlässliche Zahlen zur Steuerung Ihres Unternehmens und ein einziger Ansprechpartner, der bei Bedarf mit Revisionsstelle, Bank oder Steuerverwaltung koordiniert."
+                    "In Odoo werden Belege digitalisiert, Lieferantenrechnungen automatisch erkannt, Bankdaten angebunden und Dashboards in Echtzeit bereitgestellt."
                 ]
             },
             {
                 "Title": "Organisation",
                 "Body": [
-                    "Wir definieren Kanäle, Fristen, Freigaben, Reporting-Formate und Eskalationsregeln von Beginn des Mandats an.",
-                    "Die Routinen sind einfach, wiederholbar und am realen Volumen ausgerichtet statt an einem theoretischen Modell."
-                ]
-            },
-            {
-                "Title": "Kosten, Offerte und Steuerung",
-                "Body": [
-                    "Die Kosten hängen vom Transaktionsvolumen, der Anzahl Ansprechpartner, den Tools, der Reporting-Frequenz und dem Koordinationsaufwand ab.",
-                    "Für eine sofortige, unverbindliche Schätzung nutzen Sie unsere Online-Sofortofferte oder kontaktieren Sie uns für ein Gespräch über Ihre Situation; Umfang und Honorar bestätigen wir anschliessend in einem schriftlichen Angebot.",
-                    "Sie behalten den Überblick über erledigte Aufgaben, offene Punkte und anstehende Entscheidungen."
+                    "Zu Beginn des Mandats legen wir Kanäle, Fristen, Freigaben, Reporting-Formate und Eskalationsregeln fest. Sie behalten den Überblick über erledigte Aufgaben, offene Punkte und anstehende Entscheidungen."
                 ]
             }
         ],

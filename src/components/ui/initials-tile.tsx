@@ -12,15 +12,18 @@ function getInitials(name: string) {
 
 export default function InitialsTile({
   name,
+  label,
   className = "",
 }: {
   name: string;
+  /** Translated accessible name; defaults to the name itself. */
+  label?: string;
   className?: string;
 }) {
   const initials = getInitials(name);
   return (
     <div
-      aria-label={`Avatar placeholder for ${name}`}
+      aria-label={label ?? name}
       className={`h-full w-full overflow-hidden rounded-[0.85rem] bg-muted/0.18 shadow-sm dark:bg-muted/0.26 ${className}`}
     >
       <div className="absolute inset-0 pointer-events-none">

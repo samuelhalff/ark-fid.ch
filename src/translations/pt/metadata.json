@@ -1,7 +1,7 @@
 {
   "default": {
-    "title": "Ark Fiduciaire | Fiduciária em Genebra e Lausana",
-    "description": "Fiduciária em Genebra e Lausana: contabilidade, fiscalidade, folha salarial, administração corporate e domiciliação para PMEs e grupos internacionais.",
+    "title": "Ark Fiduciaire | Fiduciária em Genebra e na Suíça Romanda",
+    "description": "Fiduciária em Genebra: contabilidade, fiscalidade, folha salarial, administração corporate e domiciliação para PMEs e grupos internacionais.",
     "keywords": "fiduciária genebra, fiduciária lausana, suíça romanda, contabilidade, impostos, folha salarial, corporate, domiciliação",
     "author": "Ark Fiduciaire",
     "siteName": "Ark Fiduciaire"
@@ -24,7 +24,7 @@
     },
     "/team": {
       "title": "A Nossa Equipa – Especialistas fiduciários | Ark Fiduciaire",
-      "description": "Uma equipa experiente em Genebra e Lausana ao serviço das empresas na Suíça Romanda e internacionalmente.",
+      "description": "Uma equipa experiente em Genebra ao serviço das empresas na Suíça Romanda e internacionalmente.",
       "keywords": "equipa fiduciária genebra, equipa fiduciária lausana, suíça romanda"
     },
     "/partners": {
@@ -36,6 +36,11 @@
       "title": "Recursos fiduciários – Suíça Romanda | Ark Fiduciaire",
       "description": "Guias e artigos sobre contabilidade, fiscalidade e folha salarial na Suíça Romanda com perspetivas práticas.",
       "keywords": "recursos fiduciários, suíça romanda, guias fiscais, genebra, lausana"
+    },
+    "/ressources/articles": {
+      "title": "Artigos e guias práticos | Ark Fiduciaire",
+      "description": "Todos os nossos artigos e guias práticos sobre contabilidade, impostos, salários e direito societário na Suíça, pensados para PME e empreendedores.",
+      "keywords": "artigos fiduciários, guias práticos, contabilidade suíça, impostos, salários"
     },
     "/agent": {
       "title": "Orçamento instantâneo – Assistente IA | Ark Fiduciaire",
@@ -63,13 +68,13 @@
       "keywords": "administração corporate suíça, secretaria societária suíça, governança corporativa suíça, administração societária genebra, registo comercial suíça"
     },
     "/services/domiciliation": {
-      "title": "Domiciliação de empresas Genebra e Lausana | Ark Fiduciaire",
-      "description": "Domiciliação em Genebra e Lausana. Endereço de escritório registrado, gestão de correspondência e suporte administrativo para a sua empresa.",
+      "title": "Domiciliação de empresas em Genebra | Ark Fiduciaire",
+      "description": "Domiciliação em Genebra. Endereço de escritório registrado, gestão de correspondência e suporte administrativo para a sua empresa.",
       "keywords": "domiciliação genebra, domiciliação lausana, endereço social genebra, domiciliação suíça, domiciliação empresa genebra"
     },
     "/services/odoo": {
       "title": "Fiduciária com Odoo em Genebra | Ark Fiduciaire",
-      "description": "Fiduciária de Genebra que trabalha diretamente no seu ERP Odoo: contabilidade suíça, IVA, salários, migração de dados e contabilidade externalizada no Odoo.",
+      "description": "Fiduciária de Genebra que trabalha diretamente no seu ERP Odoo: contabilidade suíça, IVA, salários, migração de dados e contabilidade externalizada.",
       "keywords": "odoo genebra, implementação odoo suíça, integrador odoo genebra, odoo para PMEs suíças, odoo contabilidade suíça"
     },
     "/services/outsourcing": {
@@ -99,7 +104,7 @@
     },
     "/services/immigration": {
       "title": "Imigração e autorizações em Genebra | Ark Fiduciaire",
-      "description": "Imigração e autorizações de trabalho em genebra. Ajudamos empreendedores, executivos e famílias a instalar-se na Suíça com uma abordagem pragmática e conforme.",
+      "description": "Imigração e autorizações de trabalho em Genebra: ajudamos empreendedores, executivos e famílias a instalar-se na Suíça de forma pragmática e conforme.",
       "keywords": "imigração suíça, autorização de trabalho genebra, autorização de residência suíça, anobag suíça, imigração genebra"
     },
     "/legal/privacy": {
@@ -108,9 +113,9 @@
       "keywords": "política de privacidade, proteção de dados, conformidade rgpd, dados pessoais"
     },
     "/legal/app-privacy": {
-      "title": "Cadence app: privacy policy - Ark Fiduciaire",
-      "description": "Privacy policy of the Cadence iPhone app: data processed, processors, retention and your rights.",
-      "keywords": "cadence, app, privacy policy, data protection"
+      "title": "App Cadence: política de privacidade - Ark Fiduciaire",
+      "description": "Política de privacidade da aplicação Cadence para iPhone: dados tratados, subcontratantes, prazo de conservação e os seus direitos.",
+      "keywords": "cadence, aplicação, política de privacidade, proteção de dados"
     },
     "/legal/terms": {
       "title": "Termos de serviço - Ark Fiduciaire",
@@ -118,7 +123,7 @@
       "keywords": "termos de serviço, termos legais, condições de uso, acordo de serviço"
     },
     "/legal/cookies": {
-      "title": "Política de cookies - Ark Fiduciaire",
+      "title": "Política de utilização de cookies - Ark Fiduciaire",
       "description": "Informações sobre como a Ark Fiduciaire utiliza cookies e tecnologias semelhantes no nosso site para uma melhor experiência do utilizador.",
       "keywords": "política de cookies, cookies do site, definições de privacidade, experiência do utilizador"
     },

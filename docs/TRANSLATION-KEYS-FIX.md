@@ -220,6 +220,13 @@ Added for the new AI agent chat page. Ensure all locales include:
 - `agent:Suggestions.Items`
 - `agent:Disclaimer`
 
+### Assistant keys (Dec 2026)
+
+- `agent:Suggestions.ServiceContext` and `agent:Suggestions.ServiceItems` (`{service}` = the service name, when the page is opened with `?service=<id>`)
+- `agent:Chat.NewConversation`, `agent:Chat.NewConversationConfirm`, `agent:Chat.NewConversationConfirmButton`, `agent:Chat.NewConversationCancel`
+- Reused from other namespaces (no copy): `contact:Errors.Required`, `contact:Errors.InvalidEmail`, `contact:Form.Success`, `servicesItems:*.Title`
+- Explicit requests (round 6): `agent:Lead.OfferButton`, `agent:Lead.CallbackButton`, `agent:Lead.ActionsLabel`, `agent:Lead.OfferTitle`, `agent:Lead.OfferDescription`, `agent:Lead.CallbackTitle`, `agent:Lead.CallbackDescription`, `agent:Lead.Fields.Phone`, `agent:Lead.Placeholders.Phone`
+
 ## New AI Profile Keys (Jun 2026)
 
 Added for the factual AI/search profile page. FR and EN include the full namespace; other locales currently fall back through the existing i18n behavior unless translated later.
@@ -421,3 +428,44 @@ Added to the `contact` namespace across all locales for the contact form's refus
 
 - `contact:Form.VerificationError`
 - `contact:Form.RateLimited`
+
+### Assistant contact dialog (Dec 2026)
+
+Added to the `agent` namespace in all locales (`fr`, `en`, `de`, `es`, `pt`), read by `app/[locale]/agent/page.tsx` and `src/components/agent/AgentChat.tsx`:
+
+- `agent:Lead.Cancel` — button that closes the contact dialog without sending anything (Escape does the same); the typed question stays in the composer.
+- `agent:Lead.Notice` — line under the composer, shown until the visitor has given a name and an email, announcing that both are asked before the first answer.
+
+`agent:Lead.Description` now names both fields (name and email).
+
+### Assistant composer label and estimate tips (Dec 2026)
+
+Added to the `agent` namespace in all locales (`fr`, `en`, `de`, `es`, `pt`):
+
+- `agent:Chat.InputLabel` — visually hidden label of the assistant's message field (`src/components/agent/AgentChat.tsx`); the placeholder is no longer its only name.
+- `agent:EstimateTips` — line under the intro of `app/[locale]/agent/page.tsx` listing what makes a useful estimate request (service, legal form, size indicators) and recalling that the answer stays indicative (same claim as `agent:Disclaimer`).
+
+`contact:Form.Success` now says that Ark Fiduciaire received the message and reuses the reply time of `contact:Subtitle`; it is shown as a persistent confirmation in place of the form (`src/components/ui/contact-form.tsx`) instead of a toast followed by a redirect.
+
+### Reading time, AI profile footer link and articles index metadata (Dec 2026)
+
+Added in all locales (`fr`, `en`, `de`, `es`, `pt`):
+
+- `ressources:ReadingTimeValue` — reading-time line of an article page, with a `{minutes}` placeholder (« 7 min de lecture », "7 min read"…). Replaces the former « Temps de lecture: 7min (1455 words) » line, whose word count was always in English.
+- `footer:Resources.AiProfile` — footer link to `/ai-profile/`, shown on French and English pages only (the profile is noindex in the other languages).
+- `metadata:pages./ressources/articles` (`title`, `description`, `keywords`) — dedicated metadata for the article index, which used to fall back to the default company description.
+
+### Parcours et ressources (r7, 25.12.2026)
+
+Clés synchronisées en français, anglais, allemand, espagnol et portugais.
+
+| Fichier | Clés | Usage |
+| --- | --- | --- |
+| `agent.json` | `EstimateTitle`, `Suggestions.ServiceItems[2]` | Estimation indicative et question sur l’offre écrite |
+| `contact.json` | `Form.Subject`, `Form.ChooseSubject`, `Form.MessageHelp`, `Form.RequiredFields`, `Form.ExtraDetails`, `Form.DataUse` | Libellés du formulaire, aide, précisions et transmission des données |
+| `faq.json` | `Question11` à `Question16`, `Answer11` à `Answer16` | Même ordre dans les cinq langues, dont les délais de constitution (11), le siège (14), les honoraires (15) et la fiscalité (16) |
+| `home.json`, `accounting.json`, `odoo.json` | `Hero.OdooListingBadge` | Inscription dans l’annuaire des fiduciaires Odoo |
+| `outsourcing.json` | `Presentation.Handover.Title`, `Presentation.Handover.Steps` | Étapes de la reprise comptable |
+| `ressources.json` | `Contents`, `Categories.liquidation` | Sommaire des articles et classement de la liquidation |
+
+Le formulaire réutilise `footer.Legal.Privacy` pour le lien vers la politique de confidentialité.

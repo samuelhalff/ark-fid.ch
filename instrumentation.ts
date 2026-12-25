@@ -38,7 +38,13 @@ export const posthogLogsProvider =
       })
     : null;
 
-export function register() {
+export async function register() {
+  // LCP mobile : les scripts de Next partent après le premier rendu (src/lib/defer-next-scripts.ts).
+  // Condition sur NEXT_RUNTIME en tête du `if` : webpack retire l'import (node:http) du bundle edge.
+  if (process.env.NEXT_RUNTIME === "nodejs" && process.env.NODE_ENV === "production") {
+    const { installDeferNextScripts } = await import("./src/lib/defer-next-scripts-node");
+    installDeferNextScripts();
+  }
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
 
   // Do not install this provider globally: only the dedicated wizard logger

@@ -8,8 +8,9 @@ const text = (value: unknown, key: string): string =>
 
 /**
  * Fictional, simplified "typical situations" for a service page.
- * Reads `TypicalSituations.Cases` (and optional `PriceNote`) from the service
- * namespace, and shared labels from `services:TypicalSituations`.
+ * Reads `TypicalSituations.Cases` from the service namespace, and shared
+ * labels from `services:TypicalSituations`. The price line
+ * (`TypicalSituations.PriceNote`) is shown once, in the hero decision facts.
  * Returns null when the block is absent in the active locale.
  */
 const ServiceTypicalSituations = async ({
@@ -42,18 +43,14 @@ const ServiceTypicalSituations = async ({
     tShared("TypicalSituations.WhatWeDoLabel"),
     "TypicalSituations.WhatWeDoLabel",
   );
-  const priceNote = text(
-    tService("TypicalSituations.PriceNote"),
-    "TypicalSituations.PriceNote",
-  );
 
   const colon = activeLocale === "fr" ? " : " : ": ";
 
   return (
     <section className="max-w-3xl space-y-4">
-      <h3 className="text-xl xs:text-2xl md:text-2xl font-bold tracking-tight">
+      <h2 className="text-xl xs:text-2xl md:text-2xl font-bold tracking-tight">
         {tidyTitle(title)}
-      </h3>
+      </h2>
       {disclaimer ? (
         <p className="text-sm italic text-muted-foreground">{disclaimer}</p>
       ) : null}
@@ -84,9 +81,6 @@ const ServiceTypicalSituations = async ({
           </div>
         ))}
       </div>
-      {priceNote ? (
-        <p className="text-sm font-medium text-foreground">{priceNote}</p>
-      ) : null}
     </section>
   );
 };

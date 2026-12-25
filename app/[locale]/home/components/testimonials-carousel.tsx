@@ -5,26 +5,31 @@ import Image from "next/image";
 import { testimonialAvatarMap } from "@/src/lib/testimonialImages";
 import { Star } from "@phosphor-icons/react";
 
-interface Testimonial {
-  name?: string;
-  company?: string;
-  service?: string;
-  testimonial: string;
-  rating?: number;
+export interface Testimonial {
+  name: string;
+  rating: number;
+  /** Translated accessible name of the star rating. */
+  ratingLabel: string;
+  /** Translated accessible name of the review card. */
+  reviewLabel: string;
+  /** Original review text, word for word ("\n" separates paragraphs). */
+  text: string;
+  /** Language of the original when it differs from the page language. */
   lang?: string;
-  original?: string;
-  sourceLabel?: string;
-  sourceUrl?: string;
-  dateLabel?: string;
+  sourceLabel: string;
+  sourceUrl: string;
+  dateLabel: string;
+  /** Labelled translation into the page language, when the review is in another language. */
+  translation?: string;
   translationNote?: string;
-  originalLabel?: string;
 }
 
 interface TestimonialsCarouselProps {
   testimonials: Testimonial[];
-  anonymousLabel: string;
   readMore: string;
   readLess: string;
+  /** Accessible name of the scrollable list (section title). */
+  label?: string;
 }
 
 // Quotes longer than this are clamped to five lines with a toggle; the full text stays in the DOM.
@@ -39,12 +44,12 @@ const StarIcon = ({ filled }: { filled: boolean }) => (
   />
 );
 
-function StarRating({ rating }: { rating: number }) {
+function StarRating({ rating, label }: { rating: number; label: string }) {
   return (
     <div
       className="flex items-center gap-0.5 shrink-0"
       role="img"
-      aria-label={`${rating} out of 5 stars`}
+      aria-label={label}
     >
       {[1, 2, 3, 4, 5].map((star) => (
         <StarIcon key={star} filled={star <= rating} />
@@ -53,70 +58,29 @@ function StarRating({ rating }: { rating: number }) {
   );
 }
 
-function getEffectiveRating(testimonial: Testimonial): number {
-  return testimonial.rating ?? 5;
-}
-
-// Interleave named and anonymous testimonials
-function interleaveTestimonials(testimonials: Testimonial[]): Testimonial[] {
-  const named = testimonials.filter((t) => !!t.name);
-  const anonymous = testimonials.filter((t) => !t.name);
-
-  const result: Testimonial[] = [];
-  let namedIdx = 0;
-  let anonIdx = 0;
-
-  // Pattern: anonymous, named, anonymous, anonymous, named, etc.
-  while (namedIdx < named.length || anonIdx < anonymous.length) {
-    if (anonIdx < anonymous.length) {
-      result.push(anonymous[anonIdx++]);
-    }
-    if (anonIdx < anonymous.length) {
-      result.push(anonymous[anonIdx++]);
-    }
-    if (namedIdx < named.length) {
-      result.push(named[namedIdx++]);
-    }
-  }
-
-  return result;
-}
-
 function TestimonialCard({
   testimonial,
-  anonymousLabel,
-  index,
   readMore,
   readLess,
 }: {
   testimonial: Testimonial;
-  anonymousLabel: string;
-  index: number;
   readMore: string;
   readLess: string;
 }) {
   const [expanded, setExpanded] = React.useState(false);
-  const isLong = testimonial.testimonial.length > CLAMP_AT;
+  const isLong = testimonial.text.length > CLAMP_AT;
   const quoteId = React.useId();
-  const isNamed = !!testimonial.name;
-  const authorName = isNamed ? testimonial.name : anonymousLabel;
-  const effectiveRating = getEffectiveRating(testimonial);
-
-  // Named testimonials use male avatar, anonymous alternate between male/female based on index
-  const avatarPath = isNamed
-    ? "/assets/testimonials/avatar.avif"
-    : index % 2 === 0
-      ? "/assets/testimonials/avatar.avif"
-      : "/assets/testimonials/avatar-female.avif";
-  const avatarSrc = testimonialAvatarMap[avatarPath];
+  const translationId = React.useId();
+  const collapsed = isLong && !expanded;
+  const avatarSrc = testimonialAvatarMap["/assets/testimonials/avatar.avif"];
 
   return (
     <article
-      aria-label={`Review by ${authorName}`}
-      className="shrink-0 w-[320px] sm:w-[400px] lg:w-[460px]"
+      aria-label={testimonial.reviewLabel}
+      className="shrink-0 w-[min(320px,calc(100vw-3.5rem))] sm:w-[400px] lg:w-[460px]"
     >
       <figure className="m-0 h-full rounded-[24px] bg-surface-warm p-6 shadow-sm transition-colors duration-200 hover:bg-card dark:bg-card dark:hover:bg-surface-warm">
-        {/* Header with avatar, name, company and rating */}
+        {/* Header with avatar, name, Google source link, month and rating */}
         <figcaption className="flex items-start justify-between gap-4 mb-4">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <div className="w-11 h-11 shrink-0 rounded-full bg-white flex items-center justify-center">
@@ -136,61 +100,45 @@ function TestimonialCard({
             </div>
             <div className="min-w-0 flex-1">
               <cite className="font-semibold text-base text-foreground not-italic block">
-                {authorName}
+                {testimonial.name}
               </cite>
-              {testimonial.sourceUrl ? (
-                <p className="text-sm text-muted-foreground">
-                  <a
-                    href={testimonial.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-current"
-                  >
-                    {testimonial.sourceLabel}
-                  </a>
-                  {testimonial.dateLabel ? <span> · {testimonial.dateLabel}</span> : null}
-                </p>
-              ) : isNamed && testimonial.company ? (
-                <p className="text-sm text-muted-foreground">
-                  {testimonial.company}
-                </p>
-              ) : testimonial.service ? (
-                <p className="text-sm text-muted-foreground">
-                  {testimonial.service}
-                </p>
-              ) : null}
+              <p className="text-sm text-muted-foreground">
+                <a
+                  href={testimonial.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-current"
+                >
+                  {testimonial.sourceLabel}
+                </a>
+                <span> · {testimonial.dateLabel}</span>
+              </p>
             </div>
           </div>
-          <StarRating rating={effectiveRating} />
+          <StarRating rating={testimonial.rating} label={testimonial.ratingLabel} />
         </figcaption>
 
-        {/* Testimonial quote */}
-        <blockquote className="text-[15px] leading-relaxed text-foreground/80">
-          <p id={quoteId} className={isLong && !expanded ? "line-clamp-5" : undefined}>
-            &quot;{testimonial.testimonial}&quot;
+        {/* Original text, word for word; the full text (and its translation) stays in the HTML when clamped. */}
+        <blockquote className="text-[15px] leading-relaxed text-muted-foreground" lang={testimonial.lang}>
+          <p id={quoteId} className={`whitespace-pre-line${collapsed ? " line-clamp-5" : ""}`}>
+            &quot;{testimonial.text}&quot;
           </p>
         </blockquote>
+        {testimonial.translation && testimonial.translationNote ? (
+          <p id={translationId} hidden={collapsed} className="mt-3 whitespace-pre-line text-xs leading-relaxed text-muted-foreground">
+            <span className="font-medium">{testimonial.translationNote}</span> · &quot;{testimonial.translation}&quot;
+          </p>
+        ) : null}
         {isLong ? (
           <button
             type="button"
             aria-expanded={expanded}
-            aria-controls={quoteId}
+            aria-controls={testimonial.translation ? `${quoteId} ${translationId}` : quoteId}
             onClick={() => setExpanded((v) => !v)}
             className="mt-2 rounded-sm text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             {expanded ? readLess : readMore}
           </button>
-        ) : null}
-        {testimonial.translationNote && testimonial.original ? (
-          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-            {testimonial.translationNote}
-            {!isLong || expanded ? (
-              <>
-                {" "}· {testimonial.originalLabel}{" "}
-                <span lang={testimonial.lang}>&quot;{testimonial.original}&quot;</span>
-              </>
-            ) : null}
-          </p>
         ) : null}
       </figure>
     </article>
@@ -199,39 +147,57 @@ function TestimonialCard({
 
 export default function TestimonialsCarousel({
   testimonials,
-  anonymousLabel,
   readMore,
   readLess,
+  label,
 }: TestimonialsCarouselProps) {
-  const interleavedTestimonials = React.useMemo(
-    () => interleaveTestimonials(testimonials),
-    [testimonials]
-  );
+  // Display order is the order of src/lib/google-reviews.ts.
+  const orderedTestimonials = testimonials;
 
   // Duplicate for seamless loop
   const duplicatedTestimonials = [
-    ...interleavedTestimonials,
-    ...interleavedTestimonials,
+    ...orderedTestimonials,
+    ...orderedTestimonials,
   ];
 
   return (
-    <div className="testimonials-carousel relative mx-auto w-full max-w-[1240px] overflow-hidden">
-      <div className="pointer-events-none absolute bottom-0 left-0 top-0 z-10 w-8 bg-background sm:w-12" aria-hidden="true" />
-      <div className="pointer-events-none absolute bottom-0 right-0 top-0 z-10 w-8 bg-background sm:w-12" aria-hidden="true" />
+    // Under 640px and with reduced motion, globals.css stops the animation and
+    // turns the strip into a native horizontal scroll (snap, whole cards,
+    // second copy hidden); the group is focusable (not a second landmark: the section already is one, under the same name) for keyboard scrolling.
+    <div
+      className="testimonials-carousel relative mx-auto w-full max-w-[1240px] overflow-hidden"
+      role="group"
+      aria-label={label}
+      tabIndex={0}
+    >
+      <div data-edge-mask className="pointer-events-none absolute bottom-0 left-0 top-0 z-10 w-8 bg-background sm:w-12" aria-hidden="true" />
+      <div data-edge-mask className="pointer-events-none absolute bottom-0 right-0 top-0 z-10 w-8 bg-background sm:w-12" aria-hidden="true" />
       <div
-        className="flex animate-testimonials-scroll gap-5 px-10 sm:gap-6 sm:px-14"
+        className="flex animate-testimonials-scroll gap-5 px-5 sm:gap-6 sm:px-14"
         style={{ width: "max-content" }}
       >
-        {duplicatedTestimonials.map((testimonial, index) => (
-          <TestimonialCard
-            key={index}
-            testimonial={testimonial}
-            anonymousLabel={anonymousLabel}
-            index={index}
-            readMore={readMore}
-            readLess={readLess}
-          />
-        ))}
+        {duplicatedTestimonials.map((testimonial, index) => {
+          const duplicate = index >= orderedTestimonials.length;
+          // The second copy only fills the marquee loop: hidden from assistive
+          // tech and out of the tab order. The App Router renders with Next's
+          // bundled React 19, which emits inert="" for `inert: true` (an empty
+          // string would be dropped as false).
+          const hiddenCopy = duplicate ? { "aria-hidden": true, inert: true } : {};
+          return (
+            <div
+              key={index}
+              className="testimonials-slide flex shrink-0"
+              data-duplicate={duplicate ? "" : undefined}
+              {...hiddenCopy}
+            >
+              <TestimonialCard
+                testimonial={testimonial}
+                readMore={readMore}
+                readLess={readLess}
+              />
+            </div>
+          );
+        })}
       </div>
     </div>
   );

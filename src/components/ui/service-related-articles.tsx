@@ -40,9 +40,9 @@ const ServiceRelatedArticles = async ({
 
   return (
     <section className="max-w-3xl space-y-4">
-      <h3 className="text-xl xs:text-2xl md:text-2xl font-bold tracking-tight">
+      <h2 className="text-xl xs:text-2xl md:text-2xl font-bold tracking-tight">
         {tidyTitle(title)}
-      </h3>
+      </h2>
       {pillar ? (
         <div className="rounded-lg bg-primary/5 px-6 py-4 space-y-2">
           {pillarLabel ? (

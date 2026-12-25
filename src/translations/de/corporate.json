@@ -1,7 +1,6 @@
 {
-    "ImageAlt": "Matterhorn bei Sonnenaufgang mit Alpenpanorama, Schweiz",
     "Hero": {
-        "Badge": "Genève · Lausanne",
+        "Badge": "Genève",
         "BadgeTwo": "Vertrauenspartner",
         "Title": "Corporate Administration und Gesellschaftssekretariat in Genf",
         "Description": "Ark Fiduciaire bietet umfassende Unternehmensverwaltungsdienstleistungen und stellt sicher, dass Ihr Unternehmen konform, gut strukturiert und wachstumsbereit ist. Wir kümmern uns um alle administrativen, rechtlichen und regulatorischen Aspekte, damit Sie sich auf Ihr Geschäft konzentrieren können.",
@@ -13,7 +12,7 @@
         "Subtitle": "Ein solides Fundament für Ihr Geschäft",
         "Intro": [
             "Unser Team unterstützt Sie in allen Phasen des Unternehmenslebens: von der Gründung bis zur täglichen Verwaltung, einschliesslich statutarischer Änderungen und Liquidationen.",
-            "Wir gewährleisten die Einhaltung schweizerischer Vorschriften und bieten strategische Beratung für optimale Governance.",
+            "Wir achten auf die Einhaltung schweizerischer Vorschriften und bieten strategische Beratung für optimale Governance.",
             "Wir dokumentieren Beschlüsse, halten Register aktuell und erstellen saubere Protokolle, damit Prüfungen reibungslos verlaufen."
         ],
         "ServicesTitle": "Unsere Unternehmensdienstleistungen",

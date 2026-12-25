@@ -1,7 +1,12 @@
 import { type Metadata } from "next";
 import { Separator } from "@/src/components/ui/separator";
-import { generateMetadataForPage } from "@/src/lib/metadata";
-import { getTranslations, type Locale } from "@/src/lib/i18n";
+import { getPageMetadata } from "@/src/lib/metadata";
+import { getTranslations, isValidLocale, type Locale } from "@/src/lib/i18n";
+
+// The app privacy policy is authored in French and English (legal.json); the
+// de/es/pt pages carry a translation of it but stay out of the index and of
+// the alternates (same rule as the sitemap and the AI profile).
+const APP_PRIVACY_LOCALES = ["fr", "en"] as const satisfies readonly Locale[];
 
 export async function generateMetadata(
   props: {
@@ -10,11 +15,15 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const params = await props.params;
 
-  const {
-    locale
-  } = params;
-
-  return await generateMetadataForPage(locale as Locale, "/legal/app-privacy");
+  const locale: Locale = isValidLocale(params.locale) ? params.locale : "fr";
+  const metadata = await getPageMetadata(locale, "/legal/app-privacy", {
+    validLocales: [...APP_PRIVACY_LOCALES],
+  });
+  if ((APP_PRIVACY_LOCALES as readonly string[]).includes(locale)) return metadata;
+  return {
+    ...metadata,
+    robots: { index: false, follow: true, googleBot: { index: false, follow: true } },
+  };
 }
 
 function formatDate(date: string, locale: string) {

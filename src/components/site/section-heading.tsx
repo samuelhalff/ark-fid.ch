@@ -7,6 +7,8 @@ type SectionHeadingProps = {
   title: React.ReactNode;
   description?: React.ReactNode;
   titleAs?: React.ElementType;
+  /** id of the title element, for aria-labelledby on the enclosing section. */
+  titleId?: string;
   align?: "left" | "center";
   className?: string;
   eyebrowClassName?: string;
@@ -20,6 +22,7 @@ export default function SectionHeading({
   title,
   description,
   titleAs: TitleTag = "h2",
+  titleId,
   align = "center",
   className,
   eyebrowClassName,
@@ -59,6 +62,7 @@ export default function SectionHeading({
 
       <div className="space-y-3">
         <TitleTag
+          id={titleId}
           className={cn(
             "text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl lg:text-[2.85rem] lg:leading-[1.05]",
             titleClassName,
@@ -69,7 +73,7 @@ export default function SectionHeading({
         {description ? (
           <p
             className={cn(
-              "max-w-3xl text-sm leading-7 text-foreground/75 sm:text-base",
+              "max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base",
               isCentered ? "mx-auto" : "",
               descriptionClassName,
             )}
