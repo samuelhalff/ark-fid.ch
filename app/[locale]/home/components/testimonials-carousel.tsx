@@ -1,8 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
-import { testimonialAvatarMap } from "@/src/lib/testimonialImages";
 import { Star } from "@phosphor-icons/react";
 
 export interface Testimonial {
@@ -72,7 +70,7 @@ function TestimonialCard({
   const quoteId = React.useId();
   const translationId = React.useId();
   const collapsed = isLong && !expanded;
-  const avatarSrc = testimonialAvatarMap["/assets/testimonials/avatar.avif"];
+  const initials = testimonial.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
 
   return (
     <article
@@ -83,21 +81,9 @@ function TestimonialCard({
         {/* Header with avatar, name, Google source link, month and rating */}
         <figcaption className="flex items-start justify-between gap-4 mb-4">
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="w-11 h-11 shrink-0 rounded-full bg-white flex items-center justify-center">
-              <Image
-                src={avatarSrc}
-                alt=""
-                width={40}
-                height={40}
-                className="w-10 h-10 rounded-full"
-                aria-hidden="true"
-                loading="lazy"
-                decoding="async"
-                placeholder="blur"
-                sizes="40px"
-                quality={50}
-              />
-            </div>
+            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-background text-sm font-semibold text-foreground">
+              {initials}
+            </span>
             <div className="min-w-0 flex-1">
               <cite className="font-semibold text-base text-foreground not-italic block">
                 {testimonial.name}

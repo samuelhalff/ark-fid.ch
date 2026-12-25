@@ -268,30 +268,7 @@ const Footer = async ({ locale }: { locale?: string }) => {
             className="mt-2 inline-flex items-center gap-1.5 text-xs hover:text-foreground"
           >
             <span>{tFooter("MadeBy")}</span>
-            {/* eslint-disable-next-line @next/next/no-img-element -- SVG logo: next/image serves it unchanged, without its client code */}
-            <img
-              className="h-3.5 w-auto dark:hidden"
-              src="/assets/houle-logo.svg"
-              width={60}
-              height={14}
-              alt="houle.ai"
-              loading="lazy"
-              decoding="async"
-              data-nimg="1"
-              style={{ color: "transparent" }}
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element -- SVG logo: next/image serves it unchanged, without its client code */}
-            <img
-              className="hidden h-3.5 w-auto dark:block"
-              src="/assets/houle-logo-dark.svg"
-              width={60}
-              height={14}
-              alt="houle.ai"
-              loading="lazy"
-              decoding="async"
-              data-nimg="1"
-              style={{ color: "transparent" }}
-            />
+            <span className="font-semibold">houle.ai</span>
           </a>
         </span>
       </div>

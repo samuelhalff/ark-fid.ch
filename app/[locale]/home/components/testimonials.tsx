@@ -61,7 +61,7 @@ export default async function Testimonials() {
   return (
     <section
       id="testimonials"
-      className="w-full py-12 xs:py-20 mb-10"
+      className="w-full py-10 lg:py-14"
       aria-labelledby="testimonials-heading"
     >
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">

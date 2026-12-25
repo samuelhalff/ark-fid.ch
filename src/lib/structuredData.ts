@@ -153,7 +153,7 @@ export const arkOrganization = {
     "https://www.facebook.com/profile.php?id=61591801622117",
     "https://www.wikidata.org/wiki/Q141877666",
   ],
-  languages: ["fr", "en", "de", "es", "pt"],
+  languages: ["fr", "en", "de", "es", "pt", "it"],
   knowsAbout: [
     "Odoo ERP",
     "Swiss Plan Comptable",
@@ -171,7 +171,7 @@ export const arkOrganization = {
     contactType: "customer service",
     telephone: "+41 22 512 50 50",
     email: "info@ark-fid.ch",
-    availableLanguage: ["fr", "en", "de", "es", "pt"],
+    availableLanguage: ["fr", "en", "de", "es", "pt", "it"],
   },
 } as const;
 
