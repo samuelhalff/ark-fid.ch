@@ -36,3 +36,9 @@ Reprend la méthode de guide-assurance.ch (24.11.2026) et ce qui a été appris 
 - `optimizeCss` n'est pas en cause (build local 71 s avec, 73 s sans). Le runner GitHub standard est environ deux fois plus lent que le poste local.
 - Seuls leviers : runner plus puissant (payant) ou sortir lint et types du build (20 s, mais aucun autre contrôle ne les fait). Décision : on ne change rien.
 - Bouton flottant de réglage des cookies (24.11.2026) : discret, couleur neutre (fond, bord et icône aux jetons muted), environ 36 px à l'œil avec une zone tactile de 44 px, en bas à gauche pour ne couvrir ni texte, ni bulle, ni barre d'appel.
+
+## JavaScript au premier chargement (r7, 25.12.2026)
+
+Le repère mobile pour les pages ordinaires est d’environ **140 Ko transférés**. Sur la version r6, Lighthouse 12.8.2 a mesuré 141 036 octets sur le catalogue des services (médiane de trois passages locaux). C’est le minimum observé sur les pages étudiées avec le socle commun Next.js 15, React et la navigation du site. La cible de 110 Ko utilisée dans la revue était inférieure à ce minimum.
+
+Comparer chaque page à sa propre mesure, avec le même protocole. Suivre séparément les formulaires et l’assistant. La colonne « First Load JS » de `next build` permet de repérer des régressions entre compilations. Le volume transféré dans le navigateur inclut aussi les scripts chargés après le rendu initial.

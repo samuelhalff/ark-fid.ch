@@ -1,3 +1,4 @@
+import { odooListing } from "@/src/lib/structuredData";
 import Image from "next/image";
 import { Button } from "@/src/components/ui/button";
 import TrackedLink from "@/src/components/ui/tracked-link";
@@ -13,6 +14,7 @@ export type HeroFacts = {
   audience?: { label: string; text: string };
   /** Price line of the registry (src/lib/offers.ts), with its conditions. */
   price?: string;
+  priceId?: string;
   /** What the price leaves out (registry sentence) and a link to the full scope block. */
   priceScope?: { text: string; linkLabel: string; href: string };
   /** What happens after the first contact. */
@@ -41,6 +43,11 @@ export default function ServiceHero({
   const { hero } = config;
   const localePrefix = `/${locale}`;
   const { title, subtitle } = splitTitle(text(t, "Hero.Title") || hero.titleFallback);
+  const description = (
+    <p className="mt-6 max-w-[58ch] text-base leading-8 text-muted-foreground sm:text-lg">
+      {text(t, "Hero.Description") || hero.descriptionFallback}
+    </p>
+  );
   const hasFacts = Boolean(facts.audience || facts.nextStep);
 
   return (
@@ -55,12 +62,10 @@ export default function ServiceHero({
               {tidyTitle(subtitle)}
             </p>
           ) : null}
-          <p className="mt-7 max-w-[58ch] text-base leading-8 text-muted-foreground sm:text-lg">
-            {text(t, "Hero.Description") || hero.descriptionFallback}
-          </p>
+          {!facts.priceId && description}
           {facts.price ? (
-            <div data-price-facts className="mt-6 max-w-[58ch] border-l-2 border-primary pl-4">
-              <p className="text-base font-semibold leading-7 text-foreground">{facts.price}</p>
+            <div data-price-facts id={facts.priceId} className="scroll-mt-24 mt-6 max-w-[58ch] border-l-2 border-primary pl-4">
+              <p className="text-base leading-6 text-foreground first-line:font-semibold sm:leading-7">{facts.price}</p>
               {facts.priceScope ? (
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">
                   {facts.priceScope.text}{" "}
@@ -74,7 +79,7 @@ export default function ServiceHero({
               ) : null}
             </div>
           ) : null}
-          <div className="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
+          <div className="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
             <Button
               asChild
               size="lg"
@@ -105,6 +110,7 @@ export default function ServiceHero({
               </TrackedLink>
             </Button>
           </div>
+          {facts.priceId && description}
           {hasFacts ? (
             <div data-decision-facts className="mt-5 max-w-[58ch] space-y-2">
               {facts.audience ? (
@@ -125,7 +131,7 @@ export default function ServiceHero({
           {hero.odooBadge ? (
             <div className="mt-8">
               <a
-                href="https://www.odoo.com"
+                href={odooListing}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-3 rounded-full bg-surface-warm px-4 py-2 text-sm text-muted-foreground shadow-sm transition-colors hover:text-foreground"

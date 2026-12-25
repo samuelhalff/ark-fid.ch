@@ -1,8 +1,9 @@
 {
     "Title": "Orçamento imediato",
-    "Subtitle": "Obtenha uma estimativa rápida para o seu pedido.",
-    "Intro": "Descreva a sua necessidade e receba os próximos passos.",
-    "EstimateTips": "Para uma estimativa útil, indique o serviço, a forma jurídica e a dimensão da sua atividade (transações ou faturas por mês, número de colaboradores). A resposta é indicativa.",
+    "Subtitle": "Obtenha uma estimativa indicativa sem fornecer os seus dados de contacto.",
+    "Intro": "Após a primeira resposta, pode pedir uma proposta por escrito. Um especialista confirma o orçamento.",
+    "EstimateTitle": "Estimativa indicativa",
+    "EstimateTips": "Indique o serviço, a forma jurídica e o número mensal de faturas ou recibos de vencimento.",
     "Lead": {
         "Title": "Falar com o nosso assistente",
         "Description": "Indique o seu nome e o seu e-mail para receber uma resposta por escrito.",
@@ -38,7 +39,7 @@
         "Thinking": "A pensar...",
         "Error": "Não conseguimos contactar o assistente. Tente novamente.",
         "RateLimit": "Demasiados pedidos. Aguarde um momento.",
-        "StartHint": "Introduza o seu e-mail para começar.",
+        "StartHint": "Preencha os campos obrigatórios para enviar o pedido.",
         "InvalidEmailDomain": "Utilize um domínio de e-mail profissional válido.",
         "PayloadTooLarge": "Encurte a sua mensagem antes de enviar.",
         "ReadyHint": "Chat pronto. Pode começar a escrever abaixo.",
@@ -52,14 +53,15 @@
     "Suggestions": {
         "Title": "Exemplos para adaptar antes de enviar",
         "Items": [
-            "Estimativa do custo de domiciliação em Genebra",
-            "Que documentos são necessários para constituir uma empresa na Suíça?",
-            "Precisamos de payroll para 12 colaboradores — qual é o próximo passo?"
+            "Quanto custa a domiciliação em Genebra?",
+            "Como constituir uma sociedade por quotas?",
+            "Quanto custa o processamento salarial?"
         ],
         "ServiceContext": "O seu pedido diz respeito a: {service}",
         "ServiceItems": [
             "{service}: gostaria de uma estimativa para a minha situação",
-            "{service}: que informações são necessárias para uma estimativa?"
+            "{service}: que informações são necessárias para uma estimativa?",
+            "{service}: como peço uma proposta por escrito?"
         ]
     },
     "Disclaimer": "As respostas são indicativas e serão confirmadas por um especialista.",

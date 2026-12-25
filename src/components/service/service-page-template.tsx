@@ -9,7 +9,7 @@ import ServiceExpertBanner from "@/src/components/ui/service-expert-banner";
 import GoogleReviewsBadge from "@/src/components/ui/google-reviews-badge";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { getPageFaq, type PageFaq } from "@/src/lib/page-faq";
-import { getOfferScope, offerSummary, scopeSentence } from "@/src/lib/offers";
+import { getOfferScope, offerStatement, scopeSentence } from "@/src/lib/offers";
 import { localizePath } from "@/src/lib/paths";
 import {
   AUDIENCE_TITLE,
@@ -66,12 +66,15 @@ export default async function ServicePageTemplate({
   const audience = audienceSection
     ? { label: audienceSection.title, text: audienceSection.paragraphs[0] }
     : undefined;
-  const offerScope = config.offer ? getOfferScope(config.namespace, locale) : null;
+  // The Starter statement already lists every inclusion, exclusion and fee.
+  const fullScopeInHero = config.offer === "accountingStarter";
+  const offerScope = config.offer && !fullScopeInHero ? getOfferScope(config.namespace, locale) : null;
   const facts: HeroFacts = {
     audience,
     price: config.offer
-      ? text(t, "TypicalSituations.PriceNote") || offerSummary(config.offer, locale)
+      ? text(t, "TypicalSituations.PriceNote") || offerStatement(config.offer, locale)
       : undefined,
+    priceId: fullScopeInHero ? offerScopeId(config.namespace) : undefined,
     priceScope: offerScope
       ? {
           text: scopeSentence(config.namespace, "excluded", locale),
@@ -106,7 +109,7 @@ export default async function ServicePageTemplate({
       />
       <div data-service-content className="w-full px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto w-full max-w-[1240px] space-y-16">
-          {config.offer ? <OfferScope ns={config.namespace} locale={locale} /> : null}
+          {!fullScopeInHero && config.offer ? <OfferScope ns={config.namespace} locale={locale} /> : null}
           <ServiceScope config={config} locale={locale} t={t} />
           <ServiceTypicalSituations locale={locale} ns={config.namespace} />
           {caseStudies ? (

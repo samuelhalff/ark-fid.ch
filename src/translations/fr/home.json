@@ -6,8 +6,8 @@
     "Hero": {
         "Title": "Comptabilité, fiscalité, tranquillité.",
         "Description": "Une fiduciaire genevoise complète, exécutée avec précision suisse et la vitesse des outils numériques modernes pour accompagner PME, entrepreneurs et familles.",
-        "CTA": "Contactez-nous",
-        "SecondaryCTA": "Obtenez un devis instantané",
+        "CTA": "Nous contacter",
+        "SecondaryCTA": "Ouvrir l’assistant de devis",
         "Badge": "Genève",
         "BadgeTwo": "Assisté par l'IA",
         "OdooBadge": "Solutions digitales & ERP",
@@ -28,7 +28,7 @@
             "Solutions": {
                 "Label": "// Solutions",
                 "Value": "Odoo · IA",
-                "Sub": "Partenaire Odoo officiel et outils numériques pour accélérer l'exécution sans perdre en précision."
+                "Sub": "Nous utilisons Odoo et l’IA pour automatiser les tâches répétitives."
             }
         }
     },
@@ -45,11 +45,11 @@
         },
         "Odoo": {
             "Title": "Odoo",
-            "Description": "Partenaire officiel pour comptabilité, automatisations et reporting."
+            "Description": "Fiche d’Ark Fiduciaire SA dans l’annuaire des partenaires Odoo."
         },
         "Gaap": {
             "Title": "Swiss GAAP FER",
-            "Description": "États financiers lisibles, cohérents et auditables."
+            "Description": "Comptes annuels selon Swiss GAAP FER si votre société applique ces normes."
         }
     },
     "About": {

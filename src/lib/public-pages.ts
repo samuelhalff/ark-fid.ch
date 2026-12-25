@@ -1,11 +1,7 @@
 /**
  * Public pages of ark-fid.ch in French and English, read from the same
- * translation files the pages render. Shared by /llms-full.txt (full text
- * for LLMs) and the per-page Open Graph images (/assets/og-pages/<key>.webp).
- *
- * Only pages listed in the sitemap are included: no API, forms internals,
- * questionnaires, agent or noindex article versions. DE, ES and PT are left
- * out: they translate the same content and would triple the size.
+ * translation files the pages render. Shared by the Markdown extracts and
+ * per-page Open Graph images. Excludes noindex articles and private forms.
  */
 import fs from "fs";
 import path from "path";
@@ -14,7 +10,10 @@ import type { Locale } from "./i18n-locales";
 import { arkOrganization } from "./structuredData";
 import { frenchSpacing } from "./typography";
 import { fillOfferTokens, getOfferScope, offerStatement, offersOfNamespace } from "./offers";
-import { teamMembers, getMemberSlug } from "./team";
+import { normalizeArticleUiLabels, type ArticleUiLabels } from "./article-labels";
+import { estimateReadingTime } from "./readingTime";
+import { buildResourceCategories, type ResourceCategoryLabels } from "./resourceCategories";
+import { teamMembers, getMemberSlug, findMemberBySlug } from "./team";
 import { getArticles, getIndexableLocalesForSlug } from "./articles";
 import { homeDirectAnswer, homeRenderedData } from "./home-content";
 
@@ -115,10 +114,10 @@ const clean = (s: string) =>
     .trim();
 
 /* UI strings that are not page content (buttons, badges, form fields, alt texts, links). */
-const SKIP_EXACT = new Set(["meta", "alt", "form", "error", "errors", "success", "sending", "lastupdated", "eyebrow", "scrollhint", "readmore", "showmore", "showless", "website", "logo", "icon", "href", "url"]);
+const SKIP_EXACT = new Set(["meta", "alt", "form", "error", "errors", "success", "sending", "lastupdated", "eyebrow", "scrollhint", "readmore", "showmore", "showless", "website", "logo", "visitwebsite", "icon", "href", "url"]);
 /* Sections present in the JSON files but not rendered on the pages (never published here). */
 const NOT_RENDERED = new Set(["commonquestions", "usecases", "whothisisfor", "processtimeline", "memberfaq"]);
-const SKIP_PART = ["cta", "button", "badge", "imagealt", "placeholder", "label", "calltoaction"];
+const SKIP_PART = ["cta", "button", "badge", "imagealt", "logoalt", "placeholder", "label", "calltoaction"];
 const skipKey = (k: string) => {
   const l = k.toLowerCase();
   return SKIP_EXACT.has(l) || NOT_RENDERED.has(l) || SKIP_PART.some((p) => l.includes(p)) || l.startsWith("map");
@@ -195,17 +194,47 @@ function typicalSituationsForExport(locale: PublicLocale, block: Json): Json {
 function nsMarkdown(locale: PublicLocale, ns: string, pick?: string, only?: string[]) {
   // home.json: only what the home page renders (src/lib/home-content.ts).
   let data: unknown = ns === "home" ? homeRenderedData(readNs(locale, ns)) : readNs(locale, ns);
+  if (ns === "home" && data) {
+    const home = data as Json;
+    // The affiliations precede the directory and have their own heading.
+    data = {
+      Hero: home.Hero,
+      Trust: { Title: get(home, "Trust.Eyebrow"), ...(home.Trust as Json) },
+      Services: { Title: get(home, "Services.Title"), ...readNs(locale, "servicesItems") },
+      About: home.About,
+    };
+  }
+  if (ns === "ai-profile" && data) {
+    const profile = data as Json;
+    const links = (profile.CanonicalLinks as Json[]).map(({ Label, Href }) =>
+      `[${str(Label)}](${canonicalUrl(str(Href), locale)})`
+    );
+    data = { ...profile, CanonicalLinks: links };
+  }
   const situations = get(data, "TypicalSituations");
   if (situations && typeof situations === "object" && !Array.isArray(situations)) {
     data = { ...(data as Json), TypicalSituations: typicalSituationsForExport(locale, situations as Json) };
   }
   if (pick) data = get(data, pick);
+  // Reassemble sentences split around anchors in the legal page templates.
+  if (ns === "legal" && data) {
+    const { SoFitAffiliation, SoFitAffiliationSuffix, ...page } = data as Json;
+    if (SoFitAffiliation) {
+      page.Affiliation = `${SoFitAffiliation} [SO-FIT](https://so-fit.ch) ${str(SoFitAffiliationSuffix).trim()}`;
+    }
+    for (const [key, target] of [["AppLink", "/legal/app-privacy"], ["Supplement", "/legal/privacy"]]) {
+      if (!page[key]) continue;
+      const { Before, Link, After } = page[key] as Json;
+      page[key] = `${str(Before).trim()} [${Link}](${pageUrl(target, locale)})${str(After) || "."}`;
+    }
+    data = page;
+  }
   if (only && data && typeof data === "object") {
     data = Object.fromEntries(Object.entries(data as Json).filter(([k]) => only.includes(k)));
   }
   const out: string[] = [];
   jsonToMarkdown(data, 1, out);
-  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").replace(/(?<![\w/])\/agent(?=\s)/g, pageUrl("/agent", locale)).trim();
 }
 
 /** Meta description of a static page (lead paragraph). */
@@ -254,6 +283,7 @@ type Spec = {
 
 /** The price scope block of an offer page (src/components/service/offer-scope.tsx), as Markdown. */
 function offerScopeMarkdown(ns: string, l: PublicLocale): string {
+  if (ns === "accounting") return ""; // The full statement is already in PriceNote.
   const scope = getOfferScope(ns, l);
   const offers = offersOfNamespace(ns);
   if (!scope || !offers.length) return "";
@@ -297,7 +327,8 @@ const SPECS: Spec[] = [
   { path: "/partners", rubric: (l) => nav(l, "Our partners"), sections: [{ ns: "partners" }] },
   { path: "/contact", rubric: (l) => nav(l, "Contact"), lead: (l) => contactLead(l), sections: [{ ns: "contact", only: ["Title", "Subtitle"] }] },
   { path: "/agent", rubric: (l) => nav(l, "Contact"), lead: (l) => agentLead(l), sections: [] },
-  { path: "/ressources", rubric: (l) => nav(l, "Ressources"), sections: [] },
+  { path: "/ressources", rubric: (l) => nav(l, "Ressources"), sections: [{ ns: "ressources", only: ["IntroLead", "IntroText"] }],
+    after: (l) => `[${str(readNs(l, "ressources")?.ArticlesTitle)}](${pageUrl("/ressources/articles", l)})` },
   { path: "/legal/terms", rubric: () => "", sections: [{ ns: "legal", pick: "Terms" }] },
   { path: "/legal/privacy", rubric: () => "", sections: [{ ns: "legal", pick: "Privacy" }] },
   { path: "/legal/cookies", rubric: () => "", sections: [{ ns: "legal", pick: "Cookies" }] },
@@ -351,22 +382,57 @@ function teamPages(locale: PublicLocale): PublicPage[] {
   return [index, ...members];
 }
 
+/** Some articles retain empty Markdown bullets where references were removed. */
+function articleText(content: string) {
+  return content
+    .replace(/^(?:## |\*\*)?(?:Sources|Official sources|Official references|Références officielles)[^\n]*\n(?:-[ \t]*\n)+(?=\n|$)/gim, "")
+    .replace(/^-[ \t]*$/gm, "")
+    .trim();
+}
+
 function articlePages(locale: PublicLocale): PublicPage[] {
-  return getArticles(locale)
-    .filter((a) => getIndexableLocalesForSlug(a.slug).includes(locale))
-    .map((a): PublicPage => {
-      const p = `/ressources/articles/${a.slug}`;
-      return {
-        path: p,
-        locale,
-        url: pageUrl(p, locale),
-        title: a.title,
-        rubric: nav(locale, "Ressources"),
-        updated: a.updated ?? a.date,
-        description: a.description ? clean(a.description) : undefined,
-        body: () => [a.description ? clean(a.description) : "", "", canonicalLinks(a.content ?? "", locale).trim()].join("\n").trim(),
-      };
-    });
+  const resources = readNs(locale, "ressources")!;
+  const articles = getArticles(locale).filter((a) => getIndexableLocalesForSlug(a.slug).includes(locale));
+  const { items, bySlug } = buildResourceCategories(articles, resources.Categories as ResourceCategoryLabels);
+  const responsible = findMemberBySlug("samuel-halff");
+  const rubric = nav(locale, "Ressources");
+  const indexPath = "/ressources/articles";
+  const url = (slug: string) => pageUrl(`${indexPath}/${slug}`, locale);
+  const index: PublicPage = {
+    path: indexPath,
+    locale,
+    url: pageUrl(indexPath, locale),
+    title: str(resources.ArticlesTitle),
+    rubric,
+    body: () => items.map(({ id, label }) => {
+      const links = articles.filter((a) => bySlug[a.slug] === id).map((a) => `- [${a.title}](${url(a.slug)})`);
+      return [`## ${label}`, "", ...links].join("\n");
+    }).join("\n\n"),
+  };
+  const entries = articles.map((a): PublicPage => {
+    const category = items.find((item) => item.id === bySlug[a.slug])?.label;
+    const description = clean(a.description ?? "");
+    return {
+      path: `${indexPath}/${a.slug}`,
+      locale,
+      url: url(a.slug),
+      title: a.title,
+      rubric,
+      updated: a.updated ?? a.date,
+      description,
+      body: () => {
+        const content = normalizeArticleUiLabels(a.content ?? "", resources.ArticleUiLabels as ArticleUiLabels);
+        const reading = estimateReadingTime(content);
+        const credit = responsible && resources.PublicationResponsible
+          ? `${resources.PublicationResponsible}${locale === "fr" ? " : " : ": "}[${responsible.name}](${pageUrl(`/team/${getMemberSlug(responsible)}`, locale)})`
+          : "";
+        const meta = [category, a.author && `${resources.By} ${a.author}`, credit,
+          reading && str(resources.ReadingTimeValue).replace("{minutes}", String(reading.minutes))];
+        return [meta.filter(Boolean).join(" · "), description, articleText(content)].filter(Boolean).join("\n\n");
+      },
+    };
+  });
+  return [index, ...entries];
 }
 
 const pagesCache = new Map<PublicLocale, PublicPage[]>();
@@ -415,7 +481,7 @@ export function ogPages(): Map<string, PublicPage> {
   ogIndex = new Map(
     PUBLIC_LOCALES.flatMap((l) =>
       publicPages(l)
-        .filter((p) => !p.path.startsWith("/team/"))
+        .filter((p) => !p.path.startsWith("/team/") && p.path !== "/ressources/articles")
         .map((p) => [ogKey(l, p.path), p] as const),
     ),
   );

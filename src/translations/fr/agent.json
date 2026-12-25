@@ -1,8 +1,9 @@
 {
     "Title": "Devis instantané",
-    "Subtitle": "Obtenez une estimation rapide pour votre demande.",
-    "Intro": "Décrivez votre besoin et recevez les prochaines étapes.",
-    "EstimateTips": "Pour une estimation utile, précisez le service, votre forme juridique et la taille de votre activité (transactions ou factures par mois, nombre d'employés). La réponse reste indicative.",
+    "Subtitle": "Posez une question sans donner vos coordonnées. Vous obtenez une estimation indicative.",
+    "Intro": "Après la première réponse, vous pouvez demander une offre écrite. Un spécialiste confirme le devis.",
+    "EstimateTitle": "Estimation indicative",
+    "EstimateTips": "Précisez le service, la forme juridique et le volume mensuel de factures ou de salaires.",
     "Lead": {
         "Title": "Parler à notre agent",
         "Description": "Indiquez votre nom et votre e-mail pour recevoir une réponse écrite.",
@@ -38,7 +39,7 @@
         "Thinking": "En cours...",
         "Error": "Impossible de joindre l'assistant. Réessayez.",
         "RateLimit": "Trop de requêtes. Merci d'attendre un instant.",
-        "StartHint": "Indiquez votre email pour commencer.",
+        "StartHint": "Complétez les champs obligatoires pour envoyer la demande.",
         "InvalidEmailDomain": "Merci d'utiliser un domaine email professionnel valide.",
         "PayloadTooLarge": "Merci de raccourcir votre message avant l'envoi.",
         "ReadyHint": "Chat prêt. Vous pouvez commencer à écrire ci-dessous.",
@@ -52,14 +53,15 @@
     "Suggestions": {
         "Title": "Exemples à compléter avant l'envoi",
         "Items": [
-            "Estimez le coût d'une domiciliation à Genève",
-            "Quels documents sont nécessaires pour constituer une société en Suisse ?",
-            "Nous avons 12 employés en paie — quelle est la prochaine étape ?"
+            "Combien coûte une domiciliation à Genève ?",
+            "Comment créer une Sàrl ?",
+            "Quel budget prévoir pour la paie ?"
         ],
         "ServiceContext": "Votre demande concerne : {service}",
         "ServiceItems": [
             "{service} : je souhaite une estimation pour ma situation",
-            "{service} : quelles informations faut-il pour une estimation ?"
+            "{service} : quelles informations faut-il pour une estimation ?",
+            "{service} : comment demander une offre écrite ?"
         ]
     },
     "Disclaimer": "Les réponses sont indicatives et seront confirmées par un spécialiste.",

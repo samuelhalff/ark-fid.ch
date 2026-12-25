@@ -479,6 +479,24 @@ html[data-consent-stored] .cookie-banner-prehydration {
     @apply rounded-r-md border-l-4 border-brand bg-brand-soft/50 py-2 pl-4 not-italic;
   }
 
+  /* The scroll container belongs to the Markdown renderer. Keep row labels
+     visible while the visitor scrolls across the remaining columns. */
+  @media (max-width: 640px) {
+    #article-content table {
+      min-width: 42rem;
+    }
+
+    #article-content tr > :first-child {
+      @apply sticky left-0 bg-background pr-3;
+      width: 36vw;
+      overflow-wrap: anywhere;
+    }
+
+    #article-content td:not(:first-child) a {
+      white-space: nowrap;
+    }
+  }
+
   .prose table thead {
     @apply bg-muted/40;
   }

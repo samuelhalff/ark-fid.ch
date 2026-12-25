@@ -17,6 +17,12 @@
         "CompanyName": "Firmenname (optional)",
         "Phone": "Telefonnummer (optional)",
         "Message": "Nachricht",
+        "Subject": "Betreff (optional)",
+        "ChooseSubject": "Betreff wählen",
+        "MessageHelp": "Für eine Offerte nennen Sie die Rechtsform und die Anzahl Rechnungen oder Lohnabrechnungen pro Monat.",
+        "RequiredFields": "* Pflichtfelder",
+        "ExtraDetails": "Weitere Angaben",
+        "DataUse": "Übermittelte Daten zur Anfrage",
         "MoreDetails": "Weitere Angaben hinzufügen (optional)",
         "Placeholders": {
             "Name": "Ihr Name",

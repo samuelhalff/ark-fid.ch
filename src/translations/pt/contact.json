@@ -17,6 +17,12 @@
         "CompanyName": "Nome da empresa (opcional)",
         "Phone": "Número de telefone (opcional)",
         "Message": "Mensagem",
+        "Subject": "Assunto (opcional)",
+        "ChooseSubject": "Escolher um assunto",
+        "MessageHelp": "Para um orçamento, indique a forma jurídica e o número mensal de faturas ou recibos de vencimento.",
+        "RequiredFields": "* Campos obrigatórios",
+        "ExtraDetails": "Informações adicionais",
+        "DataUse": "Dados enviados com o pedido",
         "MoreDetails": "Adicionar mais detalhes (opcional)",
         "Placeholders": {
             "Name": "Seu nome",

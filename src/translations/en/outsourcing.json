@@ -4,11 +4,20 @@
     "BadgeTwo": "BPO experts",
     "Title": "Back-office outsourcing in French-speaking Switzerland",
     "Description": "We take over your accounting, payroll, invoicing and administrative follow-up, on a written scope, in Odoo or in the tools you already use.",
-    "CTA": "Streamline my operations",
+    "CTA": "Contact us",
     "SecondaryCTA": "Meet the team"
   },
   "Presentation": {
     "Title": "Administrative and finance outsourcing for SMEs",
+    "Handover": {
+      "Title": "Accounting handover",
+      "Steps": [
+        "Review your current setup",
+        "Transfer balances and historical records",
+        "Set up the chart of accounts and document flows",
+        "Run both systems in parallel before the full handover"
+      ]
+    },
     "ServicesTitle": "Tasks our team takes over",
     "Services": [
       "Accounting: Bookkeeping, supplier invoices, expense reports, bank reconciliations, VAT returns, monthly or quarterly closings and annual financial statements under the Code of Obligations.",

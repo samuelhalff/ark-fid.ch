@@ -54,9 +54,8 @@ test("middleware and root layout are wired to the analytics-free rule", () => {
   const layout = readFileSync(new URL("../../app/layout.tsx", import.meta.url), "utf8");
   assert.match(layout, /ANALYTICS_FREE_HEADER/);
   assert.match(layout, /analyticsFree \? null : \(\s*<script[\s\S]*?buildConsentBootstrap/);
-  const gateStart = layout.indexOf("{analyticsFree ? null : (\n                <>");
-  assert.ok(gateStart > 0, "the trackers block is gated on analyticsFree");
-  const gated = layout.slice(gateStart, layout.indexOf("</>", gateStart));
+  const gated = layout.match(/\{analyticsFree \? null : \(\s*<>([\s\S]*?)<\/>\s*\)\}/)?.[1];
+  assert.ok(gated, "the trackers block is gated on analyticsFree");
   // The banner and the late trackers are rendered once, inside the gate only.
   for (const tracker of ["<CookieConsent", "<LateTrackers"]) {
     assert.ok(gated.includes(tracker), `${tracker} is rendered only outside analytics-free pages`);

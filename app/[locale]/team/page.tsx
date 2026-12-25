@@ -20,6 +20,8 @@ import {
 } from "@/src/lib/team";
 import { teamImageMap } from "@/src/lib/teamImages";
 import {
+  arkOrganization,
+  zefixEntry,
   buildTeamListPerson,
   buildTeamPersonId,
 } from "@/src/lib/structuredData";
@@ -165,12 +167,11 @@ export default async function TeamPage(
         <PageHero
           eyebrow={title}
           title={subtitle}
-          description={
-            locale === "fr"
-              ? "Une équipe expérimentée à Genève au service des entreprises en Suisse romande et à l'international."
-              : undefined
-          }
         />
+        <p className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm">
+          <a className="underline underline-offset-4" href={zefixEntry}>{arkOrganization.legalName} · Zefix</a>
+          <a className="underline underline-offset-4" href={arkOrganization.uidUrl}>{arkOrganization.taxID}</a>
+        </p>
       </Reveal>
 
       <div className="mb-24 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">

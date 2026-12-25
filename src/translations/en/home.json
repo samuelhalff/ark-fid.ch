@@ -6,8 +6,8 @@
     "Hero": {
         "Title": "Fiduciary services in Geneva – trusted partner for SMEs",
         "Description": "Expert fiduciary support that blends Swiss precision with digital efficiency, covering accounting, tax, payroll and corporate governance from launch to expansion.",
-        "CTA": "Get in touch",
-        "SecondaryCTA": "Get an instant quote",
+        "CTA": "Contact us",
+        "SecondaryCTA": "Open the quote assistant",
         "Badge": "Genève",
         "BadgeTwo": "AI powered",
         "OdooBadge": "Digital & ERP solutions",
@@ -28,7 +28,7 @@
             "Solutions": {
                 "Label": "// Technology",
                 "Value": "Odoo · AI",
-                "Sub": "Official Odoo partner and digital tools to accelerate execution without losing precision."
+                "Sub": "We use Odoo and AI to automate repetitive tasks."
             }
         }
     },
@@ -45,11 +45,11 @@
         },
         "Odoo": {
             "Title": "Odoo",
-            "Description": "Official partner for accounting, automation and reporting."
+            "Description": "Ark Fiduciaire SA in the Odoo partner directory."
         },
         "Gaap": {
             "Title": "Swiss GAAP FER",
-            "Description": "Readable, consistent and audit-ready financial statements."
+            "Description": "Annual accounts under Swiss GAAP FER for companies using these standards."
         }
     },
     "About": {

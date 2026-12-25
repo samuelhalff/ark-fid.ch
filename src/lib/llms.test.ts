@@ -114,3 +114,28 @@ test("llms-full.txt: each Starter price carries its conditions", () => {
     }
   }
 });
+
+test("extracts contain complete sentences around links and no UI templates", () => {
+  for (const text of [txt, full]) {
+    assert.doesNotMatch(text, /\{\w+\}|\[\[(?:offer|scope)\.|every public page|full text of the public pages/i);
+  }
+  assert.doesNotMatch(full, /(?:Complète la|affiliated with the SRO of|affiliée à l'OAR de|Supplement to the)$/m);
+  assert.equal(full.match(/^(?:\.|-[ \t]*|Logo Odoo|Odoo logo)$/m)?.[0], undefined);
+  assert.match(full, /\[SO-FIT\]\(https:\/\/so-fit.ch\)/);
+  for (const l of PUBLIC_LOCALES) {
+    const block = (p: string) => full.split("\n---\n").find((b) => b.includes(`URL: ${pageUrl(p, l)}\n`)) ?? "";
+    const profile = block("/ai-profile");
+    assert.match(profile, /## (?:Pages sources canoniques|Canonical source pages)\n\n- \[/);
+    assert.ok(profile.includes(`](${pageUrl("/services/accounting", l)})`));
+    assert.match(block("/"), /## (?:Nos services|Our services|Our Services|Services)\n\n### (?:Comptabilité|Accounting)/);
+    const slug = "/ressources/articles/liquidation-societe-suisse";
+    assert.match(block("/ressources/articles"), /## Liquidation\n\n- \[/);
+    assert.ok(block("/ressources/articles").includes(`](${pageUrl(slug, l)})`));
+    assert.match(block(slug), /Liquidation · .*Samuel Halff.*\d+ min/);
+    assert.equal(block("/services/accounting").split(offerPrice("accountingStarter", l)).length, 2);
+    if (l === "en") {
+      assert.doesNotMatch(block("/services/domiciliation"), /one business day/);
+      assert.match(block("/services/domiciliation"), /24 working hours/);
+    }
+  }
+});

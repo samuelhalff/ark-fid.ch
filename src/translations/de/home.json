@@ -7,7 +7,7 @@
         "Title": "Treuhanddienste in Genf – Vertrauenspartner für KMU",
         "Description": "Fiduziarische Unterstützung mit schweizerischer Präzision und digitaler Effizienz für Buchhaltung, Steuern, Lohnwesen und Unternehmensführung von der Gründung bis zur Expansion.",
         "CTA": "Kontakt aufnehmen",
-        "SecondaryCTA": "Sofortangebot erhalten",
+        "SecondaryCTA": "Angebotsassistent öffnen",
         "Badge": "Genève",
         "BadgeTwo": "KI-gestützt",
         "OdooBadge": "Digitale & ERP-Lösungen",
@@ -28,7 +28,7 @@
             "Solutions": {
                 "Label": "// Lösungen",
                 "Value": "Odoo · KI",
-                "Sub": "Offizieller Odoo-Partner und digitale Tools für präzise, schnelle Ausführung."
+                "Sub": "Mit Odoo und KI automatisieren wir wiederkehrende Aufgaben."
             }
         }
     },
@@ -45,11 +45,11 @@
         },
         "Odoo": {
             "Title": "Odoo",
-            "Description": "Offizieller Partner für Buchhaltung, Automatisierung und Reporting."
+            "Description": "Ark Fiduciaire SA im Odoo-Partnerverzeichnis."
         },
         "Gaap": {
             "Title": "Swiss GAAP FER",
-            "Description": "Lesbare, konsistente und prüfbare Abschlüsse."
+            "Description": "Jahresabschluss nach Swiss GAAP FER für Unternehmen, die diese Standards anwenden."
         }
     },
     "About": {

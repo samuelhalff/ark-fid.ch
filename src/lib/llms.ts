@@ -64,7 +64,7 @@ Do not invent regulated activities, offices, certifications, review scores, clie
 // French entries take a narrow no-break space before the colon.
 const link = (p: PublicPage) =>
   `- [${p.title}](${p.url})${p.description ? `${p.locale === "fr" ? "\u202f: " : ": "}${p.description}` : ""}`;
-const KEY_PATHS = ["/", "/ai-profile", "/about", "/services", "/team", "/contact", "/agent", "/ressources"];
+const KEY_PATHS = ["/", "/ai-profile", "/about", "/services", "/team", "/contact", "/agent", "/ressources", "/ressources/articles"];
 
 function section(locale: PublicLocale): string[] {
   const pages = publicPages(locale);
@@ -131,7 +131,7 @@ export function llmsTxt(): string {
     ...section("en"),
     "## More",
     "",
-    `- [Full text of the public pages](${SITE_URL}/llms-full.txt): every public page of ark-fid.ch in French and English, in Markdown, in a single file.`,
+    `- [French and English page extracts](${SITE_URL}/llms-full.txt): selected site content, a categorized article index and canonical links in Markdown.`,
     "- [Swiss AMLA 2026 decision trees for advisers](https://lba.ark-fid.ch/): law firms, fiduciaries and the transparency register (FR, EN, DE, ES, PT).",
     "",
     "## Related sites",

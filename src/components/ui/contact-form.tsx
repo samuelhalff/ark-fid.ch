@@ -21,6 +21,7 @@ import { Card, CardContent } from "@/src/components/ui/card";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -36,7 +37,6 @@ import {
 import type { z } from "zod";
 import { Input } from "@/src/components/ui/input";
 import { Button } from "@/src/components/ui/button";
-import { Checkbox } from "@/src/components/ui/checkbox";
 import { Textarea } from "@/src/components/ui/textarea";
 import { Turnstile } from "@/src/components/tax-questionnaire/Turnstile";
 import { HydrationPending } from "@/src/components/ui/hydration-pending";
@@ -110,6 +110,12 @@ interface ContactFormProps {
       sending: string;
       /** One-line notice about the attribution sent with the message. */
       attributionNotice?: string;
+      messageHelp?: string;
+      requiredFields?: string;
+      extraDetails?: string;
+      dataUse?: string;
+      privacy?: string;
+      privacyHref?: string;
       /** Summary of the disclosure holding the optional fields; without it they show directly. */
       moreDetails?: string;
     };
@@ -382,7 +388,7 @@ const ContactForm: FC<ContactFormProps> = ({
             <FormLabel className="form-label">
               {strings.labels.companyName}
             </FormLabel>
-            <FormControl>
+            <FormControl described={false}>
               <Input
                 {...field}
                 type="text"
@@ -405,7 +411,7 @@ const ContactForm: FC<ContactFormProps> = ({
             <FormLabel className="form-label">
               {strings.labels.phone}
             </FormLabel>
-            <FormControl>
+            <FormControl described={false}>
               <Input
                 {...field}
                 type="tel"
@@ -431,9 +437,10 @@ const ContactForm: FC<ContactFormProps> = ({
                   {strings.foundVia!.label}
                 </FormLabel>
                 <div className="relative">
-                  <FormControl>
+                  <FormControl described={false}>
                     <select
                       {...field}
+                      autoComplete="off"
                       disabled={sending || !hydrated}
                       aria-busy={!hydrated || undefined}
                       className={cn(
@@ -470,7 +477,7 @@ const ContactForm: FC<ContactFormProps> = ({
                   <FormLabel className="form-label">
                     {strings.foundVia!.detailLabel}
                   </FormLabel>
-                  <FormControl>
+                  <FormControl described={false}>
                     <Input
                       {...field}
                       type="text"
@@ -523,12 +530,14 @@ const ContactForm: FC<ContactFormProps> = ({
             ) : null}
             <Form {...form}>
               <form
-                className="ph-no-capture flex flex-col gap-6"
+                className="ph-no-capture flex flex-col gap-5 [&_input]:border [&_input]:border-border [&_select]:border [&_select]:border-border [&_textarea]:border [&_textarea]:border-border"
+                noValidate
                 id="contact-form"
                 onSubmit={form.handleSubmit(onSubmit, openDetailsOnOptionalError)}
                 onFocusCapture={handleFormFocus}
                 aria-busy={sending || !hydrated || undefined}
               >
+                <p className="text-sm text-muted-foreground">{strings.labels.requiredFields}</p>
                 {/* Honeypot: invisible to people and to screen readers; a value means a robot filled it. */}
                 <div
                   aria-hidden="true"
@@ -553,10 +562,11 @@ const ContactForm: FC<ContactFormProps> = ({
                           {strings.labels.name}
                           <span className="text-green-600">*</span>
                         </FormLabel>
-                        <FormControl>
+                        <FormControl described={false}>
                           <Input
                             {...field}
                             type="text"
+                            required
                             autoComplete="name"
                             placeholder={strings.placeholders.name}
                             disabled={sending}
@@ -578,10 +588,11 @@ const ContactForm: FC<ContactFormProps> = ({
                         {strings.labels.email}
                         <span className="text-green-600">*</span>
                       </FormLabel>
-                      <FormControl>
+                      <FormControl described={false}>
                         <Input
                           {...field}
                           type="email"
+                          required
                           autoComplete="email"
                           placeholder={strings.placeholders.email}
                           disabled={sending}
@@ -608,9 +619,10 @@ const ContactForm: FC<ContactFormProps> = ({
                             {strings.labels.subject || "Sujet"}
                           </FormLabel>
                           <div className="relative">
-                            <FormControl>
+                            <FormControl described={false}>
                               <select
                                 {...field}
+                                autoComplete="off"
                                 disabled={sending || !hydrated}
                                 aria-busy={!hydrated || undefined}
                                 className={cn(
@@ -652,10 +664,15 @@ const ContactForm: FC<ContactFormProps> = ({
                         {strings.labels.message}
                         <span className="text-green-600">*</span>
                       </FormLabel>
-                      <FormControl>
+                      {strings.labels.messageHelp && (
+                        <FormDescription className="leading-5 text-muted-foreground">{strings.labels.messageHelp}</FormDescription>
+                      )}
+                      <FormControl described={!!strings.labels.messageHelp}>
                         <Textarea
                           {...field}
-                          rows={8}
+                          required
+                          autoComplete="off"
+                          rows={5}
                           placeholder={strings.placeholders.message}
                           disabled={sending}
                           readOnly={!hydrated}
@@ -683,7 +700,10 @@ const ContactForm: FC<ContactFormProps> = ({
                       />
                       {strings.labels.moreDetails}
                     </summary>
-                    <div className="mt-4 flex flex-col gap-6">{optionalFields}</div>
+                    <fieldset className="mt-4 flex min-w-0 flex-col gap-6">
+                      <legend className="sr-only">{strings.labels.extraDetails}</legend>
+                      {optionalFields}
+                    </fieldset>
                   </details>
                 ) : (
                   optionalFields
@@ -693,17 +713,23 @@ const ContactForm: FC<ContactFormProps> = ({
                   name="consent"
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
-                      <div className="flex flex-row content-center justify-items-start items-center gap-3">
-                        <FormControl>
-                          <Checkbox
+                      <div className="flex items-start gap-3">
+                        <FormControl described={false}>
+                          <input
+                            type="checkbox"
+                            name={field.name}
+                            ref={field.ref}
+                            onBlur={field.onBlur}
+                            required
+                            aria-required="true"
                             checked={field.value}
-                            onCheckedChange={field.onChange}
+                            onChange={(event) => field.onChange(event.target.checked)}
                             disabled={sending || !hydrated}
                             aria-busy={!hydrated || undefined}
-                            className="h-4 w-4 rounded-sm bg-background text-brand-hover focus-visible:ring-2 focus-visible:ring-brand dark:bg-muted"
+                            className="mt-0.5 size-4 shrink-0 accent-primary focus-visible:ring-2 focus-visible:ring-brand"
                           />
                         </FormControl>
-                        <FormLabel className="mt-0! hover:cursor-pointer">
+                        <FormLabel className="block leading-5 hover:cursor-pointer">
                           {strings.labels.consent}
                           <span className="text-green-600">*</span>
                         </FormLabel>
@@ -713,9 +739,11 @@ const ContactForm: FC<ContactFormProps> = ({
                   )}
                 />
                 {strings.labels.attributionNotice ? (
-                  <p className="text-xs text-muted-foreground">
-                    {strings.labels.attributionNotice}
-                  </p>
+                  <details className="text-sm leading-6 text-muted-foreground">
+                    <summary className="cursor-pointer font-medium text-foreground">{strings.labels.dataUse}</summary>
+                    <p className="mt-2">{strings.labels.attributionNotice}</p>
+                    <a className="underline underline-offset-4" href={strings.labels.privacyHref}>{strings.labels.privacy}</a>
+                  </details>
                 ) : null}
                 {TURNSTILE_SITE_KEY && checkStarted ? (
                   <Turnstile

@@ -17,6 +17,12 @@
         "CompanyName": "Nom de l'entreprise (optionnel)",
         "Phone": "Numéro de téléphone (optionnel)",
         "Message": "Message",
+        "Subject": "Sujet (facultatif)",
+        "ChooseSubject": "Choisir un sujet",
+        "MessageHelp": "Pour un devis, précisez la forme juridique et le nombre de factures ou de salaires par mois.",
+        "RequiredFields": "* Champs obligatoires",
+        "ExtraDetails": "Informations complémentaires",
+        "DataUse": "Données transmises avec votre demande",
         "MoreDetails": "Ajouter des précisions (facultatif)",
         "Placeholders": {
             "Name": "Votre nom",

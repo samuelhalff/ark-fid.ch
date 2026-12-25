@@ -57,14 +57,14 @@
                 "WhatWeDo": "Plano de contas personalizado, encerramentos intercalares, demonstrações financeiras e relatórios de gestão, e painéis de controlo adaptados à atividade."
             }
         ],
-        "PriceNote": "[[offer.accountingStarter.statement]] Preço fixo quando o mandato está bem definido."
+        "PriceNote": "[[offer.accountingStarter.statement]]"
     },
     "Faq": {
         "Title": "Perguntas frequentes",
         "Questions": [
             {
-                "Question": "Quanto custa externalizar a contabilidade em Genebra?",
-                "Answer": "O nosso Pack Compta Starter começa em [[offer.accountingStarter.price]] por mês ([[offer.accountingStarter.vat]]), [[offer.accountingStarter.terms]]. [[scope.accounting.excluded]] [[scope.accounting.note]] Para um mandato mais amplo, o preço depende do número de entidades, do nível de reporting, das ferramentas utilizadas e da coordenação externa necessária."
+                "Question": "Como calculam o preço dos serviços que excedem o Pack Compta Starter?",
+                "Answer": "Para um mandato mais amplo, o preço depende do número de entidades, do nível de reporting, das ferramentas utilizadas e da coordenação externa necessária."
             },
             {
                 "Question": "Podem trabalhar com as ferramentas que já uso?",

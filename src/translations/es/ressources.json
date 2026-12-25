@@ -1,6 +1,7 @@
 {
   "IntroTitle": "Recursos fiscales y contables – Ginebra y Suiza francófona",
   "IntroShort": "Recursos",
+  "Contents": "Índice",
   "ArticlesShort": "Artículos",
   "IntroLead": "Artículos prácticos sobre contabilidad, fiscalidad, nóminas y sociedades en Ginebra y la Suiza francófona.",
   "IntroText": "Estos artículos siguen el marco federal, ginebrino y romando. No constituyen asesoramiento personalizado; para un análisis de su situación, contacte con nuestro equipo.",
@@ -1436,7 +1437,7 @@
           "url": "https://www.transpareg.admin.ch/fr/questions-reponses"
         }
       ],
-      "category": "incorporation",
+      "category": "liquidation",
       "tags": [
         "registre",
         "liquidation",
@@ -3319,6 +3320,7 @@
     "outsourcing": "Externalización",
     "ma": "Fusiones y adquisiciones",
     "family-office": "Family office",
+    "liquidation": "Liquidación",
     "incorporation": "Constitución de empresa",
     "immigration": "Inmigración",
     "finance": "Finanzas",

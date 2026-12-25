@@ -17,6 +17,12 @@
         "CompanyName": "Nombre de la empresa (opcional)",
         "Phone": "Número de teléfono (opcional)",
         "Message": "Mensaje",
+        "Subject": "Asunto (opcional)",
+        "ChooseSubject": "Elegir un asunto",
+        "MessageHelp": "Para un presupuesto, indique la forma jurídica y el número mensual de facturas o nóminas.",
+        "RequiredFields": "* Campos obligatorios",
+        "ExtraDetails": "Información adicional",
+        "DataUse": "Datos enviados con su solicitud",
         "MoreDetails": "Añadir más detalles (opcional)",
         "Placeholders": {
             "Name": "Su nombre",
