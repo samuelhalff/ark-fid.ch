@@ -136,6 +136,8 @@ export default async function AgentPage(
       button: text("Lead.Button", "Send my request"),
       offerButton: text("Lead.OfferButton", "Get a written offer"),
       callbackButton: text("Lead.CallbackButton", "Request a callback"),
+      whatsappLabel: contactText("WhatsApp.Badge", "WhatsApp"),
+      whatsappOpen: contactText("WhatsApp.Open", "WhatsApp"),
       actionsLabel: text("Lead.ActionsLabel", "Follow up on this conversation"),
       offerTitle: text("Lead.OfferTitle", "Get a written offer"),
       offerDescription: text(

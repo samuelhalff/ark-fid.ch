@@ -210,6 +210,7 @@ Added for the new AI agent chat page. Ensure all locales include:
 - `agent:Chat.Send`
 - `agent:Chat.Thinking`
 - `agent:Chat.Error`
+- `agent:Chat.UnverifiedPrice`
 - `agent:Chat.RateLimit`
 - `agent:Chat.StartHint`
 - `agent:Chat.InvalidEmailDomain`

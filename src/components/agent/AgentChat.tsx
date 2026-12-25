@@ -4,6 +4,8 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import posthog from "@/src/lib/posthog-lazy";
 import { Input } from "@/src/components/ui/input";
 import { Textarea } from "@/src/components/ui/textarea";
+import { WhatsAppIcon } from "@/src/components/icons/WhatsAppIcon";
+import { WHATSAPP_URL } from "@/src/lib/whatsapp";
 import { Button } from "@/src/components/ui/button";
 import { HydrationPending } from "@/src/components/ui/hydration-pending";
 import { useHydrated } from "@/src/lib/use-hydrated";
@@ -108,6 +110,8 @@ export type AgentChatStrings = {
     /** Buttons shown once the assistant has answered: the only way to a lead. */
     offerButton: string;
     callbackButton: string;
+    whatsappLabel: string;
+    whatsappOpen: string;
     /** Accessible name of the group of these buttons. */
     actionsLabel: string;
     /** Dialog title and description per request. */
@@ -1255,6 +1259,7 @@ export default function AgentChat({
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            "Accept-Language": document.documentElement.lang,
           },
           body: JSON.stringify({
             ...session,
@@ -1498,7 +1503,7 @@ export default function AgentChat({
           "px-5 pt-3 sm:px-8",
           hasConversation && "fixed inset-x-0 bottom-0 z-10 bg-background/95 shadow-lg backdrop-blur-sm",
         )}
-        style={{ paddingBottom: hasConversation ? keyboardOffset + 20 : 20 }}
+        style={{ paddingBottom: hasConversation ? `calc(${keyboardOffset + 20}px + env(safe-area-inset-bottom, 0px))` : 20 }}
       >
         <div className="mx-auto max-w-4xl">
           {visibleReceipt(requestReceipt, messages) && strings.lead.received && (
@@ -1547,6 +1552,17 @@ export default function AgentChat({
                 className="rounded-full"
               >
                 {strings.lead.callbackButton}
+              </Button>
+              <Button asChild size="sm" variant="outline" className="agent-whatsapp rounded-full max-sm:size-8 max-sm:has-[>svg]:px-0">
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={strings.lead.whatsappOpen}
+                >
+                  <WhatsAppIcon className="size-5 sm:size-4" />
+                  <span className="sr-only sm:not-sr-only">{strings.lead.whatsappLabel}</span>
+                </a>
               </Button>
             </div>
           )}

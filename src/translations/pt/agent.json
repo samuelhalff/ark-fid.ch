@@ -39,6 +39,7 @@
         "Send": "Enviar",
         "Thinking": "A pensar...",
         "Error": "Não conseguimos contactar o assistente. Tente novamente.",
+        "UnverifiedPrice": "Não consigo confirmar um preço para este pedido. Indique as tarefas e a frequência, sem partilhar dados pessoais. Pode pedir uma proposta por escrito.",
         "RateLimit": "Demasiados pedidos. Aguarde um momento.",
         "StartHint": "Preencha os campos obrigatórios para enviar o pedido.",
         "InvalidEmailDomain": "Utilize um domínio de e-mail profissional válido.",

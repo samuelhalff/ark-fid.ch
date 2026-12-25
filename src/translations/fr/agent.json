@@ -39,6 +39,7 @@
         "Send": "Envoyer",
         "Thinking": "En cours...",
         "Error": "Impossible de joindre l'assistant. Réessayez.",
+        "UnverifiedPrice": "Je ne peux pas confirmer de tarif pour cette demande. Précisez les tâches et leur fréquence, sans données personnelles. Vous pouvez demander une offre écrite.",
         "RateLimit": "Trop de requêtes. Merci d'attendre un instant.",
         "StartHint": "Complétez les champs obligatoires pour envoyer la demande.",
         "InvalidEmailDomain": "Merci d'utiliser un domaine email professionnel valide.",

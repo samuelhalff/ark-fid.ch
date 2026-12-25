@@ -39,6 +39,7 @@
         "Send": "Senden",
         "Thinking": "Einen Moment...",
         "Error": "Der Assistent ist derzeit nicht erreichbar. Bitte versuchen Sie es erneut.",
+        "UnverifiedPrice": "Ich kann für diese Anfrage keinen Preis bestätigen. Beschreiben Sie die Aufgaben und deren Häufigkeit, ohne persönliche Daten anzugeben. Sie können eine schriftliche Offerte anfordern.",
         "RateLimit": "Zu viele Anfragen. Bitte kurz warten.",
         "StartHint": "Füllen Sie die Pflichtfelder aus, um die Anfrage zu senden.",
         "InvalidEmailDomain": "Bitte verwenden Sie eine gültige geschäftliche E-Mail-Domain.",

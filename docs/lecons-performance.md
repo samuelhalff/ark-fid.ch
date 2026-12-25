@@ -11,7 +11,7 @@ Reprend la méthode de guide-assurance.ch (24.11.2026) et ce qui a été appris 
 
 ## Ce qui pesait sur l'accueil (mobile simulé)
 - Les bibliothèques de mesure : gtag.js, gtm.js, posthog-js et son enregistreur, environ 1,1 s de script, démarrées juste après le chargement, donc dans la fenêtre du TBT.
-- Un `MutationObserver` sur tout le `body` (bouton WhatsApp flottant) relançait à chaque changement du DOM une lecture de hauteur (`getBoundingClientRect`) : reflow forcé pendant l'hydratation. Corrigé à la source : le bandeau cookies émet `cookie-banner-change` quand il apparaît ou disparaît, le bouton n'écoute plus que cet événement.
+- Le bouton WhatsApp reste masqué sur le premier écran. Après défilement, un `IntersectionObserver` surveille la zone du bouton. Les ajouts dans `main` sont pris en compte sans relire la géométrie à chaque mutation. Le CSS masque le bouton pendant le consentement et les autres dialogues.
 
 ## Règle appliquée
 - Une seule porte, `src/lib/first-interaction.ts` : après le chargement, au premier geste (pointeur, touche, défilement), sinon 8 s après le chargement, puis en temps libre. Le même raisonnement est dans l'amorce en ligne de `consent-mode.ts` pour gtag.js et gtm.js (tests : `consent-mode.test.ts`).
