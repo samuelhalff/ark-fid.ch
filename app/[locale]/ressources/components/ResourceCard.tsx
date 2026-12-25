@@ -96,7 +96,7 @@ const ResourceCard: React.FC<ResourceCardProps> = ({
         {title}
       </h3>
 
-      <p className="mb-4 flex-1 text-sm leading-relaxed text-muted-foreground">
+      <p className="mb-4 flex-1 text-sm leading-relaxed text-muted-foreground line-clamp-3 sm:line-clamp-none">
         {description}
       </p>
 
