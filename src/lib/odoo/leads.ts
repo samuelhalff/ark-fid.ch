@@ -469,17 +469,23 @@ export async function findLeadByExternalRef(ref: string) {
   if (!EXTERNAL_REF_RE.test(ref)) return false;
   // "_" is an ILIKE wildcard but still matches itself; the exact check below
   // removes any wider match. No escaping, so it holds whatever Odoo does with it.
-  const payload = await odooJson2(config, "crm.lead", "search_read", {
-    domain: [["description", "ilike", externalRefLine(ref)]],
-    fields: ["id", "description"],
-    context: { active_test: false },
-    limit: 20,
-  });
-  const result = unwrapOdooResult(payload);
-  return (
-    Array.isArray(result) &&
-    result.some((row) => descriptionHasExternalRef(row?.description, ref))
-  );
+  const pageSize = 50;
+  for (let offset = 0; ; offset += pageSize) {
+    const payload = await odooJson2(config, "crm.lead", "search_read", {
+      domain: [["description", "ilike", externalRefLine(ref)]],
+      fields: ["id", "description"],
+      context: { active_test: false },
+      order: "id desc",
+      limit: pageSize,
+      offset,
+    });
+    const result = unwrapOdooResult(payload);
+    if (!Array.isArray(result)) return false;
+    if (result.some((row) => descriptionHasExternalRef(row?.description, ref))) {
+      return true;
+    }
+    if (result.length < pageSize) return false;
+  }
 }
 
 export async function postOdooLeadNote(

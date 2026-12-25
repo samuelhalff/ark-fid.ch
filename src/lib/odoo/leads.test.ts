@@ -327,3 +327,22 @@ test("a relayed lead is never created without its source field", async (t) => {
   await assert.rejects(run(), /odoo_source_field_missing/);
   assert.equal(calls.some((c) => c.url.endsWith("/crm.lead/create")), false);
 });
+
+test("findLeadByExternalRef pages through wide matches until the exact marker", async (t) => {
+  process.env.ODOO_URL = "https://odoo-dedupe.example.com";
+  process.env.ODOO_DB = "db";
+  process.env.ODOO_TOKEN = "tok";
+  const { findLeadByExternalRef } = await import("./leads.ts");
+  const offsets: number[] = [];
+  t.mock.method(globalThis, "fetch", async (_url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    offsets.push(body.offset);
+    const rows =
+      body.offset === 0
+        ? Array.from({ length: 50 }, (_, i) => ({ id: i, description: "[Formspark submission subX1] other" }))
+        : [{ id: 99, description: "<p>[Formspark submission sub_1]<br><br>Source: justeo.ch</p>" }];
+    return new Response(JSON.stringify(rows));
+  });
+  assert.equal(await findLeadByExternalRef("sub_1"), true);
+  assert.deepEqual(offsets, [0, 50]);
+});

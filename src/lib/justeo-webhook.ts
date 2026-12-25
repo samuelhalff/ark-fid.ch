@@ -66,9 +66,19 @@ export function verifyFormsparkSignature(
   return ok ? expected : null;
 }
 
+// Lone UTF-16 surrogates cannot be encoded as UTF-8: Odoo would refuse the
+// lead on every retry and stall the ordered Formspark queue.
+const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+
+/** Trimmed text cut at code-point boundaries (never splits a character). */
 const text = (value: unknown, max = FIELD_MAX) =>
   typeof value === "string" || typeof value === "number"
-    ? String(value).replace(/\u0000/g, "").trim().slice(0, max)
+    ? Array.from(
+        String(value).replace(/\u0000/g, "").replace(LONE_SURROGATE, "\uFFFD").trim(),
+      )
+        .slice(0, max)
+        .join("")
+        .trim()
     : "";
 
 /** Maps the French notification labels sent by justeo.ch to an Odoo lead. */
@@ -76,8 +86,9 @@ export function mapJusteoSubmission(
   body: Record<string, unknown>,
   submissionId: string,
 ): WebsiteLeadInput | null {
-  const email = text(body["Email"], 254);
-  if (!EMAIL_RE.test(email)) return null;
+  // An overlong address is refused, never cut into a different valid one.
+  const email = text(body["Email"], 255);
+  if (email.length > 254 || !EMAIL_RE.test(email)) return null;
 
   const prestation = text(body["Prestation"], 200);
   const page = text(body["Page"], 300);

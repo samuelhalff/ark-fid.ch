@@ -202,3 +202,12 @@ test("an oversized body is acknowledged and dropped (never blocks the queue)", a
   assert.equal(res.status, 200);
   assert.equal(created.length, 0);
 });
+
+test("cuts long fields at character boundaries and refuses overlong e-mails", () => {
+  const lead = mapJusteoSubmission({ ...sample, Nom: `${"a".repeat(199)}😀😀` }, "x")!;
+  assert.equal(Array.from(lead.name!).length, 200);
+  assert.equal(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(lead.name!), false);
+  const lone = mapJusteoSubmission({ ...sample, Nom: "a\uD800b" }, "x")!;
+  assert.equal(lone.name, "a\uFFFDb");
+  assert.equal(mapJusteoSubmission({ ...sample, Email: `${"a".repeat(64)}@${"b".repeat(186)}.test` }, "x"), null);
+});
