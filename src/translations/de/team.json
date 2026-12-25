@@ -5,10 +5,10 @@
         "Partner": "Partner",
         "ManagingPartner": "Geschäftsführender Partner",
         "Tax": "Steuern",
-        "ProjectManager": "Project Manager",
-        "OfficeManager": "Office Manager",
-        "SeniorAccountant": "Senior Buchhalter",
-        "Associate": "Associate"
+        "ProjectManager": "Projektleitung",
+        "OfficeManager": "Büroleitung",
+        "SeniorAccountant": "Senior-Buchhalter",
+        "Associate": "Mitarbeiterin"
     },
     "Labels": {
         "Education": "Ausbildung",

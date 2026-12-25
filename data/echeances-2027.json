@@ -1,0 +1,345 @@
+{
+ "year": 2027,
+ "checked": "2026-12-25",
+ "note": "Each deadline carries the official source it was read from on the 'checked' date. Dates computed from a rule (60 days, 255 days, 10th day) say so in 'rule'. An entry without a source URL in 'sources' fails the build (scripts/calendrier/build.mjs).",
+ "events": [
+  {
+   "id": "avs-declaration-salaires-2026",
+   "date": "2027-01-30",
+   "cantons": [
+    "GE",
+    "VD"
+   ],
+   "audience": "employers",
+   "title": {
+    "fr": "AVS/AI/APG : déclaration des salaires 2026 à la caisse de compensation",
+    "en": "AHV/AI/APG: 2026 salary declaration to the compensation office",
+    "de": "AHV/IV/EO: Lohnbescheinigung 2026 an die Ausgleichskasse"
+   },
+   "rule": {
+    "fr": "Le 30 janvier qui suit la fin de l'année de cotisation ; au-delà, intérêts moratoires sur la différence.",
+    "en": "30 January following the end of the contribution year; after that, default interest on any difference.",
+    "de": "30. Januar nach Ende des Beitragsjahres; danach Verzugszinsen auf einer Differenz."
+   },
+   "sources": [
+    {
+     "label": "Mémento AVS/AI 2.01, état au 1er janvier 2026 (Centre d'information AVS/AI)",
+     "url": "https://www.ahv-iv.ch/p/2.01.f"
+    }
+   ]
+  },
+  {
+   "id": "avs-acomptes-trimestriels",
+   "date": "2027-01-10",
+   "recurrence": {
+    "freq": "quarterly",
+    "dates": [
+     "2027-01-10",
+     "2027-04-10",
+     "2027-07-10",
+     "2027-10-10"
+    ]
+   },
+   "cantons": [
+    "GE",
+    "VD"
+   ],
+   "audience": "employers",
+   "title": {
+    "fr": "AVS/AI/APG : acomptes de cotisations du trimestre (masse salariale jusqu'à 200 000 francs)",
+    "en": "AHV/AI/APG: quarterly contribution instalments (annual payroll up to CHF 200,000)",
+    "de": "AHV/IV/EO: Akontobeiträge des Quartals (Lohnsumme bis 200 000 Franken)"
+   },
+   "rule": {
+    "fr": "Paiement trimestriel si la somme annuelle des salaires ne dépasse pas 200 000 francs, au plus tard le 10e jour qui suit la fin du trimestre.",
+    "en": "Paid quarterly if annual payroll does not exceed CHF 200,000, at the latest on the 10th day after the end of the quarter.",
+    "de": "Vierteljährlich, wenn die jährliche Lohnsumme 200 000 Franken nicht übersteigt, spätestens am 10. Tag nach Quartalsende."
+   },
+   "sources": [
+    {
+     "label": "Mémento AVS/AI 2.01, état au 1er janvier 2026 (Centre d'information AVS/AI)",
+     "url": "https://www.ahv-iv.ch/p/2.01.f"
+    }
+   ]
+  },
+  {
+   "id": "avs-acomptes-mensuels",
+   "date": "2027-01-10",
+   "recurrence": {
+    "freq": "monthly",
+    "dates": [
+     "2027-01-10",
+     "2027-02-10",
+     "2027-03-10",
+     "2027-04-10",
+     "2027-05-10",
+     "2027-06-10",
+     "2027-07-10",
+     "2027-08-10",
+     "2027-09-10",
+     "2027-10-10",
+     "2027-11-10",
+     "2027-12-10"
+    ]
+   },
+   "cantons": [
+    "GE",
+    "VD"
+   ],
+   "audience": "employers",
+   "title": {
+    "fr": "AVS/AI/APG : acomptes de cotisations du mois (masse salariale de plus de 200 000 francs)",
+    "en": "AHV/AI/APG: monthly contribution instalments (annual payroll above CHF 200,000)",
+    "de": "AHV/IV/EO: monatliche Akontobeiträge (Lohnsumme über 200 000 Franken)"
+   },
+   "rule": {
+    "fr": "Paiement mensuel si la somme annuelle des salaires dépasse 200 000 francs, au plus tard le 10e jour qui suit la fin du mois.",
+    "en": "Paid monthly if annual payroll exceeds CHF 200,000, at the latest on the 10th day after the end of the month.",
+    "de": "Monatlich, wenn die jährliche Lohnsumme 200 000 Franken übersteigt, spätestens am 10. Tag nach Monatsende."
+   },
+   "sources": [
+    {
+     "label": "Mémento AVS/AI 2.01, état au 1er janvier 2026 (Centre d'information AVS/AI)",
+     "url": "https://www.ahv-iv.ch/p/2.01.f"
+    }
+   ]
+  },
+  {
+   "id": "tva-trimestre-4-2026",
+   "date": "2027-03-01",
+   "cantons": [
+    "GE",
+    "VD"
+   ],
+   "audience": "companies",
+   "title": {
+    "fr": "TVA : décompte et paiement du 4e trimestre 2026 (et du 2e semestre 2026)",
+    "en": "VAT: return and payment for Q4 2026 (and for the second half of 2026)",
+    "de": "MWST: Abrechnung und Zahlung 4. Quartal 2026 (und 2. Semester 2026)"
+   },
+   "rule": {
+    "fr": "60 jours après la fin de la période de décompte (art. 71 et 86 LTVA).",
+    "en": "60 days after the end of the reporting period (art. 71 and 86 VAT Act).",
+    "de": "60 Tage nach Ende der Abrechnungsperiode (Art. 71 und 86 MWSTG)."
+   },
+   "sources": [
+    {
+     "label": "AFC, TVA : prolongation du délai de remise du décompte",
+     "url": "https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decompte"
+    },
+    {
+     "label": "Loi sur la TVA (LTVA), art. 86 : paiement dans les 60 jours, Fedlex",
+     "url": "https://www.fedlex.admin.ch/eli/cc/2009/615/fr#art_86"
+    }
+   ]
+  },
+  {
+   "id": "vd-declaration-pp-2026",
+   "date": "2027-03-15",
+   "cantons": [
+    "VD"
+   ],
+   "audience": "individuals",
+   "title": {
+    "fr": "Vaud : déclaration d'impôt 2026 des personnes physiques (indépendants compris)",
+    "en": "Vaud: 2026 tax return for individuals (self-employed included)",
+    "de": "Waadt: Steuererklärung 2026 natürliche Personen (inkl. Selbständige)"
+   },
+   "rule": {
+    "fr": "Délai général fixé au 15 mars ; délai de tolérance au 30 juin pour les contribuables à assujettissement illimité.",
+    "en": "General deadline 15 March; tolerance until 30 June for taxpayers with unlimited tax liability.",
+    "de": "Allgemeine Frist 15. März; Toleranzfrist bis 30. Juni bei unbeschränkter Steuerpflicht."
+   },
+   "sources": [
+    {
+     "label": "Canton de Vaud, ACI : demander un délai pour le dépôt de la déclaration d'impôt",
+     "url": "https://www.vd.ch/prestation/demander-un-delai-pour-le-depot-de-la-declaration-dimpot-pour-les-individus-personnes-physiques-et-les-societes-personnes-morales"
+    }
+   ]
+  },
+  {
+   "id": "ge-declaration-pp-2026",
+   "date": "2027-03-31",
+   "cantons": [
+    "GE"
+   ],
+   "audience": "individuals",
+   "title": {
+    "fr": "Genève : déclaration d'impôt 2026 des personnes physiques (indépendants compris)",
+    "en": "Geneva: 2026 tax return for individuals (self-employed included)",
+    "de": "Genf: Steuererklärung 2026 natürliche Personen (inkl. Selbständige)"
+   },
+   "rule": {
+    "fr": "Délai initial : 31 mars ; prolongation sur demande, facturée.",
+    "en": "Initial deadline: 31 March; extension on request, for a fee.",
+    "de": "Ursprüngliche Frist: 31. März; Verlängerung auf Antrag, gebührenpflichtig."
+   },
+   "sources": [
+    {
+     "label": "État de Genève, AFC : demander un délai pour ma déclaration d'impôt",
+     "url": "https://www.ge.ch/remplir-ma-declaration-fiscale/demander-delai-ma-declaration-impot"
+    }
+   ]
+  },
+  {
+   "id": "source-rectification-2026",
+   "date": "2027-03-31",
+   "cantons": [
+    "GE",
+    "VD"
+   ],
+   "audience": "employers",
+   "title": {
+    "fr": "Impôt à la source : dernier jour pour demander une décision sur les retenues 2026",
+    "en": "Withholding tax on wages: last day to request a ruling on 2026 deductions",
+    "de": "Quellensteuer: letzter Tag für eine Verfügung über die Abzüge 2026"
+   },
+   "rule": {
+    "fr": "Le contribuable ou le débiteur de la prestation imposable peut exiger une décision jusqu'au 31 mars de l'année qui suit l'échéance de la prestation (art. 137 LIFD).",
+    "en": "The taxpayer or the employer may request a ruling until 31 March of the year after the payment fell due (art. 137 DBG).",
+    "de": "Die steuerpflichtige Person oder der Schuldner der steuerbaren Leistung kann bis 31. März des Folgejahres eine Verfügung verlangen (Art. 137 DBG)."
+   },
+   "sources": [
+    {
+     "label": "Loi fédérale sur l'impôt fédéral direct (LIFD), art. 137, Fedlex",
+     "url": "https://www.fedlex.admin.ch/eli/cc/1991/1184_1184_1184/fr#art_137"
+    }
+   ]
+  },
+  {
+   "id": "ge-declaration-pm-2026",
+   "date": "2027-04-30",
+   "cantons": [
+    "GE"
+   ],
+   "audience": "companies",
+   "title": {
+    "fr": "Genève : déclaration fiscale 2026 des sociétés (clôture au 31 décembre)",
+    "en": "Geneva: 2026 company tax return (year end 31 December)",
+    "de": "Genf: Steuererklärung 2026 juristische Personen (Abschluss 31. Dezember)"
+   },
+   "rule": {
+    "fr": "Comptes bouclés le 31 décembre : déclaration à remettre avant le 30 avril de l'année suivante ; délai sur demande, facturé.",
+    "en": "Accounts closed on 31 December: return due before 30 April of the following year; extension on request, for a fee.",
+    "de": "Abschluss am 31. Dezember: Einreichung vor dem 30. April des Folgejahres; Fristverlängerung auf Antrag, gebührenpflichtig."
+   },
+   "sources": [
+    {
+     "label": "État de Genève, AFC : demander un délai pour la déclaration de mon entreprise",
+     "url": "https://www.ge.ch/remplir-declaration-fiscale-mon-entreprise/demander-delai-declaration-mon-entreprise"
+    }
+   ]
+  },
+  {
+   "id": "tva-trimestre-1-2027",
+   "date": "2027-05-30",
+   "cantons": [
+    "GE",
+    "VD"
+   ],
+   "audience": "companies",
+   "title": {
+    "fr": "TVA : décompte et paiement du 1er trimestre 2027",
+    "en": "VAT: return and payment for Q1 2027",
+    "de": "MWST: Abrechnung und Zahlung 1. Quartal 2027"
+   },
+   "rule": {
+    "fr": "60 jours après la fin de la période de décompte (art. 71 et 86 LTVA). Le 60e jour tombe un dimanche.",
+    "en": "60 days after the end of the reporting period (art. 71 and 86 VAT Act). The 60th day is a Sunday.",
+    "de": "60 Tage nach Ende der Abrechnungsperiode (Art. 71 und 86 MWSTG). Der 60. Tag ist ein Sonntag."
+   },
+   "sources": [
+    {
+     "label": "AFC, TVA : prolongation du délai de remise du décompte",
+     "url": "https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decompte"
+    },
+    {
+     "label": "Loi sur la TVA (LTVA), art. 86 : paiement dans les 60 jours, Fedlex",
+     "url": "https://www.fedlex.admin.ch/eli/cc/2009/615/fr#art_86"
+    }
+   ]
+  },
+  {
+   "id": "tva-trimestre-2-2027",
+   "date": "2027-08-29",
+   "cantons": [
+    "GE",
+    "VD"
+   ],
+   "audience": "companies",
+   "title": {
+    "fr": "TVA : décompte et paiement du 2e trimestre 2027 (et du 1er semestre 2027)",
+    "en": "VAT: return and payment for Q2 2027 (and for the first half of 2027)",
+    "de": "MWST: Abrechnung und Zahlung 2. Quartal 2027 (und 1. Semester 2027)"
+   },
+   "rule": {
+    "fr": "60 jours après la fin de la période de décompte (art. 71 et 86 LTVA). Le 60e jour tombe un dimanche.",
+    "en": "60 days after the end of the reporting period (art. 71 and 86 VAT Act). The 60th day is a Sunday.",
+    "de": "60 Tage nach Ende der Abrechnungsperiode (Art. 71 und 86 MWSTG). Der 60. Tag ist ein Sonntag."
+   },
+   "sources": [
+    {
+     "label": "AFC, TVA : prolongation du délai de remise du décompte",
+     "url": "https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decompte"
+    },
+    {
+     "label": "Loi sur la TVA (LTVA), art. 86 : paiement dans les 60 jours, Fedlex",
+     "url": "https://www.fedlex.admin.ch/eli/cc/2009/615/fr#art_86"
+    }
+   ]
+  },
+  {
+   "id": "vd-declaration-pm-2026",
+   "date": "2027-09-12",
+   "cantons": [
+    "VD"
+   ],
+   "audience": "companies",
+   "title": {
+    "fr": "Vaud : déclaration fiscale 2026 des sociétés (clôture au 31 décembre)",
+    "en": "Vaud: 2026 company tax return (year end 31 December)",
+    "de": "Waadt: Steuererklärung 2026 juristische Personen (Abschluss 31. Dezember)"
+   },
+   "rule": {
+    "fr": "255 jours après la date de clôture des comptes, sans demande de prolongation ; au plus tard 285 jours avec prolongation. Le 255e jour après le 31.12.2026 tombe un dimanche.",
+    "en": "255 days after the closing date, without any extension request; at the latest 285 days with an extension. The 255th day after 31.12.2026 is a Sunday.",
+    "de": "255 Tage nach dem Abschlussdatum, ohne Fristgesuch; mit Verlängerung höchstens 285 Tage. Der 255. Tag nach dem 31.12.2026 ist ein Sonntag."
+   },
+   "sources": [
+    {
+     "label": "Canton de Vaud, ACI : demander un délai pour le dépôt de la déclaration d'impôt",
+     "url": "https://www.vd.ch/prestation/demander-un-delai-pour-le-depot-de-la-declaration-dimpot-pour-les-individus-personnes-physiques-et-les-societes-personnes-morales"
+    }
+   ]
+  },
+  {
+   "id": "tva-trimestre-3-2027",
+   "date": "2027-11-29",
+   "cantons": [
+    "GE",
+    "VD"
+   ],
+   "audience": "companies",
+   "title": {
+    "fr": "TVA : décompte et paiement du 3e trimestre 2027",
+    "en": "VAT: return and payment for Q3 2027",
+    "de": "MWST: Abrechnung und Zahlung 3. Quartal 2027"
+   },
+   "rule": {
+    "fr": "60 jours après la fin de la période de décompte (art. 71 et 86 LTVA).",
+    "en": "60 days after the end of the reporting period (art. 71 and 86 VAT Act).",
+    "de": "60 Tage nach Ende der Abrechnungsperiode (Art. 71 und 86 MWSTG)."
+   },
+   "sources": [
+    {
+     "label": "AFC, TVA : prolongation du délai de remise du décompte",
+     "url": "https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decompte"
+    },
+    {
+     "label": "Loi sur la TVA (LTVA), art. 86 : paiement dans les 60 jours, Fedlex",
+     "url": "https://www.fedlex.admin.ch/eli/cc/2009/615/fr#art_86"
+    }
+   ]
+  }
+ ]
+}

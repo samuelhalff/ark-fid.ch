@@ -199,7 +199,7 @@ export default function ServiceHero({
                 loading="lazy"
                 decoding="async"
               />
-              <span>{text(t, "Hero.OdooListingBadge") || "Listed in Odoo’s accounting-firm directory"}</span>
+              <span>{text(t, "Hero.OdooListingBadge") || "Odoo Official Partner"}</span>
             </a>
           </div>
         ) : null}

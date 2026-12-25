@@ -8,36 +8,10 @@ interface Labels {
   Published?: string;
 }
 
-// Badge styles keyed by name so each category always renders the same color
-const badgeStyles = {
-  brand: "bg-brand-soft text-brand-hover dark:bg-brand/15 dark:text-brand",
-  emerald:
-    "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
-  violet:
-    "bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300",
-  amber:
-    "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
-  rose: "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300",
-  stone: "bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200",
-} as const;
-
-type BadgeStyle = keyof typeof badgeStyles;
-
-// Deterministic category -> color mapping (ResourceCategoryId values)
-const categoryBadgeStyle: Record<string, BadgeStyle> = {
-  accounting: "brand",
-  tax: "amber",
-  payroll: "emerald",
-  odoo: "violet",
-  audit: "rose",
-  domiciliation: "brand",
-  outsourcing: "emerald",
-  ma: "violet",
-  "family-office": "amber",
-  incorporation: "rose",
-  finance: "emerald",
-  regulatory: "amber",
-};
+// Category label: one neutral style for every category (two-colour palette:
+// neutrals + the brand accent, no per-category hues).
+const categoryLabelClass =
+  "w-fit text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-foreground";
 
 interface ResourceCardProps {
   title: string;
@@ -58,13 +32,10 @@ const ResourceCard: React.FC<ResourceCardProps> = ({
   href,
   date,
   category,
-  categoryId,
   locale,
   labels,
   colorIndex = 0,
 }) => {
-  const badgeClass =
-    badgeStyles[(categoryId && categoryBadgeStyle[categoryId]) || "stone"];
   const formattedDate = formatResourceDate(date, locale);
 
   return (
@@ -75,7 +46,7 @@ const ResourceCard: React.FC<ResourceCardProps> = ({
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         {category ? (
-          <span className={`w-fit rounded-full px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.16em] ${badgeClass}`}>
+          <span className={categoryLabelClass}>
             {category}
           </span>
         ) : (

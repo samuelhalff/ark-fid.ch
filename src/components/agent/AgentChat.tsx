@@ -1581,7 +1581,7 @@ export default function AgentChat({
             <div
               className={cn(
                 "mb-2 text-xs",
-                rateLimited ? "text-amber-600" : "text-red-500",
+                rateLimited ? "text-brand-hover dark:text-brand" : "text-destructive",
               )}
             >
               {chatError}
@@ -1653,7 +1653,7 @@ export default function AgentChat({
               disabled={sending || anonStarting || !input.trim() || inputTooLarge || !hydrated}
               aria-busy={!hydrated || undefined}
               aria-label={strings.chat.send}
-              className="self-center !rounded-full bg-[#1f1b19] text-white shadow-sm hover:bg-[#2b2521] dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90"
+              className="self-center !rounded-full bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
             >
               <span className="sr-only">{strings.chat.send}</span>
               <ArrowUp className="size-4" aria-hidden />
@@ -1734,7 +1734,7 @@ export default function AgentChat({
                 <div className="grid gap-1.5 text-sm font-medium">
                   <label htmlFor="agent-lead-email">
                     {strings.lead.fields.email}
-                    <span className="text-green-600 ml-0.5" aria-hidden="true">*</span>
+                    <span className="text-brand-hover dark:text-brand ml-0.5" aria-hidden="true">*</span>
                   </label>
                   <Input
                     id="agent-lead-email"
@@ -1768,7 +1768,7 @@ export default function AgentChat({
                 <div className="grid gap-1.5 text-sm font-medium">
                   <label htmlFor="agent-lead-name">
                     {strings.lead.fields.name}
-                    <span className="text-green-600 ml-0.5" aria-hidden="true">*</span>
+                    <span className="text-brand-hover dark:text-brand ml-0.5" aria-hidden="true">*</span>
                   </label>
                   <Input
                     id="agent-lead-name"
@@ -1802,7 +1802,7 @@ export default function AgentChat({
                   <div className="grid gap-1.5 text-sm font-medium">
                     <label htmlFor="agent-lead-phone">
                       {strings.lead.fields.phone}
-                      <span className="text-green-600 ml-0.5" aria-hidden="true">*</span>
+                      <span className="text-brand-hover dark:text-brand ml-0.5" aria-hidden="true">*</span>
                     </label>
                     <Input
                       id="agent-lead-phone"

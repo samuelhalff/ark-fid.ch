@@ -1,0 +1,411 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ark Fiduciaire//Calendrier 2027//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Échéances fiscales et sociales 2027 – Vaud (Ark Fiduciaire
+ )
+X-WR-TIMEZONE:Europe/Zurich
+BEGIN:VEVENT
+UID:avs-declaration-salaires-2026-20270130-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:AVS/AI/APG : déclaration des salaires 2026 à la caisse de compens
+ ation
+DESCRIPTION:Le 30 janvier qui suit la fin de l'année de cotisation \; au-d
+ elà\, intérêts moratoires sur la différence.\nSource : Mémento AVS/AI
+  2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://ww
+ w.ahv-iv.ch/p/2.01.f\nDélai sous réserve de prolongation ou de report pa
+ r l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/fr/calendrier-fi
+ scal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-trimestriels-20270110-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:AVS/AI/APG : acomptes de cotisations du trimestre (masse salariale 
+ jusqu'à 200 000 francs)
+DESCRIPTION:Paiement trimestriel si la somme annuelle des salaires ne dépa
+ sse pas 200 000 francs\, au plus tard le 10e jour qui suit la fin du trime
+ stre.\nSource : Mémento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d
+ 'information AVS/AI) https://www.ahv-iv.ch/p/2.01.f\nDélai sous réserve 
+ de prolongation ou de report par l'autorité \; vérifiez la source.\nhttp
+ s://ark-fid.ch/fr/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-trimestriels-20270410-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270410
+DTEND;VALUE=DATE:20270411
+SUMMARY:AVS/AI/APG : acomptes de cotisations du trimestre (masse salariale 
+ jusqu'à 200 000 francs)
+DESCRIPTION:Paiement trimestriel si la somme annuelle des salaires ne dépa
+ sse pas 200 000 francs\, au plus tard le 10e jour qui suit la fin du trime
+ stre.\nSource : Mémento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d
+ 'information AVS/AI) https://www.ahv-iv.ch/p/2.01.f\nDélai sous réserve 
+ de prolongation ou de report par l'autorité \; vérifiez la source.\nhttp
+ s://ark-fid.ch/fr/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-trimestriels-20270710-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270710
+DTEND;VALUE=DATE:20270711
+SUMMARY:AVS/AI/APG : acomptes de cotisations du trimestre (masse salariale 
+ jusqu'à 200 000 francs)
+DESCRIPTION:Paiement trimestriel si la somme annuelle des salaires ne dépa
+ sse pas 200 000 francs\, au plus tard le 10e jour qui suit la fin du trime
+ stre.\nSource : Mémento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d
+ 'information AVS/AI) https://www.ahv-iv.ch/p/2.01.f\nDélai sous réserve 
+ de prolongation ou de report par l'autorité \; vérifiez la source.\nhttp
+ s://ark-fid.ch/fr/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-trimestriels-20271010-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20271010
+DTEND;VALUE=DATE:20271011
+SUMMARY:AVS/AI/APG : acomptes de cotisations du trimestre (masse salariale 
+ jusqu'à 200 000 francs)
+DESCRIPTION:Paiement trimestriel si la somme annuelle des salaires ne dépa
+ sse pas 200 000 francs\, au plus tard le 10e jour qui suit la fin du trime
+ stre.\nSource : Mémento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d
+ 'information AVS/AI) https://www.ahv-iv.ch/p/2.01.f\nDélai sous réserve 
+ de prolongation ou de report par l'autorité \; vérifiez la source.\nhttp
+ s://ark-fid.ch/fr/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270110-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:AVS/AI/APG : acomptes de cotisations du mois (masse salariale de pl
+ us de 200 000 francs)
+DESCRIPTION:Paiement mensuel si la somme annuelle des salaires dépasse 200
+  000 francs\, au plus tard le 10e jour qui suit la fin du mois.\nSource : 
+ Mémento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS
+ /AI) https://www.ahv-iv.ch/p/2.01.f\nDélai sous réserve de prolongation 
+ ou de report par l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/f
+ r/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270210-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270211
+SUMMARY:AVS/AI/APG : acomptes de cotisations du mois (masse salariale de pl
+ us de 200 000 francs)
+DESCRIPTION:Paiement mensuel si la somme annuelle des salaires dépasse 200
+  000 francs\, au plus tard le 10e jour qui suit la fin du mois.\nSource : 
+ Mémento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS
+ /AI) https://www.ahv-iv.ch/p/2.01.f\nDélai sous réserve de prolongation 
+ ou de report par l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/f
+ r/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270310-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:AVS/AI/APG : acomptes de cotisations du mois (masse salariale de pl
+ us de 200 000 francs)
+DESCRIPTION:Paiement mensuel si la somme annuelle des salaires dépasse 200
+  000 francs\, au plus tard le 10e jour qui suit la fin du mois.\nSource : 
+ Mémento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS
+ /AI) https://www.ahv-iv.ch/p/2.01.f\nDélai sous réserve de prolongation 
+ ou de report par l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/f
+ r/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270410-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270410
+DTEND;VALUE=DATE:20270411
+SUMMARY:AVS/AI/APG : acomptes de cotisations du mois (masse salariale de pl
+ us de 200 000 francs)
+DESCRIPTION:Paiement mensuel si la somme annuelle des salaires dépasse 200
+  000 francs\, au plus tard le 10e jour qui suit la fin du mois.\nSource : 
+ Mémento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS
+ /AI) https://www.ahv-iv.ch/p/2.01.f\nDélai sous réserve de prolongation 
+ ou de report par l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/f
+ r/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270510-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270510
+DTEND;VALUE=DATE:20270511
+SUMMARY:AVS/AI/APG : acomptes de cotisations du mois (masse salariale de pl
+ us de 200 000 francs)
+DESCRIPTION:Paiement mensuel si la somme annuelle des salaires dépasse 200
+  000 francs\, au plus tard le 10e jour qui suit la fin du mois.\nSource : 
+ Mémento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS
+ /AI) https://www.ahv-iv.ch/p/2.01.f\nDélai sous réserve de prolongation 
+ ou de report par l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/f
+ r/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270610-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270610
+DTEND;VALUE=DATE:20270611
+SUMMARY:AVS/AI/APG : acomptes de cotisations du mois (masse salariale de pl
+ us de 200 000 francs)
+DESCRIPTION:Paiement mensuel si la somme annuelle des salaires dépasse 200
+  000 francs\, au plus tard le 10e jour qui suit la fin du mois.\nSource : 
+ Mémento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS
+ /AI) https://www.ahv-iv.ch/p/2.01.f\nDélai sous réserve de prolongation 
+ ou de report par l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/f
+ r/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270710-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270710
+DTEND;VALUE=DATE:20270711
+SUMMARY:AVS/AI/APG : acomptes de cotisations du mois (masse salariale de pl
+ us de 200 000 francs)
+DESCRIPTION:Paiement mensuel si la somme annuelle des salaires dépasse 200
+  000 francs\, au plus tard le 10e jour qui suit la fin du mois.\nSource : 
+ Mémento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS
+ /AI) https://www.ahv-iv.ch/p/2.01.f\nDélai sous réserve de prolongation 
+ ou de report par l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/f
+ r/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270810-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270810
+DTEND;VALUE=DATE:20270811
+SUMMARY:AVS/AI/APG : acomptes de cotisations du mois (masse salariale de pl
+ us de 200 000 francs)
+DESCRIPTION:Paiement mensuel si la somme annuelle des salaires dépasse 200
+  000 francs\, au plus tard le 10e jour qui suit la fin du mois.\nSource : 
+ Mémento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS
+ /AI) https://www.ahv-iv.ch/p/2.01.f\nDélai sous réserve de prolongation 
+ ou de report par l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/f
+ r/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270910-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270910
+DTEND;VALUE=DATE:20270911
+SUMMARY:AVS/AI/APG : acomptes de cotisations du mois (masse salariale de pl
+ us de 200 000 francs)
+DESCRIPTION:Paiement mensuel si la somme annuelle des salaires dépasse 200
+  000 francs\, au plus tard le 10e jour qui suit la fin du mois.\nSource : 
+ Mémento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS
+ /AI) https://www.ahv-iv.ch/p/2.01.f\nDélai sous réserve de prolongation 
+ ou de report par l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/f
+ r/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20271010-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20271010
+DTEND;VALUE=DATE:20271011
+SUMMARY:AVS/AI/APG : acomptes de cotisations du mois (masse salariale de pl
+ us de 200 000 francs)
+DESCRIPTION:Paiement mensuel si la somme annuelle des salaires dépasse 200
+  000 francs\, au plus tard le 10e jour qui suit la fin du mois.\nSource : 
+ Mémento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS
+ /AI) https://www.ahv-iv.ch/p/2.01.f\nDélai sous réserve de prolongation 
+ ou de report par l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/f
+ r/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20271110-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20271110
+DTEND;VALUE=DATE:20271111
+SUMMARY:AVS/AI/APG : acomptes de cotisations du mois (masse salariale de pl
+ us de 200 000 francs)
+DESCRIPTION:Paiement mensuel si la somme annuelle des salaires dépasse 200
+  000 francs\, au plus tard le 10e jour qui suit la fin du mois.\nSource : 
+ Mémento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS
+ /AI) https://www.ahv-iv.ch/p/2.01.f\nDélai sous réserve de prolongation 
+ ou de report par l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/f
+ r/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20271210-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20271210
+DTEND;VALUE=DATE:20271211
+SUMMARY:AVS/AI/APG : acomptes de cotisations du mois (masse salariale de pl
+ us de 200 000 francs)
+DESCRIPTION:Paiement mensuel si la somme annuelle des salaires dépasse 200
+  000 francs\, au plus tard le 10e jour qui suit la fin du mois.\nSource : 
+ Mémento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS
+ /AI) https://www.ahv-iv.ch/p/2.01.f\nDélai sous réserve de prolongation 
+ ou de report par l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/f
+ r/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tva-trimestre-4-2026-20270301-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:TVA : décompte et paiement du 4e trimestre 2026 (et du 2e semestre
+  2026)
+DESCRIPTION:60 jours après la fin de la période de décompte (art. 71 et 
+ 86 LTVA).\nSource : AFC\, TVA : prolongation du délai de remise du décom
+ pte https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decom
+ pte\nSource : Loi sur la TVA (LTVA)\, art. 86 : paiement dans les 60 jours
+ \, Fedlex https://www.fedlex.admin.ch/eli/cc/2009/615/fr#art_86\nDélai so
+ us réserve de prolongation ou de report par l'autorité \; vérifiez la s
+ ource.\nhttps://ark-fid.ch/fr/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decomp
+ te
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:vd-declaration-pp-2026-20270315-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:Vaud : déclaration d'impôt 2026 des personnes physiques (indépen
+ dants compris)
+DESCRIPTION:Délai général fixé au 15 mars \; délai de tolérance au 30
+  juin pour les contribuables à assujettissement illimité.\nSource : Cant
+ on de Vaud\, ACI : demander un délai pour le dépôt de la déclaration d
+ 'impôt https://www.vd.ch/prestation/demander-un-delai-pour-le-depot-de-la
+ -declaration-dimpot-pour-les-individus-personnes-physiques-et-les-societes
+ -personnes-morales\nDélai sous réserve de prolongation ou de report par 
+ l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/fr/calendrier-fisc
+ al-social-2027-geneve-vaud/
+URL:https://www.vd.ch/prestation/demander-un-delai-pour-le-depot-de-la-decl
+ aration-dimpot-pour-les-individus-personnes-physiques-et-les-societes-pers
+ onnes-morales
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:source-rectification-2026-20270331-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Impôt à la source : dernier jour pour demander une décision sur 
+ les retenues 2026
+DESCRIPTION:Le contribuable ou le débiteur de la prestation imposable peut
+  exiger une décision jusqu'au 31 mars de l'année qui suit l'échéance d
+ e la prestation (art. 137 LIFD).\nSource : Loi fédérale sur l'impôt fé
+ déral direct (LIFD)\, art. 137\, Fedlex https://www.fedlex.admin.ch/eli/c
+ c/1991/1184_1184_1184/fr#art_137\nDélai sous réserve de prolongation ou 
+ de report par l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/fr/c
+ alendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.fedlex.admin.ch/eli/cc/1991/1184_1184_1184/fr#art_137
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tva-trimestre-1-2027-20270530-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270530
+DTEND;VALUE=DATE:20270531
+SUMMARY:TVA : décompte et paiement du 1er trimestre 2027
+DESCRIPTION:60 jours après la fin de la période de décompte (art. 71 et 
+ 86 LTVA). Le 60e jour tombe un dimanche.\nSource : AFC\, TVA : prolongatio
+ n du délai de remise du décompte https://www.estv.admin.ch/fr/tva-prolon
+ gation-du-delai-remise-du-decompte\nSource : Loi sur la TVA (LTVA)\, art. 
+ 86 : paiement dans les 60 jours\, Fedlex https://www.fedlex.admin.ch/eli/c
+ c/2009/615/fr#art_86\nDélai sous réserve de prolongation ou de report pa
+ r l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/fr/calendrier-fi
+ scal-social-2027-geneve-vaud/
+URL:https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decomp
+ te
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tva-trimestre-2-2027-20270829-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270829
+DTEND;VALUE=DATE:20270830
+SUMMARY:TVA : décompte et paiement du 2e trimestre 2027 (et du 1er semestr
+ e 2027)
+DESCRIPTION:60 jours après la fin de la période de décompte (art. 71 et 
+ 86 LTVA). Le 60e jour tombe un dimanche.\nSource : AFC\, TVA : prolongatio
+ n du délai de remise du décompte https://www.estv.admin.ch/fr/tva-prolon
+ gation-du-delai-remise-du-decompte\nSource : Loi sur la TVA (LTVA)\, art. 
+ 86 : paiement dans les 60 jours\, Fedlex https://www.fedlex.admin.ch/eli/c
+ c/2009/615/fr#art_86\nDélai sous réserve de prolongation ou de report pa
+ r l'autorité \; vérifiez la source.\nhttps://ark-fid.ch/fr/calendrier-fi
+ scal-social-2027-geneve-vaud/
+URL:https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decomp
+ te
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:vd-declaration-pm-2026-20270912-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270912
+DTEND;VALUE=DATE:20270913
+SUMMARY:Vaud : déclaration fiscale 2026 des sociétés (clôture au 31 dé
+ cembre)
+DESCRIPTION:255 jours après la date de clôture des comptes\, sans demande
+  de prolongation \; au plus tard 285 jours avec prolongation. Le 255e jour
+  après le 31.12.2026 tombe un dimanche.\nSource : Canton de Vaud\, ACI : 
+ demander un délai pour le dépôt de la déclaration d'impôt https://www
+ .vd.ch/prestation/demander-un-delai-pour-le-depot-de-la-declaration-dimpot
+ -pour-les-individus-personnes-physiques-et-les-societes-personnes-morales\
+ nDélai sous réserve de prolongation ou de report par l'autorité \; vér
+ ifiez la source.\nhttps://ark-fid.ch/fr/calendrier-fiscal-social-2027-gene
+ ve-vaud/
+URL:https://www.vd.ch/prestation/demander-un-delai-pour-le-depot-de-la-decl
+ aration-dimpot-pour-les-individus-personnes-physiques-et-les-societes-pers
+ onnes-morales
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tva-trimestre-3-2027-20271129-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20271129
+DTEND;VALUE=DATE:20271130
+SUMMARY:TVA : décompte et paiement du 3e trimestre 2027
+DESCRIPTION:60 jours après la fin de la période de décompte (art. 71 et 
+ 86 LTVA).\nSource : AFC\, TVA : prolongation du délai de remise du décom
+ pte https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decom
+ pte\nSource : Loi sur la TVA (LTVA)\, art. 86 : paiement dans les 60 jours
+ \, Fedlex https://www.fedlex.admin.ch/eli/cc/2009/615/fr#art_86\nDélai so
+ us réserve de prolongation ou de report par l'autorité \; vérifiez la s
+ ource.\nhttps://ark-fid.ch/fr/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decomp
+ te
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -137,22 +137,25 @@ test("both exports explain anonymous guidance and explicit offer or callback req
   }
 });
 
-test("Odoo evidence is a directory listing, without a partner claim", () => {
-  const claim = /\bodoo(?:[’']s)?(?: official)?[- ](?:partners?|partenaire|parceiro|socio)\b|\b(?:partner|partenaire|parceiro|socio)(?: (?:officiel|oficial))?(?: de| da| d[’']| of)?[- ]?odoo\b|\b(?:official partner|partenaire officiel)\b/i;
+test("Odoo: the official partner label, linked to the Odoo partner page", () => {
+  // Owner fact (25.12.2026): Ark Fiduciaire SA is an Odoo Official Partner; the
+  // programme name stays in English in every locale.
+  const label = "Odoo Official Partner";
+  const oldWording = /accounting-firm directory|annuaire des fiduciaires|Odoo-Verzeichnis|directorio de asesorías|diretório de empresas de contabilidade|listed in odoo/i;
   for (const l of locales) {
     const graph = JSON.stringify(buildOrganizationGraph(l));
     assert.ok(graph.includes(odooListing));
-    assert.doesNotMatch(graph, claim, l);
     const dir = path.join("src/translations", l);
-    for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+    for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "ressources.json")) {
       const content = fs.readFileSync(path.join(dir, file), "utf8");
-      assert.equal(content.match(claim)?.[0], undefined, `${l}/${file}`);
+      assert.equal(content.match(oldWording)?.[0], undefined, `${l}/${file}`);
     }
+    const badge = JSON.parse(fs.readFileSync(path.join(dir, "odoo.json"), "utf8")).Hero.OdooListingBadge;
+    assert.equal(badge, label, l);
   }
-  assert.doesNotMatch(JSON.stringify(SERVICE_PAGES), claim);
   for (const output of [txt, full]) {
-    assert.equal(output.match(claim)?.[0], undefined);
-    assert.ok(output.includes("Odoo’s accounting-firm directory"));
+    assert.doesNotMatch(output, oldWording);
+    assert.ok(output.includes(label));
   }
 });
 

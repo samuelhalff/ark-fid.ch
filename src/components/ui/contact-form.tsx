@@ -582,7 +582,7 @@ const ContactForm: FC<ContactFormProps> = ({
                 ref={sentRef}
                 role="status"
                 tabIndex={-1}
-                className="mb-6 rounded-md border border-emerald-600/40 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 dark:bg-emerald-950/40 dark:text-emerald-100"
+                className="mb-6 rounded-md border border-brand/40 bg-brand-soft px-4 py-3 text-sm font-medium text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
               >
                 {strings.toasts.success}
               </p>
@@ -635,7 +635,7 @@ const ContactForm: FC<ContactFormProps> = ({
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="form-label">
-                            {name === "firstName" ? <>{labels.name} <span className="text-green-600">*</span></> : labels.lastName}
+                            {name === "firstName" ? <>{labels.name} <span className="text-brand-hover dark:text-brand">*</span></> : labels.lastName}
                           </FormLabel>
                           <FormControl described={false}>
                             <Input
@@ -663,7 +663,7 @@ const ContactForm: FC<ContactFormProps> = ({
                     <FormItem>
                       <FormLabel className="form-label">
                         {strings.labels.email}
-                        <span className="text-green-600">*</span>
+                        <span className="text-brand-hover dark:text-brand">*</span>
                       </FormLabel>
                       <FormControl described={false}>
                         <Input
@@ -737,7 +737,7 @@ const ContactForm: FC<ContactFormProps> = ({
                     <FormItem>
                       <FormLabel className="form-label">
                         {strings.labels.message}
-                        <span className="text-green-600">*</span>
+                        <span className="text-brand-hover dark:text-brand">*</span>
                       </FormLabel>
                       <FormDescription className="leading-5 text-muted-foreground">{messageHelp}</FormDescription>
                       <FormControl>
@@ -804,7 +804,7 @@ const ContactForm: FC<ContactFormProps> = ({
                         </FormControl>
                         <FormLabel className="block leading-6 hover:cursor-pointer">
                           {strings.labels.consent}
-                          <span className="text-green-600">*</span>
+                          <span className="text-brand-hover dark:text-brand">*</span>
                         </FormLabel>
                       </div>
                       <FormMessage className="text-primary-red m-1! place-self-start" />

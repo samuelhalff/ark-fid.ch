@@ -46,6 +46,8 @@ const staticPaths: PathEntry[] = [
   // the English text, so they are not listed.
   { path: "/legal/app-privacy", date: "2026-12-08", locales: ["fr", "en"] },
   { path: "/legal/cookies", date: "2026-11-23" }, // cookie.json
+  // data/echeances-2027.json (fr/en/de only)
+  { path: "/calendrier-fiscal-social-2027-geneve-vaud", date: "2026-12-25", locales: ["fr", "en", "de"] },
 ];
 
 // dynamic routes

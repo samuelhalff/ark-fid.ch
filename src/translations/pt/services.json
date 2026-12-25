@@ -47,7 +47,7 @@
   },
   "OdooImplementation": {
     "Title": "Implementação Odoo",
-    "Description": "Implementamos e configuramos o Odoo segundo as regras contabilísticas suíças. A Ark Fiduciaire SA consta do diretório de empresas de contabilidade da Odoo."
+    "Description": "Implementamos e configuramos o Odoo segundo as regras contabilísticas suíças. A Ark Fiduciaire SA é Odoo Official Partner."
   },
   "ExpertBanner": {
     "Title": "Fale com um dos nossos especialistas",
@@ -74,7 +74,7 @@
     "TrustLine": ""
   },
   "GoogleReviews": {
-    "Label": "avaliações no Google",
+    "Label": "classificação no Google",
     "AriaLabel": "Classificação de {rating} em 5 no Google. Abre o nosso perfil Google num novo separador."
   }
 }

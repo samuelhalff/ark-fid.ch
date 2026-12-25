@@ -368,7 +368,9 @@ export default async function ArticlePage(props: Params) {
   const renderableLocales = locales.filter((l) => isArticleRenderable(l, params.slug));
 
   return (
-    <div className="max-w-3xl mx-auto px-5 py-12 mt-8 sm:px-8 relative z-0">
+    <div className="relative z-0 mx-auto w-full max-w-[1240px] px-5 py-8 sm:px-8 lg:py-12">
+      {/* Same container as the service pages; the reading column stays at max-w-3xl. */}
+      <div className="max-w-3xl">
       <AvailableLocales
         path={`/${locale}/ressources/articles/${params.slug}/`}
         locales={renderableLocales}
@@ -415,7 +417,7 @@ export default async function ArticlePage(props: Params) {
         maxLabelChars={0}
         hideRootWhenDuplicate={false}
       />
-      <h1 className="text-3xl sm:text-4xl font-bold mb-4 text-center">
+      <h1 className="mb-4 text-balance text-[clamp(2rem,8vw,2.75rem)] font-semibold leading-[1.08] tracking-tight text-foreground hyphens-manual [overflow-wrap:break-word] sm:text-5xl">
         {article.title}
       </h1>
       {/* Feature image intentionally not displayed to keep layout compact */}
@@ -424,7 +426,7 @@ export default async function ArticlePage(props: Params) {
           <p>{article.description}</p>
         </aside>
       ) : (
-        <p className="mb-4 text-base sm:text-lg text-center">{article.description}</p>
+        <p className="mb-4 max-w-[58ch] text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">{article.description}</p>
       )}
       {contents.length >= 3 && (
         <details className="mb-5 rounded-xl bg-surface-warm px-5 py-3">
@@ -439,7 +441,7 @@ export default async function ArticlePage(props: Params) {
         </details>
       )}
 
-      <div className="mb-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-center text-sm">
+      <div className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-sm leading-6 text-muted-foreground">
         <p>
           {ressources.By} {article.author}
         </p>
@@ -491,7 +493,7 @@ export default async function ArticlePage(props: Params) {
           </p>
         )}
         {Array.isArray(article.tags) && article.tags.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-2 pt-3">
+          <div className="flex w-full flex-wrap gap-2 pt-3">
             {article.tags.map((tag) => (
               <span
                 key={tag}
@@ -504,7 +506,7 @@ export default async function ArticlePage(props: Params) {
         )}
       </div>
 
-      <div className="flex justify-center mb-4 min-h-[40px]">
+      <div className="mb-6 flex min-h-[40px]">
         <Defer
           rootMargin="200px"
           idle={250}
@@ -529,7 +531,7 @@ export default async function ArticlePage(props: Params) {
 
       <article
         id="article-content"
-        className="prose prose-lg dark:prose-invert max-w-none"
+        className="prose prose-base dark:prose-invert max-w-none"
       >
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
@@ -600,7 +602,7 @@ export default async function ArticlePage(props: Params) {
           );
         if (!refs.length || contentHasRefs) return null;
         return (
-          <section className="mt-10 prose prose-lg dark:prose-invert max-w-none">
+          <section className="mt-10 prose prose-base dark:prose-invert max-w-none">
             <h3>{(tRessources("References") as string) || "Références"}</h3>
             <ul>
               {refs.map((r) => (
@@ -614,6 +616,7 @@ export default async function ArticlePage(props: Params) {
           </section>
         );
       })()}
+      </div>
 
       <RelatedArticles currentSlug={params.slug} locale={locale} />
 
