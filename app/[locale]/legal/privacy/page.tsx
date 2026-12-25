@@ -205,13 +205,13 @@ export default async function PrivacyPage(
                 <li>
                   {r(
                     "Privacy.DataCollection.WebsiteData.Items.4",
-                    "AI assistant chat content and lead details (email, name, optional company and phone) saved in our lead management system (Microsoft 365/SharePoint) to follow up on your request"
+                    "Requests sent through the contact form, or to the AI assistant when you ask for a written offer or a callback: your contact details (name, e-mail, company, phone), your message and, for the assistant, the conversation up to your request and the messages that follow, saved as a lead in our Odoo management software to answer your request"
                   )}
                 </li>
                 <li>
                   {r(
                     "Privacy.DataCollection.WebsiteData.Items.5",
-                    "How you found our website (first page visited, referring domain, campaign parameters and pages viewed during the visit), sent with your request"
+                    "How you found our website (arrival channel, referring domain, campaign parameters, first page visited and, where relevant, the AI assistant that sent you to us), sent only with your request and only if you have not refused cookies"
                   )}
                 </li>
               </ul>

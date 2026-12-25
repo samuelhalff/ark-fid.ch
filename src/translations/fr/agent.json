@@ -5,22 +5,31 @@
     "EstimateTips": "Pour une estimation utile, précisez le service, votre forme juridique et la taille de votre activité (transactions ou factures par mois, nombre d'employés). La réponse reste indicative.",
     "Lead": {
         "Title": "Parler à notre agent",
-        "Description": "Indiquez votre nom et votre email pour parler à notre agent.",
-        "Helper": "Nous l'utilisons pour vous recontacter si besoin.",
+        "Description": "Indiquez votre nom et votre e-mail pour recevoir une réponse écrite.",
+        "Helper": "Nous les utilisons uniquement pour répondre à cette demande.",
         "VerificationLabel": "Vérification",
         "VerificationRequired": "Merci de compléter la vérification.",
         "Fields": {
             "Name": "Nom",
-            "Email": "Email"
+            "Email": "Email",
+            "Phone": "Téléphone"
         },
         "Placeholders": {
             "Name": "Votre nom",
-            "Email": "email@exemple.com"
+            "Email": "email@exemple.com",
+            "Phone": "+41..."
         },
-        "Button": "Parler à notre agent",
+        "Button": "Envoyer ma demande",
         "Cancel": "Annuler",
-        "Notice": "Avant la première réponse, nous vous demandons votre nom et votre email.",
-        "Confirmed": "Chat prêt"
+        "Notice": "Posez votre question sans vous identifier. Nous vous demandons vos coordonnées seulement si vous souhaitez une offre écrite ou être rappelé.",
+        "Confirmed": "Merci, Ark Fiduciaire a bien reçu votre demande. Nous répondons généralement dans les 24 heures. Vous pouvez poursuivre la conversation ici.",
+        "OfferButton": "Recevoir une offre écrite",
+        "CallbackButton": "Être rappelé",
+        "ActionsLabel": "Donner suite à cette conversation",
+        "OfferTitle": "Recevoir une offre écrite",
+        "OfferDescription": "Indiquez votre nom et votre e-mail. Nous vous envoyons une offre écrite à partir de cette conversation, qui est jointe à votre demande.",
+        "CallbackTitle": "Être rappelé",
+        "CallbackDescription": "Indiquez votre nom, votre e-mail et votre numéro de téléphone. Nous vous rappelons au sujet de cette conversation, qui est jointe à votre demande."
     },
     "Chat": {
         "Placeholder": "Décrivez votre demande...",
@@ -54,5 +63,5 @@
         ]
     },
     "Disclaimer": "Les réponses sont indicatives et seront confirmées par un spécialiste.",
-    "AttributionNotice": "Avec votre demande, nous transmettons aussi la façon dont vous avez trouvé notre site : site d'origine et première page visitée, ainsi que la campagne et les pages consultées pendant cette visite, sauf si vous avez refusé les cookies. Détails dans notre politique de confidentialité."
+    "AttributionNotice": "Avec votre demande, nous transmettons aussi la façon dont vous avez trouvé notre site (canal d'arrivée, site d'origine, campagne, première page visitée), sauf si vous avez refusé les cookies : jamais la liste des pages consultées. Détails dans notre politique de confidentialité."
 }
