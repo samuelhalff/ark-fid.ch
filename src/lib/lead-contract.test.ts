@@ -28,7 +28,7 @@ import {
 
 const browser = createContactFormSchema({ required: "r", invalidEmail: "e", maxLength: "m", consent: "c" });
 const contactBase = { firstName: "Jeanne", email: "jeanne@bluewin.ch", message: "Bonjour", consent: true, companyName: "", phone: "", subject: "" };
-const agentBase = { email: "jeanne@bluewin.ch", name: "Jeanne", leadOnly: true, leadIntent: "offer", messages: [] };
+const agentBase = { email: "jeanne@bluewin.ch", name: "Jeanne", leadOnly: true, leadIntent: "offer", messages: [{ role: "user" as const, content: "Combien pour une Sàrl ?" }] };
 const emailOfLength = (length: number) => `${"a".repeat(length - "@bluewin.ch".length)}@bluewin.ch`;
 
 test("limits: the browser form, /api/contact and the assistant accept and refuse the same lengths", () => {
@@ -733,4 +733,30 @@ test("contact form after Refuser: no attribution field reaches Odoo; accepted: o
   assert.equal(acceptedLead.landingPage, "/fr/");
   assert.equal(acceptedLead.aiSource, "chatgpt");
   for (const key of ["pageUrl", "gaClientId", "gclid", "pagesViewed"]) assert.equal(key in acceptedLead, false, key);
+});
+
+test("contact form: a refusal in the cookies drops the attribution a stale page still sends", async () => {
+  const inputs: Array<Record<string, unknown>> = [];
+  const handler = createContactHandler({
+    guard: createFormGuard({ name: "contact-cookie-refusal", turnstile: async () => "ok", log: quiet }),
+    createLead: async (input) => {
+      inputs.push(input as Record<string, unknown>);
+      return 8;
+    },
+    sendFormspark: async () => {},
+  });
+  const attribution = { landingPage: "/fr/", canal: "direct", utm: { source: "x" } };
+  for (const [ip, cookie] of [[1, "ark_consent=declined"], [2, "cookieConsent=minimal; other=1"]] as const) {
+    await handler(
+      new Request("https://ark-fid.ch/api/contact/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": `203.0.113.${ip}`, cookie },
+        body: JSON.stringify({ ...valid, turnstileToken: "good", attribution }),
+      }),
+    );
+  }
+  assert.equal(inputs.length, 2);
+  for (const lead of inputs) {
+    for (const key of ["channel", "referrer", "utm", "landingPage", "aiSource"]) assert.equal(lead[key], undefined, key);
+  }
 });

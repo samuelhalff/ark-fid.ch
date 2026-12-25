@@ -146,7 +146,10 @@ export type AgentChatStrings = {
   attributionNotice?: string;
 };
 
-const STORAGE_KEY = "ark-agent-chat";
+// v2: answers before any contact details (round 6). The identification-first state of the
+// former key is dropped, never resumed into an Odoo lead without an explicit request.
+const STORAGE_KEY = "ark-agent-chat-v2";
+const LEGACY_STORAGE_KEY = "ark-agent-chat";
 const MAX_MESSAGES = 12;
 const AGENT_CHAT_MESSAGE_MAX_LENGTH = 2000;
 /** Storage data is considered stale and cleared after 24 hours */
@@ -224,6 +227,8 @@ export default function AgentChat({
   const [verificationRequested, setVerificationRequested] = useState(false);
   const [anonTurnstileKey, setAnonTurnstileKey] = useState(0);
   const [turnstileReady, setTurnstileReady] = useState(false);
+  // The anti-robot script could not load (blocked, offline): say so instead of waiting.
+  const [turnstileFailed, setTurnstileFailed] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileWidgetId, setTurnstileWidgetId] = useState<string | null>(
     null,
@@ -342,6 +347,7 @@ export default function AgentChat({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    window.localStorage.removeItem(LEGACY_STORAGE_KEY);
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     try {
@@ -606,6 +612,7 @@ export default function AgentChat({
       existing.addEventListener("load", () => setTurnstileReady(true), {
         once: true,
       });
+      existing.addEventListener("error", () => setTurnstileFailed(true), { once: true });
       return;
     }
     const script = document.createElement("script");
@@ -614,6 +621,7 @@ export default function AgentChat({
     script.async = true;
     script.defer = true;
     script.onload = () => setTurnstileReady(true);
+    script.onerror = () => setTurnstileFailed(true);
     document.head.appendChild(script);
   }, [turnstileEnabled]);
 
@@ -705,16 +713,33 @@ export default function AgentChat({
         // The stashed message goes back to the draft; nothing was sent.
         const pending = pendingAutoSendRef.current;
         pendingAutoSendRef.current = null;
-        if (pending) setInput(pending);
+        if (pending) setInput((draft) => (draft.trim() ? draft : pending));
         if (turnstileEnabled) setAnonTurnstileKey((key) => key + 1);
       }
     }
   };
+  // No check possible: the stashed message goes back to the draft, with the reason.
+  const failPendingVerification = () => {
+    const pending = pendingAutoSendRef.current;
+    pendingAutoSendRef.current = null;
+    if (pending) setInput((draft) => (draft.trim() ? draft : pending));
+    setChatError(strings.lead.verificationRequired);
+  };
+  const failPendingRef = useRef(failPendingVerification);
+  failPendingRef.current = failPendingVerification;
+  useEffect(() => {
+    if (turnstileFailed && pendingAutoSendRef.current) failPendingRef.current();
+  }, [turnstileFailed]);
+
   const startAnonymousRef = useRef(startAnonymous);
   startAnonymousRef.current = startAnonymous;
 
   // Called with the first message (stashed in pendingAutoSendRef).
   const beginAnonymous = () => {
+    if (turnstileEnabled && turnstileFailed) {
+      failPendingVerification();
+      return;
+    }
     if (!turnstileEnabled) {
       void startAnonymous("");
       return;
@@ -874,7 +899,7 @@ export default function AgentChat({
         leadFingerprint({
           email: normalizedEmail,
           name: normalizedName,
-          phone: normalizedPhone,
+          phone: leadIntent === "callback" ? normalizedPhone : "",
           intent: leadIntent,
           ...(service ? { service } : {}),
         }),
@@ -892,10 +917,14 @@ export default function AgentChat({
           body: JSON.stringify({
             name: normalizedName,
             email: normalizedEmail,
-            ...(normalizedPhone ? { phone: normalizedPhone } : {}),
+            // Only a callback sends the phone (a cancelled callback may have left one).
+            ...(leadIntent === "callback" && normalizedPhone ? { phone: normalizedPhone } : {}),
             leadOnly: true,
             leadIntent,
-            messages: messages.map((message) => ({ role: message.role, content: message.content })),
+            // The server keeps at most MAX_MESSAGES: the latest ones.
+            messages: messages
+              .slice(-MAX_MESSAGES)
+              .map((message) => ({ role: message.role, content: message.content })),
             submissionId,
             ...(service ? { service } : {}),
             sessionId: resolvedSessionId,
@@ -1309,8 +1338,11 @@ export default function AgentChat({
     const pending = pendingAutoSendRef.current;
     if (!pending) return;
     pendingAutoSendRef.current = null;
+    // The draft as it is now: the visitor may have edited it during the check.
+    const draft = input.trim();
+    if (!draft) return;
     setInput("");
-    void sendMessage(pending);
+    void sendMessage(draft);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canChat]);
 

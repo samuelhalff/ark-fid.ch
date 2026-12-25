@@ -142,6 +142,13 @@ export const agentChatRequestSchema = z
       if (value.leadIntent === "callback" && !value.phone) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: "phone required for a callback", path: ["phone"] });
       }
+      if (!value.name) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "name required", path: ["name"] });
+      }
+      // Asked from the conversation (the buttons appear after the first answer): it carries it.
+      if (!messages.some((message) => message.role === "user")) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "conversation required", path: ["messages"] });
+      }
       return;
     }
     if (messages.length < 1) {

@@ -68,3 +68,27 @@ test("parseAgentChatRequest reports missing lead credentials as lead_required", 
   assert.equal(result.error, "lead_required");
   assert.equal(result.status, 401);
 });
+
+test("parseAgentChatRequest: a lead request needs the intent, the name and the conversation", () => {
+  const base = {
+    leadOnly: true,
+    leadIntent: "offer",
+    name: "Jeanne Test",
+    email: "jeanne@bluewin.ch",
+    messages: [
+      { role: "user", content: "Combien pour une Sàrl ?" },
+      { role: "assistant", content: "Cela dépend du volume." },
+    ],
+  };
+  assert.equal(parseAgentChatRequest(base).success, true);
+  for (const broken of [
+    { ...base, leadIntent: undefined },
+    { ...base, name: "" },
+    { ...base, messages: [] },
+    { ...base, messages: [{ role: "assistant", content: "Bonjour" }] },
+    { ...base, leadIntent: "callback" },
+  ]) {
+    assert.equal(parseAgentChatRequest(broken).success, false, JSON.stringify(broken).slice(0, 80));
+  }
+  assert.equal(parseAgentChatRequest({ ...base, leadIntent: "callback", phone: "+41 22 000 00 00" }).success, true);
+});

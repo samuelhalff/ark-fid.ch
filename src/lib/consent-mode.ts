@@ -153,6 +153,33 @@ export function consentStateFor(granted: boolean): ConsentModeState {
   };
 }
 
+/**
+ * Server side: true when the request's cookies hold a refusal (shared cookie first, then this
+ * host's, as pickStoredConsent). Any attribution sent with such a request is dropped, even from
+ * a page opened before the refusal.
+ */
+export function refusedInCookieHeader(cookieHeader: string | null | undefined): boolean {
+  if (!cookieHeader) return false;
+  const cookies = new Map<string, string>();
+  for (const part of cookieHeader.split(";")) {
+    const index = part.indexOf("=");
+    if (index < 0) continue;
+    const name = part.slice(0, index).trim();
+    if (!cookies.has(name)) cookies.set(name, part.slice(index + 1).trim());
+  }
+  const read = (name: string) => {
+    const raw = cookies.get(name);
+    if (raw === undefined) return null;
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw;
+    }
+  };
+  const stored = pickStoredConsent(null, read(CONSENT_KEY), true, read(SHARED_CONSENT_COOKIE));
+  return normaliseStoredConsent(stored) === "refused";
+}
+
 /** Maps any stored value (old or new) to a concrete choice, or null. */
 export function normaliseStoredConsent(value: unknown): ConsentChoice | null {
   if (value === "accepted") return "accepted";

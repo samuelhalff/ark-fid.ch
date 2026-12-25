@@ -8,6 +8,7 @@ import {
   detectAiSource,
   effectiveConsent,
   pickStoredConsent,
+  refusedInCookieHeader,
   buildSharedConsentCookie,
   sharedConsentDomain,
   normaliseStoredConsent,
@@ -383,4 +384,16 @@ test("bootstrap: ?interne=1 counts even without storage, and a flag set before t
   late.fireGesture();
   late.flushIdle();
   assert.equal(late.scripts.length, 0);
+});
+
+test("refusedInCookieHeader: refusal read from the request cookies, shared cookie first", () => {
+  assert.equal(refusedInCookieHeader(null), false);
+  assert.equal(refusedInCookieHeader(""), false);
+  assert.equal(refusedInCookieHeader("ark_consent=declined"), true);
+  assert.equal(refusedInCookieHeader("cookieConsent=minimal"), true);
+  assert.equal(refusedInCookieHeader("cookieConsent=accepted"), false);
+  // The shared cookie (latest choice on any ark-fid.ch host) wins over the host cookie.
+  assert.equal(refusedInCookieHeader("cookieConsent=declined; ark_consent=accepted"), false);
+  assert.equal(refusedInCookieHeader("cookieConsent=accepted; ark_consent=declined"), true);
+  assert.equal(refusedInCookieHeader("ark_consent=garbage; cookieConsent=declined"), true);
 });

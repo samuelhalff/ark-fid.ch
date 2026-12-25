@@ -33,6 +33,7 @@ import {
   verifyOdooLeadToken,
   verifySyntheticLeadToken,
 } from "@/src/lib/lead-session";
+import { refusedInCookieHeader } from "@/src/lib/consent-mode";
 import { createAgentLeadConfirmer } from "@/src/lib/agent/lead-confirmation";
 import { agentRequestKind, handleAnonymousRequest } from "@/src/lib/agent/anonymous-chat";
 import {
@@ -958,6 +959,8 @@ export async function POST(request: Request) {
       );
     }
     payload = validation.data;
+    // A refusal stored in the cookies wins over what the page sent (src/lib/lead-contract.ts).
+    if (refusedInCookieHeader(request.headers.get("cookie"))) payload = { ...payload, attribution: undefined };
   } catch (error) {
     return NextResponse.json(
       { error: "invalid_request" },

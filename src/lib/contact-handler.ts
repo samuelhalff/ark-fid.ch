@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { attributionSchema } from "./agent/request-validation";
+import { refusedInCookieHeader } from "./consent-mode";
 import { createLeadDedupe, submissionKey, toLeadRef, type LeadRef } from "./lead-contract";
 import { leadFields, submissionIdField } from "./lead-schema";
 import { FOUND_VIA_LABELS_FR, normalizeFoundVia } from "./found-via";
@@ -110,7 +111,9 @@ export function createContactHandler(deps: ContactDeps) {
       );
     }
 
-    const { submissionId, attribution } = payload;
+    const { submissionId } = payload;
+    // A refusal stored in the cookies wins over what the page sent.
+    const attribution = refusedInCookieHeader(request.headers.get("cookie")) ? undefined : payload.attribution;
     const { foundVia, foundViaDetail } = normalizeFoundVia(payload.foundVia, payload.foundViaDetail);
 
     // A retry of the same submission (same id and same fields) gets the first result back: one lead,
