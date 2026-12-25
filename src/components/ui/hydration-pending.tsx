@@ -8,5 +8,5 @@ import { hydrationPendingLabel } from "@/src/lib/use-hydrated";
 export function HydrationPending({ hydrated }: { hydrated: boolean }) {
   const params = useParams();
   if (hydrated) return null;
-  return <span className="sr-only">{hydrationPendingLabel(params?.locale)}</span>;
+  return <span role="status" className="sr-only">{hydrationPendingLabel(params?.locale)}</span>;
 }

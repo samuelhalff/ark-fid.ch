@@ -1,3 +1,4 @@
+import EstimateExample from "@/src/components/agent/estimate-example";
 import { headers } from "next/headers";
 import { Metadata } from "next";
 import StructuredData from "@/src/components/seo/StructuredData";
@@ -9,25 +10,15 @@ import services from "@/app/[locale]/home/components/services-items";
 
 export const revalidate = false;
 
-export async function generateMetadata(
-  props: {
-    params: Promise<{ locale: string }>;
-  }
-): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const params = await props.params;
 
-  const {
-    locale
-  } = params;
+  const { locale } = params;
 
   return await generateMetadataForPage(locale as Locale, "/agent");
 }
 
-export default async function AgentPage(
-  props: {
-    params: Promise<{ locale: string }>;
-  }
-) {
+export default async function AgentPage(props: { params: Promise<{ locale: string }> }) {
   const params = await props.params;
   const nonce = (await headers()).get("x-nonce") || undefined;
   const locale = params.locale as Locale;
@@ -110,19 +101,10 @@ export default async function AgentPage(
   const chatStrings = {
     lead: {
       title: text("Lead.Title", "Unlock chat"),
-      description: text(
-        "Lead.Description",
-        "Add your email to access the chat.",
-      ),
-      helper: text(
-        "Lead.Helper",
-        "We use it to send your estimate and follow up if needed.",
-      ),
+      description: text("Lead.Description", "Add your email to access the chat."),
+      helper: text("Lead.Helper", "We use it to send your estimate and follow up if needed."),
       verificationLabel: text("Lead.VerificationLabel", "Verification"),
-      verificationRequired: text(
-        "Lead.VerificationRequired",
-        "Please complete the verification.",
-      ),
+      verificationRequired: text("Lead.VerificationRequired", "Please complete the verification."),
       fields: {
         name: text("Lead.Fields.Name", "Name"),
         email: text("Lead.Fields.Email", "Email"),
@@ -168,27 +150,12 @@ export default async function AgentPage(
       inputLabel: text("Chat.InputLabel", "Your message to the assistant"),
       send: text("Chat.Send", "Send"),
       thinking: text("Chat.Thinking", "Thinking..."),
-      error: text(
-        "Chat.Error",
-        "We couldn't reach the assistant. Please try again.",
-      ),
-      rateLimit: text(
-        "Chat.RateLimit",
-        "Too many requests. Please wait a moment.",
-      ),
+      error: text("Chat.Error", "We couldn't reach the assistant. Please try again."),
+      rateLimit: text("Chat.RateLimit", "Too many requests. Please wait a moment."),
       startHint: text("Chat.StartHint", "Enter your email to start."),
-      invalidEmailDomain: text(
-        "Chat.InvalidEmailDomain",
-        "Please use a valid business email domain.",
-      ),
-      payloadTooLarge: text(
-        "Chat.PayloadTooLarge",
-        "Please shorten your message before sending.",
-      ),
-      readyHint: text(
-        "Chat.ReadyHint",
-        "Chat ready. You can start typing below.",
-      ),
+      invalidEmailDomain: text("Chat.InvalidEmailDomain", "Please use a valid business email domain."),
+      payloadTooLarge: text("Chat.PayloadTooLarge", "Please shorten your message before sending."),
+      readyHint: text("Chat.ReadyHint", "Chat ready. You can start typing below."),
       reconnect: text("Chat.Reconnect", "Reconnect"),
       newConversation: text("Chat.NewConversation", "New conversation"),
       newConversationConfirm: text(
@@ -197,10 +164,7 @@ export default async function AgentPage(
       ),
       newConversationConfirmButton: text("Chat.NewConversationConfirmButton", "Clear and start again"),
       newConversationCancel: text("Chat.NewConversationCancel", "Keep the conversation"),
-      clearHistory: text(
-        "Chat.ClearHistory",
-        "An error occurred. Clear history.",
-      ),
+      clearHistory: text("Chat.ClearHistory", "An error occurred. Clear history."),
     },
     suggestions: {
       title: text("Suggestions.Title", "Examples to adapt before sending"),
@@ -219,23 +183,36 @@ export default async function AgentPage(
   return (
     <div className="agent-page">
       <div className="agent-page-dim" aria-hidden="true" />
-      <div className="agent-page-content">
+      <div className="agent-page-content group/chat">
         <StructuredData nonce={nonce} data={[breadcrumbJsonLd, softwareAppJsonLd, serviceJsonLd]} />
-        <div className="mx-auto w-full max-w-4xl px-5 sm:px-8">
-          <h1 className="pt-6 text-3xl font-semibold tracking-tight sm:pt-10 sm:text-5xl">
-            {text("Title", "Immediate guidance")}
-          </h1>
-          <p className="my-4 max-w-[65ch] text-base leading-6">{summary}</p>
-          <p data-agent-estimate-tips className="text-sm leading-6 text-muted-foreground">
-            {text("EstimateTips", "")}
-          </p>
+        <div className="mx-auto grid w-full max-w-[1240px] items-start gap-6 pb-12 pt-8 lg:grid-cols-[1.2fr_1fr] lg:pt-14 has-[[role=log]:not([hidden])]:block">
+          <div className="min-w-0">
+            <div className="px-5 sm:px-8">
+              <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
+                {text("Title", "Immediate guidance")}
+              </h1>
+              <p className="my-4 max-w-[65ch] text-base leading-6">{t("Scope")}</p>
+              <p data-agent-estimate-tips className="text-sm leading-6 text-muted-foreground">
+                {text("EstimateTips", "")}
+              </p>
+            </div>
+            <AgentChat
+              strings={chatStrings}
+              suggestions={suggestions}
+              serviceSuggestions={serviceSuggestions}
+              serviceNames={serviceNames}
+            />
+            <p className="px-5 text-sm leading-6 text-muted-foreground sm:px-8 group-has-[[role=log]:not([hidden])]/chat:hidden">
+              {t("Intro")}{" "}
+              <a href={`${localePrefix}/contact/`} className="text-foreground underline underline-offset-4">
+                {t("Request")}
+              </a>
+            </p>
+          </div>
+          <div className="px-5 sm:px-8 lg:pl-0 group-has-[[role=log]:not([hidden])]/chat:hidden">
+            <EstimateExample locale={locale} />
+          </div>
         </div>
-        <AgentChat
-          strings={chatStrings}
-          suggestions={suggestions}
-          serviceSuggestions={serviceSuggestions}
-          serviceNames={serviceNames}
-        />
       </div>
     </div>
   );

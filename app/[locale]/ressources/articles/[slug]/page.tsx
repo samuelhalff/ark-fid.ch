@@ -216,6 +216,7 @@ export default async function ArticlePage(props: Params) {
   // Use getTranslations for dot-notation access (e.g. "Contact.Title")
   // so nested keys resolve correctly to the active locale.
   const tRessources = await getTranslations(locale, "ressources");
+  const agent = await getTranslations(locale, "agent");
 
   const localArticle = getArticle(locale, params.slug);
   const frArticle = getArticle("fr", params.slug);
@@ -553,38 +554,18 @@ export default async function ArticlePage(props: Params) {
             };
             const categoryTitle = servicePath ? catText("Title") : null;
             const serviceCtaLabel = servicePath ? catText("ServiceCTA") : null;
+            const toService = servicePath && serviceCtaLabel;
             return (
               <ArticleContextualCTA
                 locale={locale}
-                title={
-                  categoryTitle ||
-                  (tRessources("ContextualCTA.Title") as string) ||
-                  "Need help with this topic?"
-                }
-                description={
-                  (tRessources("ContextualCTA.Description") as string) ||
-                  "Our experts are available for personalised guidance. First consultation free, no commitment."
-                }
-                primaryText={
-                  (tRessources("ContextualCTA.PrimaryCTA") as string) ||
-                  "Contact us"
-                }
-                secondaryText={
-                  (servicePath && serviceCtaLabel) ||
-                  (tRessources("ContextualCTA.SecondaryCTA") as string) ||
-                  "Immediate guidance"
-                }
-                secondaryHref={
-                  servicePath && serviceCtaLabel
-                    ? buildInternalUrl(servicePath, locale)
-                    : undefined
-                }
-                primaryCta="article_mid_contact"
-                secondaryCta={
-                  servicePath && serviceCtaLabel
-                    ? "article_mid_service"
-                    : "article_mid_agent"
-                }
+                title={liquidation ? tRessources("AssistantBlock.Title") : categoryTitle || tRessources("ContextualCTA.Title")}
+                description={agent("Guidance")}
+                primaryText={agent("Action")}
+                primaryHref={`/${locale}/agent/`}
+                primaryCta="article_mid_agent"
+                secondaryText={toService || agent("Request")}
+                secondaryHref={servicePath && toService ? buildInternalUrl(servicePath, locale) : `/${locale}/contact/`}
+                secondaryCta={toService ? "article_mid_service" : "article_mid_contact"}
               />
             );
           })()}
@@ -635,66 +616,18 @@ export default async function ArticlePage(props: Params) {
 
       <RelatedArticles currentSlug={params.slug} locale={locale} />
 
-      {/* Use tRessources (getTranslations) for dot-notation key resolution
-          so the Contact section is always rendered in the active locale.
-          Raw object access like ressources["Contact.Title"] returns undefined
-          (falling back to English) because the JSON uses nested objects,
-          not flat dotted keys. */}
-      {(() => {
-        const assistantText = (field: string, fallback: string) => {
-          const key = `AssistantBlock.${field}`;
-          const value = tRessources(key) as string;
-          return value && value !== key ? value : fallback;
-        };
-        const hasAssistantBlock = (() => {
-          const key = "AssistantBlock.Title";
-          const value = tRessources(key) as string;
-          return Boolean(value) && value !== key;
-        })();
-        if (!hasAssistantBlock) {
-          return (
-            <ContactSection
-              locale={locale}
-              eyebrow={(tRessources("Contact.Eyebrow") as string) || "Let's talk"}
-              title={
-                (tRessources("Contact.Title") as string) ||
-                "Questions about this article?"
-              }
-              description={
-                (tRessources("Contact.Description") as string) ||
-                "Our experts are here to help you understand the details and implications for your business. Get personalized advice tailored to your situation."
-              }
-              buttonText={
-                (tRessources("Contact.ButtonText") as string) ||
-                "Contact Our Team"
-              }
-              secondaryButtonText={
-                (tRessources("Contact.SecondaryButtonText") as string) ||
-                "Get immediate guidance"
-              }
-              primaryCta="article_end_contact"
-              secondaryCta="article_end_agent"
-            />
-          );
-        }
-        return (
-          <ContactSection
-            locale={locale}
-            eyebrow={assistantText("Eyebrow", "Ark assistant")}
-            title={assistantText("Title", "A question about your own situation?")}
-            description={assistantText(
-              "Description",
-              "Get immediate guidance without giving contact details. After the first reply, you can request a written offer or a callback.",
-            )}
-            buttonText={assistantText("PrimaryCTA", "Ask the assistant")}
-            secondaryButtonText={assistantText("SecondaryCTA", "Write to the team")}
-            primaryHref={`/${locale}/agent/`}
-            secondaryHref={`/${locale}/contact/`}
-            primaryCta="article_end_agent"
-            secondaryCta="article_end_contact"
-          />
-        );
-      })()}
+      <ContactSection
+        locale={locale}
+        eyebrow={tRessources("AssistantBlock.Eyebrow")}
+        title={tRessources("AssistantBlock.Title")}
+        description={tRessources("AssistantBlock.Description")}
+        buttonText={agent("Action")}
+        secondaryButtonText={agent("Request")}
+        primaryHref={`/${locale}/agent/`}
+        secondaryHref={`/${locale}/contact/`}
+        primaryCta="article_end_agent"
+        secondaryCta="article_end_contact"
+      />
     </div>
   );
 }

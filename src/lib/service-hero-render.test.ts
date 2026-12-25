@@ -41,7 +41,7 @@ const heroImg = (html: string) => {
 };
 
 test("héros des pages de service : alt vide rendu, dans les 5 langues", async () => {
-  for (const id of ["accounting", "domiciliation"] as const) {
+  for (const id of ["incorporation", "domiciliation"] as const) {
     for (const locale of LOCALES) {
       const img = heroImg(await render(id, locale));
       assert.match(img, /\salt=""/, `${locale}/${id}: ${img.slice(0, 80)}`);
@@ -52,7 +52,7 @@ test("héros des pages de service : alt vide rendu, dans les 5 langues", async (
 
 test("héros des pages de service : une traduction d'alt ne peut pas réapparaître", async () => {
   const t = (key: string) => (/ImageAlt/.test(key) ? "Paysage décrit" : key);
-  assert.match(heroImg(await render("accounting", "fr", t)), /\salt=""/);
+  assert.match(heroImg(await render("incorporation", "fr", t)), /\salt=""/);
 });
 
 test("accounting heroes link to the Odoo accounting firm directory in every locale", async () => {
@@ -126,5 +126,62 @@ test("the resource selector has a localized name distinct from its All option", 
     const option = DomUtils.getElementsByTagName("option", select).find((o) => o.attribs.value === "general");
     assert.ok(option, locale);
     assert.equal(DomUtils.textContent(option), `${categories.general} (1)`, locale);
+  }
+});
+
+
+test("service heroes put the contextual assistant first and omit decorative photos on split layouts", async () => {
+  for (const locale of LOCALES) {
+    for (const id of ["accounting", "outsourcing"] as const) {
+      const html = await render(id, locale);
+      assert.doesNotMatch(html, /fetchPriority="high"/);
+      const normalized = html.replaceAll("/?service=", "?service=");
+      const agent = normalized.indexOf(`/${locale}/agent?service=${id}`);
+      const contact = normalized.indexOf(`/${locale}/contact?service=${id}`);
+      assert.ok(agent > 0 && contact > agent, locale + id);
+    }
+  }
+});
+
+test("the assistant example is static and carries one complete Starter offer", async () => {
+  const { default: EstimateExample } = await import("../components/agent/estimate-example.tsx");
+  for (const locale of LOCALES) {
+    const t = await getTranslations(locale, "agent");
+    const stream = await renderToReadableStream(createElement(EstimateExample, { locale }));
+    const html = await new Response(stream).text();
+    const content = DomUtils.textContent(parseDocument(html));
+    const scope = getOfferScope("accounting", locale)!;
+    assert.ok(content.includes(t("Example")) && content.includes(t("ExampleQuestion")));
+    assert.equal(content.split(offerPrice("accountingStarter", locale)).length, 2);
+    for (const line of [...scope.included, ...scope.excluded, scope.note!]) assert.ok(content.includes(line), line);
+    assert.doesNotMatch(html, /<form|<button|<input|<details/);
+  }
+});
+
+test("inline forms include readable, guarded fields in the initial server document", async () => {
+  const { default: InlineForm } = await import("../components/ui/lazy-contact-form.tsx");
+  const { buildContactFormStrings } = await import("./contact-form-strings.ts");
+  for (const locale of LOCALES) {
+    const strings = buildContactFormStrings(locale, await getTranslations(locale, "contact"), await getTranslations(locale, "footer"));
+    const stream = await renderToReadableStream(createElement(InlineForm, { locale, strings }));
+    const html = await new Response(stream).text();
+    assert.doesNotMatch(html, /<div hidden|<template|animate-pulse|min-h-96/);
+    const doc = parseDocument(html);
+    const [form] = DomUtils.getElementsByTagName("form", doc);
+    assert.equal(form.attribs["aria-busy"], "true");
+    assert.equal(form.attribs.id, "contact-form");
+    for (const [name, label] of Object.entries({
+      firstName: strings.labels.name, email: strings.labels.email,
+      message: strings.labels.message, consent: strings.labels.consent,
+    })) {
+      const field = DomUtils.findOne(el => el.attribs.name === name, form.children);
+      assert.ok(field && ("readonly" in field.attribs || "disabled" in field.attribs), name);
+      assert.ok(field.parent && DomUtils.textContent(field.parent).includes(label), label);
+    }
+    const [submit] = DomUtils.getElementsByTagName("button", form);
+    assert.equal(submit.attribs.type, "submit");
+    assert.ok("disabled" in submit.attribs);
+    assert.ok(DomUtils.textContent(submit).includes(strings.labels.submit));
+    assert.ok(DomUtils.findOne(el => el.attribs.role === "status", doc.children));
   }
 });

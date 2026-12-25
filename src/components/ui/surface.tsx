@@ -207,7 +207,7 @@ export function CtaBanner({
           </p>
         ) : null}
         {(primary || secondary) ? (
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
             {primary ? (
               <Button
                 asChild
@@ -233,7 +233,7 @@ export function CtaBanner({
                 asChild
                 size="lg"
                 variant="secondary"
-                className="btn-secondary-cta w-full rounded-full sm:w-auto sm:min-w-[14rem]"
+                className="btn-secondary-cta h-auto min-h-11 w-full whitespace-normal rounded-full py-2 sm:w-auto sm:min-w-[14rem]"
               >
                 <TrackedLink
                   cta={secondary.cta}

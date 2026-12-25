@@ -27,6 +27,7 @@ const PartnersPage = async (props: { params: Promise<{ locale: string }> }) => {
   const nonce = (await headers()).get("x-nonce") || undefined;
   const localePrefix = params.locale ? `/${params.locale}` : "/fr";
   const t = await getTranslations(params.locale as Locale, "partners");
+  const agent = await getTranslations(params.locale as Locale, "agent");
   const tNav = await getTranslations(params.locale as Locale, "navbar");
   const partners = t("Partners") as any[];
   const serviceAreas = t("ServiceAreas.Areas") as any[];
@@ -89,8 +90,8 @@ const PartnersPage = async (props: { params: Promise<{ locale: string }> }) => {
           partnershipDescription: t("Partnership.Description"),
           contactTitle: t("Contact.Title"),
           contactDescription: t("Contact.Description"),
-          contactCta: t("Contact.ButtonText"),
-          contactSecondaryCta: t("Contact.SecondaryButtonText"),
+          contactCta: agent("Request"),
+          contactSecondaryCta: agent("Action"),
           logoAlt: t("LogoAlt"),
           visitWebsite: t("VisitWebsite"),
         }}

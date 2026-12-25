@@ -44,17 +44,17 @@ const ServiceTypicalSituations = async ({
     "TypicalSituations.WhatWeDoLabel",
   );
 
-  const colon = activeLocale === "fr" ? " : " : ": ";
+  const colon = activeLocale === "fr" ? " : " : ": ";
 
   return (
-    <section className="max-w-3xl space-y-4">
-      <h2 className="text-xl xs:text-2xl md:text-2xl font-bold tracking-tight">
+    <section className="space-y-4">
+      <h2 className="text-2xl font-semibold tracking-tight">
         {tidyTitle(title)}
       </h2>
       {disclaimer ? (
         <p className="text-sm italic text-muted-foreground">{disclaimer}</p>
       ) : null}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         {cases.map((item, index) => (
           <div
             key={index}

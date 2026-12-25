@@ -1,13 +1,9 @@
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { tidyTitle } from "@/src/lib/typography";
 import { CtaBanner } from "@/src/components/ui/surface";
-import { agentHref, contactHref } from "@/src/lib/contact-service";
+import { contactHref } from "@/src/lib/contact-service";
 
-/**
- * The one closing call to action of a service page: contact (service
- * preselected) and immediate guidance. A service may word it in its own terms
- * (title, description, contact label) without changing the two actions.
- */
+/** The closing action keeps the current service selected on the contact form. */
 const ServiceExpertBanner = async ({
   locale,
   service,
@@ -36,8 +32,6 @@ const ServiceExpertBanner = async ({
     "Need a quick opinion or a clear quote? Our team replies fast and keeps it simple.";
   const primary =
     primaryLabel || (t("ExpertBanner.PrimaryCTA") as string) || "Speak to an expert";
-  const secondary =
-    (t("ExpertBanner.SecondaryCTA") as string) || "Get immediate guidance";
 
   return (
     <CtaBanner
@@ -50,12 +44,6 @@ const ServiceExpertBanner = async ({
         label: primary,
         locale: activeLocale,
         cta: "service_expert_primary",
-      }}
-      secondary={{
-        href: agentHref(localePrefix, service),
-        label: secondary,
-        locale: activeLocale,
-        cta: "service_expert_secondary",
       }}
     />
   );

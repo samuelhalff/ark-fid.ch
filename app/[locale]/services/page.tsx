@@ -7,7 +7,7 @@ import Service from "@/app/[locale]/home/components/services";
 import Breadcrumbs, { serviceCrumbs } from "@/src/components/site/breadcrumbs";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { generateMetadataForPage } from "@/src/lib/metadata";
-import { StarterPreview } from "@/src/components/service/starter-price";
+import { Button } from "@/src/components/ui/button";
 import DirectAnswer from "@/src/components/site/direct-answer";
 
 export const revalidate = false; // fully static; updates on redeploy
@@ -55,26 +55,28 @@ export default async function ServicesPage(
 
   return (
     <div
-      className="mx-auto w-full max-w-[1240px] px-5 pb-12 pt-10 sm:px-8 md:pt-14 relative z-0"
+      className="mx-auto w-full max-w-[1240px] px-5 pb-12 pt-8 sm:px-8 lg:pt-10 relative z-0"
     >
-      <header>
-        <h1 className="mb-4 max-w-[14ch] text-balance text-5xl font-semibold leading-[0.98] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
-          {(tHome("Services.Title") as string) || "Services"}
-        </h1>
-        <Breadcrumbs items={crumbs} nonce={nonce} className="mb-6 mt-2" />
-        <DirectAnswer locale={locale} className="mb-2" />
-        <StarterPreview locale={locale} />
-        <p className="mt-4 max-w-[62ch] text-sm leading-6 text-muted-foreground">
-          <a href={`${localePrefix}/agent/`} className="font-medium text-foreground underline underline-offset-4">
-            {agent("Subtitle")}
-          </a>{" "}{agent("Intro")}
-        </p>
+      <Breadcrumbs items={crumbs} nonce={nonce} className="mb-6" />
+      <header className="grid items-center gap-5 lg:grid-cols-2 lg:gap-12">
+        <div>
+          <h1 className="mb-4 text-balance text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
+            {tHome("Services.Title")}
+          </h1>
+          <DirectAnswer locale={locale} />
+        </div>
+        <div className="lg:border-l lg:border-border lg:pl-10">
+          <Button asChild variant="brand" className="btn-main-cta min-h-11 rounded-full px-6 text-base">
+            <a href={`${localePrefix}/agent/`}><span>{agent("Action")}</span></a>
+          </Button>
+          <p className="mt-3 max-w-[58ch] text-sm leading-6 text-muted-foreground">{agent("Scope")}</p>
+        </div>
       </header>
       <Service showSubtitle={true} showHeading={false} locale={locale} flush />
       <div className="mt-8 max-w-3xl text-sm leading-6 text-muted-foreground">
         <p>
           {locale === "fr"
-            ? "Ressources utiles : "
+            ? "Ressources utiles : "
             : locale === "de"
               ? "Nützliche Ressourcen: "
               : locale === "es"
@@ -113,9 +115,10 @@ export default async function ServicesPage(
           </a>
         </p>
       </div>
-      <section className="mt-10">
+      <section className="mx-auto mt-10 max-w-3xl">
         <ContactForm
-          strings={contactStrings}
+          locale={locale}
+          strings={{ ...contactStrings, title: agent("Request") }}
         />
       </section>
     </div>

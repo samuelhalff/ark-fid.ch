@@ -94,6 +94,7 @@ const loadValidation = () => {
 };
 
 interface ContactFormProps {
+  secondary?: boolean;
   showTitle?: boolean;
   showSubtitle?: boolean;
   strings: {
@@ -160,6 +161,7 @@ interface ContactFormProps {
 }
 
 const ContactForm: FC<ContactFormProps> = ({
+  secondary = false,
   showTitle = true,
   showSubtitle = true,
   strings,
@@ -516,7 +518,7 @@ const ContactForm: FC<ContactFormProps> = ({
         </p>
       ) : null}
       <div className="flex items-center justify-center">
-        <Card className={cn("w-full max-w-[1200px] min-w-0 animate-in slide-in-from-bottom-7 duration-500", cardClassName)}>
+        <Card className={cn("w-full max-w-[1200px] min-w-0", cardClassName)}>
           <CardContent>
             {toaster.element}
             {sent ? (
@@ -761,6 +763,8 @@ const ContactForm: FC<ContactFormProps> = ({
                 {/* isSubmitting also covers the first validation, while its
                     code may still be downloading: no second send. */}
                 <Button
+                  variant={secondary ? "secondary" : "brand"}
+                  className={cn("min-h-11 rounded-full", !secondary && "btn-main-cta")}
                   type="submit"
                   name="submit"
                   disabled={sending || !hydrated || form.formState.isSubmitting}
@@ -774,7 +778,7 @@ const ContactForm: FC<ContactFormProps> = ({
                       {strings.labels.sending || "Sending..."}
                     </span>
                   ) : (
-                    <>{strings.labels.submit}</>
+                    <span>{strings.labels.submit}</span>
                   )}
                 </Button>
               </form>
