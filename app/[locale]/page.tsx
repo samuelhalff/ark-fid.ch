@@ -8,6 +8,7 @@ import Testimonials from "@/app/[locale]/home/components/testimonials";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import { getTranslations, isValidLocale } from "@/src/lib/i18n";
 import ContactForm from "@/src/components/ui/lazy-contact-form";
+import { EstimateScope } from "@/src/components/agent/estimate-scope";
 import EstimateExample from "@/src/components/agent/estimate-example";
 import { odooListing, zefixEntry, arkOrganization } from "@/src/lib/structuredData";
 import { homeDirectAnswer } from "@/src/lib/home-content";
@@ -90,7 +91,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
           facts={heroFacts}
           directAnswer={directAnswer}
           offer={<EstimateExample locale={activeLocale} />}
-          estimate={agentT("Scope")}
+          estimate={<EstimateScope locale={activeLocale} />}
         />
       </section>
       <Services locale={activeLocale} />

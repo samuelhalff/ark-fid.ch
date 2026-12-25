@@ -242,3 +242,18 @@ test("Italian is a team language only, for both customer service channels", () =
   assert.equal(org.contactPoint.length, 2);
   for (const channel of org.contactPoint) assert.deepEqual(channel.availableLanguage, LOCALES);
 });
+
+test("the home scope lists the supported cards and a separate written-offer route", async () => {
+  const { EstimateScope } = await import("../components/agent/estimate-scope.tsx");
+  const { cardKeys } = await import("./agent/fees.ts");
+  for (const locale of LOCALES) {
+    const stream = await renderToReadableStream(createElement(EstimateScope, { locale }));
+    const doc = parseDocument(await new Response(stream).text());
+    const descriptions = DomUtils.getElementsByTagName("dd", doc);
+    assert.equal(descriptions.length, 2);
+    const labels = DomUtils.textContent(descriptions[0]).split(" · ");
+    assert.equal(new Set(labels).size, cardKeys.length);
+    assert.ok(labels.includes("Pack Compta Starter"));
+    assert.ok(DomUtils.textContent(descriptions[1]).trim());
+  }
+});
