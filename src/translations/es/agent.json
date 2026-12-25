@@ -1,7 +1,7 @@
 {
     "Title": "Presupuesto instantáneo",
     "Subtitle": "Obtenga una estimación orientativa sin dar sus datos de contacto.",
-    "Intro": "Tras la primera respuesta puede solicitar una oferta por escrito. Un especialista confirma el presupuesto.",
+    "Intro": "Tras la primera respuesta, puede solicitar una oferta por escrito o pedir que le llamemos.",
     "EstimateTitle": "Estimación orientativa",
     "EstimateTips": "Indique el servicio, la forma jurídica y el número mensual de facturas o nóminas.",
     "Lead": {
@@ -64,6 +64,6 @@
             "{service}: ¿cómo solicito una oferta por escrito?"
         ]
     },
-    "Disclaimer": "Las respuestas son orientativas y serán confirmadas por un especialista.",
+    "Disclaimer": "Las respuestas son orientativas. Si solicita una oferta por escrito, un especialista confirma el presupuesto.",
     "AttributionNotice": "Junto con su solicitud enviamos también cómo llegó a nuestro sitio (canal de llegada, sitio de origen, campaña, primera página visitada), salvo si ha rechazado las cookies: nunca la lista de páginas vistas. Más detalles en nuestra política de privacidad."
 }

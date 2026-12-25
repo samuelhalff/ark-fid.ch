@@ -1,5 +1,5 @@
 import React from "react";
-import { buildFoundViaStrings } from "@/src/lib/found-via";
+import { buildContactFormStrings } from "@/src/lib/contact-form-strings";
 import { headers } from "next/headers";
 import { Metadata } from "next";
 import { LazyContactFormWithSkeleton as ContactForm } from "@/src/components/ui/lazy-contact-form";
@@ -49,51 +49,8 @@ export default async function ServicesPage(
   });
 
   const t = await getTranslations(locale, "contact");
-  const contactStrings = {
-    title: (t("Title") as string) || "Get in Touch",
-    subtitle: (t("Subtitle") as string) || "",
-    labels: {
-      name: (t("Form.Name") as string) || "Name",
-      companyName:
-        (t("Form.CompanyName") as string) || "Company Name (Optional)",
-      phone: (t("Form.Phone") as string) || "Phone Number (Optional)",
-      email: (t("Form.Email") as string) || "Email",
-      message: (t("Form.Message") as string) || "Message",
-      consent: (t("Form.Consent") as string) || "I consent to being contacted",
-      submit: (t("Form.Submit") as string) || "Submit",
-      sending: (t("Form.Sending") as string) || "Sending...",
-      attributionNotice: t("Form.AttributionNotice") as string,
-      moreDetails: t("Form.MoreDetails") as string,
-    },
-    placeholders: {
-      name: (t("Form.Placeholders.Name") as string) || "Your name",
-      companyName:
-        (t("Form.Placeholders.CompanyName") as string) || "Company name",
-      phone: (t("Form.Placeholders.Phone") as string) || "Phone number",
-      email: (t("Form.Placeholders.Email") as string) || "email@example.com",
-      message: (t("Form.Placeholders.Message") as string) || "How can we help?",
-    },
-    errors: {
-      required: (t("Errors.Required") as string) || "This field is required",
-      invalidEmail:
-        (t("Errors.InvalidEmail") as string) || "Invalid email address",
-      maxLength: (t("Errors.MaxLength") as string) || "Message is too long",
-      consent: (t("Errors.Consent") as string) || "Please provide consent",
-    },
-    toasts: {
-      success:
-        (t("Form.Success") as string) || "Thanks! We'll get back to you soon.",
-      error: (t("Form.Error") as string) || "Something went wrong.",
-      verification:
-        (t("Form.VerificationError") as string) ||
-        "We could not verify your request. Please try again.",
-      rateLimited:
-        (t("Form.RateLimited") as string) ||
-        "Too many messages. Please try again later.",
-      notifications: (t("Form.Notifications") as string) || undefined,
-    },
-    foundVia: buildFoundViaStrings(t),
-  } as const;
+  const tFooter = await getTranslations(locale, "footer");
+  const contactStrings = buildContactFormStrings(locale, t, tFooter);
 
   return (
     <div

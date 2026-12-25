@@ -463,6 +463,8 @@ Clés synchronisées en français, anglais, allemand, espagnol et portugais.
 | --- | --- | --- |
 | `agent.json` | `EstimateTitle`, `Suggestions.ServiceItems[2]` | Estimation indicative et question sur l’offre écrite |
 | `contact.json` | `Form.Subject`, `Form.ChooseSubject`, `Form.MessageHelp`, `Form.RequiredFields`, `Form.ExtraDetails`, `Form.DataUse` | Libellés du formulaire, aide, précisions et transmission des données |
+| `faq.json` | `Question11` à `Question16`, `Answer11` à `Answer16` | Même ordre dans les cinq langues, dont les délais de constitution (11), le siège (14), les honoraires (15) et la fiscalité (16) |
+| `home.json`, `accounting.json`, `odoo.json` | `Hero.OdooListingBadge` | Inscription dans l’annuaire des fiduciaires Odoo |
 | `outsourcing.json` | `Presentation.Handover.Title`, `Presentation.Handover.Steps` | Étapes de la reprise comptable |
 | `ressources.json` | `Contents`, `Categories.liquidation` | Sommaire des articles et classement de la liquidation |
 

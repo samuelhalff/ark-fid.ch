@@ -214,7 +214,7 @@ export function CtaBanner({
                 size="lg"
                 variant="brand"
                 className={cn(
-                  "w-full rounded-full sm:w-auto sm:min-w-[14rem]",
+                  "h-auto min-h-10 w-full rounded-full py-2 sm:w-auto sm:min-w-[14rem]",
                   "btn-main-cta",
                 )}
               >
@@ -224,7 +224,7 @@ export function CtaBanner({
                   locale={primary.locale}
                   prefetch={false}
                 >
-                  <span>{primary.label}</span>
+                  <span className="min-w-0 whitespace-normal">{primary.label}</span>
                 </TrackedLink>
               </Button>
             ) : null}

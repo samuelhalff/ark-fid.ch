@@ -1,5 +1,5 @@
 import PageFaq from "@/src/components/site/page-faq";
-import { buildFoundViaStrings } from "@/src/lib/found-via";
+import { buildContactFormStrings } from "@/src/lib/contact-form-strings";
 import { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { generateMetadataForPage } from "@/src/lib/metadata";
@@ -96,11 +96,10 @@ export default async function ContactPage(
     ],
   } as const;
 
+  const formStrings = buildContactFormStrings(locale, t, tFooter);
   const strings = {
-    title:
-      typeof t("Title") === "string" ? (t("Title") as string) : "Get in Touch",
-    subtitle:
-      typeof t("Subtitle") === "string" ? (t("Subtitle") as string) : "",
+    title: formStrings.title,
+    subtitle: formStrings.subtitle,
     bookingDescription:
       (t("BookingDescription") as string) ||
       "Best for a planned discussion with our team.",
@@ -116,59 +115,6 @@ export default async function ContactPage(
         (t("WhatsApp.Description") as string) ||
         "Quick questions, quick replies.",
     },
-    labels: {
-      name: (t("Form.Name") as string) || "Name",
-      companyName:
-        (t("Form.CompanyName") as string) || "Company Name (Optional)",
-      phone: (t("Form.Phone") as string) || "Phone Number (Optional)",
-      subject: t("Form.Subject") as string,
-      messageHelp: t("Form.MessageHelp") as string,
-      requiredFields: t("Form.RequiredFields") as string,
-      extraDetails: t("Form.ExtraDetails") as string,
-      dataUse: t("Form.DataUse") as string,
-      privacy: tFooter("Legal.Privacy") as string,
-      privacyHref: `${localePrefix}/legal/privacy/`,
-      email: (t("Form.Email") as string) || "Email",
-      message: (t("Form.Message") as string) || "Message",
-      consent: (t("Form.Consent") as string) || "I consent to being contacted",
-      submit: (t("Form.Submit") as string) || "Submit",
-      sending: (t("Form.Sending") as string) || "Sending...",
-      attributionNotice: t("Form.AttributionNotice") as string,
-      moreDetails: t("Form.MoreDetails") as string,
-    },
-    placeholders: {
-      name: (t("Form.Placeholders.Name") as string) || "Your name",
-      companyName:
-        (t("Form.Placeholders.CompanyName") as string) || "Company name",
-      phone: (t("Form.Placeholders.Phone") as string) || "Phone number",
-      subject: t("Form.ChooseSubject") as string,
-      email: (t("Form.Placeholders.Email") as string) || "email@example.com",
-      message: (t("Form.Placeholders.Message") as string) || "How can we help?",
-    },
-    errors: {
-      required: (t("Errors.Required") as string) || "This field is required",
-      invalidEmail:
-        (t("Errors.InvalidEmail") as string) || "Invalid email address",
-      maxLength: (t("Errors.MaxLength") as string) || "Message is too long",
-      consent: (t("Errors.Consent") as string) || "Please provide consent",
-    },
-    toasts: {
-      success:
-        (t("Form.Success") as string) || "Thanks! We'll get back to you soon.",
-      error: (t("Form.Error") as string) || "Something went wrong.",
-      verification:
-        (t("Form.VerificationError") as string) ||
-        "We could not verify your request. Please try again.",
-      rateLimited:
-        (t("Form.RateLimited") as string) ||
-        "Too many messages. Please try again later.",
-      notifications: (t("Form.Notifications") as string) || undefined,
-    },
-    foundVia: buildFoundViaStrings(t),
-    subjects: services.map((service) => ({
-      label: tServices(service.titleKey) as string,
-      value: service.href.replace("/services/", ""),
-    })),
   } as const;
   return (
     <div className="mx-auto w-full max-w-[1240px] px-5 py-8 sm:px-8 sm:py-10">
@@ -254,7 +200,11 @@ export default async function ContactPage(
             showTitle={true}
             showSubtitle={false}
             strings={{
-              ...strings,
+              ...formStrings,
+              subjects: services.map((service) => ({
+                label: tServices(service.titleKey) as string,
+                value: service.href.replace("/services/", ""),
+              })),
               title: locale === "fr" ? "Écrivez-nous" : strings.orContactUs,
             }}
             cardClassName="rounded-[24px] bg-card shadow-sm"

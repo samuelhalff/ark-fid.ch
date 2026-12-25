@@ -215,7 +215,7 @@ export default async function AgentPage(
     },
     disclaimer: text(
       "Disclaimer",
-      "Responses are indicative and will be confirmed by a specialist.",
+      "Responses are indicative. If you request a written offer, a specialist confirms the quote.",
     ),
     attributionNotice: text(
       "AttributionNotice",

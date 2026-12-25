@@ -8,6 +8,7 @@ import test from "node:test";
 import fs from "node:fs";
 import path from "node:path";
 import { SERVICE_PAGES, dedupeLongForm, readLongFormSections, splitSentences, AUDIENCE_TITLE, SEARCH_INTENT_TITLE } from "./service-pages.ts";
+import { buildContactFormStrings } from "./contact-form-strings.ts";
 import { CONTACT_SERVICE_IDS } from "./contact-service.ts";
 import { OFFER_LIST } from "./offers.ts";
 
@@ -15,6 +16,20 @@ const LOCALES = ["fr", "en", "de", "es", "pt"] as const;
 const ROOT = process.cwd();
 const read = (l: string, ns: string) =>
   JSON.parse(fs.readFileSync(path.join(ROOT, "src", "translations", l, `${ns}.json`), "utf8"));
+
+test("shared contact form has localized disclosure, privacy link and field labels", () => {
+  for (const locale of LOCALES) {
+    const translate = (namespace: string) => {
+      const data = read(locale, namespace);
+      return (key: string) => key.split(".").reduce((obj, k) => obj?.[k], data);
+    };
+    const { labels } = buildContactFormStrings(locale, translate("contact"), translate("footer"));
+    for (const key of ["dataUse", "privacy", "requiredFields", "extraDetails"] as const) {
+      assert.ok(labels[key]?.trim(), `${locale}: missing ${key}`);
+    }
+    assert.equal(labels.privacyHref, `/${locale}/legal/privacy/`);
+  }
+});
 
 test("one config per contact service id, pointing at a route that uses the template", () => {
   assert.deepEqual(Object.keys(SERVICE_PAGES).sort(), [...CONTACT_SERVICE_IDS].sort());

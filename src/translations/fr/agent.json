@@ -1,7 +1,7 @@
 {
     "Title": "Devis instantané",
     "Subtitle": "Posez une question sans donner vos coordonnées. Vous obtenez une estimation indicative.",
-    "Intro": "Après la première réponse, vous pouvez demander une offre écrite. Un spécialiste confirme le devis.",
+    "Intro": "Après la première réponse, vous pouvez demander une offre écrite ou un rappel.",
     "EstimateTitle": "Estimation indicative",
     "EstimateTips": "Précisez le service, la forme juridique et le volume mensuel de factures ou de salaires.",
     "Lead": {
@@ -64,6 +64,6 @@
             "{service} : comment demander une offre écrite ?"
         ]
     },
-    "Disclaimer": "Les réponses sont indicatives et seront confirmées par un spécialiste.",
+    "Disclaimer": "Les réponses sont indicatives. Si vous demandez une offre écrite, un spécialiste confirme le devis.",
     "AttributionNotice": "Avec votre demande, nous transmettons aussi la façon dont vous avez trouvé notre site (canal d'arrivée, site d'origine, campagne, première page visitée), sauf si vous avez refusé les cookies : jamais la liste des pages consultées. Détails dans notre politique de confidentialité."
 }

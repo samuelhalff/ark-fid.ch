@@ -1,7 +1,7 @@
 {
     "Title": "Sofortangebot",
     "Subtitle": "Sie erhalten eine unverbindliche Schätzung, ohne Kontaktdaten anzugeben.",
-    "Intro": "Nach der ersten Antwort können Sie eine schriftliche Offerte anfordern. Eine Fachperson bestätigt die Offerte.",
+    "Intro": "Nach der ersten Antwort können Sie eine schriftliche Offerte oder einen Rückruf anfordern.",
     "EstimateTitle": "Unverbindliche Schätzung",
     "EstimateTips": "Nennen Sie die Leistung, die Rechtsform und die monatliche Anzahl Rechnungen oder Lohnabrechnungen.",
     "Lead": {
@@ -64,6 +64,6 @@
             "{service}: Wie fordere ich eine schriftliche Offerte an?"
         ]
     },
-    "Disclaimer": "Antworten sind indikativ und werden von einem Spezialisten bestätigt.",
+    "Disclaimer": "Die Antworten sind unverbindlich. Wenn Sie eine schriftliche Offerte anfordern, bestätigt eine Fachperson die Offerte.",
     "AttributionNotice": "Mit Ihrer Anfrage übermitteln wir auch, wie Sie auf unsere Website gekommen sind (Zugangskanal, verweisende Website, Kampagne, erste besuchte Seite), ausser wenn Sie Cookies abgelehnt haben: nie die Liste der angesehenen Seiten. Details in unserer Datenschutzerklärung."
 }

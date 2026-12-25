@@ -73,6 +73,11 @@ export function agentLeadContactWithinLimits(contact: { name: string; email: str
 // 2. Consent projection: CRM payload and analytics payload, kept apart
 // ---------------------------------------------------------------------------
 
+/** Same-origin requests must never carry the page query in Referer, even before consent. */
+export function fetchLead(input: RequestInfo | URL, init: RequestInit) {
+  return fetch(input, { ...init, referrerPolicy: "origin" });
+}
+
 export type LeadForm = "contact" | "agent_lead";
 export type LeadMethod = "contact_form" | "instant_quote";
 

@@ -8,6 +8,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
 import path from "node:path";
+import { locales } from "./i18n-locales.ts";
+import { buildOrganizationGraph, odooListing } from "./structuredData.ts";
+import { SERVICE_PAGES } from "./service-pages.ts";
 import { llmsTxt } from "./llms.ts";
 import { llmsFullTxt } from "./llms-full.ts";
 import { PUBLIC_LOCALES, canonicalLinks, canonicalUrl, pageUrl, publicPages } from "./public-pages.ts";
@@ -93,6 +96,43 @@ test("the instant-quote assistant is a request channel next to the contact form"
   }
   const channels = txt.slice(txt.indexOf("## How to request a quote"));
   assert.ok(channels.indexOf("/fr/agent/") < channels.indexOf("/fr/contact/"));
+});
+
+test("both exports explain anonymous estimates and explicit offer or callback requests", () => {
+  for (const l of PUBLIC_LOCALES) {
+    const agent = JSON.parse(fs.readFileSync(`src/translations/${l}/agent.json`, "utf8"));
+    const summary = `${agent.Subtitle} ${agent.Intro}`;
+    assert.match(summary, l === "fr"
+      ? /sans donner vos coordonnées.*estimation indicative.*première réponse.*demander une offre écrite ou un rappel/
+      : /without giving contact details.*indicative estimate.*first reply.*request a written offer or a callback/);
+    for (const p of ["/contact", "/agent"]) {
+      const block = full.split("\n---\n").find((b) => b.includes(`URL: ${pageUrl(p, l)}\n`));
+      assert.ok(block?.includes(summary), `${l}${p}`);
+    }
+    assert.ok(txt.includes(summary), l);
+  }
+  for (const output of [txt, full]) {
+    assert.ok(!/confirmed by a specialist|confirmée (?:ensuite )?par un spécialiste|For a written request, use|Pour une demande écrite, utilisez/i.test(output));
+  }
+});
+
+test("Odoo evidence is a directory listing, without a partner claim", () => {
+  const claim = /\bodoo(?:[’']s)?(?: official)?[- ](?:partners?|partenaire|parceiro|socio)\b|\b(?:partner|partenaire|parceiro|socio)(?: (?:officiel|oficial))?(?: de| da| d[’']| of)?[- ]?odoo\b|\b(?:official partner|partenaire officiel)\b/i;
+  for (const l of locales) {
+    const graph = JSON.stringify(buildOrganizationGraph(l));
+    assert.ok(graph.includes(odooListing));
+    assert.doesNotMatch(graph, claim, l);
+    const dir = path.join("src/translations", l);
+    for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+      const content = fs.readFileSync(path.join(dir, file), "utf8");
+      assert.equal(content.match(claim)?.[0], undefined, `${l}/${file}`);
+    }
+  }
+  assert.doesNotMatch(JSON.stringify(SERVICE_PAGES), claim);
+  for (const output of [txt, full]) {
+    assert.equal(output.match(claim)?.[0], undefined);
+    assert.ok(output.includes("Odoo’s accounting-firm directory"));
+  }
 });
 
 test("llms-full.txt: each Starter price carries its conditions", () => {

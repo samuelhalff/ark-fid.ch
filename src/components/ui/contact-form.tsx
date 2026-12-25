@@ -9,6 +9,7 @@ import {
   clearSubmissionId,
   getSubmissionId,
   leadFingerprint,
+  fetchLead,
   projectLead,
   readLeadOutcome,
 } from "@/src/lib/lead-contract";
@@ -111,11 +112,11 @@ interface ContactFormProps {
       /** One-line notice about the attribution sent with the message. */
       attributionNotice?: string;
       messageHelp?: string;
-      requiredFields?: string;
-      extraDetails?: string;
-      dataUse?: string;
-      privacy?: string;
-      privacyHref?: string;
+      requiredFields: string;
+      extraDetails: string;
+      dataUse: string;
+      privacy: string;
+      privacyHref: string;
       /** Summary of the disclosure holding the optional fields; without it they show directly. */
       moreDetails?: string;
     };
@@ -318,7 +319,7 @@ const ContactForm: FC<ContactFormProps> = ({
         form: "contact",
         foundVia: found.foundVia,
       });
-      const res = await fetch("/api/contact/", {
+      const res = await fetchLead("/api/contact/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
