@@ -11,7 +11,7 @@ Reprend la méthode de guide-assurance.ch (24.11.2026) et ce qui a été appris 
 
 ## Ce qui pesait sur l'accueil (mobile simulé)
 - Les bibliothèques de mesure : gtag.js, gtm.js, posthog-js et son enregistreur, environ 1,1 s de script, démarrées juste après le chargement, donc dans la fenêtre du TBT.
-- Le bouton WhatsApp reste masqué sur le premier écran. Après défilement, un `IntersectionObserver` surveille la zone du bouton. Les ajouts dans `main` sont pris en compte sans relire la géométrie à chaque mutation. Le CSS masque le bouton pendant le consentement et les autres dialogues.
+- Dès 768 px, un `IntersectionObserver` repère les commandes et fins de texte à droite de l’écran, y compris dans le pied de page chargé en différé. Le bouton WhatsApp se place au-dessus du bandeau de consentement et de la zone de saisie. Il se masque en cas de chevauchement ou d’ouverture d’un autre dialogue.
 
 ## Règle appliquée
 - Une seule porte, `src/lib/first-interaction.ts` : après le chargement, au premier geste (pointeur, touche, défilement), sinon 8 s après le chargement, puis en temps libre. Le même raisonnement est dans l'amorce en ligne de `consent-mode.ts` pour gtag.js et gtm.js (tests : `consent-mode.test.ts`).
@@ -27,7 +27,7 @@ Reprend la méthode de guide-assurance.ch (24.11.2026) et ce qui a été appris 
 ## Premier écran mobile et bandeau cookies (24.11.2026)
 - Tester à 375 × 600 et 390 × 660 px (Safari avec ses barres), bandeau ouvert et fermé, et regarder la capture : à 390 × 844, les boutons semblaient visibles mais ne l'étaient pas sur un vrai téléphone.
 - Titre de 30 px sous 400 px de large, une phrase d'introduction, bouton principal à la couleur de la marque (variante `brand`, jeton `--brand-foreground`), espacements resserrés sous la note Google.
-- Bulle WhatsApp affichée seulement après le premier écran, pour ne jamais couvrir un bouton du hero.
+- Sous 768 px, WhatsApp reste dans l’en-tête à côté du menu, avec une zone tactile de 44 × 44 px.
 - Bandeau cookies compact sur mobile (moins d'un tiers de l'écran, boutons côte à côte), fond plein `bg-card` avec bord, focus sur le panneau et non sur un lien.
 - Brotli impossible ici : l'hébergement mutualisé Infomaniak gère le serveur web (gzip seulement). Sur un VPS avec notre nginx, brotli a réduit le HTML de 27 à 39 % (guide-assurance.ch).
 

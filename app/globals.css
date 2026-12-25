@@ -574,10 +574,15 @@ summary.faq-summary::marker {
   }
 }
 
-/* Keep the shortcut out of the focus order while a dialog (including consent)
-   is open. The assistant uses an inline action instead. */
+/* Reserve the shortcut height and offset below the final line. */
+@media (min-width: 768px) {
+  [data-locale] > footer {
+    padding-bottom: calc(var(--floating-secondary-bottom) + 4rem);
+  }
+}
+
 .whatsapp-float-entry:not([data-clear]),
-body:has([aria-modal="true"], .agent-page, form:focus-within) .whatsapp-float-entry,
+body:has([aria-modal="true"]:not([aria-labelledby="cookie-consent-title"])) .whatsapp-float-entry,
 body:has([aria-modal="true"]) .agent-whatsapp {
   visibility: hidden;
 }

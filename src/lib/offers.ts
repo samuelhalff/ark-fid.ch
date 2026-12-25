@@ -477,7 +477,7 @@ export function offerFactLines(): string[] {
 /** Facts for the assistant's system prompt, in English. */
 export function offerFactsForAssistant(): string {
   return [
-    "Prices published on ark-fid.ch (quote only these, with their conditions; never state any other price):",
+    "Ark fees published on ark-fid.ch (quote with their conditions):",
     ...offerFactLines().map((l) => `- ${l}`),
   ].join("\n");
 }

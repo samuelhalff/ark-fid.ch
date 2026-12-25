@@ -931,6 +931,7 @@ export default function AgentChat({
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            "Accept-Language": document.documentElement.lang,
           },
           // The explicit request (offer or callback), the details it needs and the
           // conversation so far: the only request that creates a lead.
@@ -1498,6 +1499,7 @@ export default function AgentChat({
 
       {/* Keep the first draft in the page flow. Pin the composer once the conversation starts. */}
       <div
+        data-agent-composer
         ref={composerRef}
         className={cn(
           "px-5 pt-3 sm:px-8",
@@ -1528,37 +1530,42 @@ export default function AgentChat({
             </p>
           )}
           {/* The only way to a lead: an explicit request, once the assistant has answered. */}
-          {hasAssistantReply && !leadConfirmed && (
+          {(hasAssistantReply || leadConfirmed) && (
             <div role="group" aria-label={strings.lead.actionsLabel} className="mb-3 flex flex-wrap gap-2">
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => openLeadDialog("offer")}
-                disabled={!hydrated || sending || leadSubmitting}
-                aria-busy={!hydrated || undefined}
-                aria-haspopup="dialog"
-                className="rounded-full"
-              >
-                {strings.lead.offerButton}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => openLeadDialog("callback")}
-                disabled={!hydrated || sending || leadSubmitting}
-                aria-busy={!hydrated || undefined}
-                aria-haspopup="dialog"
-                className="rounded-full"
-              >
-                {strings.lead.callbackButton}
-              </Button>
+              {!leadConfirmed && (
+                <>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => openLeadDialog("offer")}
+                    disabled={!hydrated || sending || leadSubmitting}
+                    aria-busy={!hydrated || undefined}
+                    aria-haspopup="dialog"
+                    className="rounded-full"
+                  >
+                    {strings.lead.offerButton}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => openLeadDialog("callback")}
+                    disabled={!hydrated || sending || leadSubmitting}
+                    aria-busy={!hydrated || undefined}
+                    aria-haspopup="dialog"
+                    className="rounded-full"
+                  >
+                    {strings.lead.callbackButton}
+                  </Button>
+                </>
+              )}
               <Button asChild size="sm" variant="outline" className="agent-whatsapp rounded-full max-sm:size-8 max-sm:has-[>svg]:px-0">
                 <a
                   href={WHATSAPP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={strings.lead.whatsappOpen}
+                  onClick={() => trackEvent("contact_channel_click", { channel: "whatsapp", placement: "agent" })}
                 >
                   <WhatsAppIcon className="size-5 sm:size-4" />
                   <span className="sr-only sm:not-sr-only">{strings.lead.whatsappLabel}</span>
