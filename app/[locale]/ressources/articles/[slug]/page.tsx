@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import type { Components } from "react-markdown";
+import { deadlineTable } from "@/src/lib/deadline-table";
 import remarkGfm from "remark-gfm";
 import ContactSection from "../components/ContactSection";
 import ArticleContextualCTA from "@/src/components/ui/article-contextual-cta";
@@ -93,7 +94,7 @@ const buildMarkdownComponents = (locale: Locale, lineOffset = 0): Components => 
   },
   table({ node: _node, className, ...props }) {
     return (
-      <div tabIndex={0} className="my-6 overflow-x-auto focus-visible:ring-2 focus-visible:ring-brand">
+      <div tabIndex={className === "deadline-table" ? undefined : 0} className="my-6 overflow-x-auto focus-visible:ring-2 focus-visible:ring-brand">
         <table className={["w-full", className].filter(Boolean).join(" ")} {...props} />
       </div>
     );
@@ -235,7 +236,9 @@ export default async function ArticlePage(props: Params) {
   const baseUrl = "https://ark-fid.ch";
   const articleUrl = `${baseUrl}/${locale}/ressources/articles/${params.slug}/`;
   const section = getArticleSection(article, ressources.Categories);
-  const crumbTitle = article.category === "liquidation" ? `${section} · ${article.title}` : article.title;
+  const liquidation = article.slug === "liquidation-societe-suisse";
+  const crumbTitle = liquidation ? section : article.title;
+  const rehypePlugins = liquidation ? [deadlineTable] : [];
   const breadcrumbJsonLd = buildBreadcrumbList([
     {
       name: (tNav("Home") as string) || "Home",
@@ -407,14 +410,20 @@ export default async function ArticlePage(props: Params) {
           },
           { segment: params.slug, label: crumbTitle },
         ]}
-        maxLabelChars={56}
+        maxLabelChars={0}
         hideRootWhenDuplicate={false}
       />
       <h1 className="text-3xl sm:text-4xl font-bold mb-4 text-center">
         {article.title}
       </h1>
       {/* Feature image intentionally not displayed to keep layout compact */}
-      <p className="mb-4 text-base sm:text-lg text-center">{article.description}</p>
+      {liquidation ? (
+        <aside className="mb-5 border-l-2 border-primary pl-4 text-base leading-7">
+          <p>{article.description}</p>
+        </aside>
+      ) : (
+        <p className="mb-4 text-base sm:text-lg text-center">{article.description}</p>
+      )}
       {contents.length >= 3 && (
         <details className="mb-5 rounded-xl bg-surface-warm px-5 py-3">
           <summary className="cursor-pointer font-semibold">{tRessources("Contents") as string}</summary>
@@ -522,6 +531,7 @@ export default async function ArticlePage(props: Params) {
       >
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
+          rehypePlugins={rehypePlugins}
           components={buildMarkdownComponents(locale)}
         >
           {articleFirstHalf}
@@ -562,7 +572,7 @@ export default async function ArticlePage(props: Params) {
                 secondaryText={
                   (servicePath && serviceCtaLabel) ||
                   (tRessources("ContextualCTA.SecondaryCTA") as string) ||
-                  "Instant quote"
+                  "Instant estimate"
                 }
                 secondaryHref={
                   servicePath && serviceCtaLabel
@@ -582,6 +592,7 @@ export default async function ArticlePage(props: Params) {
         {articleSecondHalf && (
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
+            rehypePlugins={rehypePlugins}
             components={buildMarkdownComponents(locale, secondOffset)}
           >
             {articleSecondHalf}
@@ -659,7 +670,7 @@ export default async function ArticlePage(props: Params) {
               }
               secondaryButtonText={
                 (tRessources("Contact.SecondaryButtonText") as string) ||
-                "Get an instant quote"
+                "Get an instant estimate"
               }
               primaryCta="article_end_contact"
               secondaryCta="article_end_agent"

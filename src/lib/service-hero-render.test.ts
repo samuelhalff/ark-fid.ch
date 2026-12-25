@@ -7,6 +7,11 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToReadableStream } from "react-dom/server";
 
+import { getOfferScope, offerPrice, offerStatement } from "./offers.ts";
+import { deadlineTable } from "./deadline-table.ts";
+import { loadRessourcesData } from "./ressources.ts";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { getTranslations } from "./i18n.ts";
 import { odooListing } from "./structuredData.ts";
 import { SERVICE_PAGES } from "./service-pages.ts";
@@ -55,5 +60,36 @@ test("accounting heroes link to the Odoo accounting firm directory in every loca
     assert.ok(html.includes(`href="${odooListing}"`), locale);
     assert.ok(html.includes(t("Hero.OdooListingBadge")), locale);
     assert.doesNotMatch(html, /\b(?:partner|partenaire|socio|parceiro)\b/i, locale);
+  }
+});
+
+test("Starter headline, scope and fees are listed once before the actions", async () => {
+  for (const locale of LOCALES) {
+    const price = offerPrice("accountingStarter", locale);
+    const stream = await renderToReadableStream(createElement(ServiceHero, {
+      config: SERVICE_PAGES.accounting, locale, t: await getTranslations(locale, "accounting"),
+      instantQuote: "Estimate", facts: { price: offerStatement("accountingStarter", locale), priceId: "offer-scope-accounting" },
+    }));
+    const html = (await new Response(stream).text()).replaceAll("&#x27;", "'");
+    const scope = getOfferScope("accounting", locale)!;
+    assert.equal(html.split(price).length, 2);
+    const block = html.slice(html.indexOf(price), html.indexOf("</dl>"));
+    assert.equal(block.match(/<dt /g)?.length, 3);
+    for (const line of [...scope.included, ...scope.excluded, scope.note!]) assert.ok(block.includes(line), line);
+    assert.ok(html.indexOf("</dl>") < html.indexOf("Estimate"));
+  }
+});
+
+test("each liquidation deadline cell carries its own translated column heading", async () => {
+  for (const locale of LOCALES) {
+    const article = loadRessourcesData(locale).Articles?.find((a) => a.slug === "liquidation-societe-suisse");
+    const stream = await renderToReadableStream(createElement(ReactMarkdown, {
+      remarkPlugins: [remarkGfm], rehypePlugins: [deadlineTable],
+    }, article!.content));
+    const html = await new Response(stream).text();
+    const headers = [...html.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map((m) => m[1]);
+    assert.equal(headers.length, 3);
+    assert.deepEqual([...html.matchAll(/<td data-label="([^"]+)"/g)].map((m) => m[1]), Array(5).fill(headers).flat());
+    assert.match(html, /class="deadline-table"/);
   }
 });

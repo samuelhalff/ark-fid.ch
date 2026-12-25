@@ -3,7 +3,6 @@
 import { useState } from "react";
 import LoadMoreControls from "@/src/components/ui/load-more-controls";
 import ResourceGrid from "./ResourceGrid";
-import { cn } from "@/src/lib/utils";
 import {
   buildResourceCategories,
   type ResourceCategoryId,
@@ -65,37 +64,19 @@ export default function ProgressiveResourceGrid({
 
   return (
     <>
-      {/* One scrollable row on mobile (the wrapped pills took ~400 px before
-          the first article); wrapped from sm up. */}
-      <div className="-mx-5 mb-6 flex gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-        <button
-          type="button"
-          onClick={() => setFilter("all")}
-          className={cn(
-            "shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] shadow-sm transition-colors",
-            activeCategory === "all"
-              ? "bg-brand text-brand-foreground"
-              : "bg-surface-warm text-muted-foreground hover:text-foreground"
-          )}
-        >
-          {categoryLabels.all}
-        </button>
-        {categories.items.map((category) => (
-          <button
-            key={category.id}
-            type="button"
-            onClick={() => setFilter(category.id)}
-            className={cn(
-              "shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] shadow-sm transition-colors",
-              activeCategory === category.id
-                ? "bg-brand text-brand-foreground"
-                : "bg-surface-warm text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {category.label}
-          </button>
+      <select
+        aria-label={categoryLabels.all}
+        className="mb-6 min-h-12 w-full rounded-xl border border-border bg-background px-4 font-medium sm:max-w-sm"
+        value={activeCategory}
+        onChange={(event) => setFilter(event.currentTarget.value as ResourceCategoryId | "all")}
+      >
+        <option value="all">{categoryLabels.all} ({articles.length})</option>
+        {categories.items.map(({ id, label }) => (
+          <option key={id} value={id}>
+            {label} ({articles.filter((article) => categories.bySlug[article.slug] === id).length})
+          </option>
         ))}
-      </div>
+      </select>
       <ResourceGrid
         articles={filteredArticles}
         locale={locale}

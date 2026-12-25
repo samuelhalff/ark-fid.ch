@@ -406,7 +406,7 @@ export default async function RessourcesPage(
         }
         secondaryButtonText={
           (tRessources("Contact.SecondaryButtonText") as string) ||
-          "Get an instant quote"
+          "Get an instant estimate"
         }
       />
     </main>
