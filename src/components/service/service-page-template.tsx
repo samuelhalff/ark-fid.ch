@@ -73,7 +73,6 @@ export default async function ServicePageTemplate({
   const facts: HeroFacts = {
     audience,
     estimate: agent(card === "payroll" ? "PayrollGuidance" : card ? "Guidance" : "Tailored"),
-    request: agent("Request"),
     price: config.offer
       ? text(t, "TypicalSituations.PriceNote") || offerStatement(config.offer, locale)
       : undefined,
@@ -102,7 +101,7 @@ export default async function ServicePageTemplate({
         config={config}
         locale={locale}
         t={t}
-        instantQuote={agent("Action")}
+        agent={agent}
         facts={facts}
       />
       <Breadcrumbs
@@ -138,8 +137,8 @@ export default async function ServicePageTemplate({
             service={config.id}
             className=""
             title={text(t, "Presentation.CalloutTitle") || undefined}
-            description={text(t, "Presentation.CalloutText") || undefined}
-            primaryLabel={agent("Request")}
+            description={text(t, "Presentation.CalloutText") || text(tContact, "Form.MessageHelp")}
+            primaryLabel={agent(card ? "Request" : "WrittenOffer")}
           />
         </div>
       </div>

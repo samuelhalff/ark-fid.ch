@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
+import { CONTACT_PENDING_SCRIPT } from "./contact-pending.ts";
 import postcss from "postcss";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
@@ -30,10 +32,38 @@ test("reduced-motion scrolls can reach the lazy form without an interrupted anim
   });
 });
 
-test("formulaire de contact : bouton d'envoi désactivé jusqu'à l'hydratation, état annoncé", () => {
+test("early contact activations reveal the notice without replay or interception once ready", () => {
+  const notice = { hidden: true };
+  let click!: (e: Event) => void;
+  const document = {
+    addEventListener(type: string, handler: typeof click, capture: boolean) {
+      assert.equal(type, "click");
+      assert.equal(capture, true);
+      click = handler;
+    },
+    getElementById: (id: string) => id === "contact-loading" ? notice : null,
+  };
+  runInNewContext(CONTACT_PENDING_SCRIPT, { document });
+  for (const pending of [true, true, false]) {
+    notice.hidden = true;
+    const event = new Event("click", { cancelable: true, bubbles: true });
+    const target = { closest: (selector: string) => pending && selector === "button[data-contact-pending]" };
+    Object.defineProperty(event, "target", { value: target });
+    click(event);
+    assert.equal(event.defaultPrevented, pending);
+    assert.equal(event.cancelBubble, pending);
+    assert.equal(notice.hidden, !pending);
+  }
+});
+
+test("contact locks before lazy validation and only enables native submit after hydration", () => {
   const form = src("../components/ui/contact-form.tsx");
   assert.match(form, /const hydrated = useHydrated\(\);/);
-  assert.match(form, /type="submit"\s+name="submit"\s+disabled=\{sending \|\| !hydrated(?: \|\| form\.formState\.isSubmitting)?\}\s+aria-busy=\{sending \|\| !hydrated \|\| undefined\}[\s\S]{0,200}<HydrationPending hydrated=\{hydrated\} \/>/);
+  assert.match(form, /<ContactSubmit labels=\{labels\} hydrated=\{hydrated\} busy=\{sending \|\| form\.formState\.isSubmitting\}/);
+  assert.match(form, /event\.preventDefault\(\);\s+if \(!hydrated \|\| submittingRef.current\) return;\s+submittingRef.current = true;\s+try \{\s+await form.handleSubmit/);
+  const button = src("../components/ui/contact-request.tsx");
+  assert.match(button, /type=\{hydrated \? "submit" : "button"\}/);
+  assert.match(button, /disabled=\{busy\}/);
 });
 
 test("assistant : envoi et confirmation désactivés jusqu'à l'hydratation", () => {

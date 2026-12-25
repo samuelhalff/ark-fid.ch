@@ -141,7 +141,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
       <FAQ />
       <Testimonials />
       <section id="contact" className="mx-auto w-full max-w-3xl scroll-mt-24 px-5 pb-12 sm:px-8">
-        <ContactForm locale={activeLocale} secondary strings={{ ...strings, title: agentT("Request") }} />
+        <ContactForm locale={activeLocale} strings={{ ...strings, title: agentT("Request") }} />
       </section>
     </div>
   );

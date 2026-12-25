@@ -1,5 +1,7 @@
 {
     "Action": "Assistenten fragen",
+    "AskQuestion": "Eine Frage stellen",
+    "WrittenOffer": "Schriftliche Offerte anfordern",
     "Request": "Offerte oder Rückruf anfordern",
     "Example": "Beispielantwort des Assistenten",
     "ExampleQuestion": "Unsere Genfer GmbH hat zwei Gesellschafter, 150 Buchungen pro Jahr, kein Personal und keine MWST-Pflicht. Was kostet die Buchhaltung?",

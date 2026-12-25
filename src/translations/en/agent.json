@@ -1,5 +1,7 @@
 {
     "Action": "Ask the assistant",
+    "AskQuestion": "Ask a question",
+    "WrittenOffer": "Request a written offer",
     "Request": "Request an offer or a callback",
     "Example": "Example assistant reply",
     "ExampleQuestion": "Our Geneva Sàrl has two partners, 150 entries a year, no employees and no VAT registration. What should we budget for accounting?",

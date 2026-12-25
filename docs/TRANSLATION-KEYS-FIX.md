@@ -500,8 +500,10 @@ Les sources externes sont celles relevées dans la revue. La correction a été 
 
 Keys are available in French, English, German, Spanish and Portuguese.
 
-- `agent.Action` opens the assistant for questions and indicative estimates. It is the primary action on Home and in service introductions.
-- `agent.Request` leads to the written offer or callback form. It is primary on Contact and at the end of service pages. Other placements use a secondary link or button.
+- `agent.Action` opens the assistant for questions and indicative estimates. It is primary on Home and in service introductions with a registry price card, including payroll.
+- `agent.Request` leads to the written offer or callback form. It is primary on Contact and closes priced service pages.
+- Services without a price card lead with `agent.WrittenOffer`. The secondary `agent.AskQuestion` links to the assistant. Both links keep the selected service.
+- `contact.Form.Loading` explains an early activation. `contact.Form.MessageHelp`, `AccountingHelp`, `PayrollHelp`, `OutsourcingHelp` and `CallbackHelp` guide the message by subject and intent.
 - `agent.Scope` names the services with indicative prices. `agent.Tailored` describes guidance for other mandates.
 - `agent.Example` and `agent.ExampleQuestion` label a static illustration. The answer comes from `StarterPrice` and the offers registry. It never starts a conversation.
 - `accounting.Hero.Location` explains how the Geneva office serves clients in Vaud.

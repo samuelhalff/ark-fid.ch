@@ -5,6 +5,7 @@ import { Button } from "@/src/components/ui/button";
 import TrackedLink from "@/src/components/ui/tracked-link";
 import GoogleRating from "@/src/components/ui/google-rating";
 import { tidyTitle, splitTitle } from "@/src/lib/typography";
+import { servicePriceCard } from "@/src/lib/agent/fees";
 import { agentHref, contactHref } from "@/src/lib/contact-service";
 import type { Locale } from "@/src/lib/i18n";
 import type { ServicePageConfig } from "@/src/lib/service-pages";
@@ -16,7 +17,6 @@ export type HeroFacts = {
   /** Price line of the registry (src/lib/offers.ts), with its conditions. */
   price?: string;
   estimate?: string;
-  request?: string;
   priceId?: string;
   /** What the price leaves out (registry sentence) and a link to the full scope block. */
   priceScope?: { text: string; linkLabel: string; href: string };
@@ -29,17 +29,27 @@ export default function ServiceHero({
   config,
   locale,
   t,
-  instantQuote,
+  agent,
   facts,
 }: {
   config: ServicePageConfig;
   locale: Locale;
   t: T;
-  instantQuote: string;
+  agent: T;
   facts: HeroFacts;
 }) {
   const { hero } = config;
   const localePrefix = `/${locale}`;
+  const priced = Boolean(servicePriceCard(config));
+  const assistant = {
+    href: agentHref(localePrefix, config.id),
+    label: text(agent, priced ? "Action" : "AskQuestion"),
+  };
+  const contact = {
+    href: contactHref(localePrefix, config.id),
+    label: text(agent, priced ? "Request" : "WrittenOffer"),
+  };
+  const [primary, secondary] = priced ? [assistant, contact] : [contact, assistant];
   const { title, subtitle } = splitTitle(text(t, "Hero.Title") || hero.titleFallback);
   const split = config.id === "accounting" || config.id === "outsourcing";
   const starter = config.offer === "accountingStarter";
@@ -121,21 +131,21 @@ export default function ServiceHero({
           >
             <TrackedLink
               cta="service_hero_primary"
-              href={agentHref(localePrefix, config.id)}
+              href={primary.href}
               locale={locale}
               prefetch={false}
             >
-              <span>{instantQuote}</span>
+              <span>{primary.label}</span>
             </TrackedLink>
           </Button>
           <TrackedLink
             className="inline-flex min-h-11 items-center justify-center px-2 text-sm underline underline-offset-4"
             cta="service_hero_secondary"
-            href={contactHref(localePrefix, config.id)}
+            href={secondary.href}
             locale={locale}
             prefetch={false}
           >
-            {facts.request || text(t, "Hero.CTA") || hero.ctaFallback}
+            {secondary.label}
           </TrackedLink>
         </div>
         {starter && priceBlock}

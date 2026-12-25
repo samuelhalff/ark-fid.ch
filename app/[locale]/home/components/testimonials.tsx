@@ -31,7 +31,6 @@ export default async function Testimonials() {
 
   const eyebrow = (t("Eyebrow") as string) || "Client reviews";
   const title = (t("SectionTitle") as string) || "Testimonials";
-  const subtitle = (t("Subtitle") as string) || "";
   const googleLabel = (t("GoogleSource") as string) || "Google review";
   const readMore = (t("ReadMore") as string) || "Read more";
   const readLess = (t("ReadLess") as string) || "Show less";
@@ -70,7 +69,6 @@ export default async function Testimonials() {
             titleId="testimonials-heading"
             eyebrow={eyebrow}
             title={tidyTitle(title)}
-            description={subtitle}
           />
         </Reveal>
       </div>

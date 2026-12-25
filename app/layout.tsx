@@ -1,4 +1,5 @@
 // app/layout.tsx
+import { CONTACT_PENDING_SCRIPT } from "@/src/lib/contact-pending";
 import { Providers } from "@/src/components/providers";
 import { Metadata, Viewport } from "next";
 import { buildOrganizationGraph } from "@/src/lib/structuredData";
@@ -150,7 +151,7 @@ export default async function RootLayout({
         <script
           nonce={nonce}
           dangerouslySetInnerHTML={{
-            __html: `window.__CSP_NONCE__ = ${JSON.stringify(nonce)};`,
+            __html: `window.__CSP_NONCE__ = ${JSON.stringify(nonce)};${CONTACT_PENDING_SCRIPT}`,
           }}
         />
 

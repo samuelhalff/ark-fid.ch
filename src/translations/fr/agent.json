@@ -1,5 +1,7 @@
 {
     "Action": "Interroger l’assistant",
+    "AskQuestion": "Poser une question",
+    "WrittenOffer": "Demander une offre écrite",
     "Request": "Demander une offre ou un rappel",
     "Example": "Exemple de réponse de l’assistant",
     "ExampleQuestion": "Notre Sàrl à Genève compte deux associés, 150 écritures par an, aucun salarié et pas de TVA. Quel budget prévoir pour la comptabilité ?",

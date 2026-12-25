@@ -71,9 +71,9 @@ const ResourceCard: React.FC<ResourceCardProps> = ({
     <Reveal delay={Math.min(colorIndex * 0.04, 0.24)} className="h-full">
     <a
       href={href}
-      className="group flex h-full flex-col rounded-[18px] bg-card p-5 shadow-sm transition-colors duration-200 hover:bg-surface-warm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+      className="group flex h-full flex-col border-t border-border py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
     >
-      <div className="mb-4 flex min-h-14 flex-col items-start justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         {category ? (
           <span className={`w-fit rounded-full px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.16em] ${badgeClass}`}>
             {category}
@@ -88,7 +88,7 @@ const ResourceCard: React.FC<ResourceCardProps> = ({
         ) : null}
       </div>
 
-      <h3 className="mb-3 text-lg font-semibold leading-snug tracking-tight text-foreground">
+      <h3 className="mb-3 text-lg font-semibold leading-snug tracking-tight text-foreground underline-offset-4 group-hover:underline">
         {title}
       </h3>
 
@@ -96,7 +96,7 @@ const ResourceCard: React.FC<ResourceCardProps> = ({
         {description}
       </p>
 
-      <div className="mt-auto flex items-center justify-end pt-4">
+      <div className="mt-auto flex items-center justify-start">
         <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors duration-200 group-hover:text-brand-hover">
           {(labels && labels.ReadArticle) || "Read"}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

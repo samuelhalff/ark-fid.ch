@@ -8,7 +8,6 @@ import type { default as ContactForm, PendingField } from "./contact-form";
 export default function ContactFormLoader({
   children,
   strings,
-  secondary,
 }: ComponentProps<typeof ContactForm> & { children: ReactNode }) {
   const container = useRef<HTMLDivElement | null>(null);
   const [Form, setForm] = useState<typeof ContactForm | null>(null);
@@ -23,6 +22,10 @@ export default function ContactFormLoader({
     pending.current = null;
     const active = document.activeElement;
     if (!previous?.contains(active)) return;
+    if (active instanceof HTMLButtonElement && active.name === "submit") {
+      pending.current = { name: "submit" };
+      return;
+    }
     if (!(active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement)) return;
     const { name, value, selectionStart, selectionEnd, selectionDirection } = active;
     if (name === "firstName" || name === "email" || name === "message") {
@@ -69,7 +72,7 @@ export default function ContactFormLoader({
 
   return (
     <div key={Form ? "ready" : "pending"} ref={attach}>
-      {Form ? <Form strings={strings} secondary={secondary} pendingField={pending} /> : children}
+      {Form ? <Form strings={strings} pendingField={pending} /> : children}
     </div>
   );
 }

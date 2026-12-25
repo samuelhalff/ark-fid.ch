@@ -1,8 +1,15 @@
 import type { Locale } from "@/src/lib/i18n-locales";
-import { getOfferScope, offerStatement, starterHeadline } from "@/src/lib/offers";
+import { getOfferScope, offerConditions, offerSummary, starterHeadline } from "@/src/lib/offers";
 /** Complete, linked by the enclosing accounting directory entry. */
 export function StarterPreview({ locale }: { locale: Locale }) {
-  return <span>{offerStatement("accountingStarter", locale)}</span>;
+  const [extras, adjustment] = offerConditions("accountingStarter", locale);
+  return (
+    <span className="grid gap-2 text-sm leading-5">
+      <strong className="text-base leading-6">{offerSummary("accountingStarter", locale)}</strong>
+      <span>{extras}</span>
+      <span>{adjustment}</span>
+    </span>
+  );
 }
 
 export function StarterPrice({ locale }: { locale: Locale }) {

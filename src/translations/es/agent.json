@@ -1,5 +1,7 @@
 {
     "Action": "Preguntar al asistente",
+    "AskQuestion": "Hacer una pregunta",
+    "WrittenOffer": "Solicitar una oferta por escrito",
     "Request": "Pedir una oferta o una llamada",
     "Example": "Ejemplo de respuesta del asistente",
     "ExampleQuestion": "Nuestra Sàrl en Ginebra tiene dos socios, 150 asientos al año, ningún empleado y no está registrada a efectos del IVA. ¿Cuánto cuesta la contabilidad?",
