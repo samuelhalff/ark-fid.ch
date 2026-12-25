@@ -157,6 +157,14 @@ for (const locale of locales) {
     }
   });
 
+  test(`${locale}: staff-change words outside the priced clause keep the payroll card`, () => {
+    const tail = { en: ", with advice on deadlines.", fr: ", sortie des fiches comprise.", de: ", mit Beratung zu Fristen.", es: ", con una cuota baja.", pt: ", com entrada simples." }[locale];
+    const sentence = cases[locale].payroll.replace(/\.$/, tail);
+    const rendered = renderReply(sentence, locale);
+    assert.notEqual(rendered, fallback, sentence);
+    assert.ok(rendered.includes(formatChf(FEES.payrollPerEmployeeMonth, locale)), sentence);
+  });
+
   test(`${locale}: amounts, quantities and protected figures`, () => {
     assert.equal(renderReply(payroll, locale), card);
     assert.equal(renderReply(payroll.replace("CHF 999", "999 Fr."), locale), card);

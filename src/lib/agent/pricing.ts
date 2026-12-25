@@ -69,7 +69,10 @@ function quoteFor(sentence: string): PriceCard | "fallback" | undefined {
   if (external.test(subject) && !ours.test(subject) && (!service(subject) || thirdPartyFee.test(subject.trim()))) return;
   if (/^\s*(?:for|of|de|en|in|an|für|para|por)\s+/i.test(after) &&
       protectedFigure(after) && !cost.test(before)) return;
-  if (staffChanges.test(plain) || advice.test(plain)) return "fallback";
+  // Only the clause that carries the amount decides: "with advice on deadlines"
+  // after a payroll price must not suppress it.
+  const priced = `${before.split(/[,;:!?]|\.\s/).at(-1)} ${match[0]}${after.split(/[,;!?]|\.(?:\s|$)/)[0]}`;
+  if (staffChanges.test(priced) || advice.test(priced)) return "fallback";
   const key = service(plain);
   if (key) return key;
   if (other.test(plain) || accounting.test(plain) || formation.test(plain) ||

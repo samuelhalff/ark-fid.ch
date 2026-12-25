@@ -80,6 +80,7 @@
         "Required": "This field is required",
         "InvalidEmail": "Please enter a valid email address",
         "MaxLength": "Message cannot exceed 500 characters",
+        "NameTooLong": "Name cannot exceed 120 characters",
         "Consent": "You must agree to be contacted"
     },
     "MapTitle": "Our location in Geneva",

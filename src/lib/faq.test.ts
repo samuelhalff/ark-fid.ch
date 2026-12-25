@@ -224,11 +224,11 @@ test("the Geneva VAT reform article and FAQ date the rates separately from filin
     assert.equal(rates.length, 2, locale);
     for (const line of rates) assert.ok(line.includes(dates[locale]), locale);
     assert.doesNotMatch(article.content, /1\.1\.2025/);
-    const filingDate = dates[locale].replace("2024", "2025");
-    assert.equal(article.content.split(filingDate).length - 1, 2, locale);
-    assert.ok(extractFaqFromContent(article.content).some(entry => entry.answer.includes(filingDate)), locale);
+    // E-filing: only the verified legal basis (art. 65a), no unsourced start date.
+    assert.doesNotMatch(article.content, /2025[^\n]{0,80}(?:en ligne|electronic|elektronisch|electrónica|eletrónica)/i, locale);
+    assert.ok(extractFaqFromContent(article.content).some(entry => /65a/.test(entry.answer)), locale);
     assert.doesNotMatch(article.content, /Q4|profil|perfi|fourth quarter|quatrième trimestre|vierten Quartal|cuarto trimestre|quarto trimestre/i);
-    assert.match(article.content, /estv-taetigkeitsbericht-2024-fr\.pdf#page=10/);
+    assert.match(article.content, /fedlex\.admin\.ch\/eli\/cc\/2009\/615\/(?:fr|de)#art_65a/);
     const guide = read(locale, "ressources").Articles.find((a: { slug: string }) => a.slug.startsWith("optimiser-declaration-tva-suisse-2026"));
     assert.doesNotMatch(guide.content, /2027|2031/);
     assert.match(guide.content, /3[.,]8 ?%.*estv\.admin\.ch/);

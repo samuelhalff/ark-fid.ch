@@ -1660,7 +1660,7 @@ export default function AgentChat({
             </Button>
           </div>
           {!hasConversation && (
-            <div id="estimate-checklist" aria-live="polite" className="mt-2 text-sm leading-5 text-muted-foreground">
+            <div id="estimate-checklist" className="mt-2 text-sm leading-5 text-muted-foreground">
               <strong>{tips.Title}</strong>
               <ul className="flex flex-wrap gap-x-3">
                 {[tips.LegalForm, volume, tips.Vat, tips.Start].map(detail => (

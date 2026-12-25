@@ -46,7 +46,8 @@ export function contactHref(localePrefix: string, service?: string | null, inten
   const query = new URLSearchParams();
   if (id) query.set("service", id);
   if (request) query.set("intent", request);
-  return `${localePrefix}/contact/${query.size ? `?${query}` : ""}`;
+  const qs = query.toString();
+  return `${localePrefix}/contact/${qs ? `?${qs}` : ""}`;
 }
 
 /**

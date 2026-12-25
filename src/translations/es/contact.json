@@ -73,6 +73,7 @@
         "Required": "Este campo es obligatorio",
         "InvalidEmail": "Por favor ingrese una dirección de correo válida",
         "MaxLength": "El mensaje no puede exceder 500 caracteres",
+        "NameTooLong": "El nombre no puede exceder 120 caracteres",
         "Consent": "Debe aceptar ser contactado"
     },
     "Contact": {
