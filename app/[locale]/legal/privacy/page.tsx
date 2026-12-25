@@ -205,7 +205,7 @@ export default async function PrivacyPage(
                 <li>
                   {r(
                     "Privacy.DataCollection.WebsiteData.Items.4",
-                    "Requests sent through the contact form, or to the AI assistant when you ask for a written offer or a callback: your contact details (name, e-mail, company, phone), your message and, for the assistant, the conversation up to your request and the messages that follow, saved as a lead in our Odoo management software to answer your request"
+                    "Requests sent through the contact form, or to the AI assistant when you ask for a written offer or a callback: your contact details (name, e-mail, company, phone), your message and, for the assistant, the conversation up to your request and the messages that follow, saved as a lead in our Odoo management software to answer your request; so that you can pick up the exchange again, your browser keeps it for 24 hours (local storage), with the assistant session and the details you entered, until you click “New conversation”"
                   )}
                 </li>
                 <li>
