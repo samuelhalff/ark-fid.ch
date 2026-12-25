@@ -158,16 +158,19 @@ test("the assistant example is static and carries one complete Starter offer", a
   }
 });
 
-test("inline forms include readable, guarded fields in the initial server document", async () => {
+test("home and services each start with one readable, guarded form", async () => {
   const { default: InlineForm } = await import("../components/ui/lazy-contact-form.tsx");
   const { buildContactFormStrings } = await import("./contact-form-strings.ts");
-  for (const locale of LOCALES) {
+  const cases = LOCALES.flatMap(locale => [true, false].map(secondary => ({ locale, secondary })));
+  for (const { locale, secondary } of cases) {
     const strings = buildContactFormStrings(locale, await getTranslations(locale, "contact"), await getTranslations(locale, "footer"));
-    const stream = await renderToReadableStream(createElement(InlineForm, { locale, strings }));
+    const stream = await renderToReadableStream(createElement(InlineForm, { locale, strings, secondary }));
     const html = await new Response(stream).text();
     assert.doesNotMatch(html, /<div hidden|<template|animate-pulse|min-h-96/);
     const doc = parseDocument(html);
-    const [form] = DomUtils.getElementsByTagName("form", doc);
+    const forms = DomUtils.getElementsByTagName("form", doc);
+    assert.equal(forms.length, 1);
+    const [form] = forms;
     assert.equal(form.attribs["aria-busy"], "true");
     assert.equal(form.attribs.id, "contact-form");
     for (const [name, label] of Object.entries({

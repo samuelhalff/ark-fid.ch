@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import postcss from "postcss";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 
@@ -18,6 +19,16 @@ test("état de chargement accessible dans les 5 langues", () => {
 });
 
 const src = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
+
+test("reduced-motion scrolls can reach the lazy form without an interrupted animation", () => {
+  const styles = postcss.parse(src("../../app/globals.css"));
+  styles.walkDecls("scroll-behavior", (decl) => {
+    if (decl.value !== "smooth" || decl.parent?.type !== "rule" || !decl.parent.selectors.includes("html")) return;
+    const media = decl.parent.parent;
+    assert.ok(media?.type === "atrule" && media.name === "media");
+    assert.match(media.params, /prefers-reduced-motion:\s*no-preference/);
+  });
+});
 
 test("formulaire de contact : bouton d'envoi désactivé jusqu'à l'hydratation, état annoncé", () => {
   const form = src("../components/ui/contact-form.tsx");

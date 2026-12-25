@@ -140,8 +140,10 @@ html[data-consent-stored] .cookie-banner-prehydration {
     overflow-x: clip; /* prevent any overflowing child from creating horizontal scroll */
   }
 
-  html {
-    scroll-behavior: smooth;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   h1,

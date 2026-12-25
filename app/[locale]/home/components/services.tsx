@@ -31,7 +31,8 @@ const Services = async ({
   return (
     <section
       id="services"
-      className={flush ? "w-full pt-8 lg:pt-12" : "mx-auto w-full max-w-[1240px] px-5 py-10 sm:px-8 lg:py-14"}
+      // On desktop leave 3rem outside the 2rem padding for the floating shortcut.
+      className={flush ? "w-full pt-8 lg:pt-12" : "mx-auto w-full max-w-[1240px] px-5 py-10 sm:px-8 md:w-[calc(100%-6rem)] lg:py-14"}
     >
       <div className="mx-auto w-full max-w-[1240px]">
         {showHeading && (

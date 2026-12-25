@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { startTransition, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import type ContactForm from "./contact-form";
 
 // The observer controls the download only. Keep the server fields in place
@@ -20,7 +20,8 @@ export default function ContactFormLoader({
       observer?.disconnect();
       void import("./contact-form").then(
         (module) => {
-          if (!disposed) setForm(() => module.default);
+          // Keep the current fields visible even if the first interactive render suspends.
+          if (!disposed) startTransition(() => setForm(() => module.default));
         },
         () => {
           if (!disposed) {
