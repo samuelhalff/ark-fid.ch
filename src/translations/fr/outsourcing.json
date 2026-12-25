@@ -78,7 +78,7 @@
       },
       {
         "Question": "Comment calculez-vous le tarif de l’externalisation administrative ?",
-        "Answer": "Le coût dépend du volume de transactions, du nombre d'interlocuteurs, des outils, de la fréquence de reporting et du niveau de coordination. L’assistant vous guide sans chiffrer ce mandat. Pour une offre sur mesure, précisez les tâches, leur volume et leur fréquence. Après la première réponse, vous pouvez demander une offre écrite ou un rappel."
+        "Answer": "Selon le volume de transactions, le nombre d'interlocuteurs, les outils, la fréquence de reporting et le niveau de coordination. L’assistant vous guide sans chiffrer ce mandat. Pour une offre sur mesure, précisez les tâches, leur volume et leur fréquence."
       },
       {
         "Question": "Comment externaliser la paie à Genève ou à Lausanne ?",
@@ -90,7 +90,7 @@
       },
       {
         "Question": "Travaillez-vous avec Odoo ou avec mes propres outils ?",
-        "Answer": "Nous travaillons en priorité sur Odoo, dont nous sommes spécialistes. Si vous utilisez déjà un autre outil, nous pouvons intervenir directement dans votre environnement existant."
+        "Answer": "Les deux. Nous travaillons en priorité sur Odoo, dont nous sommes spécialistes, et pouvons aussi intervenir directement dans votre outil existant."
       },
       {
         "Question": "Intervenez-vous en dehors de Genève ?",

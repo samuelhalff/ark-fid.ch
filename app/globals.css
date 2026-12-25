@@ -610,9 +610,36 @@ body:has([aria-modal="true"]) .agent-whatsapp {
   visibility: hidden;
 }
 
-.faq-icon svg {
-  width: 16px;
-  height: 16px;
+/* FAQ accordion (src/components/site/faq-list.tsx): visible focus on the
+   row, smooth opening only where the browser animates details cheaply and
+   the visitor accepts motion. */
+summary.faq-summary {
+  list-style: none;
+  border-radius: 2px;
+}
+summary.faq-summary:focus-visible {
+  outline: 2px solid oklch(var(--ring));
+  outline-offset: 2px;
+}
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-item {
+      interpolate-size: allow-keywords;
+    }
+    .faq-item::details-content {
+      height: 0;
+      overflow: clip;
+      transition: height 200ms ease, content-visibility 200ms allow-discrete;
+    }
+    .faq-item[open]::details-content {
+      height: auto;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-chevron {
+    transition: none;
+  }
 }
 
 /* Testimonials carousel scroll animation */
