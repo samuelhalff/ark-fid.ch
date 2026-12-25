@@ -719,11 +719,11 @@ const ContactForm: FC<ContactFormProps> = ({
                     {formLevelError}
                   </p>
                 ) : null}
+                {/* isSubmitting also covers the first validation, while its
+                    code may still be downloading: no second send. */}
                 <Button
                   type="submit"
                   name="submit"
-                  // isSubmitting also covers the first validation, while
-                  // its code may still be downloading: no second send.
                   disabled={sending || !hydrated || form.formState.isSubmitting}
                   aria-busy={sending || !hydrated || undefined}
                   style={{ cursor: "pointer" }}
