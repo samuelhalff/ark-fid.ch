@@ -370,7 +370,7 @@ export default async function ArticlePage(props: Params) {
   return (
     <div className="relative z-0 mx-auto w-full max-w-[1240px] px-5 py-8 sm:px-8 lg:py-12">
       {/* Same container as the service pages; the reading column stays at max-w-3xl. */}
-      <div className="max-w-3xl">
+      <div className="mx-auto max-w-3xl">
       <AvailableLocales
         path={`/${locale}/ressources/articles/${params.slug}/`}
         locales={renderableLocales}

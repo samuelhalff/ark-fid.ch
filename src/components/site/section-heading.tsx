@@ -43,7 +43,7 @@ export default function SectionHeading({
       {eyebrow ? (
         <div
           className={cn(
-            "text-sm font-semibold text-brand-hover",
+            "eyebrow",
             isCentered
               ? "grid grid-cols-[1.5rem_auto_1.5rem] items-center justify-center gap-3"
               : "inline-flex items-center justify-start gap-3",
@@ -64,7 +64,7 @@ export default function SectionHeading({
         <TitleTag
           id={titleId}
           className={cn(
-            "text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl lg:text-[2.85rem] lg:leading-[1.05]",
+            "heading-section",
             titleClassName,
           )}
         >

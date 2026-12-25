@@ -23,8 +23,8 @@ export async function FaqSection({ faq, intro }: { faq: PageFaqData; intro?: str
   return (
     <section id="faq" className="mx-auto w-full max-w-[1240px] px-5 py-10 sm:px-8 lg:py-14">
       <StructuredData nonce={nonce} data={buildFAQPage(faq.entries)} />
-      <SectionHeading eyebrow="FAQ" title={faq.title} description={intro} className="max-w-4xl" />
-      <FaqList entries={faq.entries} className="mx-auto mt-8 max-w-4xl" />
+      <SectionHeading eyebrow="FAQ" title={faq.title} description={intro} align="left" className="max-w-4xl" />
+      <FaqList entries={faq.entries} className="mt-8 max-w-4xl" />
     </section>
   );
 }

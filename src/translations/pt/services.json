@@ -50,10 +50,10 @@
     "Description": "Implementamos e configuramos o Odoo segundo as regras contabilísticas suíças. A Ark Fiduciaire SA é Odoo Official Partner."
   },
   "ExpertBanner": {
-    "Title": "Fale com um dos nossos especialistas",
-    "Description": "Precisa de uma opinião rápida ou de um orçamento claro? A nossa equipa responde de forma direta e rápida.",
-    "PrimaryCTA": "Falar com um especialista",
-    "SecondaryCTA": "Obter orientação imediata"
+    "Title": "Uma pergunta sobre o seu caso?",
+    "Description": "Descreva a sua situação: a equipa responde por escrito, com o âmbito e o preço quando o mandato pode ser orçamentado.",
+    "PrimaryCTA": "Escrever à equipa",
+    "SecondaryCTA": "Perguntar ao assistente"
   },
   "ServiceRelated": {
     "Title": "Artigos relacionados",

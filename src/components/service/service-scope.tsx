@@ -8,7 +8,8 @@ import type { Locale } from "@/src/lib/i18n";
 import type { ServicePageConfig } from "@/src/lib/service-pages";
 import { cards, strings, text, type T } from "./text";
 
-export const blockTitleClass = "text-xl xs:text-2xl md:text-2xl font-bold md:leading-[2rem] tracking-tight";
+// Token from globals.css (.heading-block): same scale as article prose h2.
+export const blockTitleClass = "heading-block";
 
 /** Strength cards: "Strengths", or "Highlights" (family office), or "CustomServicesList" (accounting). */
 function strengthBlock(t: T) {

@@ -20,7 +20,7 @@ const requiredMetadataTitles = {
   fr: {
     "/": "Fiduciaire à Genève : PME, fiscalité, Odoo | Ark Fiduciaire",
     "/services": "Services fiduciaires à Genève | Ark Fiduciaire",
-    "/services/accounting": "Comptabilité à Genève pour PME suisses | Ark Fiduciaire",
+    "/services/accounting": "Comptabilité à Genève et Lausanne pour PME | Ark Fiduciaire",
     "/services/taxes": "Fiscalité PME et entrepreneurs à Genève | Ark Fiduciaire",
     "/services/payroll": "Externalisation des salaires en Suisse | Ark Fiduciaire",
     "/services/domiciliation": "Domiciliation d’entreprise à Genève, Suisse | Ark Fiduciaire",

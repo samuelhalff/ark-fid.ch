@@ -64,8 +64,9 @@ export default async function Testimonials() {
       aria-labelledby="testimonials-heading"
     >
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-        <Reveal className="mb-12 max-w-4xl mx-auto" delay={0.04}>
+        <Reveal className="mb-12 max-w-4xl" delay={0.04}>
           <SectionHeading
+            align="left"
             titleId="testimonials-heading"
             eyebrow={eyebrow}
             title={tidyTitle(title)}

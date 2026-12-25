@@ -17,7 +17,7 @@ export default function ServiceLongForm({ title, sections }: { title: string; se
         {sections.map((section, index) => (
           <div key={index} className="space-y-3 border-t border-border pt-5">
             {section.title ? (
-              <h3 className="text-lg font-bold text-foreground">{tidyTitle(section.title)}</h3>
+              <h3 className="text-lg font-semibold tracking-tight text-foreground">{tidyTitle(section.title)}</h3>
             ) : null}
             {section.paragraphs.map((paragraph, pIndex) => (
               <p key={pIndex}>{paragraph}</p>

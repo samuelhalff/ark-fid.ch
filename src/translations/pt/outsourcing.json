@@ -61,7 +61,7 @@
         "Cases": [
             {
                 "Situation": "O contabilista interno de uma PME vai reformar-se e ninguém quer assumir os salários e a faturação.",
-                "WhatWeDo": "Assunção progressiva da contabilidade, dos salários, da faturação e do IVA, com SLA simples e um ponto mensal com a direção."
+                "WhatWeDo": "Assunção progressiva da contabilidade, dos salários, da faturação e do IVA, com prazos acordados por escrito e um ponto mensal com a direção."
             },
             {
                 "Situation": "Uma empresa internacional tem uma pequena presença em Genebra e não quer recrutar uma equipa administrativa local.",
@@ -82,7 +82,7 @@
             },
             {
                 "Question": "Como externalizo o processamento salarial em Genebra ou Lausana?",
-                "Answer": "Indique o número de trabalhadores e as tarefas a delegar, como recibos de vencimento, declarações sociais ou retenção na fonte."
+                "Answer": "Indique o número de colaboradores e as tarefas a delegar, por exemplo os recibos de vencimento, as declarações sociais ou o imposto na fonte. [[offer.payroll.statement]]"
             },
             {
                 "Question": "Como é feita a transição da minha contabilidade?",

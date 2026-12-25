@@ -191,6 +191,21 @@ html[data-consent-stored] .cookie-banner-prehydration {
 }
 
 @layer components {
+  /* Heading tokens (r12): one scale for every page type. Section titles
+     (h2 of a page section), block titles (h2/h3 inside content, article
+     prose) and eyebrows, sentence case, no tracked capitals. */
+  .heading-section {
+    @apply text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem] lg:leading-[1.05];
+  }
+
+  .heading-block {
+    @apply text-xl font-semibold tracking-tight xs:text-2xl md:leading-[2rem];
+  }
+
+  .eyebrow {
+    @apply text-sm font-semibold text-brand-hover;
+  }
+
   /* Icon defaults: ensure consistent strokes across inline SVGs */
   .ui-icon svg,
   svg.ui-icon {
@@ -446,8 +461,11 @@ html[data-consent-stored] .cookie-banner-prehydration {
     z-index: 1;
   }
 
+  /* The assistant page keeps the standard footer (r12): lift it above the
+     fixed background layer so the dark gradient never covers it. */
   body:has(.agent-page) footer {
-    display: none;
+    position: relative;
+    z-index: 1;
   }
 
   /* Text selection: readable on both themes */
@@ -487,11 +505,11 @@ html[data-consent-stored] .cookie-banner-prehydration {
   }
 
   .prose h2:not(.not-prose *) {
-    @apply mb-4 mt-12 text-xl font-bold tracking-tight xs:text-2xl md:leading-[2rem];
+    @apply heading-block mb-4 mt-12;
   }
 
   .prose h3:not(.not-prose *) {
-    @apply mb-3 mt-8 text-lg font-bold tracking-tight;
+    @apply mb-3 mt-8 text-lg font-semibold tracking-tight;
   }
 
   .prose blockquote {

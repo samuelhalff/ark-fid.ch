@@ -61,7 +61,7 @@
     "Cases": [
       {
         "Situation": "Le comptable interne d'une PME part à la retraite ; personne ne veut reprendre la paie et la facturation.",
-        "WhatWeDo": "Reprise progressive de la comptabilité, de la paie, de la facturation et de la TVA, avec des SLA simples et un point mensuel avec la direction."
+        "WhatWeDo": "Reprise progressive de la comptabilité, de la paie, de la facturation et de la TVA, avec des délais convenus par écrit et un point mensuel avec la direction."
       },
       {
         "Situation": "Une société internationale a une petite présence à Genève et ne veut pas recruter une équipe administrative locale.",
@@ -82,7 +82,7 @@
       },
       {
         "Question": "Comment externaliser la paie à Genève ou à Lausanne ?",
-        "Answer": "Précisez le nombre de salariés et les tâches à déléguer, par exemple les fiches de paie, les déclarations sociales ou l’impôt à la source."
+        "Answer": "Indiquez le nombre de salariés et les tâches à déléguer, par exemple les fiches de paie, les déclarations sociales ou l’impôt à la source. [[offer.payroll.statement]]"
       },
       {
         "Question": "Comment se passe la reprise de ma comptabilité ?",

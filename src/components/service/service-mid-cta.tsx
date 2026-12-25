@@ -14,8 +14,8 @@ export default async function ServiceMidCta({ locale, service }: { locale: Local
   const t = await getTranslations(locale, "services");
   const localePrefix = `/${locale}`;
   const label = text(t, "InlineContact.Title") || "Contact us";
-  const primary = text(t, "ExpertBanner.PrimaryCTA") || "Speak to an expert";
-  const secondary = text(t, "ExpertBanner.SecondaryCTA") || "Get immediate guidance";
+  const primary = text(t, "ExpertBanner.PrimaryCTA") || "Write to the team";
+  const secondary = text(t, "ExpertBanner.SecondaryCTA") || "Ask the assistant";
   // Existing wording of the former inline contact block (what happens next).
   const description = text(t, "InlineContact.Description");
   return (

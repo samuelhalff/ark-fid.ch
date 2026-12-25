@@ -76,7 +76,15 @@ export default async function ServicePageTemplate({
   const card = servicePriceCard(config);
   const facts: HeroFacts = {
     audience,
-    estimate: agent(card === "payroll" ? "PayrollGuidance" : card ? "Guidance" : "Tailored"),
+    estimate: agent(
+      card === "payroll"
+        ? "PayrollGuidance"
+        : card
+          ? "Guidance"
+          : config.namespace === "outsourcing"
+            ? "OutsourcingGuidance" // payroll has a published price (r12)
+            : "Tailored",
+    ),
     price: config.offer
       ? text(t, "TypicalSituations.PriceNote") || offerStatement(config.offer, locale)
       : undefined,

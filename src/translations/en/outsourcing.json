@@ -61,7 +61,7 @@
     "Cases": [
       {
         "Situation": "An SME's in-house accountant is retiring; nobody wants to take over payroll and invoicing.",
-        "WhatWeDo": "Gradual takeover of bookkeeping, payroll, invoicing and VAT, with simple SLAs and a monthly review with management."
+        "WhatWeDo": "Gradual takeover of bookkeeping, payroll, invoicing and VAT, with deadlines agreed in writing and a monthly review with management."
       },
       {
         "Situation": "An international company has a small Geneva presence and does not want to recruit a local admin team.",
@@ -82,7 +82,7 @@
       },
       {
         "Question": "How do I outsource payroll in Geneva or Lausanne?",
-        "Answer": "Tell us the headcount and which tasks to delegate, such as payslips, social insurance filings or withholding tax."
+        "Answer": "Tell us how many employees you have and which tasks to delegate, for example payslips, social insurance returns or withholding tax. [[offer.payroll.statement]]"
       },
       {
         "Question": "How does the takeover of my accounting work?",
