@@ -1,0 +1,400 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ark Fiduciaire//Calendrier 2027//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Tax and social deadlines 2027 – Geneva (Ark Fiduciaire)
+X-WR-TIMEZONE:Europe/Zurich
+BEGIN:VEVENT
+UID:avs-declaration-salaires-2026-20270130-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:AHV/AI/APG: 2026 salary declaration to the compensation office
+DESCRIPTION:30 January following the end of the contribution year\; after t
+ hat\, default interest on any difference.\nSource: Mémento AVS/AI 2.01\, 
+ état au 1er janvier 2026 (Centre d'information AVS/AI) https://www.ahv-iv
+ .ch/p/2.01.f\nDeadline subject to extension or postponement by the authori
+ ty\; check the source.\nhttps://ark-fid.ch/en/calendrier-fiscal-social-202
+ 7-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-trimestriels-20270110-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:AHV/AI/APG: quarterly contribution instalments (annual payroll up t
+ o CHF 200\,000)
+DESCRIPTION:Paid quarterly if annual payroll does not exceed CHF 200\,000\,
+  at the latest on the 10th day after the end of the quarter.\nSource: Mém
+ ento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI)
+  https://www.ahv-iv.ch/p/2.01.f\nDeadline subject to extension or postpone
+ ment by the authority\; check the source.\nhttps://ark-fid.ch/en/calendrie
+ r-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-trimestriels-20270410-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270410
+DTEND;VALUE=DATE:20270411
+SUMMARY:AHV/AI/APG: quarterly contribution instalments (annual payroll up t
+ o CHF 200\,000)
+DESCRIPTION:Paid quarterly if annual payroll does not exceed CHF 200\,000\,
+  at the latest on the 10th day after the end of the quarter.\nSource: Mém
+ ento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI)
+  https://www.ahv-iv.ch/p/2.01.f\nDeadline subject to extension or postpone
+ ment by the authority\; check the source.\nhttps://ark-fid.ch/en/calendrie
+ r-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-trimestriels-20270710-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270710
+DTEND;VALUE=DATE:20270711
+SUMMARY:AHV/AI/APG: quarterly contribution instalments (annual payroll up t
+ o CHF 200\,000)
+DESCRIPTION:Paid quarterly if annual payroll does not exceed CHF 200\,000\,
+  at the latest on the 10th day after the end of the quarter.\nSource: Mém
+ ento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI)
+  https://www.ahv-iv.ch/p/2.01.f\nDeadline subject to extension or postpone
+ ment by the authority\; check the source.\nhttps://ark-fid.ch/en/calendrie
+ r-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-trimestriels-20271010-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20271010
+DTEND;VALUE=DATE:20271011
+SUMMARY:AHV/AI/APG: quarterly contribution instalments (annual payroll up t
+ o CHF 200\,000)
+DESCRIPTION:Paid quarterly if annual payroll does not exceed CHF 200\,000\,
+  at the latest on the 10th day after the end of the quarter.\nSource: Mém
+ ento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI)
+  https://www.ahv-iv.ch/p/2.01.f\nDeadline subject to extension or postpone
+ ment by the authority\; check the source.\nhttps://ark-fid.ch/en/calendrie
+ r-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270110-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:AHV/AI/APG: monthly contribution instalments (annual payroll above 
+ CHF 200\,000)
+DESCRIPTION:Paid monthly if annual payroll exceeds CHF 200\,000\, at the la
+ test on the 10th day after the end of the month.\nSource: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nDeadline subject to extension or postponement by the 
+ authority\; check the source.\nhttps://ark-fid.ch/en/calendrier-fiscal-soc
+ ial-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270210-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270211
+SUMMARY:AHV/AI/APG: monthly contribution instalments (annual payroll above 
+ CHF 200\,000)
+DESCRIPTION:Paid monthly if annual payroll exceeds CHF 200\,000\, at the la
+ test on the 10th day after the end of the month.\nSource: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nDeadline subject to extension or postponement by the 
+ authority\; check the source.\nhttps://ark-fid.ch/en/calendrier-fiscal-soc
+ ial-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270310-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:AHV/AI/APG: monthly contribution instalments (annual payroll above 
+ CHF 200\,000)
+DESCRIPTION:Paid monthly if annual payroll exceeds CHF 200\,000\, at the la
+ test on the 10th day after the end of the month.\nSource: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nDeadline subject to extension or postponement by the 
+ authority\; check the source.\nhttps://ark-fid.ch/en/calendrier-fiscal-soc
+ ial-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270410-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270410
+DTEND;VALUE=DATE:20270411
+SUMMARY:AHV/AI/APG: monthly contribution instalments (annual payroll above 
+ CHF 200\,000)
+DESCRIPTION:Paid monthly if annual payroll exceeds CHF 200\,000\, at the la
+ test on the 10th day after the end of the month.\nSource: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nDeadline subject to extension or postponement by the 
+ authority\; check the source.\nhttps://ark-fid.ch/en/calendrier-fiscal-soc
+ ial-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270510-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270510
+DTEND;VALUE=DATE:20270511
+SUMMARY:AHV/AI/APG: monthly contribution instalments (annual payroll above 
+ CHF 200\,000)
+DESCRIPTION:Paid monthly if annual payroll exceeds CHF 200\,000\, at the la
+ test on the 10th day after the end of the month.\nSource: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nDeadline subject to extension or postponement by the 
+ authority\; check the source.\nhttps://ark-fid.ch/en/calendrier-fiscal-soc
+ ial-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270610-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270610
+DTEND;VALUE=DATE:20270611
+SUMMARY:AHV/AI/APG: monthly contribution instalments (annual payroll above 
+ CHF 200\,000)
+DESCRIPTION:Paid monthly if annual payroll exceeds CHF 200\,000\, at the la
+ test on the 10th day after the end of the month.\nSource: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nDeadline subject to extension or postponement by the 
+ authority\; check the source.\nhttps://ark-fid.ch/en/calendrier-fiscal-soc
+ ial-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270710-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270710
+DTEND;VALUE=DATE:20270711
+SUMMARY:AHV/AI/APG: monthly contribution instalments (annual payroll above 
+ CHF 200\,000)
+DESCRIPTION:Paid monthly if annual payroll exceeds CHF 200\,000\, at the la
+ test on the 10th day after the end of the month.\nSource: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nDeadline subject to extension or postponement by the 
+ authority\; check the source.\nhttps://ark-fid.ch/en/calendrier-fiscal-soc
+ ial-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270810-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270810
+DTEND;VALUE=DATE:20270811
+SUMMARY:AHV/AI/APG: monthly contribution instalments (annual payroll above 
+ CHF 200\,000)
+DESCRIPTION:Paid monthly if annual payroll exceeds CHF 200\,000\, at the la
+ test on the 10th day after the end of the month.\nSource: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nDeadline subject to extension or postponement by the 
+ authority\; check the source.\nhttps://ark-fid.ch/en/calendrier-fiscal-soc
+ ial-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270910-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270910
+DTEND;VALUE=DATE:20270911
+SUMMARY:AHV/AI/APG: monthly contribution instalments (annual payroll above 
+ CHF 200\,000)
+DESCRIPTION:Paid monthly if annual payroll exceeds CHF 200\,000\, at the la
+ test on the 10th day after the end of the month.\nSource: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nDeadline subject to extension or postponement by the 
+ authority\; check the source.\nhttps://ark-fid.ch/en/calendrier-fiscal-soc
+ ial-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20271010-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20271010
+DTEND;VALUE=DATE:20271011
+SUMMARY:AHV/AI/APG: monthly contribution instalments (annual payroll above 
+ CHF 200\,000)
+DESCRIPTION:Paid monthly if annual payroll exceeds CHF 200\,000\, at the la
+ test on the 10th day after the end of the month.\nSource: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nDeadline subject to extension or postponement by the 
+ authority\; check the source.\nhttps://ark-fid.ch/en/calendrier-fiscal-soc
+ ial-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20271110-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20271110
+DTEND;VALUE=DATE:20271111
+SUMMARY:AHV/AI/APG: monthly contribution instalments (annual payroll above 
+ CHF 200\,000)
+DESCRIPTION:Paid monthly if annual payroll exceeds CHF 200\,000\, at the la
+ test on the 10th day after the end of the month.\nSource: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nDeadline subject to extension or postponement by the 
+ authority\; check the source.\nhttps://ark-fid.ch/en/calendrier-fiscal-soc
+ ial-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20271210-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20271210
+DTEND;VALUE=DATE:20271211
+SUMMARY:AHV/AI/APG: monthly contribution instalments (annual payroll above 
+ CHF 200\,000)
+DESCRIPTION:Paid monthly if annual payroll exceeds CHF 200\,000\, at the la
+ test on the 10th day after the end of the month.\nSource: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nDeadline subject to extension or postponement by the 
+ authority\; check the source.\nhttps://ark-fid.ch/en/calendrier-fiscal-soc
+ ial-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tva-trimestre-4-2026-20270301-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:VAT: return and payment for Q4 2026 (and for the second half of 202
+ 6)
+DESCRIPTION:60 days after the end of the reporting period (art. 71 and 86 V
+ AT Act).\nSource: AFC\, TVA : prolongation du délai de remise du décompt
+ e https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decompt
+ e\nSource: Loi sur la TVA (LTVA)\, art. 86 : paiement dans les 60 jours\, 
+ Fedlex https://www.fedlex.admin.ch/eli/cc/2009/615/fr#art_86\nDeadline sub
+ ject to extension or postponement by the authority\; check the source.\nht
+ tps://ark-fid.ch/en/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decomp
+ te
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ge-declaration-pp-2026-20270331-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Geneva: 2026 tax return for individuals (self-employed included)
+DESCRIPTION:Initial deadline: 31 March\; extension on request\, for a fee.\
+ nSource: État de Genève\, AFC : demander un délai pour ma déclaration 
+ d'impôt https://www.ge.ch/remplir-ma-declaration-fiscale/demander-delai-m
+ a-declaration-impot\nDeadline subject to extension or postponement by the 
+ authority\; check the source.\nhttps://ark-fid.ch/en/calendrier-fiscal-soc
+ ial-2027-geneve-vaud/
+URL:https://www.ge.ch/remplir-ma-declaration-fiscale/demander-delai-ma-decl
+ aration-impot
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:source-rectification-2026-20270331-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Withholding tax on wages: last day to request a ruling on 2026 dedu
+ ctions
+DESCRIPTION:The taxpayer or the employer may request a ruling until 31 Marc
+ h of the year after the payment fell due (art. 137 DBG).\nSource: Loi féd
+ érale sur l'impôt fédéral direct (LIFD)\, art. 137\, Fedlex https://ww
+ w.fedlex.admin.ch/eli/cc/1991/1184_1184_1184/fr#art_137\nDeadline subject 
+ to extension or postponement by the authority\; check the source.\nhttps:/
+ /ark-fid.ch/en/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.fedlex.admin.ch/eli/cc/1991/1184_1184_1184/fr#art_137
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ge-declaration-pm-2026-20270430-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Geneva: 2026 company tax return (year end 31 December)
+DESCRIPTION:Accounts closed on 31 December: return due before 30 April of t
+ he following year\; extension on request\, for a fee.\nSource: État de Ge
+ nève\, AFC : demander un délai pour la déclaration de mon entreprise ht
+ tps://www.ge.ch/remplir-declaration-fiscale-mon-entreprise/demander-delai-
+ declaration-mon-entreprise\nDeadline subject to extension or postponement 
+ by the authority\; check the source.\nhttps://ark-fid.ch/en/calendrier-fis
+ cal-social-2027-geneve-vaud/
+URL:https://www.ge.ch/remplir-declaration-fiscale-mon-entreprise/demander-d
+ elai-declaration-mon-entreprise
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tva-trimestre-1-2027-20270530-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270530
+DTEND;VALUE=DATE:20270531
+SUMMARY:VAT: return and payment for Q1 2027
+DESCRIPTION:60 days after the end of the reporting period (art. 71 and 86 V
+ AT Act). The 60th day is a Sunday.\nSource: AFC\, TVA : prolongation du d
+ élai de remise du décompte https://www.estv.admin.ch/fr/tva-prolongation
+ -du-delai-remise-du-decompte\nSource: Loi sur la TVA (LTVA)\, art. 86 : pa
+ iement dans les 60 jours\, Fedlex https://www.fedlex.admin.ch/eli/cc/2009/
+ 615/fr#art_86\nDeadline subject to extension or postponement by the author
+ ity\; check the source.\nhttps://ark-fid.ch/en/calendrier-fiscal-social-20
+ 27-geneve-vaud/
+URL:https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decomp
+ te
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tva-trimestre-2-2027-20270829-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270829
+DTEND;VALUE=DATE:20270830
+SUMMARY:VAT: return and payment for Q2 2027 (and for the first half of 2027
+ )
+DESCRIPTION:60 days after the end of the reporting period (art. 71 and 86 V
+ AT Act). The 60th day is a Sunday.\nSource: AFC\, TVA : prolongation du d
+ élai de remise du décompte https://www.estv.admin.ch/fr/tva-prolongation
+ -du-delai-remise-du-decompte\nSource: Loi sur la TVA (LTVA)\, art. 86 : pa
+ iement dans les 60 jours\, Fedlex https://www.fedlex.admin.ch/eli/cc/2009/
+ 615/fr#art_86\nDeadline subject to extension or postponement by the author
+ ity\; check the source.\nhttps://ark-fid.ch/en/calendrier-fiscal-social-20
+ 27-geneve-vaud/
+URL:https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decomp
+ te
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tva-trimestre-3-2027-20271129-ge@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20271129
+DTEND;VALUE=DATE:20271130
+SUMMARY:VAT: return and payment for Q3 2027
+DESCRIPTION:60 days after the end of the reporting period (art. 71 and 86 V
+ AT Act).\nSource: AFC\, TVA : prolongation du délai de remise du décompt
+ e https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decompt
+ e\nSource: Loi sur la TVA (LTVA)\, art. 86 : paiement dans les 60 jours\, 
+ Fedlex https://www.fedlex.admin.ch/eli/cc/2009/615/fr#art_86\nDeadline sub
+ ject to extension or postponement by the authority\; check the source.\nht
+ tps://ark-fid.ch/en/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decomp
+ te
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
