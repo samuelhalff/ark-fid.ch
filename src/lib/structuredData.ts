@@ -6,7 +6,8 @@
 
 import type { Locale } from "./i18n-locales";
 import { localizePath } from "./paths";
-import { OFFERS, offerName, offerStatement, organizationPriceRange, type OfferId } from "./offers";
+import { OFFERS, offerName, offerStatement, type OfferId } from "./offers";
+import { WHATSAPP_PHONE_E164, WHATSAPP_URL } from "./whatsapp";
 
 export interface FAQEntry {
   question: string;
@@ -139,6 +140,7 @@ export const arkOrganization = {
     closes: "17:30",
     dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
   },
+  hasMap: "https://maps.google.com/?cid=14946625157719331801",
   sameAs: [
     "https://www.linkedin.com/company/ark-fiduciaire/",
     "https://www.odoo.com/accounting-firms/ark-fiduciaire-sa-11606819",
@@ -441,7 +443,17 @@ export function buildOrganizationGraph(locale: string = "fr") {
         image: arkOrganization.logo,
         telephone: arkOrganization.telephone,
         email: arkOrganization.email,
-        contactPoint: arkOrganization.contactPoint,
+        contactPoint: [
+          arkOrganization.contactPoint,
+          {
+            "@type": "ContactPoint",
+            contactType: "customer service",
+            telephone: WHATSAPP_PHONE_E164,
+            url: WHATSAPP_URL,
+            availableLanguage: arkOrganization.contactPoint.availableLanguage,
+          },
+        ],
+        hasMap: arkOrganization.hasMap,
         taxID: arkOrganization.taxID,
         identifier: {
           "@type": "PropertyValue",
@@ -475,7 +487,6 @@ export function buildOrganizationGraph(locale: string = "fr") {
           { "@type": "Country", name: "Switzerland" },
         ],
         knowsAbout: arkOrganization.knowsAbout,
-        priceRange: organizationPriceRange(),
         sameAs: arkOrganization.sameAs,
         knowsLanguage: arkOrganization.languages,
         description:

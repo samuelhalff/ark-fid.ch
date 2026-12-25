@@ -205,7 +205,9 @@ test("the site-wide graph carries no offer price", () => {
   for (const l of LOCALES) {
     const json = JSON.stringify(buildOrganizationGraph(l));
     assert.ok(!/"(price|minPrice|maxPrice)"/.test(json), `${l}: price in the site-wide graph`);
-    assert.ok(json.includes(`"priceRange":"From ${formatChf(149, "en")} per month`));
+    // No site-wide price summary either: a price is only quoted with its conditions (Service offers).
+    assert.ok(!json.includes(`"priceRange"`), `${l}: priceRange in the site-wide graph`);
+    assert.ok(!json.includes(formatChf(149, l)), `${l}: Starter price in the site-wide graph`);
   }
 });
 
@@ -299,6 +301,7 @@ test("AI profile, llms.txt facts and assistant state the registry facts", () => 
 
 /** What must go with each price wherever it is quoted (owner decisions of 24.12.2026). */
 const RC_FEES = /registre du commerce|commercial register|Handelsregister|registro mercantil|registo comercial/i;
+const NOTARY = /notaire|notar/i; // notary, notarial, Notariat, notariales, notariais
 function missingConditions(id: OfferId, text: string, l: (typeof LOCALES)[number]): string[] {
   const has = (x: string) => text.toLowerCase().includes(x.toLowerCase());
   const need: [string, boolean][] = [["VAT treatment", has(VAT_EXCLUDED[l])]];
@@ -313,7 +316,9 @@ function missingConditions(id: OfferId, text: string, l: (typeof LOCALES)[number
       ["rule above the cap", text.includes(scope.note!)],
     );
   }
-  if (id === "sarlFormation" || id === "saFormation") need.push(["register fees on top", RC_FEES.test(text)]);
+  if (id === "sarlFormation" || id === "saFormation") {
+    need.push(["notary included", NOTARY.test(text)], ["register fees on top", RC_FEES.test(text)]);
+  }
   return need.filter(([, ok]) => !ok).map(([what]) => what);
 }
 
@@ -346,7 +351,9 @@ test("every surface quoting a price carries its conditions", () => {
   const YEAR = /année civile|calendar year|Kalenderjahr|año natural|ano civil/;
   const domFailures = surfaces.filter(
     ([, l, text]) =>
-      text.includes(offerPrice("domiciliation", l)) && /domicil/i.test(text) && !(YEAR.test(text) && text.includes(VAT_EXCLUDED[l])),
+      text.includes(offerPrice("domiciliation", l)) &&
+      /domicil|registered office|Firmensitz|Geschäftssitz|domicilio social|sede social/i.test(text) &&
+      !(YEAR.test(text) && text.includes(VAT_EXCLUDED[l])),
   );
   assert.deepEqual(domFailures.map(([w]) => w), []);
   // The hero price line is completed by the scope block of the same page.

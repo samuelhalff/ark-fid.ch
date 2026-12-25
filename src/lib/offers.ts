@@ -189,12 +189,6 @@ export const offerName = (id: OfferId, locale: Locale) => OFFERS[id].name[locale
 /** Offers shown on a page, in registry order. */
 export const offersOfNamespace = (ns: string) => OFFER_LIST.filter((o) => o.namespace === ns);
 
-/** Organization priceRange (site-wide, English like the rest of the graph's fixed labels). */
-export function organizationPriceRange(): string {
-  const o = OFFERS.accountingStarter;
-  return `From ${formatChf(o.amount, "en")} per month (${o.name.en}, ${VAT_EXCLUDED.en})`;
-}
-
 // ---- scope: what the price includes and what is billed on top ----
 
 /** Offer pages with a scope block (what the price includes and leaves out). */

@@ -16,7 +16,6 @@ import {
   WHATSAPP_URL,
 } from "@/src/lib/whatsapp";
 import { headers } from "next/headers";
-import { arkEntityIds } from "@/src/lib/structuredData";
 import PageHero from "@/src/components/site/page-hero";
 import DirectAnswer from "@/src/components/site/direct-answer";
 import Reveal from "@/src/components/motion/reveal";
@@ -77,43 +76,6 @@ export default async function ContactPage(
   const nonce = (await headers()).get("x-nonce") || undefined;
   const baseUrl = "https://ark-fid.ch";
   const localePrefix = params?.locale ? `/${params.locale}` : "/fr";
-  const placeJsonLd = {
-    "@context": "https://schema.org",
-    // The site-wide business entity (app/layout.tsx graph), completed with its map and WhatsApp.
-    "@type": ["Organization", "ProfessionalService", "AccountingService"],
-    "@id": arkEntityIds.organization,
-    name: "Ark Fiduciaire SA",
-    url: "https://ark-fid.ch",
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 46.2021556,
-      longitude: 6.1399595,
-    },
-    hasMap: "https://maps.google.com/?cid=14946625157719331801",
-    identifier: "14946625157719331801",
-    telephone: "+41225125050",
-    sameAs: [
-      "https://www.google.com/maps/place/Ark+Fiduciaire+SA/",
-      "https://maps.google.com/?cid=14946625157719331801",
-      WHATSAPP_URL,
-    ],
-    contactPoint: [
-      {
-        "@type": "ContactPoint",
-        contactType: "customer service",
-        telephone: WHATSAPP_PHONE_E164,
-        url: WHATSAPP_URL,
-        availableLanguage: ["English", "French", "German", "Spanish", "Portuguese"],
-      },
-    ],
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "26 Boulevard Georges-Favon",
-      addressLocality: "Genève",
-      postalCode: "1204",
-      addressCountry: "CH",
-    },
-  };
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -202,11 +164,7 @@ export default async function ContactPage(
   } as const;
   return (
     <div className="mx-auto w-full max-w-[1240px] px-5 py-8 sm:px-8 sm:py-10">
-      <script
-        type="application/ld+json"
-        nonce={nonce}
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(placeJsonLd) }}
-      />
+      {/* Business entity (map, WhatsApp): the site-wide graph of app/layout.tsx. */}
       <script
         type="application/ld+json"
         nonce={nonce}
