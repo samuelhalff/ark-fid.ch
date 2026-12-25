@@ -37,14 +37,12 @@
     {
       "Title": "Published prices",
       "Items": [
-        "[[offer.accountingStarter.summary]]",
-        "[[scope.accounting.excluded]]",
-        "[[scope.accounting.note]]",
-        "[[offer.sarlFormation.summary]]",
-        "[[offer.saFormation.summary]]",
+        "[[offer.accountingStarter.statement]]",
+        "[[offer.sarlFormation.statement]]",
+        "[[offer.saFormation.statement]]",
         "[[scope.incorporation.included]]",
         "[[scope.incorporation.excluded]]",
-        "[[offer.domiciliation.summary]]"
+        "[[offer.domiciliation.statement]]"
       ]
     },
     {
