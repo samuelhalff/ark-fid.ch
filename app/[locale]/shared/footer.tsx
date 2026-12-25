@@ -1,7 +1,6 @@
 import { Separator } from "@/src/components/ui/separator";
 import { WhatsAppIcon } from "@/src/components/icons/WhatsAppIcon";
 import Link from "next/link";
-import Image from "next/image";
 import CookieSettingsLink from "@/src/components/CookieSettingsLink";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { buildInternalUrl } from "@/src/lib/paths";
@@ -108,25 +107,29 @@ const Footer = async ({ locale }: { locale?: string }) => {
           className="space-y-5 lg:pt-1"
         >
           <span className="block">
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG logo: next/image serves it unchanged, without its client code */}
+            <img
               className="hidden dark:block"
               src="/assets/arkfid--light.svg"
               width={100}
               height={40}
               alt="Logo Ark Fiduciaire"
-              sizes="(max-width: 768px) 88px, 100px"
               loading="lazy"
               decoding="async"
+              data-nimg="1"
+              style={{ color: "transparent" }}
             />
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG logo: next/image serves it unchanged, without its client code */}
+            <img
               className="dark:hidden"
               src="/assets/arkfid--color.svg"
               width={100}
               height={40}
               alt="Logo Ark Fiduciaire"
-              sizes="(max-width: 768px) 88px, 100px"
               loading="lazy"
               decoding="async"
+              data-nimg="1"
+              style={{ color: "transparent" }}
             />
           </span>
         </Link>
@@ -265,7 +268,8 @@ const Footer = async ({ locale }: { locale?: string }) => {
             className="mt-2 inline-flex items-center gap-1.5 text-xs hover:text-foreground"
           >
             <span>{tFooter("MadeBy")}</span>
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG logo: next/image serves it unchanged, without its client code */}
+            <img
               className="h-3.5 w-auto dark:hidden"
               src="/assets/houle-logo.svg"
               width={60}
@@ -273,8 +277,11 @@ const Footer = async ({ locale }: { locale?: string }) => {
               alt="houle.ai"
               loading="lazy"
               decoding="async"
+              data-nimg="1"
+              style={{ color: "transparent" }}
             />
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG logo: next/image serves it unchanged, without its client code */}
+            <img
               className="hidden h-3.5 w-auto dark:block"
               src="/assets/houle-logo-dark.svg"
               width={60}
@@ -282,6 +289,8 @@ const Footer = async ({ locale }: { locale?: string }) => {
               alt="houle.ai"
               loading="lazy"
               decoding="async"
+              data-nimg="1"
+              style={{ color: "transparent" }}
             />
           </a>
         </span>

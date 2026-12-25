@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import TrackedLink from "@/src/components/ui/tracked-link";
-import Image from "next/image";
 import Defer from "@/src/components/Defer";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -61,23 +60,29 @@ export default function NavbarClient({
             aria-label={navData.labels.home}
           >
             <span className="site-logo flex items-center w-[100px] h-[32px]">
-              <Image
+              {/* eslint-disable-next-line @next/next/no-img-element -- SVG logo: next/image serves it unchanged, without its client code */}
+              <img
                 className="hidden dark:block"
                 src="/assets/arkfid--light.svg"
                 width={100}
                 height={32}
                 alt="Ark Fiduciaire"
-                sizes="(max-width: 768px) 88px, 100px"
                 decoding="async"
+                loading="lazy"
+                data-nimg="1"
+                style={{ color: "transparent" }}
               />
-              <Image
+              {/* eslint-disable-next-line @next/next/no-img-element -- SVG logo: next/image serves it unchanged, without its client code */}
+              <img
                 className="dark:hidden"
                 src="/assets/arkfid--color.svg"
                 width={100}
                 height={32}
                 alt="Ark Fiduciaire"
-                sizes="(max-width: 768px) 88px, 100px"
                 decoding="async"
+                loading="lazy"
+                data-nimg="1"
+                style={{ color: "transparent" }}
               />
             </span>
           </Link>
