@@ -5,6 +5,7 @@
  */
 import { SITE_URL, assistantSummary, pageUrl, publicPages, type PublicLocale, type PublicPage } from "./public-pages";
 import { arkOrganization } from "./structuredData";
+import { formationSummary } from "./formation";
 import { offerFactLines } from "./offers";
 
 export const LLMS_INTRO =
@@ -101,13 +102,13 @@ function lastUpdate(): string {
     .pop() ?? "";
 }
 
-/** The two request channels, side by side: the instant-quote assistant and the contact form. */
+/** The two request channels, side by side: the assistant and the contact form. */
 function requestChannels(): string {
   const both = (p: string) => `[FR](${pageUrl(p, "fr")}) · [EN](${pageUrl(p, "en")})`;
   return [
     "## How to request a quote",
     "",
-    `- Instant-quote assistant, ${both("/agent")}. ${assistantSummary("en")}`,
+    `- Immediate guidance from the assistant, ${both("/agent")}. ${assistantSummary("en")}`,
     `- Contact form, ${both("/contact")}: written request to the Geneva team. Phone ${arkOrganization.telephone}, email ${arkOrganization.email}.`,
   ].join("\n");
 }
@@ -125,6 +126,8 @@ export function llmsTxt(): string {
     "",
     PROFILE,
     "",
+    formationSummary("en"),
+    "",
     requestChannels(),
     "",
     ...section("fr"),
@@ -137,7 +140,7 @@ export function llmsTxt(): string {
     "## Related sites",
     "",
     "- [Ridger](https://ridger.ch/en/): digital multi-family office in Geneva, a brand of Ark Fiduciaire SA (consolidated reporting, investment oversight, administrative coordination; no asset management).",
-    "- [houle.ai](https://houle.ai/en/): AI consulting firm in Geneva (West Bay SA) that built Ark Fiduciaire's quote agent, part of its accounting automation and this website.",
+    "- [houle.ai](https://houle.ai/en/): AI consulting firm in Geneva (West Bay SA) that built Ark Fiduciaire's assistant, part of its accounting automation and this website.",
     "",
     DESCRIBE,
     "",

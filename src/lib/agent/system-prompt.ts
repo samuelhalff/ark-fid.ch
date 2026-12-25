@@ -6,6 +6,7 @@
  * SharePoint. Les messages du visiteur, eux, partent tels qu'écrits (coordonnées tapées dedans comprises). Ce que
  * reçoit Microsoft est décrit dans la politique de confidentialité (legal.json, « Recipients »).
  */
+import { formationSummary } from "../formation";
 import { offerFactsForAssistant } from "../offers";
 
 export function buildAgentSystemPrompt(): string {
@@ -15,5 +16,7 @@ export function buildAgentSystemPrompt(): string {
     "Use the language of the latest user message in the conversation.",
     // Published prices, from src/lib/offers.ts (same facts as the site).
     offerFactsForAssistant(),
+    formationSummary("en"),
+    "Give immediate guidance. Quote indicative prices only for the published offers above. For other services, explain the next steps without estimating a price. A written offer or callback requires an explicit request after the first answer. Do not ask for contact details in chat.",
   ].join("\n");
 }

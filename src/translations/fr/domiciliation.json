@@ -63,7 +63,7 @@
         "Title": "Combien coûte une domiciliation d'entreprise à Genève ?",
         "Body": [
           "Chez Ark Fiduciaire, la domiciliation du siège à Genève coûte [[offer.domiciliation.price]] par année civile ([[offer.domiciliation.vat]]). Le devis précise ce qui est compris et ce qui est facturé selon l'usage, par exemple une salle de réunion.",
-          "Utilisez notre devis instantané en ligne sur la page /agent ou contactez-nous pour recevoir une offre détaillée sous 24 heures ouvrables."
+          "Sans donner vos coordonnées, vous obtenez une première réponse immédiate. Après la première réponse, vous pouvez demander une offre écrite ou un rappel."
         ]
       },
       {
@@ -124,7 +124,7 @@
       },
       {
         "Question": "Quelle est l'adresse de domiciliation et comment est géré le courrier ?",
-        "Answer": "Nous domicilions votre société au 26 Boulevard Georges-Favon, à Genève. Le courrier est numérisé le jour même et réexpédié selon vos préférences, avec un récapitulatif mensuel simple."
+        "Answer": "Au 26 Boulevard Georges-Favon à Genève, nous numérisons votre courrier le jour même et le réexpédions selon vos préférences. Vous recevez un récapitulatif mensuel."
       },
       {
         "Question": "Proposez-vous une domiciliation à Lausanne ou dans le canton de Vaud ?",

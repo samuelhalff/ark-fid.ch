@@ -8,12 +8,19 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
 import path from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { DomUtils, parseDocument } from "htmlparser2";
 import { parseFaq, parseHomeFaq } from "./page-faq.ts";
+import { formation } from "./formation.ts";
 import { fillOfferTokens } from "./offers.ts";
+import { normalizeArticleUiLabels } from "./article-labels.ts";
 import { extractFaqFromContent } from "./articleFaq.ts";
 import { buildFAQPage } from "./structuredData.ts";
 
-const LOCALES = ["fr", "en", "de", "es", "pt"];
+const LOCALES = ["fr", "en", "de", "es", "pt"] as const;
 const dir = (l: string) => path.join(process.cwd(), "src", "translations", l);
 const read = (l: string, ns: string) => JSON.parse(fs.readFileSync(path.join(dir(l), `${ns}.json`), "utf8"));
 
@@ -35,7 +42,7 @@ test("page FAQs are complete and valid in every locale", () => {
   for (const locale of LOCALES) {
     for (const file of fs.readdirSync(dir(locale)).filter((f) => f.endsWith(".json"))) {
       const ns = file.replace(/\.json$/, "");
-      const data = read(locale, ns);
+      const data = fillOfferTokens(read(locale, ns), locale);
       if (data.Faq) {
         const faq = parseFaq(data.Faq);
         assert.ok(faq, `${locale}/${ns}: Faq unreadable`);
@@ -68,13 +75,62 @@ test("every locale has the same page FAQs as French", () => {
   }
 });
 
-test("article FAQs give valid FAQPage JSON-LD", () => {
-  for (const locale of LOCALES) {
-    for (const a of read(locale, "ressources").Articles as { slug: string; content?: string }[]) {
-      const entries = extractFaqFromContent(a.content ?? "");
-      if (entries.length >= 3) checkEntries(`${locale}/${a.slug}`, locale, entries, 3, 12, false);
+// Independent oracle: read the rendered Markdown DOM, including list items in
+// older supplementary FAQs, rather than using extracted entries as expectations.
+function renderedFaq(html: string) {
+  const visible: { question: string; answer: string }[] = [];
+  let inSection = false;
+  let current: (typeof visible)[number] | undefined;
+  for (const block of parseDocument(html).children.filter(DomUtils.isTag)) {
+    const text = DomUtils.textContent(block).trim();
+    if (["h1", "h2", "hr"].includes(block.name)) {
+      current = undefined;
+      inSection = block.name === "h2" &&
+        /\bFAQs?\b|questions fréquentes|frequently asked questions|häufige fragen|preguntas frecuentes|perguntas frequentes/i.test(text);
+    } else if (inSection && block.name === "h3") {
+      current = text.endsWith("?") ? { question: text, answer: "" } : undefined;
+      if (current) visible.push(current);
+    } else if (inSection) {
+      const items = block.name === "ol" ? DomUtils.getElementsByTagName("li", block) : [block];
+      for (const item of items) {
+        const body = DomUtils.textContent(item).trim();
+        const bold = DomUtils.getElementsByTagName("strong", item)[0];
+        const question = bold && DomUtils.textContent(bold).trim();
+        if (question?.endsWith("?") && body.startsWith(question)) {
+          current = { question, answer: body.slice(question.length) };
+          visible.push(current);
+        } else if (current) {
+          current.answer += " " + body;
+        }
+      }
     }
   }
+  return visible.map(({ question, answer }) => ({ question, answer: answer.trim().replace(/[ \n\t\r]+/g, " ") }));
+}
+
+test("article FAQPage matches rendered questions and answers in every section", () => {
+  for (const locale of LOCALES) {
+    const resources = fillOfferTokens(read(locale, "ressources"), locale);
+    for (const { slug, content: source } of resources.Articles) {
+      const content = normalizeArticleUiLabels(source, resources.ArticleUiLabels);
+      const html = renderToStaticMarkup(createElement(ReactMarkdown, { remarkPlugins: [remarkGfm] }, content));
+      const expected = renderedFaq(html);
+      const ld = buildFAQPage(extractFaqFromContent(content));
+      const actual = ld.mainEntity.map(({ name, acceptedAnswer }) => ({ question: name, answer: acceptedAnswer.text }));
+      assert.deepEqual(actual, expected, locale + "/" + slug);
+      if (slug === "registre-commerce-suisse-inscription-etapes-documents-delais-erreurs-2026") {
+        assert.equal(actual.length, { fr: 13, en: 11, de: 10, es: 10, pt: 10 }[locale], locale);
+      }
+    }
+  }
+});
+
+test("literal underscores, comparisons and inline punctuation survive Markdown formatting", () => {
+  const source = "## FAQ\n\n### Which **case**?\n\n[9C_606/2025](/case), **> 30 jours** and `a_b`.";
+  const html = renderToStaticMarkup(createElement(ReactMarkdown, { remarkPlugins: [remarkGfm] }, source));
+  const [question] = buildFAQPage(extractFaqFromContent(source)).mainEntity;
+  assert.equal(question.acceptedAnswer.text, renderedFaq(html)[0].answer);
+  assert.equal(question.acceptedAnswer.text, "9C_606/2025, > 30 jours and a_b.");
 });
 
 test("home FAQ: all locales have the same 16 question and answer IDs", () => {
@@ -99,5 +155,50 @@ test("home FAQ: JSON-LD built from the visible entries", () => {
     const pairs = Object.keys(raw).filter((k) => /^Question\d+$/.test(k) && raw[k.replace("Question", "Answer")]);
     assert.equal(faq.entries.length, pairs.length, `${locale}/faq: entries not all shown`);
     checkEntries(`${locale}/faq`, locale, faq.entries, 3, 16, false);
+  }
+});
+
+test("formation guidance is shared across the five locales, including article FAQs", () => {
+  const guides = [
+    "creer-entreprise-suisse",
+    "registre-commerce-suisse-inscription-etapes-documents-delais-erreurs-2026",
+    "creer-sarl-sa-geneve-criteres-capital-fiscalite-gouvernance-2026",
+  ];
+  const range = /\b\d+\s*(?:[-–]|à|a|to|bis|et|and|und|y|e)\s*\d+\s*(?:business |working )?(?:jours?|days?|(?:Arbeits)?tage?|d[ií]as?|semaines?|weeks?|wochen|semanas?)\b/i;
+  for (const locale of LOCALES) {
+    const home = fillOfferTokens(read(locale, "faq"), locale);
+    const service = read(locale, "incorporation");
+    const answers = parseFaq(fillOfferTokens(service.Faq, locale))!.entries.map((entry) => entry.answer);
+    assert.equal(home.Answer11, formation.timing[locale]);
+    assert.ok(home.Answer10.startsWith(formation.founders[locale]));
+    assert.equal(home.Answer12, formation.bank[locale]);
+    for (const fact of Object.values(formation)) assert.ok(answers.includes(fact[locale]), locale);
+    const articles = read(locale, "ressources").Articles as { slug: string; content: string }[];
+    for (const slug of guides) {
+      const content = articles.find((a) => a.slug === slug)?.content ?? "";
+      assert.ok(content.includes("[[formation.timing]]"), locale + slug);
+      assert.doesNotMatch(content, range, locale + slug);
+    }
+    assert.doesNotMatch(JSON.stringify(service), range, locale);
+    for (const file of fs.readdirSync(dir(locale)).filter((name) => name.endsWith(".json"))) {
+      const raw = fs.readFileSync(path.join(dir(locale), file), "utf8");
+      assert.doesNotMatch(raw, /(?:Swiss|suisse|suizo|suíço|Schweiz)[- ]+(?:or|ou|o|oder) (?:EU|UE)\/(?:EFTA|AELE).{0,50}(?:work|travail|trabajo|trabalho|Arbeits)/i, locale + file);
+      assert.doesNotMatch(raw, /devis instantané|instant (?:online )?quote|Sofortangebot|Sofortofferte|presupuesto instantáneo|orçamento (?:instantâneo|imediato)/i, locale + file);
+    }
+  }
+});
+
+test("only the published offers feature in price prompts", () => {
+  for (const locale of LOCALES) {
+    const agent = read(locale, "agent");
+    const resources = read(locale, "ressources");
+    assert.ok(agent.Subtitle.startsWith(agent.Guidance + " "), locale);
+    assert.ok(agent.Subtitle.includes("Pack Compta Starter"), locale);
+    assert.equal(resources.AssistantBlock.Description, agent.Guidance + " " + agent.Intro, locale);
+    assert.match(agent.Suggestions.Items[0], /Pack Compta Starter/);
+    for (const prompt of agent.Suggestions.ServiceItems) {
+      assert.ok(prompt.includes("{service}"), locale);
+      assert.doesNotMatch(prompt, /budget|coût|price|cost|kostet|presupuesto|orçamento/i);
+    }
   }
 });

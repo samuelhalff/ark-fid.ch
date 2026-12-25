@@ -58,27 +58,19 @@
       "Questions": [
         {
           "Question": "SA vs Sàrl: which legal form should I choose for my business in Switzerland?",
-          "Answer": "The choice between SA (Société Anonyme/stock corporation) and Sàrl (Société à responsabilité limitée/limited liability company) depends on several factors. SA requires minimum capital of CHF 100,000 (CHF 50,000 paid-in), offers easier share transfers, provides anonymity for shareholders, and is preferred for businesses seeking external investment or public listing. Sàrl requires CHF 20,000 minimum capital (fully paid), has simpler administrative requirements, lower incorporation costs, and is ideal for family businesses or SMEs with stable ownership. We analyze your business plan, funding strategy, ownership structure, and growth objectives to recommend the optimal legal form, considering both immediate needs and long-term flexibility for your Geneva or Lausanne venture."
+          "Answer": "A Sàrl often suits an SME with stable ownership, while an SA makes it easier to bring in investors."
         },
         {
-          "Question": "What are the minimum capital requirements and costs for incorporating a company in Switzerland in 2026?",
+          "Question": "What capital is required for a Sàrl or SA?",
           "Answer": "Minimum capital requirements in 2026 remain CHF 20,000 for Sàrl (fully paid at formation) and CHF 100,000 for SA (minimum CHF 50,000 paid-in). For a Sàrl, our formation price is [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]), notary fees included; for an SA, [[offer.saFormation.price]] ([[offer.saFormation.vat]]), on the same basis. [[scope.incorporation.excluded]] Registered office services and corporate books are billed separately if needed. We provide detailed cost estimates upfront with no hidden fees, helping you budget accurately for your Swiss company formation."
         },
         {
           "Question": "What is the complete timeline for company formation in Geneva from start to finish?",
-          "Answer": "Complete company formation in Geneva typically takes 3-6 weeks from initial consultation to operational status. Week 1: Initial consultation, legal form selection, name reservation check, and document preparation. Week 2-3: Capital deposit in blocked account (requires company documents), notarial authentication of formation documents including articles of association and board appointments. Week 3-4: Commercial register filing and processing (usually 5-10 business days). Week 4-5: Receive company registration confirmation, open operational bank account, transfer capital from blocked account. Week 5-6: VAT registration if required, social insurance registrations, and operational setup. Timeline variations occur with complex shareholder structures, foreign founders requiring document legalization, or bank account opening delays. We coordinate all steps, manage notary appointments, handle authority communications, and keep you informed throughout the process to ensure the fastest possible formation."
+          "Answer": "[[formation.timing]]"
         },
         {
           "Question": "Can foreigners establish a company in Switzerland and what are the special requirements?",
-          "Answer": "Yes, foreigners can establish companies in Switzerland, but requirements vary by residency status and nationality. EU/EFTA citizens have simplified procedures similar to Swiss nationals. Non-EU citizens face additional requirements: at least one director must be a Swiss or EU/EFTA resident with Swiss work authorization, unless the company obtains a rarely-granted exemption. Share ownership is unrestricted for both SA and Sàrl. Document requirements include apostilled identity documents, proof of address, and potentially bank reference letters. Work permits for foreign directors are separate immigration matters handled by cantonal authorities. We advise on optimal structure for foreign entrepreneurs, provide nominee director services when necessary, coordinate with immigration advisors for residence permits, and ensure compliance with Swiss ownership and control regulations while establishing your Geneva or Lausanne business presence."
-        },
-        {
-          "Question": "What is included in notary fees and what happens during notary authentication?",
-          "Answer": "For a Sàrl, notary fees are included in our [[offer.sarlFormation.price]] formation price ([[offer.sarlFormation.vat]]); commercial register fees are charged on top. The notary's work covers authentication of formation documents, verification of founder identities, confirmation of capital contributions, and official registration of the company's existence. During the notary appointment, founders must appear personally (or via authenticated power of attorney), present original identity documents, confirm the articles of association, appoint initial directors/administrators, and sign formation deeds. The notary verifies legal compliance, explains founder obligations, and ensures all parties understand their commitments. For foreign founders, documents may require sworn translations. The notary then files authenticated documents with the commercial register. We coordinate notary appointments, prepare all required documents in advance, arrange sworn translations, provide power of attorney services if needed, and accompany you to ensure smooth authentication."
-        },
-        {
-          "Question": "What post-incorporation registrations are required (VAT, social insurance, tax)?",
-          "Answer": "After commercial register entry, several mandatory registrations activate your company's operations. VAT registration with the Federal Tax Administration is required if projected annual turnover reaches CHF 100,000, taking 2-4 weeks for approval. Social insurance registrations include AVS/AI/APG compensation office enrollment (mandatory even without employees, for director salaries), family allowance fund registration, and accident insurance for employees. Cantonal and communal tax registration occurs automatically based on commercial register notification, but requires submitting initial declarations. Bank account opening, while not a legal registration, is practically necessary and may take 2-6 weeks depending on bank and founder profiles. We manage all post-incorporation registrations, coordinate timing to minimize gaps in operational readiness, ensure you meet all compliance obligations from day one, and establish proper accounting and reporting systems for your new Geneva or Lausanne company."
+          "Answer": "[[formation.founders]] [[formation.bank]]"
         }
       ]
     },
@@ -91,32 +83,6 @@
         "Startups and founders navigating legal form selection and initial compliance requirements",
         "Existing businesses restructuring or transitioning from sole proprietorship to corporate form",
         "Family offices and holding structures seeking optimal Swiss entity setup and governance"
-      ]
-    },
-    "ProcessTimeline": {
-      "Title": "Our step-by-step company incorporation process",
-      "Description": "We guide you through every stage of Swiss company formation with transparent timelines and comprehensive support from consultation to operational launch.",
-      "Steps": [
-        {
-          "Title": "Initial consultation and structure planning (Week 1)",
-          "Description": "We begin with a comprehensive consultation to understand your business objectives, ownership structure, and operational plans. Our team analyzes whether SA or Sàrl is optimal for your situation, considering capital requirements, ownership flexibility, governance needs, and future growth plans. We discuss shareholder/partner composition, director appointments, registered office options, and initial capitalization strategies. For foreign founders, we assess residency requirements and potential nominee solutions. We verify your proposed company name against commercial register databases to ensure availability and trademark compliance. This session concludes with a clear incorporation roadmap, timeline, detailed cost breakdown, and preliminary articles of association draft tailored to your specific needs and Swiss regulatory requirements."
-        },
-        {
-          "Title": "Document preparation and capital deposit (Weeks 1-2)",
-          "Description": "Our legal team prepares comprehensive formation documents including articles of association customized to your governance preferences, shareholder agreements if multiple owners, board or management appointment resolutions, and all required declarations for the commercial register. We coordinate opening a blocked capital deposit account with a Swiss bank, which requires preliminary formation documents and founder identification. You transfer the required minimum capital (CHF 20,000 for Sàrl or minimum CHF 50,000 for SA) to this account, which remains blocked until commercial register entry. For foreign founders, we arrange document legalization or apostille certification, sworn translations of identity documents and bank references, and any additional documentation required by Swiss authorities. We schedule the notary appointment and ensure all parties are prepared."
-        },
-        {
-          "Title": "Notarial authentication and commercial register filing (Weeks 2-4)",
-          "Description": "Founders attend the notary appointment where official formation deeds are authenticated. The notary verifies identities, confirms capital contribution, authenticates articles of association, and validates board or management appointments. We coordinate this appointment, provide translation services if needed, and ensure smooth execution. Following authentication, the notary or our team files the formation documents with the Geneva or Vaud commercial register along with required forms, capital deposit confirmation, and fee payment. The commercial register reviews submissions for legal compliance, which typically takes 5-10 business days. Once approved, your company receives official registration with a unique commercial register number (CHE), becoming a legal entity. We monitor the registration process and notify you immediately upon confirmation, providing official registration excerpts."
-        },
-        {
-          "Title": "Bank account opening and capital release (Weeks 3-5)",
-          "Description": "With commercial register confirmation, we coordinate opening your operational company bank account. Swiss banks require extensive documentation including commercial register extract, authenticated formation documents, beneficial owner declarations, business plan, and director identification. Banking relationships in Switzerland involve careful due diligence, sometimes requiring in-person meetings with relationship managers. We leverage our banking relationships to facilitate introductions and smooth account opening. Once approved, we arrange transfer of capital from the blocked formation account to your operational account, completing the capitalization process. For companies requiring multi-currency accounts, international payment capabilities, or online banking platforms, we ensure your banking setup matches operational needs. This stage may vary significantly in duration depending on founder profiles and bank selection."
-        },
-        {
-          "Title": "Regulatory registrations and operational setup (Weeks 4-6)",
-          "Description": "We handle all mandatory post-incorporation registrations to activate your company's operations. This includes VAT registration with the Federal Tax Administration if your projected turnover reaches CHF 100,000, enrollment with the cantonal AVS compensation office for social insurance obligations even if no employees initially, accident insurance setup, and family allowance fund registration. We register your company with Geneva or Vaud cantonal and communal tax authorities, ensuring proper establishment for annual tax declarations. If employing staff immediately, we establish payroll systems and withholding tax accounts. We set up accounting infrastructure, prepare corporate books and minute books, establish filing systems for regulatory compliance, and provide guidance on statutory requirements including annual general meetings, financial statements, and commercial register update obligations. Your company is now fully operational and compliant."
-        }
       ]
     },
     "LongFormTitle": "Creating a Swiss SA or Sàrl with a clear framework",
@@ -173,23 +139,23 @@
       },
       {
         "Question": "Sàrl or SA: which should I choose?",
-        "Answer": "It depends on the capital, the governance, the tax position and your operational needs. We advise you on the legal form and the structure before starting the process."
+        "Answer": "A Sàrl often suits an SME with stable ownership, while an SA makes it easier to bring in investors."
       },
       {
-        "Question": "How much does it cost and how long does it take to incorporate a company?",
-        "Answer": "Our formation price is [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]) for a Sàrl and [[offer.saFormation.price]] ([[offer.saFormation.vat]]) for an SA, notary fees included. [[scope.incorporation.excluded]] Timing depends on the number of founders, the bank, permits and domiciliation needs. We favour a short, verifiable list of documents to avoid delays at the commercial register."
+        "Question": "How much does it cost to form a Sàrl or SA?",
+        "Answer": "Our formation price is [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]) for a Sàrl and [[offer.saFormation.price]] ([[offer.saFormation.vat]]) for an SA, notary fees included. [[scope.incorporation.excluded]]"
       },
       {
         "Question": "Can you help me open a bank account for my company?",
-        "Answer": "Yes, we help with opening the bank account, depositing the capital and registering for VAT, with a clear timeline."
+        "Answer": "[[formation.bank]]"
       },
       {
-        "Question": "What do you do after the company is registered?",
-        "Answer": "We help set up accounting, payroll, administrative contracts and the calendar of obligations. We also offer a registered address and nominee services."
+        "Question": "How do I start a company in Switzerland as a foreigner?",
+        "Answer": "[[formation.founders]]"
       },
       {
-        "Question": "What services do you offer for managing a Swiss company after its incorporation?",
-        "Answer": "After registration, Ark Fiduciaire assists with setting up accounting, payroll, administrative contracts and a schedule of obligations. We provide ongoing support in compliance and reporting, as well as administration, shareholder and mandate services. Our support also covers tax filings and tax registration to help ensure compliance with Swiss authorities."
+        "Question": "How long does it take to form a Sàrl or SA?",
+        "Answer": "[[formation.timing]]"
       }
     ]
   }

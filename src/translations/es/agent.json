@@ -1,9 +1,10 @@
 {
-    "Title": "Presupuesto instantáneo",
-    "Subtitle": "Obtenga una estimación orientativa sin dar sus datos de contacto.",
+    "Title": "Orientación inmediata",
+    "Guidance": "Reciba orientación inmediata sin dar sus datos de contacto.",
+    "Subtitle": "Reciba orientación inmediata sin dar sus datos de contacto. Solo hay precios orientativos para el Pack Compta Starter, la constitución de una Sàrl o SA y la domiciliación.",
     "Intro": "Tras la primera respuesta, puede solicitar una oferta por escrito o pedir que le llamemos.",
-    "EstimateTitle": "Estimación orientativa",
-    "EstimateTips": "Indique el servicio, la forma jurídica y el número mensual de facturas o nóminas.",
+    "EstimateTitle": "Orientación inmediata",
+    "EstimateTips": "Indique la forma jurídica y el volumen de trabajo.",
     "Lead": {
         "Title": "Hablar con nuestro asistente",
         "Description": "Indique su nombre y su correo para recibir una respuesta por escrito.",
@@ -33,7 +34,7 @@
         "CallbackDescription": "Indique su nombre, su correo y su número de teléfono. Le llamaremos sobre esta conversación, que se adjunta a su solicitud."
     },
     "Chat": {
-        "Placeholder": "Describe tu solicitud...",
+        "Placeholder": "Su pregunta",
         "InputLabel": "Tu mensaje al asistente",
         "Send": "Enviar",
         "Thinking": "Pensando...",
@@ -51,17 +52,17 @@
         "NewConversationCancel": "Mantener la conversación"
     },
     "Suggestions": {
-        "Title": "Ejemplos para adaptar antes de enviar",
+        "Title": "Ejemplos editables",
         "Items": [
-            "¿Cuánto cuesta una domiciliación en Ginebra?",
-            "¿Cómo constituyo una sociedad limitada?",
-            "¿Cuánto cuesta gestionar las nóminas?"
+            "¿Puede mi Sàrl de Ginebra contratar el Pack Compta Starter y cuánto cuesta?",
+            "Somos dos fundadores de una SA en Ginebra. ¿El precio incluye notario y registro mercantil?",
+            "Mi Sàrl no tiene oficinas. ¿Cuánto cuesta al año domiciliarla en Ginebra?"
         ],
         "ServiceContext": "Tu solicitud se refiere a: {service}",
         "ServiceItems": [
-            "{service}: quisiera una estimación para mi situación",
-            "{service}: ¿qué información necesitan para una estimación?",
-            "{service}: ¿cómo solicito una oferta por escrito?"
+            "Dirijo una Sàrl en Ginebra. ¿Cuáles son los primeros pasos para el servicio de {service}?",
+            "Dirijo una SA en Lausana con 5 empleados. ¿Qué documentos preparo para el servicio de {service}?",
+            "Vivo en Francia y voy a constituir una Sàrl en Ginebra. ¿Puedo gestionar el servicio de {service} a distancia?"
         ]
     },
     "Disclaimer": "Las respuestas son orientativas. Si solicita una oferta por escrito, un especialista confirma el presupuesto.",
