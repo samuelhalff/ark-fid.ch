@@ -21,14 +21,18 @@ export type WebsiteLeadInput = {
   subject?: string;
   message?: string;
   sourceDetail: string;
+  /** Page of a lead outside the site's forms (lba.ark-fid.ch); never sent by the contact form nor the assistant. */
   pageUrl?: string;
+  /**
+   * First-touch attribution of the contact form and the assistant (src/lib/attribution.ts),
+   * present only when the visitor has not refused cookies: channel, referring domain,
+   * utm_*, landing pathname, AI label. Never a page list, a gclid or a GA client id.
+   */
+  channel?: string;
   referrer?: string;
-  gaClientId?: string;
   utm?: LeadUtmParams;
-  /** First-party attribution (pathnames only, see src/lib/attribution.ts). */
   landingPage?: string;
-  gclid?: string;
-  pagesViewed?: string[];
+  aiSource?: string;
   /** Self-declared channel (src/lib/found-via.ts) and optional detail. */
   foundVia?: string;
   foundViaDetail?: string;
@@ -110,6 +114,27 @@ const escapeText = (value: string) =>
 
 const submissionLine = (identity: string) => `Submission ID: ${identity}`;
 
+/**
+ * Lead fields from the validated attribution of a site form (request-validation's
+ * attributionSchema): absent after a refusal, so nothing is added.
+ */
+export function leadAttributionFields(attribution?: {
+  canal?: string;
+  referrerDomain?: string;
+  utm?: LeadUtmParams;
+  landingPage?: string;
+  aiSource?: string;
+}): Pick<WebsiteLeadInput, "channel" | "referrer" | "utm" | "landingPage" | "aiSource"> {
+  if (!attribution) return {};
+  const out: Pick<WebsiteLeadInput, "channel" | "referrer" | "utm" | "landingPage" | "aiSource"> = {};
+  if (attribution.canal) out.channel = attribution.canal;
+  if (attribution.referrerDomain) out.referrer = attribution.referrerDomain;
+  if (attribution.utm && Object.values(attribution.utm).some(Boolean)) out.utm = attribution.utm;
+  if (attribution.landingPage) out.landingPage = attribution.landingPage;
+  if (attribution.aiSource) out.aiSource = attribution.aiSource;
+  return out;
+}
+
 export function formatLeadDescription(input: WebsiteLeadInput) {
   const lines = [
     `Source: ${WEBSITE_SOURCE}`,
@@ -121,21 +146,16 @@ export function formatLeadDescription(input: WebsiteLeadInput) {
     input.phone ? `Phone: ${escapeText(input.phone)}` : null,
     input.subject ? `Subject: ${escapeText(input.subject)}` : null,
     input.pageUrl ? `Page: ${escapeText(input.pageUrl)}` : null,
+    sanitizeAttributionValue(input.channel)
+      ? `Channel: ${sanitizeAttributionValue(input.channel)}`
+      : null,
     input.referrer ? `Referrer: ${escapeText(input.referrer)}` : null,
-    // Joins this lead to GA acquisition data for offline conversion import.
-    input.gaClientId ? `GA Client ID: ${escapeText(input.gaClientId)}` : null,
     formatUtmLine(input.utm),
     sanitizeAttributionValue(input.landingPage)
       ? `Landing page: ${sanitizeAttributionValue(input.landingPage)}`
       : null,
-    sanitizeAttributionValue(input.gclid)
-      ? `GCLID: ${sanitizeAttributionValue(input.gclid)}`
-      : null,
-    input.pagesViewed?.length
-      ? `Pages viewed: ${input.pagesViewed
-          .map((page) => sanitizeAttributionValue(page))
-          .filter(Boolean)
-          .join(" > ")}`
+    sanitizeAttributionValue(input.aiSource)
+      ? `AI source: ${sanitizeAttributionValue(input.aiSource)}`
       : null,
     sanitizeAttributionValue(input.foundVia)
       ? `Found via: ${sanitizeAttributionValue(input.foundVia)}${

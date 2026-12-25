@@ -137,15 +137,13 @@ test("postOdooLeadNote does not retry after a timeout (duplicate-note risk)", as
   fetchMock.mock.restore();
 });
 
-test("formatLeadDescription includes GA client id and UTM attribution", async () => {
+test("formatLeadDescription includes the UTM attribution", async () => {
   const { formatLeadDescription } = await import("./leads.ts");
   const description = formatLeadDescription({
     email: "lead@example.com",
     sourceDetail: "contact_form",
-    gaClientId: "1194917214.1689149133",
     utm: { source: "google", medium: "cpc", campaign: "brand", term: "", content: undefined },
   });
-  assert.match(description, /GA Client ID: 1194917214\.1689149133/);
   assert.match(description, /UTM: source=google medium=cpc campaign=brand/);
   assert.doesNotMatch(description, /term=/);
 });
@@ -156,22 +154,26 @@ test("formatLeadDescription omits attribution lines when absent", async () => {
     email: "lead@example.com",
     sourceDetail: "contact_form",
   });
-  assert.doesNotMatch(description, /GA Client ID/);
-  assert.doesNotMatch(description, /UTM:/);
+  for (const line of [/Channel:/, /Referrer:/, /UTM:/, /Landing page:/, /AI source:/, /GA Client ID/, /GCLID/, /Pages viewed/]) {
+    assert.doesNotMatch(description, line);
+  }
 });
 
-test("formatLeadDescription includes first-party attribution lines", async () => {
-  const { formatLeadDescription } = await import("./leads.ts");
+test("formatLeadDescription: first-touch channel, referring domain, landing path and AI label; never a gclid or a page list", async () => {
+  const { formatLeadDescription, leadAttributionFields } = await import("./leads.ts");
   const description = formatLeadDescription({
     email: "lead@example.com",
     sourceDetail: "contact_form",
-    landingPage: "/fr/services/",
-    gclid: "abc<script>",
-    pagesViewed: ["/fr/services/", "/fr/contact/"],
+    ...leadAttributionFields({ canal: "ia", referrerDomain: "chatgpt.com", landingPage: "/fr/services/", aiSource: "chat<gpt>" }),
+    // Whatever an older caller passes, these are not lead fields any more.
+    ...({ gclid: "abc", pagesViewed: ["/fr/services/", "/fr/contact/"], gaClientId: "1.2" } as object),
   });
+  assert.match(description, /Channel: ia/);
+  assert.match(description, /Referrer: chatgpt\.com/);
   assert.match(description, /Landing page: \/fr\/services\//);
-  assert.match(description, /GCLID: abcscript/);
-  assert.match(description, /Pages viewed: \/fr\/services\/ > \/fr\/contact\//);
+  assert.match(description, /AI source: chatgpt/);
+  for (const line of [/GCLID/, /Pages viewed/, /GA Client ID/, /\/fr\/contact\//]) assert.doesNotMatch(description, line);
+  assert.deepEqual(leadAttributionFields(undefined), {}, "refused: nothing");
 });
 
 test("buildOdooLeadValues adds the tag via a link command", () => {

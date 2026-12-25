@@ -91,3 +91,42 @@ export const buildSyntheticLeadSession = (secret: string) => {
   const leadId = buildSyntheticLeadId();
   return { leadId, leadToken: signSyntheticLeadToken(secret, leadId) };
 };
+
+/**
+ * Anonymous assistant sessions (no name, no e-mail, no lead): issued after the
+ * Turnstile check of the first message, so a visitor gets a first answer before
+ * any contact details are asked. Stateless and HMAC-signed like the synthetic
+ * session, with its own purpose label (never accepted as one) and an expiry in
+ * the id itself. Nothing of an anonymous conversation is stored on our side
+ * (no Odoo, no SharePoint) until the visitor asks for an offer or a callback.
+ */
+export const ANONYMOUS_SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+const ANONYMOUS_ID_PATTERN = /^anon-([0-9a-f]{32})-([0-9a-z]{1,11})$/;
+
+const anonymousMessage = (sessionId: string) =>
+  JSON.stringify(["ark-fid-agent", 1, "anonymous-chat", sessionId]);
+
+export const isAnonymousSessionId = (sessionId?: string) =>
+  Boolean(sessionId && sessionId.startsWith("anon-"));
+
+export const buildAnonymousSession = (secret: string, now = Date.now()) => {
+  const expiresAt = now + ANONYMOUS_SESSION_TTL_MS;
+  const leadId = `anon-${randomBytes(16).toString("hex")}-${expiresAt.toString(36)}`;
+  return { leadId, leadToken: hmacHex(secret, anonymousMessage(leadId)) };
+};
+
+export const verifyAnonymousSession = (
+  secret: string,
+  sessionId: string,
+  providedToken?: string,
+  now = Date.now(),
+) => {
+  if (!isUsableLeadTokenSecret(secret) || !sessionId || !providedToken) return false;
+  const match = ANONYMOUS_ID_PATTERN.exec(sessionId);
+  if (!match) return false;
+  const expiresAt = Number.parseInt(match[2], 36);
+  if (!Number.isSafeInteger(expiresAt) || expiresAt <= now || expiresAt > now + ANONYMOUS_SESSION_TTL_MS) {
+    return false;
+  }
+  return safeEqualHex(providedToken, hmacHex(secret, anonymousMessage(sessionId)));
+};

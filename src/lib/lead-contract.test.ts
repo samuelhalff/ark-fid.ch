@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { AGENT_LEAD_MESSAGE_MAX_LENGTH, agentChatRequestSchema } from "./agent/request-validation.ts";
+import { AGENT_LEAD_MESSAGE_MAX_LENGTH, agentChatRequestSchema, parseAgentChatRequest } from "./agent/request-validation.ts";
+import { agentRequestKind, anonymousSafetyIdentifier, handleAnonymousRequest, type AnonymousChatDeps } from "./agent/anonymous-chat.ts";
 import { agentSubmissionKey, createAgentLeadConfirmer } from "./agent/lead-confirmation.ts";
 import { agentHref, contactHref } from "./contact-service.ts";
 import { findOrCreateOdooWebsiteLead } from "./odoo/leads.ts";
@@ -27,7 +28,7 @@ import {
 
 const browser = createContactFormSchema({ required: "r", invalidEmail: "e", maxLength: "m", consent: "c" });
 const contactBase = { firstName: "Jeanne", email: "jeanne@bluewin.ch", message: "Bonjour", consent: true, companyName: "", phone: "", subject: "" };
-const agentBase = { email: "jeanne@bluewin.ch", name: "Jeanne", leadOnly: true, messages: [] };
+const agentBase = { email: "jeanne@bluewin.ch", name: "Jeanne", leadOnly: true, leadIntent: "offer", messages: [] };
 const emailOfLength = (length: number) => `${"a".repeat(length - "@bluewin.ch".length)}@bluewin.ch`;
 
 test("limits: the browser form, /api/contact and the assistant accept and refuse the same lengths", () => {
@@ -65,29 +66,35 @@ test("limits: the browser form, /api/contact and the assistant accept and refuse
   assert.equal(agentChatRequestSchema.safeParse({ ...agentBase, leadMessage: "a".repeat(LEAD_LIMITS.agentMessage + 1) }).success, false);
 });
 
-test("consent projection: a refusal strips the attribution ids from the CRM payload; analytics never gets it", () => {
+test("consent projection: a refusal leaves nothing in the CRM payload; analytics never gets it", () => {
   const attribution = {
     landingPage: "/fr/services/",
     referrer: "https://www.google.com",
     utm: { source: "google", medium: "cpc", campaign: "brand", term: "", content: "" },
+    canal: "payant" as const,
+    aiSource: "chatgpt",
+    // Fields of an older copy: never projected.
     gclid: "abc.123",
     pages: ["/fr/services/", "/fr/contact/"],
   };
-  const input = { attribution, gaClientId: "123.456", pageUrl: "https://ark-fid.ch/fr/contact/", form: "contact" as const, foundVia: "google" };
+  const input = { attribution, form: "contact" as const, foundVia: "google" };
 
   const refused = projectLead({ ...input, consented: false });
-  assert.deepEqual(refused.crm.attribution.utm, { source: "", medium: "", campaign: "", term: "", content: "" });
-  assert.equal(refused.crm.attribution.gclid, "");
-  assert.deepEqual(refused.crm.attribution.pages, []);
-  assert.equal(refused.crm.gaClientId, "");
-  assert.equal(JSON.stringify(refused.crm).includes("abc.123"), false);
-  assert.equal(JSON.stringify(refused.crm).includes("cpc"), false);
+  assert.deepEqual(refused.crm, {}, "after Refuser: no attribution key at all");
 
   const granted = projectLead({ ...input, consented: true });
-  assert.equal(granted.crm.gaClientId, "123.456");
-  assert.equal(granted.crm.attribution.gclid, "abc.123");
-  assert.deepEqual(granted.crm.attribution.pages, ["/fr/services/", "/fr/contact/"]);
-  assert.equal(granted.crm.referrer, "https://www.google.com");
+  assert.deepEqual(granted.crm, {
+    attribution: {
+      canal: "payant",
+      referrerDomain: "google.com",
+      utm: { source: "google", medium: "cpc", campaign: "brand" },
+      landingPage: "/fr/services/",
+      aiSource: "chatgpt",
+    },
+  });
+  for (const forbidden of ["abc.123", "/fr/contact/", "gaClientId", "pageUrl", "https://"]) {
+    assert.equal(JSON.stringify(granted.crm).includes(forbidden), false, forbidden);
+  }
   // The input is not mutated.
   assert.equal(attribution.utm.source, "google");
 
@@ -291,8 +298,13 @@ test("Formspark gets the visitor's fields only: no page, referrer, attribution n
   }
   assert.equal(mail.companyName, "Martin Sàrl");
   assert.equal(JSON.stringify(mail).includes("google.com"), false);
-  // The page still reaches Odoo (CRM context, already projected by the browser).
-  assert.equal(calls.odooInputs[0].pageUrl, "https://ark-fid.ch/fr/contact/");
+  // Odoo gets the allowed attribution only: an older page's address, referrer URL, GA id,
+  // gclid and page list are dropped by the server.
+  const lead = calls.odooInputs[0] as Record<string, unknown>;
+  assert.equal(lead.pageUrl, undefined);
+  for (const key of ["gaClientId", "gclid", "pagesViewed"]) assert.equal(key in lead, false, key);
+  assert.equal(JSON.stringify(lead).includes("abc"), false);
+  assert.equal(lead.landingPage, "/fr/");
 });
 
 test("e-mail rule: the assistant's dialog and both servers accept and refuse the same addresses", () => {
@@ -502,13 +514,223 @@ test("service links: contact and assistant carry only an allowlisted ?service=",
   assert.equal(contactHref("/fr", "payroll"), "/fr/contact/?service=payroll");
 });
 
-test("assistant identity: without a service it is the one of earlier versions (a retry across a deployment)", () => {
+test("assistant identity: contact details, first question, service, request kind and chat session", () => {
   const payload = agentPayload({});
   assert.equal(
     agentSubmissionKey(payload, ""),
-    submissionKey("agent_lead", ID, { email: payload.email, name: payload.name, companyName: undefined, phone: undefined, leadMessage: "", sessionId: "session-1" }),
+    submissionKey("agent_lead", ID, { email: payload.email, name: payload.name, companyName: undefined, phone: undefined, leadMessage: "", sessionId: "session-1", intent: "offer" }),
   );
+  // A callback after an offer request (same id) is another request, so another lead.
+  assert.notEqual(agentSubmissionKey(agentPayload({ leadIntent: "callback", phone: "+41 22 000 00 00" }), ""), agentSubmissionKey(payload, ""));
   assert.notEqual(agentSubmissionKey(agentPayload({ service: "payroll" }), ""), agentSubmissionKey(payload, ""));
   // Browser side, the same rule for the stored id's fingerprint.
   assert.equal(leadFingerprint({ email: "a@b.ch", name: "A" }), leadFingerprint({ email: "a@b.ch", name: "A", ...({} as { service?: string }) }));
+});
+
+// ---------------------------------------------------------------------------
+// Assistant: a first answer before any contact details; a lead only on an explicit request.
+// ---------------------------------------------------------------------------
+
+const SECRET = "s".repeat(48);
+const conversation = [
+  { role: "user", content: "Combien coûte une comptabilité pour une Sàrl ?" },
+  { role: "assistant", content: "Une estimation indicative…" },
+];
+
+function anonymousDeps(overrides: Partial<AnonymousChatDeps> = {}) {
+  const calls = { turnstile: [] as string[], replies: [] as Array<{ messages: unknown[]; safety: string }> };
+  const deps: AnonymousChatDeps = {
+    secret: SECRET,
+    turnstileConfigured: true,
+    production: true,
+    verifyTurnstile: async (token) => {
+      calls.turnstile.push(token);
+      return token === "good";
+    },
+    reply: async (messages, safety) => {
+      calls.replies.push({ messages, safety });
+      return "Réponse indicative";
+    },
+    ...overrides,
+  };
+  return { calls, deps };
+}
+
+test("assistant, anonymous: a first answer without name, e-mail or lead; nothing reaches Odoo", async (t) => {
+  // Any outside call other than the stubbed model and Turnstile fails the test (Odoo, Formspark, SharePoint).
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    throw new Error(`no network expected: ${url}`);
+  });
+  const { calls, deps } = anonymousDeps();
+
+  // 1. The first message: one anti-robot check, then a signed anonymous session.
+  const startPayload = parseAgentChatRequest({ anonymousStart: true, turnstileToken: "good" });
+  assert.ok(startPayload.success);
+  assert.equal(agentRequestKind(startPayload.data), "anonymous_start");
+  const start = await handleAnonymousRequest(startPayload.data, deps);
+  assert.equal(start.status, 200);
+  const leadId = String(start.body.leadId);
+  const leadToken = String(start.body.leadToken);
+  assert.match(leadId, /^anon-/);
+  assert.equal("leadCreated" in start.body, false);
+  assert.equal("odooLeadId" in start.body, false);
+  assert.deepEqual(calls.turnstile, ["good"]);
+
+  // 2. The question, with that session only: no e-mail needed, an answer, no lead.
+  const chat = parseAgentChatRequest({ leadId, leadToken, sessionId: "session-1", messages: [conversation[0]] });
+  assert.ok(chat.success, "no e-mail, no name: still a valid request");
+  assert.equal(agentRequestKind(chat.data), "anonymous_chat");
+  const answer = await handleAnonymousRequest(chat.data, deps);
+  assert.deepEqual(answer, { status: 200, body: { reply: "Réponse indicative" } });
+  assert.equal(calls.replies.length, 1);
+  assert.equal(calls.replies[0].safety, anonymousSafetyIdentifier(leadId));
+  assert.equal(calls.replies[0].safety.includes("anon-"), false, "a hash, not the id");
+
+  // A forged, expired or synthetic-looking token is refused, without calling the model.
+  for (const forged of [
+    { leadId, leadToken: "0".repeat(64) },
+    { leadId: leadId.replace(/-[0-9a-z]+$/, "-1"), leadToken },
+  ]) {
+    const parsed = parseAgentChatRequest({ ...forged, messages: [conversation[0]] });
+    assert.ok(parsed.success);
+    assert.deepEqual(await handleAnonymousRequest(parsed.data, deps), { status: 401, body: { error: "lead_invalid" } });
+  }
+  const later = await handleAnonymousRequest(chat.data, { ...deps, now: () => Date.now() + 25 * 60 * 60 * 1000 });
+  assert.deepEqual(later, { status: 401, body: { error: "lead_invalid" } }, "expired after 24 hours");
+  assert.equal(calls.replies.length, 1);
+
+  // No Turnstile token, or a bad one: no session.
+  const noToken = parseAgentChatRequest({ anonymousStart: true });
+  assert.ok(noToken.success);
+  assert.deepEqual(await handleAnonymousRequest(noToken.data, deps), { status: 400, body: { error: "turnstile_required" } });
+  const bad = parseAgentChatRequest({ anonymousStart: true, turnstileToken: "bad" });
+  assert.ok(bad.success);
+  assert.deepEqual(await handleAnonymousRequest(bad.data, deps), { status: 400, body: { error: "turnstile_failed" } });
+  // Production without a Turnstile secret: fail closed.
+  assert.deepEqual(await handleAnonymousRequest(bad.data, { ...deps, turnstileConfigured: false }), {
+    status: 500,
+    body: { error: "missing_configuration" },
+  });
+  // Per-session limit on top of the per-address one.
+  const limited = await handleAnonymousRequest(chat.data, { ...deps, rateLimit: () => ({ allowed: false, retryAfterMs: 9000 }) });
+  assert.equal(limited.status, 429);
+});
+
+test("assistant, explicit request: no lead without « offre écrite » or « rappel », and the conversation goes with it", async (t) => {
+  // Without the request kind, or a callback without a phone number: refused before anything is created.
+  for (const body of [
+    { email: "jeanne@bluewin.ch", name: "Jeanne", leadOnly: true, messages: conversation },
+    { email: "jeanne@bluewin.ch", name: "Jeanne", leadOnly: true, leadIntent: "callback", messages: conversation },
+    { name: "Jeanne", leadOnly: true, leadIntent: "offer", messages: conversation },
+    { email: "jeanne@bluewin.ch", leadOnly: true, leadIntent: "quote-now" },
+  ]) {
+    assert.equal(parseAgentChatRequest(body).success, false, JSON.stringify(body));
+  }
+  // A chat message never creates a lead: it needs a session, anonymous or of a confirmed request.
+  assert.deepEqual(parseAgentChatRequest({ email: "jeanne@bluewin.ch", messages: [conversation[0]] }), {
+    success: false,
+    error: "lead_required",
+    status: 401,
+  });
+
+  const leads = mockOdoo(t);
+  const calls = { notify: 0, sessions: 0 };
+  const offer = agentPayload({ messages: conversation, attribution: { canal: "google", referrerDomain: "google.ch", landingPage: "/fr/", gclid: "G-1", pages: ["/fr/", "/fr/contact/"] } });
+  const result = await agentConfirmer(calls)(offer, conversation[0].content);
+  assert.equal(result.status, 200);
+  assert.equal(result.body.leadCreated, true);
+  assert.equal(leads.length, 1);
+  const description = leads[0].description;
+  assert.match(description, /Request: written offer/);
+  assert.match(description, /Conversation:/);
+  assert.match(description, /user: Combien coûte une comptabilité pour une Sàrl/);
+  assert.match(description, /assistant: Une estimation indicative/);
+  assert.match(description, /Channel: google/);
+  assert.equal(description.includes("G-1"), false, "never the gclid");
+  assert.equal(description.includes("/fr/contact/"), false, "never the page list");
+  assert.equal(calls.notify, 1);
+
+  const callback = agentPayload({ leadIntent: "callback", phone: "+41 22 000 00 00", submissionId: "11111111-2222-4333-8444-555555555555", messages: conversation });
+  await agentConfirmer(calls)(callback, conversation[0].content);
+  assert.equal(leads.length, 2);
+  assert.match(leads[1].description, /Request: callback/);
+  assert.match(leads[1].description, /Phone: \+41 22 000 00 00/);
+});
+
+test("assistant dedupe still holds with the conversation: a retry after a restart, one more message, is the same lead", async (t) => {
+  const leads = mockOdoo(t);
+  const calls = { notify: 0, sessions: 0 };
+  const first = await agentConfirmer(calls)(agentPayload({ messages: conversation }), conversation[0].content);
+  // Restart, the retry carries one more message: same submission (id, contact, first question, session).
+  const retry = await agentConfirmer(calls)(
+    agentPayload({ messages: [...conversation, { role: "user", content: "Et la TVA ?" }] }),
+    conversation[0].content,
+  );
+  assert.equal(retry.body.odooLeadId, first.body.odooLeadId);
+  assert.equal(leads.length, 1);
+  assert.equal(calls.notify, 1);
+});
+
+test("assistant lead after Refuser: no attribution field reaches Odoo; accepted: only the allowed ones", async (t) => {
+  const leads = mockOdoo(t);
+  const calls = { notify: 0, sessions: 0 };
+  // Refused: the browser sends no attribution (projectLead), so the lead has none.
+  const refused = projectLead({
+    consented: false,
+    attribution: { landingPage: "/fr/", referrer: "https://www.google.com", utm: { source: "google", medium: "cpc", campaign: "c", term: "", content: "" }, canal: "payant", aiSource: "chatgpt" },
+    form: "agent_lead",
+  });
+  await agentConfirmer(calls)(agentPayload({ messages: conversation, ...refused.crm }), conversation[0].content);
+  for (const line of ["Channel:", "Referrer:", "UTM:", "Landing page:", "AI source:", "GCLID", "Pages viewed", "GA Client ID", "Page:"]) {
+    assert.equal(leads[0].description.includes(line), false, line);
+  }
+  // Accepted: channel, referring domain, campaign, landing path and AI label, nothing else.
+  const accepted = projectLead({
+    consented: true,
+    attribution: { landingPage: "/fr/", referrer: "https://www.google.com", utm: { source: "google", medium: "cpc", campaign: "c", term: "", content: "" }, canal: "payant", aiSource: "chatgpt" },
+    form: "agent_lead",
+  });
+  await agentConfirmer(calls)(
+    agentPayload({ submissionId: "11111111-2222-4333-8444-555555555555", messages: conversation, ...accepted.crm }),
+    conversation[0].content,
+  );
+  const d = leads[1].description;
+  for (const line of ["Channel: payant", "Referrer: google.com", "UTM: source=google medium=cpc campaign=c", "Landing page: /fr/", "AI source: chatgpt"]) {
+    assert.ok(d.includes(line), line);
+  }
+  for (const line of ["GCLID", "Pages viewed", "GA Client ID", "Page:"]) assert.equal(d.includes(line), false, line);
+});
+
+test("contact form after Refuser: no attribution field reaches Odoo; accepted: only the allowed ones", async () => {
+  const inputs: Array<Record<string, unknown>> = [];
+  const handler = createContactHandler({
+    guard: createFormGuard({ name: "contact-consent", turnstile: async () => "ok", log: quiet }),
+    createLead: async (input) => {
+      inputs.push(input as Record<string, unknown>);
+      return 7;
+    },
+    sendFormspark: async () => {},
+  });
+  const send = (ip: number, crm: Record<string, unknown>) =>
+    handler(
+      new Request("https://ark-fid.ch/api/contact/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": `203.0.113.${ip}` },
+        body: JSON.stringify({ ...valid, turnstileToken: "good", ...crm }),
+      }),
+    );
+  const full = { landingPage: "/fr/", referrer: "https://www.google.com", utm: { source: "google", medium: "cpc", campaign: "c", term: "", content: "" }, canal: "payant" as const, aiSource: "chatgpt" };
+  await send(1, projectLead({ consented: false, attribution: full, form: "contact" }).crm);
+  const refusedLead = inputs[0];
+  for (const key of ["channel", "referrer", "utm", "landingPage", "aiSource", "pageUrl", "gaClientId", "gclid", "pagesViewed"]) {
+    assert.equal(refusedLead[key], undefined, key);
+  }
+  await send(2, projectLead({ consented: true, attribution: full, form: "contact" }).crm);
+  const acceptedLead = inputs[1];
+  assert.equal(acceptedLead.channel, "payant");
+  assert.equal(acceptedLead.referrer, "google.com");
+  assert.deepEqual(acceptedLead.utm, { source: "google", medium: "cpc", campaign: "c" });
+  assert.equal(acceptedLead.landingPage, "/fr/");
+  assert.equal(acceptedLead.aiSource, "chatgpt");
+  for (const key of ["pageUrl", "gaClientId", "gclid", "pagesViewed"]) assert.equal(key in acceptedLead, false, key);
 });

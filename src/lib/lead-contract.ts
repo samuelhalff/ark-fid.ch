@@ -1,4 +1,4 @@
-import { leadAttributionPayload, type Attribution } from "./attribution";
+import { leadAttributionPayload, type Attribution, type LeadAttribution } from "./attribution";
 
 /**
  * One contract for every lead submission of the site: the contact form
@@ -76,13 +76,14 @@ export function agentLeadContactWithinLimits(contact: { name: string; email: str
 export type LeadForm = "contact" | "agent_lead";
 export type LeadMethod = "contact_form" | "instant_quote";
 
-/** Context sent with a lead to the server, for Odoo only (never to Formspark nor analytics). */
+/**
+ * Context sent with a lead to the server, for Odoo only (never to Formspark nor
+ * analytics): the first-touch attribution, and only while the visitor has not
+ * refused cookies. After « Refuser », nothing: no channel, referrer, landing
+ * page, campaign, AI label, page list, gclid, GA client id nor page address.
+ */
 export type LeadCrmContext = {
-  pageUrl: string;
-  referrer: string;
-  /** Empty after a refusal. */
-  gaClientId: string;
-  attribution: Attribution;
+  attribution?: LeadAttribution;
 };
 
 /** Parameters of the generate_lead event: no value the visitor typed, no attribution ids. */
@@ -94,28 +95,27 @@ export type LeadAnalyticsParams = {
 
 /**
  * consented = hasEffectiveConsent() read at submit time (a visitor may click
- * « Refuser » while the anti-robot check runs). After a refusal the CRM payload
- * keeps only the page, the landing pathname and the referring origin: no utm_*,
- * no gclid, no page trail, no GA client id (src/lib/attribution.ts).
- * Analytics never receives the CRM payload; trackEvent adds its own
- * first-touch properties unless refused (src/lib/analytics.ts).
+ * « Refuser » while the anti-robot check runs). Accepted, or no choice yet
+ * (which counts as acceptance, src/lib/consent-mode.ts): the CRM payload holds
+ * the allowed first-touch fields only (src/lib/attribution.ts). Refused: an
+ * empty CRM payload. Analytics never receives the CRM payload; trackEvent adds
+ * its own first-touch properties unless refused (src/lib/analytics.ts).
  */
 export function projectLead(input: {
   consented: boolean;
-  attribution: Attribution;
-  gaClientId?: string;
-  pageUrl: string;
+  attribution: Attribution | LeadAttribution | null | undefined;
   form: LeadForm;
   foundVia?: string;
 }): { crm: LeadCrmContext; analytics: LeadAnalyticsParams } {
-  const attribution = leadAttributionPayload(input.attribution, input.consented);
+  const raw = input.attribution;
+  // A full Attribution (has `referrer`) is projected; a LeadAttribution was already.
+  const attribution = !input.consented
+    ? undefined
+    : raw && "referrer" in raw
+      ? leadAttributionPayload(raw as Attribution, true)
+      : (raw as LeadAttribution | null | undefined) || undefined;
   return {
-    crm: {
-      pageUrl: input.pageUrl,
-      referrer: attribution.referrer,
-      gaClientId: input.consented ? input.gaClientId || "" : "",
-      attribution,
-    },
+    crm: attribution ? { attribution } : {},
     analytics: {
       method: input.form === "contact" ? "contact_form" : "instant_quote",
       form_id: input.form,

@@ -61,10 +61,10 @@ test("formulaire de contact : champs texte en lecture seule et listes/case désa
   assert.match(form, /id="contact-form"[\s\S]{0,200}aria-busy=\{sending \|\| !hydrated \|\| undefined\}/);
 });
 
-test("assistant : message, e-mail et nom en lecture seule jusqu'à l'hydratation", () => {
+test("assistant : message, e-mail, nom et téléphone en lecture seule jusqu'à l'hydratation", () => {
   const chat = src("../components/agent/AgentChat.tsx");
   const texts = [...fieldTags(chat, "Input"), ...fieldTags(chat, "Textarea")];
-  assert.equal(texts.length, 3);
+  assert.equal(texts.length, 4);
   for (const tag of texts) {
     assert.match(tag, /readOnly=\{!hydrated\}/, tag);
     assert.match(tag, /aria-busy=\{!hydrated \|\| undefined\}/, tag);

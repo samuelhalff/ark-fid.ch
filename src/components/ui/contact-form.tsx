@@ -2,8 +2,8 @@
 
 import { FC, useMemo } from "react";
 import { cn } from "@/src/lib/utils";
-import { getGaClientId, trackEvent } from "@/src/lib/analytics";
-import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
+import { trackEvent } from "@/src/lib/analytics";
+import { getAttributionPayload } from "@/src/lib/attribution";
 import { hasEffectiveConsent } from "@/src/lib/consent-mode";
 import {
   clearSubmissionId,
@@ -237,9 +237,8 @@ const ContactForm: FC<ContactFormProps> = ({
       const consented = hasEffectiveConsent();
       const { crm, analytics } = projectLead({
         consented,
+        // After « Refuser »: undefined, the request carries no attribution at all.
         attribution: getAttributionPayload(consented),
-        gaClientId: getGaClientId(),
-        pageUrl: currentPageUrl(),
         form: "contact",
         foundVia: found.foundVia,
       });

@@ -136,18 +136,36 @@ export default async function AgentPage(
       fields: {
         name: text("Lead.Fields.Name", "Name"),
         email: text("Lead.Fields.Email", "Email"),
+        phone: text("Lead.Fields.Phone", "Phone"),
       },
       placeholders: {
         name: text("Lead.Placeholders.Name", "Your name"),
         email: text("Lead.Placeholders.Email", "email@example.com"),
+        phone: text("Lead.Placeholders.Phone", "+41..."),
       },
-      button: text("Lead.Button", "Start chat"),
+      button: text("Lead.Button", "Send my request"),
+      offerButton: text("Lead.OfferButton", "Get a written offer"),
+      callbackButton: text("Lead.CallbackButton", "Request a callback"),
+      actionsLabel: text("Lead.ActionsLabel", "Follow up on this conversation"),
+      offerTitle: text("Lead.OfferTitle", "Get a written offer"),
+      offerDescription: text(
+        "Lead.OfferDescription",
+        "Enter your name and e-mail. We will send you a written offer based on this conversation, which is attached to your request.",
+      ),
+      callbackTitle: text("Lead.CallbackTitle", "Request a callback"),
+      callbackDescription: text(
+        "Lead.CallbackDescription",
+        "Enter your name, e-mail and phone number. We will call you back about this conversation, which is attached to your request.",
+      ),
       cancel: text("Lead.Cancel", "Cancel"),
       notice: text(
         "Lead.Notice",
-        "Before the first answer, we ask for your name and email.",
+        "Ask your question without identifying yourself. We only ask for your details if you want a written offer or a callback.",
       ),
-      confirmed: text("Lead.Confirmed", "Chat ready"),
+      confirmed: text(
+        "Lead.Confirmed",
+        "Thank you, Ark Fiduciaire has received your request. We usually reply within 24 hours. You can continue the conversation here.",
+      ),
       errors: {
         required: contactText("Errors.Required", "This field is required"),
         invalidEmail: contactText("Errors.InvalidEmail", "Please enter a valid email address"),
@@ -206,7 +224,7 @@ export default async function AgentPage(
     ),
     attributionNotice: text(
       "AttributionNotice",
-      "With your request we also record how you found our site (referring site, campaign, pages viewed during this visit). See our privacy policy.",
+      "With your request we also send how you found our site (arrival channel, referring site, campaign, first page visited), unless you have refused cookies: never the list of pages viewed. Details in our privacy policy.",
     ),
   } as const;
 

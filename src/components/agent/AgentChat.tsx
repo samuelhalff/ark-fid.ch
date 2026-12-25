@@ -9,9 +9,9 @@ import { HydrationPending } from "@/src/components/ui/hydration-pending";
 import { useHydrated } from "@/src/lib/use-hydrated";
 import { receiptAfterAttempt, restoredReceipt, visibleReceipt, type RequestReceipt } from "@/src/lib/agent/request-receipt";
 import { cn } from "@/src/lib/utils";
-import { currentPageUrl, getAttributionPayload } from "@/src/lib/attribution";
+import { getAttributionPayload } from "@/src/lib/attribution";
 import { hasEffectiveConsent } from "@/src/lib/consent-mode";
-import { getGaClientId, trackEvent } from "@/src/lib/analytics";
+import { trackEvent } from "@/src/lib/analytics";
 import {
   LEAD_LIMITS,
   agentLeadContactWithinLimits,
@@ -40,7 +40,13 @@ type Message = {
 type ContactInfo = {
   name: string;
   email: string;
+  phone: string;
 };
+
+/** What the visitor asked for with the buttons under the conversation. */
+type LeadIntent = "offer" | "callback";
+
+type AnonymousSession = { id: string; token: string };
 
 type LeadMeta = {
   id: string;
@@ -78,16 +84,30 @@ export type AgentChatStrings = {
     fields: {
       name: string;
       email: string;
+      /** Required for a callback. */
+      phone: string;
     };
     placeholders: {
       name: string;
       email: string;
+      phone: string;
     };
     button: string;
+    /** Buttons shown once the assistant has answered: the only way to a lead. */
+    offerButton: string;
+    callbackButton: string;
+    /** Accessible name of the group of these buttons. */
+    actionsLabel: string;
+    /** Dialog title and description per request. */
+    offerTitle: string;
+    offerDescription: string;
+    callbackTitle: string;
+    callbackDescription: string;
     /** Closes the contact dialog and keeps the typed question. */
     cancel?: string;
-    /** Shown under the composer until the contact details are given. */
+    /** Shown under the composer until a lead is requested: no contact details needed to ask. */
     notice?: string;
+    /** Shown once the offer or callback request is confirmed. */
     confirmed: string;
     /** Field errors of the dialog (the contact form's wording). */
     errors?: {
@@ -137,9 +157,10 @@ const CHAT_REQUEST_TIMEOUT_MS = 90_000;
 const defaultContact: ContactInfo = {
   name: "",
   email: "",
+  phone: "",
 };
 
-type FieldErrors = { name?: string; email?: string };
+type FieldErrors = { name?: string; email?: string; phone?: string };
 
 /** Spacer under the messages before the composer is measured (former fixed h-36). */
 const COMPOSER_FALLBACK_HEIGHT = 144;
@@ -191,9 +212,17 @@ export default function AgentChat({
   const [leadMeta, setLeadMeta] = useState<LeadMeta>({ id: "", token: "" });
   const [sessionId, setSessionId] = useState("");
   const [leadSubmitting, setLeadSubmitting] = useState(false);
-  // Deferred lead capture: the modal opens on the first send attempt rather
-  // than ambushing visitors on page load.
+  // Contact details only on request: the dialog opens from « Recevoir une offre écrite »
+  // or « Être rappelé », never before the first answer.
   const [leadModalOpen, setLeadModalOpen] = useState(false);
+  const [leadIntent, setLeadIntent] = useState<LeadIntent>("offer");
+  // Anonymous session (src/lib/agent/anonymous-chat.ts): issued after the anti-robot check
+  // of the first message; nothing of the conversation is stored on our side with it.
+  const [anonSession, setAnonSession] = useState<AnonymousSession>({ id: "", token: "" });
+  const [anonStarting, setAnonStarting] = useState(false);
+  // Inline anti-robot check for the first message, shown once the visitor starts writing.
+  const [verificationRequested, setVerificationRequested] = useState(false);
+  const [anonTurnstileKey, setAnonTurnstileKey] = useState(0);
   const [turnstileReady, setTurnstileReady] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileWidgetId, setTurnstileWidgetId] = useState<string | null>(
@@ -231,11 +260,16 @@ export default function AgentChat({
   const modalRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const turnstileRef = useRef<HTMLDivElement | null>(null);
+  const phoneInputRef = useRef<HTMLInputElement | null>(null);
+  const anonTurnstileRef = useRef<HTMLDivElement | null>(null);
+  const anonWidgetIdRef = useRef<string | null>(null);
+  const anonTokenRef = useRef("");
+  const anonStartingRef = useRef(false);
   const lastSavedRef = useRef<string | null>(null);
   const sendingRef = useRef(false);
   // Bumped by a new conversation: an answer to a request of the previous one is dropped.
   const conversationRef = useRef(0);
-  // Message typed before the lead form was completed; auto-sent once ready.
+  // First message, waiting for the anonymous session; auto-sent once it exists.
   const pendingAutoSendRef = useRef<string | null>(null);
 
   const TEXTAREA_MIN_HEIGHT = 40;
@@ -256,15 +290,20 @@ export default function AgentChat({
 
   const normalizedEmail = useMemo(() => contact.email.trim(), [contact.email]);
   const normalizedName = useMemo(() => contact.name.trim(), [contact.name]);
+  const normalizedPhone = useMemo(() => contact.phone.trim(), [contact.phone]);
   const inputTooLarge = input.trim().length > AGENT_CHAT_MESSAGE_MAX_LENGTH;
 
   const canConfirmLead = useMemo(() => {
     // Same limits as the server (src/lib/lead-contract.ts).
+    const phoneOk =
+      normalizedPhone.length <= LEAD_LIMITS.phone &&
+      (leadIntent !== "callback" || normalizedPhone.length > 0);
     return (
       emailValid &&
+      phoneOk &&
       agentLeadContactWithinLimits({ name: normalizedName, email: normalizedEmail })
     );
-  }, [emailValid, normalizedEmail, normalizedName]);
+  }, [emailValid, leadIntent, normalizedEmail, normalizedName, normalizedPhone]);
 
   const leadReady = useMemo(() => {
     if (!leadConfirmed) return false;
@@ -285,10 +324,10 @@ export default function AgentChat({
     normalizedEmail,
   ]);
 
-  const canChat = useMemo(
-    () => leadReady && !domainInvalid,
-    [domainInvalid, leadReady],
-  );
+  const anonReady = anonSession.id.length > 0 && anonSession.token.length > 0;
+  // After a confirmed request the lead's session carries the conversation (Odoo notes);
+  // before it, the anonymous session (model only).
+  const canChat = leadReady ? !domainInvalid : anonReady;
   const showClearHistory = chatError === strings.chat.error;
   const showModalClearHistory = modalError === strings.chat.error;
 
@@ -316,6 +355,8 @@ export default function AgentChat({
         odooLeadId?: number;
         odooLeadToken?: string;
         sessionId?: string;
+        anonId?: string;
+        anonToken?: string;
         leadCreated?: boolean;
         requestReceivedFor?: string | null;
         savedAt?: number;
@@ -387,6 +428,10 @@ export default function AgentChat({
       if (savedSessionId) {
         setSessionId(savedSessionId);
       }
+      // Checked by the server (signature and expiry); an expired one is replaced on the next send.
+      if (typeof saved.anonId === "string" && typeof saved.anonToken === "string" && saved.anonId.startsWith("anon-")) {
+        setAnonSession({ id: saved.anonId, token: saved.anonToken });
+      }
     } catch {
       window.localStorage.removeItem(STORAGE_KEY);
     }
@@ -406,6 +451,8 @@ export default function AgentChat({
       odooLeadId: leadMeta.odooLeadId,
       odooLeadToken: leadMeta.odooLeadToken,
       sessionId,
+      anonId: anonSession.id,
+      anonToken: anonSession.token,
       leadCreated,
       requestReceivedFor: requestReceipt,
     };
@@ -429,6 +476,8 @@ export default function AgentChat({
     messages,
     leadConfirmed,
     sessionId,
+    anonSession.id,
+    anonSession.token,
     leadCreated,
     requestReceipt,
   ]);
@@ -599,6 +648,113 @@ export default function AgentChat({
     strings.lead.verificationRequired,
   ]);
 
+  const removeAnonWidget = useCallback(() => {
+    anonTokenRef.current = "";
+    if (typeof window !== "undefined" && anonWidgetIdRef.current && window.turnstile) {
+      try {
+        window.turnstile.remove(anonWidgetIdRef.current);
+      } catch {
+        // Already gone.
+      }
+    }
+    anonWidgetIdRef.current = null;
+  }, []);
+
+  // The anonymous session: one anti-robot check, then the stashed first message is sent.
+  const startAnonymous = async (token: string) => {
+    if (anonStartingRef.current) return;
+    anonStartingRef.current = true;
+    setAnonStarting(true);
+    const conversation = conversationRef.current;
+    let ok = false;
+    try {
+      const res = await fetchWithTimeout(
+        "/api/agent/chat/",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ anonymousStart: true, ...(token ? { turnstileToken: token } : {}) }),
+        },
+        LEAD_REQUEST_TIMEOUT_MS,
+      );
+      const payload = (await res.json().catch(() => ({}))) as { error?: string; leadId?: string; leadToken?: string };
+      if (conversationRef.current !== conversation) return;
+      if (res.ok && payload.leadId && payload.leadToken) {
+        ok = true;
+        setAnonSession({ id: payload.leadId, token: payload.leadToken });
+        setVerificationRequested(false);
+        setChatError(null);
+        return;
+      }
+      if (payload.error === "turnstile_required" || payload.error === "turnstile_failed") {
+        setChatError(strings.lead.verificationRequired);
+      } else if (res.status === 429) {
+        setRateLimited(true);
+        setChatError(strings.chat.rateLimit);
+      } else {
+        setChatError(strings.chat.error);
+      }
+    } catch {
+      if (conversationRef.current === conversation) setChatError(strings.chat.error);
+    } finally {
+      anonStartingRef.current = false;
+      setAnonStarting(false);
+      // A token is single-use: a new check for the next attempt.
+      removeAnonWidget();
+      if (!ok && conversationRef.current === conversation) {
+        // The stashed message goes back to the draft; nothing was sent.
+        const pending = pendingAutoSendRef.current;
+        pendingAutoSendRef.current = null;
+        if (pending) setInput(pending);
+        if (turnstileEnabled) setAnonTurnstileKey((key) => key + 1);
+      }
+    }
+  };
+  const startAnonymousRef = useRef(startAnonymous);
+  startAnonymousRef.current = startAnonymous;
+
+  // Called with the first message (stashed in pendingAutoSendRef).
+  const beginAnonymous = () => {
+    if (!turnstileEnabled) {
+      void startAnonymous("");
+      return;
+    }
+    if (anonTokenRef.current) {
+      void startAnonymous(anonTokenRef.current);
+      return;
+    }
+    setVerificationRequested(true);
+  };
+
+  useEffect(() => {
+    if (!turnstileEnabled || !verificationRequested || anonReady || leadReady) return;
+    if (!turnstileReady || !anonTurnstileRef.current || anonWidgetIdRef.current || !window.turnstile) return;
+    anonWidgetIdRef.current = window.turnstile.render(anonTurnstileRef.current, {
+      sitekey: turnstileSiteKey,
+      callback: (token: string) => {
+        anonTokenRef.current = token;
+        if (pendingAutoSendRef.current) void startAnonymousRef.current(token);
+      },
+      "expired-callback": () => {
+        anonTokenRef.current = "";
+      },
+      "error-callback": () => setChatError(strings.lead.verificationRequired),
+    });
+  }, [
+    anonReady,
+    anonTurnstileKey,
+    leadReady,
+    strings.lead.verificationRequired,
+    turnstileEnabled,
+    turnstileReady,
+    turnstileSiteKey,
+    verificationRequested,
+  ]);
+
+  useEffect(() => {
+    if (anonReady || leadReady) removeAnonWidget();
+  }, [anonReady, leadReady, removeAnonWidget]);
+
   useEffect(() => {
     if (!leadModalOpen) return;
     previousFocusRef.current = document.activeElement as HTMLElement | null;
@@ -644,7 +800,6 @@ export default function AgentChat({
   // question stays in the composer so the visitor can come back to it.
   const cancelLeadModal = () => {
     if (leadSubmitting) return;
-    pendingAutoSendRef.current = null;
     setModalError(null);
     setFieldErrors({});
     // A rejected e-mail domain in this dialog must not lock the composer:
@@ -669,11 +824,16 @@ export default function AgentChat({
     forceNewSession?: boolean;
     silent?: boolean;
   } = {}) => {
-    if (normalizedEmail !== contact.email || normalizedName !== contact.name) {
+    if (
+      normalizedEmail !== contact.email ||
+      normalizedName !== contact.name ||
+      normalizedPhone !== contact.phone
+    ) {
       setContact((prev) => ({
         ...prev,
         email: normalizedEmail,
         name: normalizedName,
+        phone: normalizedPhone,
       }));
     }
     if (!canConfirmLead) {
@@ -704,15 +864,20 @@ export default function AgentChat({
     let requestUsedTurnstile = false;
     let connected = false;
     try {
-      const { pageUrl, referrer, utm, attribution, gaClientId, analytics } =
-        getRequestContext();
+      const { attribution, analytics } = getRequestContext();
       // Same id for every retry of this confirmation (src/lib/lead-contract.ts): the
       // server replays its first result instead of creating a second lead.
       // Kept in sessionStorage until the lead is confirmed or a new conversation starts, so a
       // retry after a reload carries it too.
       const submissionId = getSubmissionId(
         "agent_lead",
-        leadFingerprint({ email: normalizedEmail, name: normalizedName, ...(service ? { service } : {}) }),
+        leadFingerprint({
+          email: normalizedEmail,
+          name: normalizedName,
+          phone: normalizedPhone,
+          intent: leadIntent,
+          ...(service ? { service } : {}),
+        }),
       );
       requestUsedTurnstile = Boolean(turnstileToken);
       const res = await fetchWithTimeout(
@@ -722,19 +887,19 @@ export default function AgentChat({
           headers: {
             "Content-Type": "application/json",
           },
+          // The explicit request (offer or callback), the details it needs and the
+          // conversation so far: the only request that creates a lead.
           body: JSON.stringify({
-            ...contact,
+            name: normalizedName,
             email: normalizedEmail,
-            messages: [],
+            ...(normalizedPhone ? { phone: normalizedPhone } : {}),
             leadOnly: true,
+            leadIntent,
+            messages: messages.map((message) => ({ role: message.role, content: message.content })),
             submissionId,
             ...(service ? { service } : {}),
             sessionId: resolvedSessionId,
-            pageUrl,
-            referrer,
-            utm,
-            attribution,
-            ...(gaClientId ? { gaClientId } : {}),
+            ...(attribution ? { attribution } : {}),
             ...(turnstileToken ? { turnstileToken } : {}),
           }),
         },
@@ -828,6 +993,11 @@ export default function AgentChat({
     setLeadMeta({ id: "", token: "" });
     setSessionId("");
     setLeadSubmitting(false);
+    setLeadIntent("offer");
+    setAnonSession({ id: "", token: "" });
+    setVerificationRequested(false);
+    removeAnonWidget();
+    setAnonTurnstileKey((key) => key + 1);
     resetTurnstile();
     clearSubmissionId("agent_lead");
     setMessages([]);
@@ -850,10 +1020,21 @@ export default function AgentChat({
 
   const handleClearHistory = () => {
     resetConversation();
+    setLeadModalOpen(false);
+    inputRef.current?.focus();
+  };
+
+  // « Recevoir une offre écrite » / « Être rappelé »: the explicit request that opens the dialog.
+  const openLeadDialog = (intent: LeadIntent) => {
+    if (leadSubmitting || leadConfirmed) return;
+    setLeadIntent(intent);
+    setFieldErrors({});
+    setModalError(null);
     setLeadModalOpen(true);
   };
 
   const hasConversation = messages.length > 0 || leadConfirmed;
+  const hasAssistantReply = messages.some((message) => message.role === "assistant");
   const showNewConversation =
     Boolean(strings.chat.newConversation) &&
     (hasConversation || Boolean(contact.email.trim() || contact.name.trim()));
@@ -886,24 +1067,15 @@ export default function AgentChat({
   };
 
   const getRequestContext = () => {
-    // First-touch attribution (pathnames/origins only, see lib/attribution),
-    // projected by the lead contract: CRM context and analytics kept apart.
+    // First-touch attribution (src/lib/attribution.ts), read when the lead is requested and
+    // projected by the lead contract: nothing at all after « Refuser ».
     const consented = hasEffectiveConsent();
     const { crm, analytics } = projectLead({
       consented,
       attribution: getAttributionPayload(consented),
-      gaClientId: getGaClientId(),
-      pageUrl: currentPageUrl(),
       form: "agent_lead",
     });
-    return {
-      pageUrl: crm.pageUrl,
-      referrer: crm.referrer,
-      utm: crm.attribution.utm,
-      attribution: crm.attribution,
-      gaClientId: crm.gaClientId,
-      analytics,
-    };
+    return { attribution: crm.attribution, analytics };
   };
 
   // Same rules as the server (src/lib/lead-contract.ts), one message per field.
@@ -911,6 +1083,10 @@ export default function AgentChat({
     const errors = strings.lead.errors;
     if (!errors) return undefined;
     const trimmed = value.trim();
+    if (field === "phone") {
+      // Required only for a callback.
+      return leadIntent === "callback" && !trimmed ? errors.required : undefined;
+    }
     if (!trimmed) return errors.required;
     if (field === "email" && !isValidEmail(trimmed)) return errors.invalidEmail;
     return undefined;
@@ -925,55 +1101,36 @@ export default function AgentChat({
     const errors: FieldErrors = {
       email: fieldError("email", contact.email),
       name: fieldError("name", contact.name),
+      phone: fieldError("phone", contact.phone),
     };
-    if (errors.email || errors.name) {
+    if (errors.email || errors.name || errors.phone) {
       setFieldErrors(errors);
       setModalError(null);
-      (errors.email ? emailInputRef : nameInputRef).current?.focus();
+      (errors.email ? emailInputRef : errors.name ? nameInputRef : phoneInputRef).current?.focus();
       return;
     }
     await requestLeadAccess();
   };
 
-  const handleReconnect = async ({
-    forceNewLead = false,
-  }: {
-    forceNewLead?: boolean;
-  } = {}) => {
+  // « Reconnecter »: in the dialog, a new attempt of the same request (same submission id, so
+  // a lost answer never turns into a second lead); in the chat, a new send of the draft.
+  const handleReconnect = async () => {
     if (reconnecting) return;
-
     setReconnecting(true);
     setRateLimited(false);
     setChatError(null);
     setModalError(null);
-
     try {
-      if (!forceNewLead && leadReady) {
-        setReconnectAvailable(false);
-        setLeadModalOpen(false);
-        inputRef.current?.focus();
+      setReconnectAvailable(false);
+      if (leadModalOpen) {
+        if (turnstileEnabled) {
+          resetTurnstile();
+          return;
+        }
+        await requestLeadAccess();
         return;
       }
-
-      setLeadConfirmed(false);
-      setConfirmedEmail("");
-      setLeadMeta({ id: "", token: "" });
-
-      // A new chat session only for a new lead (the confirmed one became invalid).
-      // A retry of an unconfirmed confirmation keeps the session: it is part of the
-      // server's replay key (src/lib/lead-contract.ts), so a lost answer never
-      // turns into a second lead.
-      if (turnstileEnabled) {
-        if (forceNewLead) setSessionId(createSessionId());
-        resetTurnstile();
-        setLeadModalOpen(true);
-        return;
-      }
-
-      const connected = await requestLeadAccess({ forceNewSession: forceNewLead });
-      if (!connected) {
-        setLeadModalOpen(true);
-      }
+      inputRef.current?.focus();
     } finally {
       setReconnecting(false);
     }
@@ -996,15 +1153,12 @@ export default function AgentChat({
       return;
     }
     if (!canChat) {
-      if (domainInvalid) {
-        setChatError(strings.chat.invalidEmailDomain);
-        return;
-      }
-      // Lead form not completed yet: stash the message, open the modal and
-      // auto-send once the visitor finishes it.
+      // No session yet: no contact details asked. The message waits for the anonymous
+      // session (one anti-robot check) and is sent as soon as it exists.
       pendingAutoSendRef.current = trimmed;
       setChatError(null);
-      setLeadModalOpen(true);
+      setRateLimited(false);
+      if (!anonStartingRef.current) beginAnonymous();
       return;
     }
     sendingRef.current = true;
@@ -1036,8 +1190,21 @@ export default function AgentChat({
       message_number: nextMessages.filter((message) => message.role === "user").length,
     });
 
+    // Before a confirmed request: the anonymous session only (no name, no e-mail, no
+    // attribution). After it: the lead's session, whose messages are added to the lead.
+    const usingLead = leadReady;
+    const session = usingLead
+      ? {
+          name: normalizedName,
+          email: normalizedEmail,
+          leadId: leadMeta.id,
+          leadToken: leadMeta.token,
+          odooLeadId: leadMeta.odooLeadId,
+          odooLeadToken: leadMeta.odooLeadToken,
+        }
+      : { leadId: anonSession.id, leadToken: anonSession.token };
+
     try {
-      const { pageUrl, referrer, utm, attribution } = getRequestContext();
       const res = await fetchWithTimeout(
         "/api/agent/chat/",
         {
@@ -1046,17 +1213,8 @@ export default function AgentChat({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            ...contact,
-            email: normalizedEmail,
-            leadId: leadMeta.id,
-            leadToken: leadMeta.token,
-            odooLeadId: leadMeta.odooLeadId,
-            odooLeadToken: leadMeta.odooLeadToken,
+            ...session,
             sessionId: resolvedSessionId,
-            pageUrl,
-            referrer,
-            utm,
-            attribution,
             messages: nextMessages.map((message) => ({
               role: message.role,
               content: message.content,
@@ -1071,7 +1229,7 @@ export default function AgentChat({
         const limited = (await res.json().catch(() => ({}))) as { messageSaved?: unknown };
         const receipt = receiptAfterAttempt({
           messageId: nextMessage.id,
-          leadCreated,
+          leadCreated: usingLead && leadCreated,
           messageSaved: limited.messageSaved === true,
           replied: false,
         });
@@ -1101,20 +1259,17 @@ export default function AgentChat({
         payload.error === "lead_required" ||
         payload.error === "lead_invalid"
       ) {
+        // Expired or unknown session: a new anonymous one (new anti-robot check), then the
+        // same message is sent again. Never a new lead without a new explicit request.
         restoreDraft();
-        setLeadConfirmed(false);
-        setConfirmedEmail("");
-        setLeadMeta({ id: "", token: "" });
-        setReconnectAvailable(true);
-        setChatError(strings.chat.error);
-        if (turnstileEnabled) {
-          const nextSessionId = createSessionId();
-          setSessionId(nextSessionId);
-          resetTurnstile();
-          setLeadModalOpen(true);
-        } else {
-          void handleReconnect({ forceNewLead: true });
+        if (usingLead) {
+          setLeadConfirmed(false);
+          setConfirmedEmail("");
+          setLeadMeta({ id: "", token: "" });
         }
+        setAnonSession({ id: "", token: "" });
+        pendingAutoSendRef.current = trimmed;
+        beginAnonymous();
         return;
       }
       const reply = payload.reply ?? "";
@@ -1135,7 +1290,7 @@ export default function AgentChat({
       // Only when the server confirms the lead now holds this message (an Odoo note,
       // app/api/agent/chat/route.ts): said apart from the assistant's error. A saved message
       // stays in the history the receipt points to; an unsaved one goes back to the draft.
-      const receipt = receiptAfterAttempt({ messageId: nextMessage.id, leadCreated, messageSaved, replied: false });
+      const receipt = receiptAfterAttempt({ messageId: nextMessage.id, leadCreated: usingLead && leadCreated, messageSaved, replied: false });
       if (!receipt) restoreDraft();
       setReconnectAvailable(true);
       setChatError(strings.chat.error);
@@ -1148,8 +1303,7 @@ export default function AgentChat({
     }
   };
 
-  // Auto-send the message stashed by a pre-lead send attempt once the lead
-  // form has been completed.
+  // Auto-send the first message once the anonymous session exists.
   useEffect(() => {
     if (!canChat) return;
     const pending = pendingAutoSendRef.current;
@@ -1341,10 +1495,54 @@ export default function AgentChat({
                 </div>
               </div>
             )}
-          {!canChat && !domainInvalid && strings.lead.notice && (
+          {leadConfirmed && leadCreated && (
+            <p
+              role="status"
+              className="mb-2 rounded-[12px] bg-surface-warm px-3 py-2 text-xs leading-5 text-foreground dark:bg-card"
+            >
+              {strings.lead.confirmed}
+            </p>
+          )}
+          {/* The only way to a lead: an explicit request, once the assistant has answered. */}
+          {hasAssistantReply && !leadConfirmed && (
+            <div role="group" aria-label={strings.lead.actionsLabel} className="mb-3 flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => openLeadDialog("offer")}
+                disabled={!hydrated || sending || leadSubmitting}
+                aria-busy={!hydrated || undefined}
+                aria-haspopup="dialog"
+                className="rounded-full"
+              >
+                {strings.lead.offerButton}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => openLeadDialog("callback")}
+                disabled={!hydrated || sending || leadSubmitting}
+                aria-busy={!hydrated || undefined}
+                aria-haspopup="dialog"
+                className="rounded-full"
+              >
+                {strings.lead.callbackButton}
+              </Button>
+            </div>
+          )}
+          {!leadConfirmed && strings.lead.notice && (
             <p className="mb-2 text-xs text-muted-foreground">
               {strings.lead.notice}
             </p>
+          )}
+          {turnstileEnabled && verificationRequested && !canChat && (
+            <div className="mb-3 space-y-1">
+              <p className="text-xs font-semibold text-muted-foreground">
+                {anonStarting ? strings.chat.thinking : strings.lead.verificationLabel}
+              </p>
+              <div key={anonTurnstileKey} ref={anonTurnstileRef} className="min-h-[65px] w-full max-w-[300px]" />
+            </div>
           )}
           {chatError && (
             <div
@@ -1394,6 +1592,8 @@ export default function AgentChat({
               value={input}
               onChange={(event) => {
                 setInput(event.target.value);
+                // The anti-robot check of the first message starts while the visitor writes.
+                if (!canChat && turnstileEnabled && event.target.value.trim()) setVerificationRequested(true);
                 if (
                   event.target.value.trim().length >
                   AGENT_CHAT_MESSAGE_MAX_LENGTH
@@ -1415,7 +1615,7 @@ export default function AgentChat({
               type="button"
               size="icon"
               onClick={() => void sendMessage()}
-              disabled={sending || !input.trim() || inputTooLarge || !hydrated}
+              disabled={sending || anonStarting || !input.trim() || inputTooLarge || !hydrated}
               aria-busy={!hydrated || undefined}
               aria-label={strings.chat.send}
               className="self-center !rounded-full bg-[#1f1b19] text-white shadow-sm hover:bg-[#2b2521] dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90"
@@ -1442,10 +1642,10 @@ export default function AgentChat({
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p id="lead-modal-title" className="text-base font-semibold">
-                    {strings.lead.title}
+                    {leadIntent === "callback" ? strings.lead.callbackTitle : strings.lead.offerTitle}
                   </p>
                   <p className="text-sm text-muted-foreground mt-1">
-                    {strings.lead.description}
+                    {leadIntent === "callback" ? strings.lead.callbackDescription : strings.lead.offerDescription}
                   </p>
                   <p className="text-xs text-muted-foreground mt-2">
                     {strings.lead.helper}
@@ -1518,6 +1718,41 @@ export default function AgentChat({
                     </p>
                   )}
                 </div>
+                {leadIntent === "callback" && (
+                  <div className="grid gap-1.5 text-sm font-medium">
+                    <label htmlFor="agent-lead-phone">
+                      {strings.lead.fields.phone}
+                      <span className="text-green-600 ml-0.5" aria-hidden="true">*</span>
+                    </label>
+                    <Input
+                      id="agent-lead-phone"
+                      ref={phoneInputRef}
+                      value={contact.phone}
+                      onChange={(event) => {
+                        updateContact("phone")(event.target.value);
+                        if (fieldErrors.phone) validateField("phone", event.target.value);
+                      }}
+                      onBlur={(event) => validateField("phone", event.target.value)}
+                      onKeyDown={handleLeadKeyDown}
+                      placeholder={strings.lead.placeholders.phone}
+                      type="tel"
+                      autoComplete="tel"
+                      maxLength={LEAD_LIMITS.phone}
+                      required
+                      aria-required="true"
+                      aria-invalid={fieldErrors.phone ? true : undefined}
+                      aria-describedby={fieldErrors.phone ? "agent-lead-phone-error" : undefined}
+                      readOnly={!hydrated}
+                      aria-busy={!hydrated || undefined}
+                      className="bg-background/80 focus-visible:ring-0"
+                    />
+                    {fieldErrors.phone && (
+                      <p id="agent-lead-phone-error" className="text-xs font-normal text-destructive">
+                        {fieldErrors.phone}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
               {turnstileEnabled && (
                 <div className="mt-3 space-y-2">
