@@ -60,7 +60,16 @@
     "TrustLine": ""
   },
   "GoogleReviews": {
-    "Label": "avis Google",
-    "AriaLabel": "Noté {rating} sur 5 sur Google. Ouvre notre fiche Google dans un nouvel onglet."
+    "One": "{count} avis Google",
+    "Other": "{count} avis Google",
+    "AriaLabel": "Noté {rating} sur 5 sur Google ({reviews}). Ouvre notre fiche Google dans un nouvel onglet.",
+    "Eyebrow": "Avis Google",
+    "Title": "Ce que nos clients écrivent sur Google",
+    "Description": "Une sélection d'avis publiés sur notre fiche, choisie et ordonnée par Google, reproduite telle quelle dans la langue d'origine.",
+    "Stars": "{rating} sur 5",
+    "ReadOnGoogle": "Voir l'avis sur Google",
+    "AllReviews": "Tous nos avis sur Google",
+    "Attribution": "Avis et notes : {source}",
+    "NewTab": "nouvel onglet"
   }
 }

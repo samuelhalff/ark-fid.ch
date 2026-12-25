@@ -2,9 +2,11 @@ import dynamic from "next/dynamic";
 import { getTranslations, getCurrentLocale, type Locale } from "@/src/lib/i18n";
 import { tidyTitle } from "@/src/lib/typography";
 import GoogleReviewsBadge from "@/src/components/ui/google-reviews-badge";
+import GoogleReviews from "@/src/components/ui/google-reviews";
 import SectionHeading from "@/src/components/site/section-heading";
 import Reveal from "@/src/components/motion/reveal";
-import { GOOGLE_PROFILE_URL } from "@/src/lib/google-rating";
+import { GOOGLE_PROFILE_URL, resolveGoogleReviews, reviewFingerprint } from "@/src/lib/google-rating";
+import ratingData from "@/src/data/google-rating.json";
 
 // Dynamic import to avoid blocking first paint
 const TestimonialsCarousel = dynamic(() => import("./testimonials-carousel"), {
@@ -51,7 +53,14 @@ export default async function Testimonials() {
   const readMore = (t("ReadMore") as string) || "Read more";
   const readLess = (t("ReadLess") as string) || "Show less";
   const monthYear = new Intl.DateTimeFormat(DATE_LOCALES[locale] ?? "fr-CH", { month: "short", year: "numeric", timeZone: "UTC" });
-  const items = testimonials.map((item) => {
+  // Reviews fetched from Google are shown verbatim below the carousel; a hand-copied Google
+  // review with the same text is left out of the carousel so it never appears twice.
+  const liveReviews = resolveGoogleReviews(ratingData);
+  const liveTexts = new Set(liveReviews.map((r) => reviewFingerprint(r.text)));
+  const shown = testimonials.filter(
+    (item) => item.source !== "google" || !liveTexts.has(reviewFingerprint(item.original ?? item.testimonial)),
+  );
+  const items = shown.map((item) => {
     if (item.source !== "google") return item;
     const translated = !!item.lang && item.lang !== locale && !!item.original;
     const fromKey = `TranslatedFrom.${item.lang}`;
@@ -91,10 +100,14 @@ export default async function Testimonials() {
         />
       </Reveal>
 
-      {/* Google Reviews badge — social proof */}
-      <Reveal className="flex justify-center mt-8" delay={0.1}>
-        <GoogleReviewsBadge locale={locale} />
-      </Reveal>
+      {/* Verbatim Google reviews when the API returned some; otherwise the rating pill alone. */}
+      {liveReviews.length ? (
+        <GoogleReviews locale={locale} variant="embedded" />
+      ) : (
+        <Reveal className="flex justify-center mt-8" delay={0.1}>
+          <GoogleReviewsBadge locale={locale} />
+        </Reveal>
+      )}
     </section>
   );
 }
