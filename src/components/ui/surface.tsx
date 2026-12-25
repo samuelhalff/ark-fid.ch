@@ -38,7 +38,6 @@ type ActionCardProps = {
   description?: ReactNode;
   href?: string;
   external?: boolean;
-  ariaLabel?: string;
   variant?: ActionCardVariant;
   className?: string;
 };
@@ -49,7 +48,6 @@ export function ActionCard({
   description,
   href,
   external,
-  ariaLabel,
   variant = "warm",
   className,
 }: ActionCardProps) {
@@ -95,7 +93,6 @@ export function ActionCard({
         href={href}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
-        aria-label={ariaLabel}
         className={classes}
       >
         {content}
@@ -107,7 +104,6 @@ export function ActionCard({
     <div
       data-surface="action-card"
       data-variant={variant}
-      aria-label={ariaLabel}
       className={classes}
     >
       {content}

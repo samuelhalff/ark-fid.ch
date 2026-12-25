@@ -10,9 +10,7 @@ import { WhatsAppIcon } from "@/src/components/icons/WhatsAppIcon";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import {
   WHATSAPP_BADGE_FALLBACK,
-  WHATSAPP_CTA_FALLBACK,
   WHATSAPP_NUMBER,
-  WHATSAPP_PHONE_E164,
   WHATSAPP_URL,
 } from "@/src/lib/whatsapp";
 import { headers } from "next/headers";
@@ -80,15 +78,7 @@ export default async function ContactPage(
       "Best for a planned discussion with our team.",
     bookingButton: (t("BookingButton") as string) || "Book a call",
     callLabel: (t("CallLabel") as string) || "Call us",
-    callDescription:
-      (t("CallDescription") as string) || "Speak directly with our team.",
-    whatsapp: {
-      badge: (t("WhatsApp.Badge") as string) || WHATSAPP_BADGE_FALLBACK,
-      cta: (t("WhatsApp.Open") as string) || WHATSAPP_CTA_FALLBACK,
-      description:
-        (t("WhatsApp.Description") as string) ||
-        "Quick questions, quick replies.",
-    },
+    whatsappBadge: (t("WhatsApp.Badge") as string) || WHATSAPP_BADGE_FALLBACK,
   } as const;
   return (
     <div className="mx-auto w-full max-w-[1240px] px-5 py-8 sm:px-8 sm:py-10">
@@ -146,11 +136,10 @@ export default async function ContactPage(
             />
             <ActionCard
               href={WHATSAPP_URL}
-              ariaLabel={`${strings.whatsapp.cta} ${WHATSAPP_NUMBER}`}
               external
               variant="plain"
               icon={<WhatsAppIcon className="size-5" />}
-              title={strings.whatsapp.badge}
+              title={strings.whatsappBadge}
               description={WHATSAPP_NUMBER}
             />
             <ActionCard
@@ -161,7 +150,6 @@ export default async function ContactPage(
                 <a
                   href="tel:+41225125050"
                   className="transition-colors hover:text-foreground"
-                  aria-label={`${strings.callLabel} +41 22 512 50 50`}
                 >
                   +41 22 512 50 50
                 </a>
