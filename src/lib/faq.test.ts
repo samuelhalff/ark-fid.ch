@@ -218,7 +218,14 @@ test("the Geneva VAT reform article and FAQ date the rates separately from filin
     assert.equal(rates.length, 2, locale);
     for (const line of rates) assert.ok(line.includes(dates[locale]), locale);
     assert.doesNotMatch(article.content, /1\.1\.2025/);
-    assert.ok(!article.content.includes(dates[locale].replace("2024", "2025")));
+    const filingDate = dates[locale].replace("2024", "2025");
+    assert.equal(article.content.split(filingDate).length - 1, 2, locale);
+    assert.ok(extractFaqFromContent(article.content).some(entry => entry.answer.includes(filingDate)), locale);
+    assert.doesNotMatch(article.content, /Q4|profil|perfi|fourth quarter|quatrième trimestre|vierten Quartal|cuarto trimestre|quarto trimestre/i);
+    assert.match(article.content, /estv-taetigkeitsbericht-2024-fr\.pdf#page=10/);
+    const guide = read(locale, "ressources").Articles.find((a: { slug: string }) => a.slug.startsWith("optimiser-declaration-tva-suisse-2026"));
+    assert.doesNotMatch(guide.content, /2027|2031/);
+    assert.match(guide.content, /3[.,]8 ?%.*estv\.admin\.ch/);
   }
 });
 

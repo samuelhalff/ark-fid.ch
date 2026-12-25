@@ -1,3 +1,7 @@
+import { PriceQualification } from "@/src/components/agent/estimate-scope";
+import { servicePriceCard } from "@/src/lib/agent/fees";
+import { contactHref, toContactServiceId } from "@/src/lib/contact-service";
+import { SERVICE_PAGES } from "@/src/lib/service-pages";
 import EstimateExample from "@/src/components/agent/estimate-example";
 import { headers } from "next/headers";
 import { Metadata } from "next";
@@ -18,7 +22,10 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   return await generateMetadataForPage(locale as Locale, "/agent");
 }
 
-export default async function AgentPage(props: { params: Promise<{ locale: string }> }) {
+export default async function AgentPage(props: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ service?: string | string[] }>;
+}) {
   const params = await props.params;
   const nonce = (await headers()).get("x-nonce") || undefined;
   const locale = params.locale as Locale;
@@ -35,17 +42,19 @@ export default async function AgentPage(props: { params: Promise<{ locale: strin
     return typeof value === "string" && value !== key ? value : fallback;
   };
 
-  // Keep each draft paired with its short label. Expand service templates on the server.
-  const suggestions: Suggestion[] = t("Suggestions.Items");
-  const templates: Suggestion[] = t("Suggestions.ServiceItems");
-  const contexts = Object.fromEntries(services.map(({ href, titleKey }) => {
-    const name = tServices(titleKey);
-    const id = href.replace("/services/", "");
-    const priced = suggestions.find(item => item.service === id);
-    const drafts = templates.map(({ label, question }) => ({ label, question: question.replace("{service}", name) }));
-    if (priced) drafts[0] = priced;
-    return [id, { title: t("Suggestions.ServiceContext").replace("{service}", name), drafts }];
-  }));
+  const service = toContactServiceId((await props.searchParams).service);
+  const tailored = service && !servicePriceCard(SERVICE_PAGES[service]);
+  const item = services.find(item => item.href === `/services/${service}`);
+  let suggestions: Suggestion[] = t("Suggestions.Items");
+  let contextTitle: string | undefined;
+  if (item) {
+    const name = tServices(item.titleKey);
+    contextTitle = t("Suggestions.ServiceContext").replace("{service}", name);
+    const priced = suggestions.find(draft => draft.service === service);
+    const templates: Suggestion[] = t("Suggestions.ServiceItems");
+    suggestions = templates.map(({ label, question }) => ({ label, question: question.replace("{service}", name) }));
+    if (priced) suggestions[0] = priced;
+  }
   const contactText = (key: string, fallback: string) => {
     const value = tContact(key);
     return typeof value === "string" && value !== key ? value : fallback;
@@ -174,18 +183,20 @@ export default async function AgentPage(props: { params: Promise<{ locale: strin
           <div className="min-w-0">
             <div className="px-5 sm:px-8">
               <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
-                {text("Title", "Immediate guidance")}
+                {t(tailored ? "EstimateTitle" : "Title")}
               </h1>
-              <p className="mt-3 max-w-[60ch] text-base leading-6">{t("Outcome")}</p>
+              <p className="mt-3 max-w-[60ch] text-base leading-6">{t(tailored ? "Tailored" : "Outcome")}</p>
+              {!service && <PriceQualification locale={locale} />}
             </div>
             <AgentChat
               strings={chatStrings}
               suggestions={suggestions}
-              contexts={contexts}
+              service={service}
+              contextTitle={contextTitle}
             />
             <p className="px-5 text-sm leading-6 text-muted-foreground sm:px-8 group-has-[[role=log]:not([hidden])]/chat:hidden">
               {t("Intro")}{" "}
-              <a href={`${localePrefix}/contact/`} className="text-foreground underline underline-offset-4">
+              <a href={contactHref(localePrefix, service)} className="text-foreground underline underline-offset-4">
                 {t("Request")}
               </a>
             </p>

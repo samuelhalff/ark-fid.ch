@@ -1,4 +1,4 @@
-import { cardKeys, type PriceCard } from "@/src/lib/agent/fees";
+import { cardKeys } from "@/src/lib/agent/fees";
 import type { Locale } from "@/src/lib/i18n-locales";
 import { offerName } from "@/src/lib/offers";
 
@@ -10,16 +10,28 @@ const labels = {
   pt: ["Preços indicativos", "Folha de salários", "Proposta por escrito", "Fiscalidade, externalização, consultoria de RH e outros serviços."],
 };
 
-export function EstimateScope({ locale }: { locale: Locale }) {
-  const [prices, payroll, written, other] = labels[locale];
-  const name = (card: PriceCard) =>
-    card === "payroll" ? payroll : offerName(card === "starter" ? "accountingStarter" : card, locale);
+function priceNames(locale: Locale) {
+  const payroll = labels[locale][1];
+  return cardKeys.map(card =>
+    card === "payroll" ? payroll : offerName(card === "starter" ? "accountingStarter" : card, locale)
+  ).join(" · ");
+}
 
+export function PriceQualification({ locale }: { locale: Locale }) {
+  return (
+    <p className="mt-2 max-w-[60ch] text-sm leading-5 text-muted-foreground">
+      <strong>{labels[locale][0]}</strong> · {priceNames(locale)}
+    </p>
+  );
+}
+
+export function EstimateScope({ locale }: { locale: Locale }) {
+  const [prices, , written, other] = labels[locale];
   return (
     <dl id="instant-quote" className="grid max-w-[60ch] scroll-mt-28 gap-2 text-sm leading-5">
       <div>
         <dt className="font-semibold">{prices}</dt>
-        <dd className="text-muted-foreground">{cardKeys.map(name).join(" · ")}</dd>
+        <dd className="text-muted-foreground">{priceNames(locale)}</dd>
       </div>
       <div>
         <dt className="font-semibold">{written}</dt>

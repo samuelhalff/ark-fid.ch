@@ -1,24 +1,27 @@
 import type { Locale } from "@/src/lib/i18n-locales";
 import {
   FEES, formatChf, getOfferScope, offerPrice, starterFirstYear, starterFirstYearTotal,
-  starterHeadline, VAT_EXCLUDED,
+  starterHeadline, STARTER_ENTRIES_PER_YEAR, VAT_EXCLUDED,
 } from "@/src/lib/offers";
 
 /** Both figures exclude VAT. The first year includes the one-off opening fee. */
 export function StarterPreview({ locale }: { locale: Locale }) {
   const price = offerPrice("accountingStarter", locale);
   const total = starterFirstYearTotal(locale);
-  const [month, year] = {
-    fr: [`Dès ${price}/mois`, `1re année dès ${total}`],
-    en: [`From ${price}/month`, `First year from ${total}`],
-    de: [`Ab ${price}/Monat`, `Erstes Jahr ab ${total}`],
-    es: [`Desde ${price}/mes`, `Primer año desde ${total}`],
-    pt: [`Desde ${price}/mês`, `Primeiro ano desde ${total}`],
+  const opening = formatChf(FEES.fileOpening, locale);
+  const limit = STARTER_ENTRIES_PER_YEAR;
+  const [month, year, terms] = {
+    fr: [`Dès ${price}/mois`, `1re année dès ${total}`, `dont ${opening} d’ouverture · jusqu’à ${limit} écritures/an`],
+    en: [`From ${price}/month`, `First year from ${total}`, `including the ${opening} opening fee · up to ${limit} entries/year`],
+    de: [`Ab ${price}/Monat`, `Erstes Jahr ab ${total}`, `inkl. ${opening} Dossiereröffnung · bis zu ${limit} Buchungen/Jahr`],
+    es: [`Desde ${price}/mes`, `Primer año desde ${total}`, `incluye ${opening} de apertura · hasta ${limit} asientos/año`],
+    pt: [`Desde ${price}/mês`, `Primeiro ano desde ${total}`, `inclui ${opening} de abertura · até ${limit} lançamentos/ano`],
   }[locale];
   return (
     <span className="grid">
       <strong>{month} · {VAT_EXCLUDED[locale]}</strong>
       <span>{year}</span>
+      <span className="text-xs font-normal">{terms}</span>
     </span>
   );
 }

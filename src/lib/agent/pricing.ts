@@ -21,7 +21,10 @@ const domicile = /domicili(?:ation|ación|ação)|domizil|domicilio social|sede 
 const formation = /\bformation|incorporat|création|constit[uü]|gründung|gründen|setting up/i;
 const starter = /\bstarter\b/i;
 const accounting = /\b(?:accounting|bookkeeping|comptabilité|tenue comptable|buchhaltung|buchführung|contabilidad|contabilidade)(?!\p{L})/iu;
-const other = /tax returns?|tax advice|tax preparation|tax services?|vat returns?|déclaration (?:fiscale|d.impôt)|steuererklärung|declaraci[oó]n (?:fiscal|de impuestos)|declaração (?:fiscal|de impostos)|advisory|advice|consult(?:ing|ation|oría|oria)|conseil|beratung|asesor|assessor|family office|immigra|inmigra|einwander|odoo|outsourcing|externalisa|externaliza|fusion|fusões|mergers?|acquisition|corporate services?|(?:on|off)boarding|employee (?:entry|exit)|entry\s*\/\s*exit|entrée\s*\/\s*sortie|eintritt\s*\/\s*austritt|alta\s*\/\s*baja|entrada\s*\/\s*saída|file opening|ouverture (?:du |de )?dossier|dossiereröffnung|apertura del expediente|abertura do processo/i;
+// These events are quoted separately even when the wording also names payroll.
+const staffChanges = /(?:on|off)[ -]?boarding|(?:employee|staff|payroll) (?:entr(?:y|ies)|exits?|hires?|departures?)|entr(?:y|ies)\s*(?:and|&|\/)\s*exits?|(?<!\p{L})(?:entrées?|sorties?|embauches?|(?<!de )départs?|(?:personal|mitarbeiter)?(?:ein|aus)tritt(?:e|en)?|altas?|bajas?|entradas?|salidas?|saídas?|admiss(?:ão|ões)|demiss(?:ão|ões)|desligamentos?)(?!\p{L})/iu;
+const advice = /advisory|advice|consult(?:ing|ation|oría|oria)|conseil|beratung|asesor|assessor|aconselhamento/i;
+const other = /tax returns?|tax preparation|tax services?|vat returns?|déclaration (?:fiscale|d.impôt)|steuererklärung|declaraci[oó]n (?:fiscal|de impuestos)|declaração (?:fiscal|de impostos)|family office|immigra|inmigra|einwander|odoo|outsourcing|externalisa|externaliza|fusion|fusões|mergers?|acquisition|corporate services?|file opening|ouverture (?:du |de )?dossier|dossiereröffnung|apertura del expediente|abertura do processo/i;
 const ours = /(?<!\p{L})(?:ark|we|our|nous|notre|nos|wir|unser\w*|nosotr[oa]s|nuestr[oa]s?|nós|noss[oa]s?|cobramos|facturamos)(?!\p{L})/iu;
 const cost = /costs?|pricing|prices?|fees?|charg\w*|bill\w*|tarif\w*|coût\w*|prix|honoraire\w*|frais|factur\w*|preis\w*|kost\w*|gebühr\w*|berechnen|honorar\w*|cuesta\w*|precio\w*|cobra\w*|custa\w*|custo\w*|preço\w*|honorário\w*/i;
 const legal = /payroll tax|taxes|lohnsteuer|impôt sur les salaires|impuestos sobre la nómina|impostos sobre a folha|capital|kapital|paid.in|libér[ée]|einbezahlt|liberiert|desembolsad|threshold|seuil|schwelle|umbral|limiar|turnover|chiffre d.affaires|umsatz|facturación|faturação|volum(?:e|en) (?:de )?(?:negocios|negócios)|allowance|indemnité|allocation|zulage|pauschale|entschädigung|dieta|verpflegung|essensgeld|subsidio|subsídio|abono|ajuda de custo|tax (?:due|liability)|impôts? (?:dû|à payer)|steuerbetrag|impuestos? a pagar|impostos? a pagar/i;
@@ -66,6 +69,7 @@ function quoteFor(sentence: string): PriceCard | "fallback" | undefined {
   if (external.test(subject) && !ours.test(subject) && (!service(subject) || thirdPartyFee.test(subject.trim()))) return;
   if (/^\s*(?:for|of|de|en|in|an|für|para|por)\s+/i.test(after) &&
       protectedFigure(after) && !cost.test(before)) return;
+  if (staffChanges.test(plain) || advice.test(plain)) return "fallback";
   const key = service(plain);
   if (key) return key;
   if (other.test(plain) || accounting.test(plain) || formation.test(plain) ||
@@ -86,7 +90,7 @@ const transcriptCards = new Set([...approved, ...Object.values(historicalCards).
 
 function compatible(label: string, key: PriceCard): boolean {
   if (!label || approved.has(label) || marker.test(label)) return true;
-  if (other.test(label)) return false;
+  if (staffChanges.test(label) || advice.test(label) || other.test(label)) return false;
   if (/[.!?]$/.test(label) && !cost.test(label)) return true;
   if (legal.test(label) || external.test(label)) return false;
   if (accounting.test(label) && key !== "starter") return false;

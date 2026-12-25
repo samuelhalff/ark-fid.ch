@@ -35,7 +35,7 @@ import {
   projectLead,
   readLeadOutcome,
 } from "@/src/lib/lead-contract";
-import { toContactServiceId } from "@/src/lib/contact-service";
+import type { ContactServiceId } from "@/src/lib/contact-service";
 import { ArrowUp, CircleNotch } from "@phosphor-icons/react";
 
 // react-markdown and remark-gfm (about 46 KB of compressed JS) load with the
@@ -206,11 +206,13 @@ export type Suggestion = { label: string; question: string; service?: string };
 export default function AgentChat({
   strings,
   suggestions,
-  contexts,
+  service,
+  contextTitle,
 }: {
   strings: AgentChatStrings;
   suggestions: Suggestion[];
-  contexts: Record<string, { title: string; drafts: Suggestion[] }>;
+  service: ContactServiceId | null;
+  contextTitle?: string;
 }) {
   const hydrated = useHydrated();
   const [contact, setContact] = useState<ContactInfo>(defaultContact);
@@ -259,8 +261,6 @@ export default function AgentChat({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [composerHeight, setComposerHeight] = useState(COMPOSER_FALLBACK_HEIGHT);
-  // ?service=<id> of a service page, allowlisted (src/lib/contact-service.ts) and named.
-  const [service, setService] = useState<string | null>(null);
   const composerRef = useRef<HTMLDivElement | null>(null);
   const emailInputRef = useRef<HTMLInputElement | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
@@ -558,11 +558,6 @@ export default function AgentChat({
     observer.observe(el, { box: "border-box" });
     return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    const id = toContactServiceId(new URLSearchParams(window.location.search).get("service"));
-    if (id && contexts[id]) setService(id);
-  }, [contexts]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -1383,9 +1378,6 @@ export default function AgentChat({
     });
   };
 
-  const context = service ? contexts[service] : null;
-  const shownSuggestions = context?.drafts ?? suggestions;
-
   return (
     <>
       {showNewConversation && (
@@ -1509,9 +1501,9 @@ export default function AgentChat({
               {strings.lead.received}
             </p>
           )}
-          {context && messages.length === 0 && (
+          {contextTitle && messages.length === 0 && (
             <p className="mb-2 text-xs text-muted-foreground">
-              {context.title}
+              {contextTitle}
             </p>
           )}
           {leadConfirmed && leadCreated && (
@@ -1655,7 +1647,7 @@ export default function AgentChat({
             </Button>
           </div>
           {!domainInvalid &&
-            shownSuggestions.length > 0 &&
+            suggestions.length > 0 &&
             messages.length === 0 &&
             !input.trim() && (
               <div className="mt-5 space-y-2">
@@ -1663,7 +1655,7 @@ export default function AgentChat({
                   {strings.suggestions.title}
                 </p>
                 <div className="grid auto-rows-fr grid-cols-2 gap-2">
-                  {shownSuggestions.map(({ label, question }) => (
+                  {suggestions.map(({ label, question }) => (
                     <button
                       key={label}
                       type="button"

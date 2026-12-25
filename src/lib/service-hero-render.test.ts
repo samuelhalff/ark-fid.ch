@@ -9,7 +9,7 @@ import { createElement } from "react";
 import { renderToReadableStream } from "react-dom/server";
 
 import { servicePriceCard } from "./agent/fees.ts";
-import { FEES, formatChf, getOfferScope, offerPrice, offerStatement, starterFirstYearTotal, VAT_EXCLUDED } from "./offers.ts";
+import { FEES, formatChf, getOfferScope, offerPrice, offerStatement, STARTER_ENTRIES_PER_YEAR, starterFirstYearTotal, VAT_EXCLUDED } from "./offers.ts";
 import { deadlineTable } from "./deadline-table.ts";
 import { loadRessourcesData } from "./ressources.ts";
 import ReactMarkdown from "react-markdown";
@@ -98,6 +98,8 @@ test("the services directory links compact registry prices to the service pages"
     assert.doesNotMatch(text.join(" "), /Directory\./);
     assert.ok(text[0].includes(offerPrice("accountingStarter", locale)));
     assert.ok(text[0].includes(starterFirstYearTotal(locale)));
+    assert.ok(text[0].includes(formatChf(FEES.fileOpening, locale)));
+    assert.ok(text[0].includes(String(STARTER_ENTRIES_PER_YEAR)));
     assert.ok(text[2].includes(formatChf(FEES.payrollPerEmployeeMonth, locale)));
     for (const id of ["sarlFormation", "saFormation"] as const) assert.ok(text[3].includes(offerPrice(id, locale)));
     assert.ok(text[8].includes(offerPrice("domiciliation", locale)));
