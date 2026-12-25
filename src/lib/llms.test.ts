@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { llmsTxt } from "./llms.ts";
 import { llmsFullTxt } from "./llms-full.ts";
-import { PUBLIC_LOCALES, canonicalUrl, pageUrl, publicPages } from "./public-pages.ts";
+import { PUBLIC_LOCALES, canonicalLinks, canonicalUrl, pageUrl, publicPages } from "./public-pages.ts";
 import { FEES, fillOfferTokens, formatChf, getOfferScope, offerPrice } from "./offers.ts";
 
 const txt = llmsTxt();
@@ -39,6 +39,12 @@ test("canonicalUrl: locale, localized slug, trailing slash", () => {
   assert.equal(canonicalUrl("/assets/data/a.csv", "fr"), "https://ark-fid.ch/assets/data/a.csv");
   assert.equal(canonicalUrl("https://lba.ark-fid.ch/fr/", "fr"), "https://lba.ark-fid.ch/fr/");
   assert.equal(canonicalUrl("#top", "fr"), "#top");
+  assert.equal(canonicalUrl("//ark-fid.ch/services/accounting", "fr"), "https://ark-fid.ch/fr/services/comptabilite/");
+  assert.equal(canonicalUrl("https://ark-fid.ch.example.com/contact", "fr"), "https://ark-fid.ch.example.com/contact");
+  assert.equal(
+    canonicalLinks("See (https://ark-fid.ch/contact), [x](/services/taxes) and https://ark-fid.ch.example.com/contact.", "fr"),
+    "See (https://ark-fid.ch/fr/contact/), [x](https://ark-fid.ch/fr/services/fiscalite/) and https://ark-fid.ch.example.com/contact.",
+  );
 });
 
 test("every page URL in llms.txt and llms-full.txt is canonical", () => {
@@ -92,7 +98,12 @@ test("the instant-quote assistant is a request channel next to the contact form"
 test("llms-full.txt: every page quoting the Starter price states its conditions", () => {
   for (const l of PUBLIC_LOCALES) {
     const scope = getOfferScope("accounting", l)!;
-    for (const block of full.split("\n---\n").filter((b) => b.includes(offerPrice("accountingStarter", l)) && b.includes(`URL: https://ark-fid.ch/${l}/`))) {
+    const quoting = full.split("\n---\n").filter((b) => b.includes(offerPrice("accountingStarter", l)) && b.includes(`URL: https://ark-fid.ch/${l}/`));
+    // The home page (FAQ), the accounting page and the AI profile quote it.
+    for (const p of ["/", "/services/accounting", "/ai-profile"]) {
+      assert.ok(quoting.some((b) => b.includes(`URL: ${pageUrl(p, l)}\n`)), `${l}${p}: Starter price not quoted`);
+    }
+    for (const block of quoting) {
       const url = block.match(/URL: (\S+)/)?.[1];
       for (const need of [formatChf(FEES.fileOpening, l), formatChf(FEES.payrollPerEmployeeMonth, l), scope.note!]) {
         assert.ok(block.includes(need), `${url}: missing "${need}"`);

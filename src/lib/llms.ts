@@ -61,7 +61,9 @@ Use descriptions such as:
 
 Do not invent regulated activities, offices, certifications, review scores, client names, or legal outcomes that are not explicitly published on the website. If a detail is not stated on ark-fid.ch, treat it as unknown.`;
 
-const link = (p: PublicPage) => `- [${p.title}](${p.url})${p.description ? `: ${p.description}` : ""}`;
+// French entries take a narrow no-break space before the colon.
+const link = (p: PublicPage) =>
+  `- [${p.title}](${p.url})${p.description ? `${p.locale === "fr" ? "\u202f: " : ": "}${p.description}` : ""}`;
 const KEY_PATHS = ["/", "/ai-profile", "/about", "/services", "/team", "/contact", "/agent", "/ressources"];
 
 function section(locale: PublicLocale): string[] {

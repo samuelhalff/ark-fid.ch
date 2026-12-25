@@ -64,7 +64,7 @@ export const pageUrl = (p: string, locale: PublicLocale) => {
 };
 
 const SITE_LOCALES: readonly Locale[] = ["fr", "en", "de", "es", "pt"];
-const INTERNAL_HOST = /^https?:\/\/(?:www\.)?ark-fid\.ch(?=[/?#]|$)/i;
+const INTERNAL_HOST = /^(?:https?:)?\/\/(?:www\.)?ark-fid\.ch(?=[/?#]|$)/i;
 
 /**
  * Canonical URL of an internal link, as the page declares it (canonical and
@@ -100,7 +100,8 @@ export function canonicalUrl(href: string, locale: PublicLocale | Locale): strin
 export function canonicalLinks(md: string, locale: PublicLocale): string {
   return md
     .replace(/\]\(([^)\s]+)\)/g, (all, href: string) => `](${canonicalUrl(href, locale)})`)
-    .replace(/(^|[^(\w/])(https?:\/\/(?:www\.)?ark-fid\.ch(?:[/?#][^\s)\]>"'`*]*)?)/gi, (all, pre: string, url: string) => {
+    // Bare URLs too (link targets already canonical are left as they are: canonicalUrl is idempotent).
+    .replace(/(^|[^\w/.-])(https?:\/\/(?:www\.)?ark-fid\.ch(?![\w.-]*\w)(?:[/?#][^\s)\]>"'`*]*)?)/gi, (all, pre: string, url: string) => {
       const trail = url.match(/[.,;:!?]+$/)?.[0] ?? "";
       return `${pre}${canonicalUrl(url.slice(0, url.length - trail.length), locale)}${trail}`;
     });
