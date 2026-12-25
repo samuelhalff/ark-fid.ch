@@ -6,7 +6,7 @@
     "Description": "Ark Fiduciaire, fiduciaire et intégrateur Odoo à Genève, vous accompagne dans l'intégration, la personnalisation et l'évolution de votre solution Odoo. Optimisez vos processus, automatisez les tâches et gérez votre entreprise avec un ERP complet et évolutif.",
     "CTA": "Accélérer mon projet Odoo",
     "SecondaryCTA": "Rencontrer l'Équipe",
-    "OdooListingBadge": "Référencée dans l’annuaire des fiduciaires Odoo",
+    "OdooListingBadge": "Odoo Official Partner",
     "OdooLogoAlt": "Logo Odoo"
   },
   "Presentation": {
@@ -75,7 +75,7 @@
         "Title": "Facteurs de coût",
         "Body": [
           "Les coûts dépendent du nombre de modules, des intégrations, de la qualité des données, des règles TVA, du reporting attendu et du niveau d’accompagnement.",
-          "Ark Fiduciaire SA est référencée dans l’annuaire des fiduciaires Odoo."
+          "Ark Fiduciaire SA est Odoo Official Partner."
         ]
       }
     ]

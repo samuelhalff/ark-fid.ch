@@ -120,7 +120,6 @@ export const zefixEntry = "https://www.zefix.ch/fr/search/entity/list/firm/14989
 export const arkOrganization = {
   name: "Ark Fiduciaire SA",
   legalName: "Ark Fiduciaire SA",
-  alternateName: ["AX-Fiduciaire"],
   url: "https://ark-fid.ch",
   logo: "https://ark-fid.ch/assets/arkfid--color.svg",
   telephone: "+41 22 512 50 50",
@@ -369,7 +368,17 @@ export function getArkServiceEntityId(key: ArkServiceKey) {
   return arkEntityIds.serviceAccounting;
 }
 
-export function buildOrganizationGraph(locale: string = "fr") {
+/**
+ * @param pageLanguages languages the current page exists in; the contact
+ *   points only list those (no es/pt on a page that has no es/pt version).
+ */
+export function buildOrganizationGraph(
+  locale: string = "fr",
+  pageLanguages: readonly string[] = arkOrganization.contactPoint.availableLanguage,
+) {
+  const availableLanguage = arkOrganization.contactPoint.availableLanguage.filter((l) =>
+    pageLanguages.includes(l),
+  );
   const serviceNames =
     locale === "fr"
       ? [
@@ -439,20 +448,19 @@ export function buildOrganizationGraph(locale: string = "fr") {
         "@id": arkEntityIds.organization,
         name: arkOrganization.name,
         legalName: arkOrganization.legalName,
-        alternateName: arkOrganization.alternateName,
         url: arkOrganization.url,
         logo: arkOrganization.logo,
         image: arkOrganization.logo,
         telephone: arkOrganization.telephone,
         email: arkOrganization.email,
         contactPoint: [
-          arkOrganization.contactPoint,
+          { ...arkOrganization.contactPoint, availableLanguage },
           {
             "@type": "ContactPoint",
             contactType: "customer service",
             telephone: WHATSAPP_PHONE_E164,
             url: WHATSAPP_URL,
-            availableLanguage: arkOrganization.contactPoint.availableLanguage,
+            availableLanguage,
           },
         ],
         hasMap: arkOrganization.hasMap,

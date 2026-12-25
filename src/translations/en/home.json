@@ -11,7 +11,7 @@
         "Badge": "Genève",
         "BadgeTwo": "AI powered",
         "OdooBadge": "Digital & ERP solutions",
-        "OdooListingBadge": "Listed in Odoo’s accounting-firm directory",
+        "OdooListingBadge": "Odoo Official Partner",
         "ImageAlt": "Ark Fiduciaire experts providing fiduciary, accounting and tax services for Swiss companies",
         "ScrollHint": "Discover more",
         "Facts": {
@@ -45,7 +45,7 @@
         },
         "Odoo": {
             "Title": "Odoo",
-            "Description": "Ark Fiduciaire SA is listed in Odoo’s accounting-firm directory."
+            "Description": "Ark Fiduciaire SA is an Odoo Official Partner."
         },
         "Gaap": {
             "Title": "Swiss GAAP FER",

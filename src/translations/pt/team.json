@@ -3,12 +3,12 @@
     "Subtitle": "Conheça os quatro sócios e os especialistas em fiscalidade, contabilidade e gestão de projetos da nossa equipa de Genebra.",
     "Role": {
         "Partner": "Sócio",
-        "ManagingPartner": "Sócio Gerente",
+        "ManagingPartner": "Sócio-gerente",
         "Tax": "Impostos",
-        "ProjectManager": "Project Manager",
-        "OfficeManager": "Office Manager",
-        "SeniorAccountant": "Contador Sênior",
-        "Associate": "Associado"
+        "ProjectManager": "Responsável de projeto",
+        "OfficeManager": "Responsável de escritório",
+        "SeniorAccountant": "Contabilista sénior",
+        "Associate": "Colaboradora"
     },
     "Labels": {
         "Education": "Formação",

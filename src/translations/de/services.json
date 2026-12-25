@@ -47,7 +47,7 @@
   },
   "OdooImplementation": {
     "Title": "Odoo-Implementierung",
-    "Description": "Wir implementieren und konfigurieren Odoo nach den Schweizer Buchführungsregeln. Ark Fiduciaire SA ist im Odoo-Verzeichnis für Treuhandfirmen aufgeführt."
+    "Description": "Wir implementieren und konfigurieren Odoo nach den Schweizer Buchführungsregeln. Ark Fiduciaire SA ist Odoo Official Partner."
   },
   "ExpertBanner": {
     "Title": "Sprechen Sie mit einem unserer Experten",
@@ -74,7 +74,7 @@
     "TrustLine": ""
   },
   "GoogleReviews": {
-    "Label": "Google-Bewertungen",
+    "Label": "Google-Bewertung",
     "AriaLabel": "Auf Google mit {rating} von 5 bewertet. Öffnet unser Google-Profil in einem neuen Tab."
   }
 }
