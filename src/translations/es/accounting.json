@@ -57,7 +57,7 @@
                 "WhatWeDo": "Plan contable personalizado, cierres intermedios, estados financieros e informes de gestión, y cuadros de mando adaptados a la actividad."
             }
         ],
-        "PriceNote": "[[offer.accountingStarter.summary]] Precio fijo cuando el encargo está bien definido."
+        "PriceNote": "[[offer.accountingStarter.statement]] Precio fijo cuando el encargo está bien definido."
     },
     "Faq": {
         "Title": "Preguntas frecuentes",

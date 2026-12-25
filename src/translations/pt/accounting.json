@@ -57,7 +57,7 @@
                 "WhatWeDo": "Plano de contas personalizado, encerramentos intercalares, demonstrações financeiras e relatórios de gestão, e painéis de controlo adaptados à atividade."
             }
         ],
-        "PriceNote": "[[offer.accountingStarter.summary]] Preço fixo quando o mandato está bem definido."
+        "PriceNote": "[[offer.accountingStarter.statement]] Preço fixo quando o mandato está bem definido."
     },
     "Faq": {
         "Title": "Perguntas frequentes",

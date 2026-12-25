@@ -11,7 +11,7 @@ import path from "node:path";
 import { llmsTxt } from "./llms.ts";
 import { llmsFullTxt } from "./llms-full.ts";
 import { PUBLIC_LOCALES, canonicalLinks, canonicalUrl, pageUrl, publicPages } from "./public-pages.ts";
-import { FEES, fillOfferTokens, formatChf, getOfferScope, offerPrice } from "./offers.ts";
+import { fillOfferTokens, offerPrice, offerStatement } from "./offers.ts";
 
 const txt = llmsTxt();
 const full = llmsFullTxt();
@@ -95,18 +95,21 @@ test("the instant-quote assistant is a request channel next to the contact form"
   assert.ok(channels.indexOf("/fr/agent/") < channels.indexOf("/fr/contact/"));
 });
 
-test("llms-full.txt: every page quoting the Starter price states its conditions", () => {
+test("llms-full.txt: each Starter price carries its conditions", () => {
   for (const l of PUBLIC_LOCALES) {
-    const scope = getOfferScope("accounting", l)!;
-    const quoting = full.split("\n---\n").filter((b) => b.includes(offerPrice("accountingStarter", l)) && b.includes(`URL: https://ark-fid.ch/${l}/`));
+    const price = offerPrice("accountingStarter", l);
+    // The FAQ introduces the offer in prose. From the price onward the statement is identical.
+    const statement = fillOfferTokens(offerStatement("accountingStarter", l), l);
+    const conditions = statement.slice(statement.indexOf(price));
+    const quoting = full.split("\n---\n").filter((b) => b.includes(price) && b.includes(`URL: https://ark-fid.ch/${l}/`));
     // The home page (FAQ), the accounting page and the AI profile quote it.
     for (const p of ["/", "/services/accounting", "/ai-profile"]) {
       assert.ok(quoting.some((b) => b.includes(`URL: ${pageUrl(p, l)}\n`)), `${l}${p}: Starter price not quoted`);
     }
     for (const block of quoting) {
       const url = block.match(/URL: (\S+)/)?.[1];
-      for (const need of [formatChf(FEES.fileOpening, l), formatChf(FEES.payrollPerEmployeeMonth, l), scope.note!]) {
-        assert.ok(block.includes(need), `${url}: missing "${need}"`);
+      for (let i = block.indexOf(price); i >= 0; i = block.indexOf(price, i + price.length)) {
+        assert.ok(block.startsWith(conditions, i), `${url}: incomplete price at offset ${i}`);
       }
     }
   }

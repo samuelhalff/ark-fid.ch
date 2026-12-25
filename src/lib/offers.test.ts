@@ -129,9 +129,10 @@ test("the price line of each offer page is the registry's, in every locale", () 
   for (const o of OFFER_LIST) {
     for (const l of LOCALES) {
       const raw = readRaw(l, o.namespace).TypicalSituations?.PriceNote as string;
-      assert.ok(raw?.includes(`[[offer.${o.id}.summary]]`), `${l}/${o.namespace}: PriceNote must hold the ${o.id} token`);
+      const field = o.id === "accountingStarter" ? "statement" : "summary";
+      assert.ok(raw?.includes(`[[offer.${o.id}.${field}]]`), `${l}/${o.namespace}: PriceNote must hold the ${o.id} token`);
       const shown = read(l, o.namespace).TypicalSituations.PriceNote as string;
-      assert.ok(shown.includes(offerSummary(o.id, l)));
+      assert.ok(shown.includes(offerStatement(o.id, l)));
       assert.ok(shown.includes(offerPrice(o.id, l)));
     }
   }

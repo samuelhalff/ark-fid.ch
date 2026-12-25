@@ -57,7 +57,7 @@
         "WhatWeDo": "Plan comptable personnalisé, clôtures intermédiaires, états financiers et rapports de gestion, tableaux de bord adaptés à l'activité."
       }
     ],
-    "PriceNote": "[[offer.accountingStarter.summary]] Prix fixe lorsque la mission est bien définie."
+    "PriceNote": "[[offer.accountingStarter.statement]] Prix fixe lorsque la mission est bien définie."
   },
   "Faq": {
     "Title": "Questions fréquentes",

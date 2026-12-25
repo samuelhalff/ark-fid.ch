@@ -13,7 +13,7 @@ import { delocalizePath, localizePath } from "./paths";
 import type { Locale } from "./i18n-locales";
 import { arkOrganization } from "./structuredData";
 import { frenchSpacing } from "./typography";
-import { fillOfferTokens, getOfferScope, offerSummary, offersOfNamespace } from "./offers";
+import { fillOfferTokens, getOfferScope, offerStatement, offersOfNamespace } from "./offers";
 import { teamMembers, getMemberSlug } from "./team";
 import { getArticles, getIndexableLocalesForSlug } from "./articles";
 import { homeDirectAnswer, homeRenderedData } from "./home-content";
@@ -260,7 +260,7 @@ function offerScopeMarkdown(ns: string, l: PublicLocale): string {
   const md = [
     `## ${scope.title}`,
     "",
-    ...offers.map((o) => `- ${offerSummary(o.id, l)}`),
+    ...offers.map((o) => `- ${offerStatement(o.id, l)}`),
     "",
     `### ${scope.includedTitle}`,
     "",
