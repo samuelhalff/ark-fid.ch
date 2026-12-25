@@ -21,7 +21,7 @@ import { isFreshCacheEntry, runWithTimeout } from "@/src/lib/agent/resilience";
 import { buildAgentSystemPrompt } from "@/src/lib/agent/system-prompt";
 import { turnstileForeignHostname } from "@/src/lib/form-guard";
 import {
-  parseAgentChatRequest,
+  readAgentChatRequest,
   type AgentChatMessage,
   type AgentChatRequest,
 } from "@/src/lib/agent/request-validation";
@@ -38,6 +38,7 @@ import { createAgentLeadConfirmer } from "@/src/lib/agent/lead-confirmation";
 import { agentRequestKind, handleAnonymousRequest } from "@/src/lib/agent/anonymous-chat";
 import {
   findOrCreateOdooWebsiteLead,
+  syncOdooLeadTranscript,
   postOdooLeadNote,
 } from "@/src/lib/odoo/leads";
 
@@ -725,6 +726,7 @@ const confirmLead = createAgentLeadConfirmer({
   isInternal: isInternalEmail,
   syntheticSession: () => buildSyntheticLeadSession(LEAD_TOKEN_SECRET),
   createLead: findOrCreateOdooWebsiteLead,
+  syncTranscript: syncOdooLeadTranscript,
   chatSession: createSharePointLead,
   notify: async (payload, message) => {
     if (!FORMSPARK_ACTION_URL) return;
@@ -949,24 +951,13 @@ export async function POST(request: Request) {
     );
   }
 
-  let payload: AgentChatRequest;
-  try {
-    const validation = parseAgentChatRequest(await request.json());
-    if (!validation.success) {
-      return NextResponse.json(
-        { error: validation.error },
-        { status: validation.status },
-      );
-    }
-    payload = validation.data;
-    // A refusal stored in the cookies wins over what the page sent (src/lib/lead-contract.ts).
-    if (refusedInCookieHeader(request.headers.get("cookie"))) payload = { ...payload, attribution: undefined };
-  } catch (error) {
-    return NextResponse.json(
-      { error: "invalid_request" },
-      { status: 400 }
-    );
+  const validation = await readAgentChatRequest(request);
+  if (!validation.success) {
+    return NextResponse.json({ error: validation.error }, { status: validation.status });
   }
+  let payload = validation.data;
+  // A refusal stored in the cookies wins over what the page sent (src/lib/lead-contract.ts).
+  if (refusedInCookieHeader(request.headers.get("cookie"))) payload = { ...payload, attribution: undefined };
 
   // Anonymous start and anonymous messages (src/lib/agent/anonymous-chat.ts): a first answer
   // before any contact details; nothing goes to Odoo, SharePoint or Formspark.

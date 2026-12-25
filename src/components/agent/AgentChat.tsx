@@ -7,6 +7,16 @@ import { Textarea } from "@/src/components/ui/textarea";
 import { Button } from "@/src/components/ui/button";
 import { HydrationPending } from "@/src/components/ui/hydration-pending";
 import { useHydrated } from "@/src/lib/use-hydrated";
+import {
+  AGENT_CHAT_MAX_MESSAGES as MAX_MESSAGES,
+  AGENT_CHAT_MESSAGE_MAX_LENGTH,
+  STORAGE_KEY,
+  chatHistory,
+  clearChatStorage,
+  originalQuestion,
+  outgoingChat,
+  readChatStorage,
+} from "@/src/lib/agent/chat-history";
 import { receiptAfterAttempt, restoredReceipt, visibleReceipt, type RequestReceipt } from "@/src/lib/agent/request-receipt";
 import { cn } from "@/src/lib/utils";
 import { getAttributionPayload } from "@/src/lib/attribution";
@@ -33,6 +43,7 @@ type Role = "user" | "assistant";
 
 type Message = {
   id: string;
+  position?: number;
   role: Role;
   content: string;
 };
@@ -146,12 +157,6 @@ export type AgentChatStrings = {
   attributionNotice?: string;
 };
 
-// v2: answers before any contact details (round 6). The identification-first state of the
-// former key is dropped, never resumed into an Odoo lead without an explicit request.
-const STORAGE_KEY = "ark-agent-chat-v2";
-const LEGACY_STORAGE_KEY = "ark-agent-chat";
-const MAX_MESSAGES = 12;
-const AGENT_CHAT_MESSAGE_MAX_LENGTH = 2000;
 /** Storage data is considered stale and cleared after 24 hours */
 const STORAGE_TTL_MS = 24 * 60 * 60 * 1000;
 const LEAD_REQUEST_TIMEOUT_MS = 30_000;
@@ -234,6 +239,7 @@ export default function AgentChat({
     null,
   );
   const [turnstileRenderKey, setTurnstileRenderKey] = useState(0);
+  const [firstQuestion, setFirstQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -347,12 +353,12 @@ export default function AgentChat({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    window.localStorage.removeItem(LEGACY_STORAGE_KEY);
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = readChatStorage(window);
     if (!raw) return;
     try {
       const saved = JSON.parse(raw) as {
         contact?: ContactInfo;
+        firstQuestion?: string;
         messages?: Message[];
         leadConfirmed?: boolean;
         confirmedEmail?: string;
@@ -373,7 +379,7 @@ export default function AgentChat({
         typeof saved.savedAt === "number" &&
         Date.now() - saved.savedAt > STORAGE_TTL_MS
       ) {
-        window.localStorage.removeItem(STORAGE_KEY);
+        clearChatStorage(window);
         return;
       }
 
@@ -381,6 +387,7 @@ export default function AgentChat({
         setContact({ ...defaultContact, ...saved.contact });
       }
       if (Array.isArray(saved.messages)) {
+        setFirstQuestion(originalQuestion(saved));
         setMessages(saved.messages.slice(-MAX_MESSAGES));
       }
       const savedEmail =
@@ -439,7 +446,7 @@ export default function AgentChat({
         setAnonSession({ id: saved.anonId, token: saved.anonToken });
       }
     } catch {
-      window.localStorage.removeItem(STORAGE_KEY);
+      clearChatStorage(window);
     }
   }, []);
 
@@ -449,6 +456,7 @@ export default function AgentChat({
     // the dedup check on every state change (Date.now() would always differ).
     const corePayload = {
       contact,
+      firstQuestion,
       messages: messages.slice(-MAX_MESSAGES),
       leadConfirmed,
       confirmedEmail,
@@ -479,6 +487,7 @@ export default function AgentChat({
     leadMeta.odooLeadId,
     leadMeta.odooLeadToken,
     leadMeta.token,
+    firstQuestion,
     messages,
     leadConfirmed,
     sessionId,
@@ -904,6 +913,7 @@ export default function AgentChat({
           ...(service ? { service } : {}),
         }),
       );
+      const transcript = chatHistory(messages);
       requestUsedTurnstile = Boolean(turnstileToken);
       const res = await fetchWithTimeout(
         "/api/agent/chat/",
@@ -921,10 +931,9 @@ export default function AgentChat({
             ...(leadIntent === "callback" && normalizedPhone ? { phone: normalizedPhone } : {}),
             leadOnly: true,
             leadIntent,
-            // The server keeps at most MAX_MESSAGES: the latest ones.
-            messages: messages
-              .slice(-MAX_MESSAGES)
-              .map((message) => ({ role: message.role, content: message.content })),
+            leadMessage: firstQuestion,
+            messages: transcript,
+            transcriptOffset: messages.at(-transcript.length)?.position,
             submissionId,
             ...(service ? { service } : {}),
             sessionId: resolvedSessionId,
@@ -1029,6 +1038,7 @@ export default function AgentChat({
     setAnonTurnstileKey((key) => key + 1);
     resetTurnstile();
     clearSubmissionId("agent_lead");
+    setFirstQuestion("");
     setMessages([]);
     setInput("");
     setSending(false);
@@ -1040,11 +1050,7 @@ export default function AgentChat({
     setDomainInvalid(false);
     lastSavedRef.current = null;
     if (typeof window === "undefined") return;
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // noop
-    }
+    clearChatStorage(window);
   };
 
   const handleClearHistory = () => {
@@ -1173,7 +1179,7 @@ export default function AgentChat({
   }, []);
 
   const sendMessage = async (messageText?: string) => {
-    const trimmed = (messageText ?? input).trim();
+    const { trimmed, remainingDraft } = outgoingChat(input, messageText);
     if (!trimmed || sending || sendingRef.current) return;
     // L'accusé d'un envoi précédent ne vaut pas pour celui-ci, même refusé avant l'envoi.
     setRequestReceipt(null);
@@ -1200,8 +1206,10 @@ export default function AgentChat({
     setRateLimited(false);
     setReconnectAvailable(false);
     setSending(true);
+    const position = (messages.at(-1)?.position ?? messages.length - 1) + 1;
     const nextMessage: Message = {
       id: createId(),
+      position,
       role: "user",
       content: trimmed,
     };
@@ -1211,10 +1219,10 @@ export default function AgentChat({
       setMessages((prev) =>
         prev.filter((message) => message.id !== nextMessage.id),
       );
-      setInput(trimmed);
+      setInput((draft) => draft.trim() ? draft : trimmed);
     };
     setMessages(nextMessages);
-    setInput("");
+    setInput(remainingDraft);
     posthog.capture("agent_message_sent", {
       message_number: nextMessages.filter((message) => message.role === "user").length,
     });
@@ -1244,10 +1252,7 @@ export default function AgentChat({
           body: JSON.stringify({
             ...session,
             sessionId: resolvedSessionId,
-            messages: nextMessages.map((message) => ({
-              role: message.role,
-              content: message.content,
-            })),
+            messages: chatHistory(nextMessages),
           }),
         },
         CHAT_REQUEST_TIMEOUT_MS,
@@ -1310,9 +1315,10 @@ export default function AgentChat({
         trackEvent("agent_first_message");
         posthog.capture("agent_first_response");
       }
+      setFirstQuestion((first) => first || trimmed);
       setMessages((prev) => [
         ...prev,
-        { id: createId(), role: "assistant", content: reply },
+        { id: createId(), position: position + 1, role: "assistant", content: reply },
       ]);
     } catch {
       if (!current()) return;
@@ -1338,11 +1344,7 @@ export default function AgentChat({
     const pending = pendingAutoSendRef.current;
     if (!pending) return;
     pendingAutoSendRef.current = null;
-    // The draft as it is now: the visitor may have edited it during the check.
-    const draft = input.trim();
-    if (!draft) return;
-    setInput("");
-    void sendMessage(draft);
+    void sendMessage(pending);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canChat]);
 

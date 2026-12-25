@@ -49,3 +49,26 @@ test("assistant : accusé effacé avant chaque envoi et lié au message envoyé"
   assert.doesNotMatch(chat, /setRequestReceived|saved\.requestReceived\b/);
   assert.equal((chat.match(/receiptAfterAttempt\(\{\s*messageId: nextMessage\.id/g) ?? []).length, 2);
 });
+
+test("Turnstile sends the submitted text and keeps subsequent edits as a draft", async () => {
+  const { outgoingChat } = await import("./chat-history.ts");
+  assert.deepEqual(outgoingChat("edited", "original"), { trimmed: "original", remainingDraft: "edited" });
+  assert.deepEqual(outgoingChat("", "original"), { trimmed: "original", remainingDraft: "" });
+  assert.deepEqual(outgoingChat(" original ", "original"), { trimmed: "original", remainingDraft: "" });
+  const { readFileSync } = await import("node:fs");
+  const chat = readFileSync(new URL("../../components/agent/AgentChat.tsx", import.meta.url), "utf8");
+  assert.match(chat, /pendingAutoSendRef\.current = null;\s+void sendMessage\(pending\)/);
+});
+
+test("blocked storage leaves the chat usable in memory", async () => {
+  const { clearChatStorage, readChatStorage } = await import("./chat-history.ts");
+  const denied = (): never => { throw new DOMException("Blocked", "SecurityError"); };
+  for (const browser of [
+    { get localStorage(): Storage { return denied(); } },
+    { localStorage: { removeItem: denied } as unknown as Storage },
+    { localStorage: { removeItem() {}, getItem: denied } as unknown as Storage },
+  ]) {
+    assert.equal(readChatStorage(browser), null);
+    assert.doesNotThrow(() => clearChatStorage(browser));
+  }
+});

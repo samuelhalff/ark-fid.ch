@@ -3,9 +3,11 @@ import { LEAD_LIMITS } from "../lead-contract";
 import { leadFields, submissionIdField } from "../lead-schema";
 import { toContactServiceId } from "../contact-service";
 import { CANAUX, type Canal } from "../attribution";
+import { readBodyCapped } from "../form-guard";
+import { AGENT_CHAT_MAX_MESSAGES, AGENT_CHAT_MESSAGE_MAX_LENGTH, AGENT_CHAT_MAX_CHARACTERS } from "./chat-history";
 
-export const AGENT_CHAT_MAX_MESSAGES = 12;
-export const AGENT_CHAT_MESSAGE_MAX_LENGTH = 2000;
+export { AGENT_CHAT_MAX_MESSAGES, AGENT_CHAT_MESSAGE_MAX_LENGTH, AGENT_CHAT_MAX_CHARACTERS };
+export const AGENT_CHAT_MAX_BYTES = 64 * 1024;
 export const AGENT_LEAD_MESSAGE_MAX_LENGTH = LEAD_LIMITS.agentMessage;
 
 // Lead fields and limits shared with the contact form (src/lib/lead-contract.ts).
@@ -76,7 +78,7 @@ export type AttributionInput = z.infer<typeof attributionSchema>;
 
 export const agentChatMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
-  content: z.string().trim().min(1),
+  content: z.string().max(AGENT_CHAT_MESSAGE_MAX_LENGTH).trim().min(1),
 });
 
 /**
@@ -101,7 +103,13 @@ export const agentChatRequestSchema = z
     messages: z
       .array(agentChatMessageSchema)
       .max(AGENT_CHAT_MAX_MESSAGES)
+      .superRefine((items, ctx) => {
+        if (items.reduce((sum, m) => sum + m.content.length, 0) > AGENT_CHAT_MAX_CHARACTERS) {
+          ctx.addIssue({ code: "too_big", type: "string", maximum: AGENT_CHAT_MAX_CHARACTERS, inclusive: true });
+        }
+      })
       .optional(),
+    transcriptOffset: z.number().int().min(0).max(1_000_000).optional(),
     leadOnly: z.boolean().optional(),
     leadMessage: z.preprocess(emptyToUndefined, lead.agentMessage),
     // Idempotency key of the lead confirmation (src/lib/lead-contract.ts).
@@ -188,6 +196,9 @@ export function parseAgentChatRequest(
 ): AgentChatRequestValidationResult {
   const result = agentChatRequestSchema.safeParse(value);
   if (!result.success) {
+    if (result.error.issues.some((issue) => issue.path[0] === "messages" && issue.code === "too_big")) {
+      return { success: false, error: "payload_too_large", status: 413 };
+    }
     const leadRequired = result.error.issues.some(isLeadRequiredIssue);
     if (leadRequired) {
       return { success: false, error: "lead_required", status: 401 };
@@ -195,14 +206,15 @@ export function parseAgentChatRequest(
     return { success: false, error: "invalid_request", status: 400 };
   }
 
-  // Only validate the latest user message for length — not the full history.
-  // Previous assistant responses and historical messages can be arbitrarily
-  // long (the Foundry API itself enforces a 1.5M-char per-message limit).
-  const messages = result.data.messages ?? [];
-  const lastUser = [...messages].reverse().find((m) => m.role === "user");
-  if (lastUser && lastUser.content.length > AGENT_CHAT_MESSAGE_MAX_LENGTH) {
-    return { success: false, error: "payload_too_large", status: 413 };
-  }
-
   return { success: true, data: result.data };
+}
+
+export async function readAgentChatRequest(request: Request): Promise<AgentChatRequestValidationResult> {
+  try {
+    const raw = await readBodyCapped(request, AGENT_CHAT_MAX_BYTES);
+    if (raw === null) return { success: false, error: "payload_too_large", status: 413 };
+    return parseAgentChatRequest(JSON.parse(raw));
+  } catch {
+    return { success: false, error: "invalid_request", status: 400 };
+  }
 }

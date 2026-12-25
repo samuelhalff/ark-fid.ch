@@ -113,8 +113,10 @@ export function createContactHandler(deps: ContactDeps) {
 
     const { submissionId } = payload;
     // A refusal stored in the cookies wins over what the page sent.
-    const attribution = refusedInCookieHeader(request.headers.get("cookie")) ? undefined : payload.attribution;
-    const { foundVia, foundViaDetail } = normalizeFoundVia(payload.foundVia, payload.foundViaDetail);
+    const refused = refusedInCookieHeader(request.headers.get("cookie"));
+    const attribution = refused ? undefined : payload.attribution;
+    const found = refused ? {} : normalizeFoundVia(payload.foundVia, payload.foundViaDetail);
+    const { foundVia, foundViaDetail } = found;
 
     // A retry of the same submission (same id and same fields) gets the first result back: one lead,
     // one notification. Only a success is kept, so a retry after a failure tries again.
@@ -150,8 +152,7 @@ export function createContactHandler(deps: ContactDeps) {
           sourceDetail: "contact_form",
           submission: submission ?? undefined,
           ...leadAttributionFields(attribution),
-          foundVia,
-          foundViaDetail,
+          ...found,
         }));
         if (!internal && !lead) {
           throw new Error("odoo_lead_missing");
@@ -171,8 +172,7 @@ export function createContactHandler(deps: ContactDeps) {
               subject: payload.subject,
               message: payload.message,
               consent: payload.consent,
-              foundVia: foundVia ? FOUND_VIA_LABELS_FR[foundVia] : undefined,
-              foundViaDetail,
+              ...(foundVia ? { foundVia: FOUND_VIA_LABELS_FR[foundVia], foundViaDetail } : {}),
             });
           } catch (error) {
             if (deps.debug) console.warn("[contact] Formspark submission failed", error);

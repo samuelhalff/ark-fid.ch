@@ -1,4 +1,4 @@
-import { createLeadDedupe, submissionKey, toLeadRef, type LeadRef } from "../lead-contract";
+import { createLeadDedupe, leadFingerprint, submissionKey, toLeadRef, type LeadRef } from "../lead-contract";
 import { leadAttributionFields, type WebsiteLeadInput } from "../odoo/leads";
 import type { AgentChatRequest, AgentLeadIntent } from "./request-validation";
 
@@ -27,6 +27,7 @@ export type AgentLeadDeps = {
   syntheticSession: () => ChatSession;
   /** Odoo lead found by submission identity or created; throws or null when the CRM is unavailable. */
   createLead: (input: WebsiteLeadInput) => Promise<LeadRef | number | null | undefined>;
+  syncTranscript: (leadId: number, input: WebsiteLeadInput) => Promise<void>;
   /** Persistent chat session (SharePoint); on failure the synthetic session is used. */
   chatSession?: (payload: AgentChatRequest) => Promise<ChatSession>;
   /** Notification to the team (Formspark); a failure never costs the lead. */
@@ -66,18 +67,19 @@ export function agentLeadInput(payload: AgentChatRequest, message: string, submi
     sourceDetail: "instant_quote",
     submission,
     ...leadAttributionFields(payload.attribution),
-    ...(transcript.length ? { transcript } : {}),
+    ...(transcript.length ? { transcript, transcriptOffset: payload.transcriptOffset } : {}),
   };
 }
 
 /** Submission identity of an assistant lead: id, fields, service and chat session. */
-export function agentSubmissionKey(payload: AgentChatRequest, leadMessage: string): string | null {
+export function agentSubmissionKey(payload: AgentChatRequest): string | null {
   return submissionKey("agent_lead", payload.submissionId, {
     email: payload.email,
     name: payload.name,
     companyName: payload.companyName,
     phone: payload.phone,
-    leadMessage,
+    // Never use the first visible turn as identity. It changes when the window rolls.
+    leadMessage: payload.leadMessage ?? "",
     // Only when given: without them the identity stays the one of earlier versions.
     ...(payload.service ? { service: payload.service } : {}),
     ...(payload.leadIntent ? { intent: payload.leadIntent } : {}),
@@ -88,6 +90,11 @@ export function agentSubmissionKey(payload: AgentChatRequest, leadMessage: strin
 export function createAgentLeadConfirmer(deps: AgentLeadDeps) {
   const dedupe = deps.dedupe ?? createLeadDedupe<LeadConfirmation>();
   const log = deps.log ?? ((message: string) => console.error(message));
+
+  // Keep only a fingerprint with the cached result. Serialize overlapping retries for this lead.
+  const transcripts = new WeakMap<LeadConfirmation, { fingerprint: string; pending: Promise<void> }>();
+  const fingerprint = (payload: AgentChatRequest) =>
+    leadFingerprint({ messages: payload.messages, offset: payload.transcriptOffset });
 
   async function confirmOnce(
     payload: AgentChatRequest,
@@ -128,7 +135,7 @@ export function createAgentLeadConfirmer(deps: AgentLeadDeps) {
         // The lead is in Odoo; a lost notification never fails the confirmation.
       }
     }
-    return {
+    const result = {
       status: 200,
       body: {
         ok: true,
@@ -139,6 +146,8 @@ export function createAgentLeadConfirmer(deps: AgentLeadDeps) {
         odooLeadToken: deps.signOdooLead(session.leadId, lead.id),
       },
     };
+    transcripts.set(result, { fingerprint: lead.existing ? "" : fingerprint(payload), pending: Promise.resolve() });
+    return result;
   }
 
   return async function confirmLead(
@@ -146,12 +155,29 @@ export function createAgentLeadConfirmer(deps: AgentLeadDeps) {
     leadMessage: string,
     { persistentSession = false }: { persistentSession?: boolean } = {},
   ): Promise<LeadConfirmation> {
-    const submission = agentSubmissionKey(payload, leadMessage);
+    const submission = agentSubmissionKey(payload);
     const { value } = await dedupe.run(
       submission,
-      () => confirmOnce(payload, leadMessage, submission, persistentSession),
+      () => confirmOnce(payload, payload.leadMessage || leadMessage, submission, persistentSession),
       (result) => result.status === 200,
     );
+    const state = transcripts.get(value);
+    const leadId = value.body.odooLeadId;
+    if (state && submission && typeof leadId === "number" && payload.messages?.length) {
+      const incoming = fingerprint(payload);
+      const sync = state.pending.then(async () => {
+        if (state.fingerprint === incoming) return;
+        await deps.syncTranscript(leadId, agentLeadInput(payload, leadMessage, submission));
+        state.fingerprint = incoming;
+      });
+      state.pending = sync.catch(() => {});
+      try {
+        await sync;
+      } catch {
+        log("[agent] Odoo transcript update failed");
+        return { status: 502, body: { error: "crm_unavailable" } };
+      }
+    }
     return value;
   };
 }

@@ -3,9 +3,10 @@ import test from "node:test";
 
 import { AGENT_LEAD_MESSAGE_MAX_LENGTH, agentChatRequestSchema, parseAgentChatRequest } from "./agent/request-validation.ts";
 import { agentRequestKind, anonymousSafetyIdentifier, handleAnonymousRequest, type AnonymousChatDeps } from "./agent/anonymous-chat.ts";
+import { chatHistory, originalQuestion } from "./agent/chat-history.ts";
 import { agentSubmissionKey, createAgentLeadConfirmer } from "./agent/lead-confirmation.ts";
 import { agentHref, contactHref } from "./contact-service.ts";
-import { findOrCreateOdooWebsiteLead } from "./odoo/leads.ts";
+import { findOrCreateOdooWebsiteLead, syncOdooLeadTranscript } from "./odoo/leads.ts";
 import { createContactHandler } from "./contact-handler.ts";
 import { contactSchema } from "./contact-handler.ts";
 import { createContactFormSchema } from "./contact-form-schema.ts";
@@ -98,10 +99,8 @@ test("consent projection: a refusal leaves nothing in the CRM payload; analytics
   // The input is not mutated.
   assert.equal(attribution.utm.source, "google");
 
-  // Analytics: the same three keys whatever the consent, no CRM context.
-  for (const projection of [refused, granted]) {
-    assert.deepEqual(projection.analytics, { method: "contact_form", form_id: "contact", found_via: "google" });
-  }
+  assert.deepEqual(refused.analytics, { method: "contact_form", form_id: "contact" });
+  assert.deepEqual(granted.analytics, { method: "contact_form", form_id: "contact", found_via: "google" });
   assert.deepEqual(projectLead({ ...input, consented: true, form: "agent_lead", foundVia: undefined }).analytics, {
     method: "instant_quote",
     form_id: "agent_lead",
@@ -297,6 +296,7 @@ test("Formspark gets the visitor's fields only: no page, referrer, attribution n
     );
   }
   assert.equal(mail.companyName, "Martin Sàrl");
+  assert.ok(mail.foundVia);
   assert.equal(JSON.stringify(mail).includes("google.com"), false);
   // Odoo gets the allowed attribution only: an older page's address, referrer URL, GA id,
   // gclid and page list are dropped by the server.
@@ -336,7 +336,7 @@ test("e-mail rule: the assistant's dialog and both servers accept and refuse the
 // ---------------------------------------------------------------------------
 
 let mockOdooRuns = 0;
-function mockOdoo(t: test.TestContext) {
+function mockOdoo(t: test.TestContext, options: { lostWrite?: boolean; failedLookup?: boolean } = {}) {
   mockOdooRuns += 1;
   process.env.ODOO_URL = `https://odoo-durable-${mockOdooRuns}.example.com`;
   process.env.ODOO_DB = "db";
@@ -349,6 +349,15 @@ function mockOdoo(t: test.TestContext) {
   t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
     const body = JSON.parse(String(init.body));
     if (url.endsWith("/crm.lead/fields_get")) return new Response(JSON.stringify({ name: {} }));
+    if (url.endsWith("/crm.lead/write")) {
+      const lead = leads.find((row) => row.id === body.ids[0])!;
+      lead.description = body.vals.description;
+      if (options.lostWrite) {
+        options.lostWrite = false;
+        throw new Error("response lost");
+      }
+      return new Response("true");
+    }
     if (url.endsWith("/crm.lead/create")) {
       const vals = body.vals_list[0];
       const id = 500 + leads.length;
@@ -356,6 +365,7 @@ function mockOdoo(t: test.TestContext) {
       return new Response(JSON.stringify([id]));
     }
     if (url.endsWith("/crm.lead/search_read") && Array.isArray(body.domain) && body.domain[1]?.[0] === "description") {
+      if (options.failedLookup) return new Response("{}", { status: 503 });
       // Odoo's =ilike (case-insensitive equality) and ilike (case-insensitive substring).
       const [[, , email], [, , line]] = body.domain as string[][];
       const hits = leads.filter(
@@ -415,6 +425,7 @@ function agentConfirmer(calls: { notify: number; sessions: number }) {
     isInternal: (email) => email.endsWith("@ark-fid.ch"),
     syntheticSession: () => ({ leadId: `synthetic-${++sessions}`, leadToken: "t".repeat(32) }),
     createLead: findOrCreateOdooWebsiteLead,
+    syncTranscript: syncOdooLeadTranscript,
     chatSession: async () => {
       calls.sessions += 1;
       return { leadId: `sp-${calls.sessions}`, leadToken: "s".repeat(32) };
@@ -497,6 +508,7 @@ test("assistant lead: CRM unavailable is a failure, retried on the next attempt"
       if (attempts === 1) throw new Error("odoo_crm.lead_create_timeout");
       return 42;
     },
+    syncTranscript: syncOdooLeadTranscript,
     signOdooLead: () => "sig",
     log: quiet,
   });
@@ -517,12 +529,13 @@ test("service links: contact and assistant carry only an allowlisted ?service=",
 test("assistant identity: contact details, first question, service, request kind and chat session", () => {
   const payload = agentPayload({});
   assert.equal(
-    agentSubmissionKey(payload, ""),
+    agentSubmissionKey(payload),
     submissionKey("agent_lead", ID, { email: payload.email, name: payload.name, companyName: undefined, phone: undefined, leadMessage: "", sessionId: "session-1", intent: "offer" }),
   );
+  assert.notEqual(agentSubmissionKey(agentPayload({ leadMessage: "First question" })), agentSubmissionKey(payload));
   // A callback after an offer request (same id) is another request, so another lead.
-  assert.notEqual(agentSubmissionKey(agentPayload({ leadIntent: "callback", phone: "+41 22 000 00 00" }), ""), agentSubmissionKey(payload, ""));
-  assert.notEqual(agentSubmissionKey(agentPayload({ service: "payroll" }), ""), agentSubmissionKey(payload, ""));
+  assert.notEqual(agentSubmissionKey(agentPayload({ leadIntent: "callback", phone: "+41 22 000 00 00" })), agentSubmissionKey(payload));
+  assert.notEqual(agentSubmissionKey(agentPayload({ service: "payroll" })), agentSubmissionKey(payload));
   // Browser side, the same rule for the stored id's fingerprint.
   assert.equal(leadFingerprint({ email: "a@b.ch", name: "A" }), leadFingerprint({ email: "a@b.ch", name: "A", ...({} as { service?: string }) }));
 });
@@ -667,8 +680,58 @@ test("assistant dedupe still holds with the conversation: a retry after a restar
     conversation[0].content,
   );
   assert.equal(retry.body.odooLeadId, first.body.odooLeadId);
+  assert.match(leads[0].description, /user: Et la TVA/);
   assert.equal(leads.length, 1);
   assert.equal(calls.notify, 1);
+});
+
+test("a rolling window and reload preserve the first question and append only new turns", async (t) => {
+  const leads = mockOdoo(t);
+  const calls = { notify: 0, sessions: 0 };
+  const confirm = agentConfirmer(calls);
+  const messages = Array.from({ length: 12 }, (_, i) => ({
+    role: i % 2 ? "assistant" as const : "user" as const,
+    content: i ? `turn-${i}!` : "Q".repeat(500),
+  }));
+  const firstQuestion = originalQuestion({ messages });
+  const first = agentPayload({ messages, leadMessage: firstQuestion, transcriptOffset: 0 });
+  const initial = await confirm(first, firstQuestion);
+  const rolled = chatHistory([...messages, ...messages.slice(2, 4)]);
+  const restored = originalQuestion(JSON.parse(JSON.stringify({ firstQuestion, messages: rolled })));
+  assert.equal(restored, firstQuestion);
+  assert.notEqual(rolled[0].content, restored);
+  const retry = agentPayload({ messages: rolled, leadMessage: restored, transcriptOffset: 2 });
+  assert.equal(agentSubmissionKey(first), agentSubmissionKey(retry));
+  const resend = () => confirm(retry, rolled[0].content);
+  for (const result of await Promise.all([resend(), resend(), resend()])) {
+    assert.equal(result.body.odooLeadId, initial.body.odooLeadId);
+  }
+  await agentConfirmer(calls)(retry, restored);
+  await confirm(first, firstQuestion);
+  assert.equal(leads.length, 1);
+  assert.equal(calls.notify, 1);
+  assert.ok(leads[0].description.includes(firstQuestion));
+  assert.equal(leads[0].description.match(/turn-2!/g)?.length, 2, "a genuinely repeated question is kept");
+  assert.equal(leads[0].description.match(/turn-4!/g)?.length, 1, "overlap is not repeated");
+  assert.equal(leads[0].description.match(/14\. assistant: turn-3!/g)?.length, 1);
+});
+
+test("assistant retry recovers a lost Odoo write response without repeating the append", async (t) => {
+  const options = { lostWrite: true, failedLookup: false };
+  const leads = mockOdoo(t, options);
+  const calls = { notify: 0, sessions: 0 };
+  const confirm = agentConfirmer(calls);
+  await confirm(agentPayload({ messages: conversation }), conversation[0].content);
+  const retry = agentPayload({ messages: [...conversation, { role: "user", content: "A < B & C" }] });
+  assert.equal((await confirm(retry, "changed visible question")).status, 502);
+  assert.equal((await confirm(retry, "changed visible question")).status, 200);
+  assert.equal((await agentConfirmer(calls)(retry, "changed visible question")).status, 200);
+  options.failedLookup = true;
+  assert.equal((await agentConfirmer(calls)(retry, "changed visible question")).status, 502);
+  assert.equal(leads.length, 1);
+  assert.equal(calls.notify, 1);
+  assert.equal(leads[0].description.match(/A &lt; B &amp; C/g)?.length, 1);
+  assert.equal(leads[0].description.match(/assistant: Une estimation/g)?.length, 1);
 });
 
 test("assistant lead after Refuser: no attribution field reaches Odoo; accepted: only the allowed ones", async (t) => {
@@ -680,8 +743,8 @@ test("assistant lead after Refuser: no attribution field reaches Odoo; accepted:
     attribution: { landingPage: "/fr/", referrer: "https://www.google.com", utm: { source: "google", medium: "cpc", campaign: "c", term: "", content: "" }, canal: "payant", aiSource: "chatgpt" },
     form: "agent_lead",
   });
-  await agentConfirmer(calls)(agentPayload({ messages: conversation, ...refused.crm }), conversation[0].content);
-  for (const line of ["Channel:", "Referrer:", "UTM:", "Landing page:", "AI source:", "GCLID", "Pages viewed", "GA Client ID", "Page:"]) {
+  await agentConfirmer(calls)(agentPayload({ messages: conversation, ...refused.crm, foundVia: "other", foundViaDetail: "private" }), conversation[0].content);
+  for (const line of ["Found via:", "private", "Channel:", "Referrer:", "UTM:", "Landing page:", "AI source:", "GCLID", "Pages viewed", "GA Client ID", "Page:"]) {
     assert.equal(leads[0].description.includes(line), false, line);
   }
   // Accepted: channel, referring domain, campaign, landing path and AI label, nothing else.
@@ -743,7 +806,7 @@ test("contact form: a refusal in the cookies drops the attribution a stale page 
       inputs.push(input as Record<string, unknown>);
       return 8;
     },
-    sendFormspark: async () => {},
+    sendFormspark: async (mail) => { inputs.push(mail); },
   });
   const attribution = { landingPage: "/fr/", canal: "direct", utm: { source: "x" } };
   for (const [ip, cookie] of [[1, "ark_consent=declined"], [2, "cookieConsent=minimal; other=1"]] as const) {
@@ -751,12 +814,13 @@ test("contact form: a refusal in the cookies drops the attribution a stale page 
       new Request("https://ark-fid.ch/api/contact/", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-forwarded-for": `203.0.113.${ip}`, cookie },
-        body: JSON.stringify({ ...valid, turnstileToken: "good", attribution }),
+        body: JSON.stringify({ ...valid, turnstileToken: "good", attribution, foundVia: "other", foundViaDetail: "private" }),
       }),
     );
   }
-  assert.equal(inputs.length, 2);
+  assert.equal(inputs.length, 4);
   for (const lead of inputs) {
+    assert.ok(!("foundVia" in lead) && !("foundViaDetail" in lead));
     for (const key of ["channel", "referrer", "utm", "landingPage", "aiSource"]) assert.equal(lead[key], undefined, key);
   }
 });

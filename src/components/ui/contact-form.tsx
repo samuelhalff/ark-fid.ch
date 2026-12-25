@@ -281,10 +281,6 @@ const ContactForm: FC<ContactFormProps> = ({
     };
     try {
       const { foundVia: rawFoundVia, foundViaDetail: rawDetail, ...fields } = data;
-      const found = normalizeFoundVia(rawFoundVia, rawDetail);
-      // Same id for every retry of this submission (src/lib/lead-contract.ts): the server
-      // replays its first result instead of creating a second lead.
-      const submissionId = getSubmissionId("contact", leadFingerprint({ ...fields, ...found }));
       let turnstileToken = "";
       if (TURNSTILE_SITE_KEY) {
         setCheckStarted(true);
@@ -300,6 +296,10 @@ const ContactForm: FC<ContactFormProps> = ({
       }
       // Read consent only now: a visitor may click Refuser while Turnstile runs.
       const consented = hasEffectiveConsent();
+      const found = consented ? normalizeFoundVia(rawFoundVia, rawDetail) : {};
+      // Same id for every retry of this submission (src/lib/lead-contract.ts): the server
+      // replays its first result instead of creating a second lead.
+      const submissionId = getSubmissionId("contact", leadFingerprint({ ...fields, ...found }));
       const { crm, analytics } = projectLead({
         consented,
         // After « Refuser »: undefined, the request carries no attribution at all.
@@ -338,6 +338,7 @@ const ContactForm: FC<ContactFormProps> = ({
       }
       clearSubmissionId("contact");
       // Select value only: the free-text detail never goes to analytics.
+      if (!hasEffectiveConsent()) delete analytics.found_via;
       trackEvent("generate_lead", analytics);
       form.reset(defaultValues);
       toaster.ready().then(

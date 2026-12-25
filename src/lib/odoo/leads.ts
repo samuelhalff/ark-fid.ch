@@ -37,6 +37,8 @@ export type WebsiteLeadInput = {
   foundVia?: string;
   foundViaDetail?: string;
   transcript?: LeadTranscriptMessage[];
+  /** Zero-based position of the first visible message in a rolling conversation. */
+  transcriptOffset?: number;
   /**
    * Identity of the website submission (submissionKey in src/lib/lead-contract.ts:
    * id | form | fields hash), written in the description so a lead committed by
@@ -135,6 +137,13 @@ export function leadAttributionFields(attribution?: {
   return out;
 }
 
+function transcriptLines(input: WebsiteLeadInput) {
+  return (input.transcript ?? []).map(({ role, content }, index) => {
+    const prefix = input.transcriptOffset === undefined ? "" : `${input.transcriptOffset + index + 1}. `;
+    return `${prefix}${role}: ${escapeText(content.trim())}`;
+  });
+}
+
 export function formatLeadDescription(input: WebsiteLeadInput) {
   const lines = [
     `Source: ${WEBSITE_SOURCE}`,
@@ -169,12 +178,7 @@ export function formatLeadDescription(input: WebsiteLeadInput) {
   ].filter(Boolean);
 
   if (input.transcript?.length) {
-    lines.push(
-      "Conversation:",
-      ...input.transcript.map(
-        (message) => `${message.role}: ${escapeText(message.content.trim())}`,
-      ),
-    );
+    lines.push("Conversation:", ...transcriptLines(input));
   }
 
   return lines.join("\n\n");
@@ -445,7 +449,7 @@ async function findOdooLeadBySubmission(
   config: OdooConfig,
   email: string,
   identity: string,
-): Promise<number | null> {
+): Promise<{ id: number; description: string } | null> {
   const line = submissionLine(identity);
   const payload = await odooJson2(config, "crm.lead", "search_read", {
     domain: [
@@ -457,15 +461,47 @@ async function findOdooLeadBySubmission(
     context: { active_test: false },
   });
   const result = unwrapOdooResult(payload);
-  if (!Array.isArray(result)) return null;
+  if (!Array.isArray(result)) throw new Error("Invalid lead lookup response");
   const wanted = trim(email).toLowerCase();
   for (const record of result as Array<{ id?: unknown; email_from?: unknown; description?: unknown }>) {
     const id = Number(record?.id);
     if (!Number.isSafeInteger(id) || id <= 0) continue;
     if (typeof record.email_from !== "string" || record.email_from.trim().toLowerCase() !== wanted) continue;
-    if (descriptionLines(record.description).find((text) => text.startsWith("Submission ID:")) === line) return id;
+    if (typeof record.description === "string" &&
+        descriptionLines(record.description).find((text) => text.startsWith("Submission ID:")) === line) {
+      return { id, description: record.description };
+    }
   }
   return null;
+}
+
+/**
+ * Compare against Odoo itself, including after a restart or a write whose answer was lost.
+ * Match the longest already-recorded prefix of the incoming window. Positions distinguish
+ * repeated questions, and older clients without positions still match by role and text.
+ */
+export async function syncOdooLeadTranscript(leadId: number, input: WebsiteLeadInput) {
+  const config = getOdooConfig();
+  if (!config || !input.submission) throw new Error("Missing lead identity");
+  const lead = await findOdooLeadBySubmission(config, input.email, input.submission);
+  if (!lead || lead.id !== leadId) throw new Error("Lead identity mismatch");
+
+  const incoming = transcriptLines(input);
+  const lines = descriptionLines(lead.description).filter(Boolean);
+  const stored = "\n" + lines.slice(lines.indexOf("Conversation:") + 1).join("\n") + "\n";
+  let overlap = incoming.length;
+  while (overlap > 0) {
+    const prefix = descriptionLines(incoming.slice(0, overlap).join("\n")).filter(Boolean).join("\n");
+    if (stored.includes("\n" + prefix + "\n")) break;
+    overlap--;
+  }
+  if (overlap === incoming.length) return;
+  const addition = incoming.slice(overlap).join("\n\n").replace(/\n/g, "<br>");
+  const result = await odooJson2(config, "crm.lead", "write", {
+    ids: [leadId],
+    vals: { description: lead.description + "<br><br>" + addition },
+  });
+  if (unwrapOdooResult(result) !== true) throw new Error("Lead transcript update failed");
 }
 
 /**
@@ -480,8 +516,8 @@ export type OdooLeadRef = LeadRef;
  * store: before every create the lead is looked up by its "Submission ID" line
  * (same address, exact line), so a retry after a restart of the site, or after
  * the in-memory replay (src/lib/lead-contract.ts) expired, finds the first lead
- * instead of creating a second one. A failed lookup never blocks the lead: the
- * create goes ahead (a duplicate beats a lost lead).
+ * instead of creating a second one. Assistant retries must wait for a successful
+ * lookup. The contact form keeps its existing fallback on lookup failure.
  */
 export async function findOrCreateOdooWebsiteLead(input: WebsiteLeadInput): Promise<OdooLeadRef | null> {
   const config = getOdooConfig();
@@ -491,9 +527,10 @@ export async function findOrCreateOdooWebsiteLead(input: WebsiteLeadInput): Prom
   if (submissionId) {
     try {
       const existing = await findOdooLeadBySubmission(config, input.email, submissionId);
-      if (existing) return { id: existing, existing: true };
-    } catch {
-      // Odoo unreachable for the lookup: try the create.
+      if (existing) return { id: existing.id, existing: true };
+    } catch (error) {
+      if (input.sourceDetail === "instant_quote") throw error;
+      // Odoo unreachable for the contact lookup: try the create.
     }
   }
 
@@ -521,7 +558,7 @@ export async function findOrCreateOdooWebsiteLead(input: WebsiteLeadInput): Prom
     // Found, it is this attempt's lead (its notification is still to send).
     if (submissionId && isAmbiguousOdooFailure(error)) {
       const existing = await findOdooLeadBySubmission(config, input.email, submissionId).catch(() => null);
-      if (existing) return { id: existing, existing: false };
+      if (existing) return { id: existing.id, existing: false };
     }
     throw error;
   }

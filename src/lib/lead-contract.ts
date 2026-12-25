@@ -34,7 +34,7 @@ export const LEAD_LIMITS = {
   /** Contact form message. */
   message: 500,
   /** First question sent with the assistant's lead (leadMessage). */
-  agentMessage: 240,
+  agentMessage: 2000,
 } as const;
 
 /** Contact form field names → limits (the form calls the name field firstName). */
@@ -119,7 +119,7 @@ export function projectLead(input: {
     analytics: {
       method: input.form === "contact" ? "contact_form" : "instant_quote",
       form_id: input.form,
-      ...(input.foundVia ? { found_via: input.foundVia } : {}),
+      ...(input.consented && input.foundVia ? { found_via: input.foundVia } : {}),
     },
   };
 }
