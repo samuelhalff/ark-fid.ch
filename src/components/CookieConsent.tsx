@@ -80,6 +80,8 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
   };
 
   useEffect(() => {
+    // Take over clicks before reading the choice, in the same turn.
+    window.__stopEarlyConsent?.();
     setHydrated(true);
     const stored = getStoredConsent();
     if (stored === "declined") {
@@ -112,7 +114,7 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
   }, []);
   // Minimal focus trap when the dialog is open
   useEffect(() => {
-    if (consent !== null) return; // only when banner is visible
+    if (!hydrated || consent !== null) return;
     const root = dialogRef.current;
     if (!root) return;
     const focusable = root.querySelectorAll<HTMLElement>(
@@ -140,7 +142,7 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [consent]);
+  }, [hydrated, consent]);
 
   const accept = () => {
     setConsent("accepted");
@@ -238,6 +240,7 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
               <div className="flex gap-2 shrink-0 max-md:[&>button]:flex-1">
                 <button
                   type="button"
+                  data-consent="minimal"
                   onClick={enableMinimal}
                   className="inline-flex items-center justify-center rounded-md bg-surface-warm px-3 py-2 text-sm max-sm:py-1.5 shadow-sm hover:bg-muted"
                 >
@@ -245,6 +248,7 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
                 </button>
                 <button
                   type="button"
+                  data-consent="accepted"
                   onClick={accept}
                   className="inline-flex items-center justify-center rounded-md bg-primary px-3 py-2 text-sm max-sm:py-1.5 text-primary-foreground hover:opacity-90"
                 >
