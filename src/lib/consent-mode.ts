@@ -25,6 +25,7 @@ export type StoredConsent = "accepted" | "minimal" | "declined";
 
 declare global {
   interface Window {
+    __applyConsent?: (value: StoredConsent) => void;
     __stopEarlyConsent?: () => void;
     __consentFallback?: StoredConsent;
   }
@@ -124,32 +125,6 @@ export function detectAiSource(referrer: string | null | undefined, utmSource: s
 }
 
 export const AI_SOURCE_KEY = "ai_source";
-
-/**
- * Refusal during the visit: the AI source set by the bootstrap is dropped from
- * the page, the session copy and the analytics globals (GA4 and GTM).
- */
-export function clearAiSource(): void {
-  if (typeof window === "undefined") return;
-  try {
-    const w = window as unknown as {
-      __aiSource?: string;
-      gtag?: (...args: unknown[]) => void;
-      dataLayer?: unknown[];
-      gtmDataLayer?: unknown[];
-    };
-    delete w.__aiSource;
-    try {
-      window.sessionStorage.removeItem(AI_SOURCE_KEY);
-    } catch {}
-    if (typeof w.gtag === "function") {
-      w.gtag("set", "user_properties", { ai_source: null });
-      w.gtag("set", { ai_source: null });
-    }
-    // GTM keeps its own data layer: overwrite the value its tags would read.
-    if (Array.isArray(w.gtmDataLayer)) w.gtmDataLayer.push({ ai_source: undefined });
-  } catch {}
-}
 
 export function consentStateFor(granted: boolean): ConsentModeState {
   const value = granted ? "granted" : "denied";
@@ -278,7 +253,7 @@ export function readStoredConsentValue(): StoredConsent | null {
   // A choice made before the shared cookie existed is copied into it once.
   if (value && isStoredConsent(cookieValue) && !isStoredConsent(sharedValue)) writeSharedCookie(value);
   // A tap still applies to this document when the browser rejects storage.
-  return value ?? window.__consentFallback ?? null;
+  return window.__consentFallback ?? value;
 }
 
 function writeSharedCookie(value: StoredConsent) {
@@ -302,31 +277,14 @@ export function writeStoredConsent(value: StoredConsent) {
   } catch {
     // localStorage blocked (private browsing mode): the cookies are enough.
   }
-  if (!readStoredConsentValue()) window.__consentFallback = value;
+  const stored = readStoredConsentValue();
+  // A rejected acceptance must never override a persisted refusal.
+  if (!stored || (stored !== value && value !== "accepted")) window.__consentFallback = value;
+  window.__applyConsent?.(window.__consentFallback ?? stored ?? value);
 }
 
 export function readConsentChoice(): ConsentChoice | null {
   return normaliseStoredConsent(readStoredConsentValue());
-}
-
-/** Sends a Consent Mode update for all four v2 keys. Never throws. */
-export function updateConsentMode(choice: ConsentChoice) {
-  try {
-    if (typeof window === "undefined") return;
-    const gtag = (window as { gtag?: (...args: unknown[]) => void }).gtag;
-    if (typeof gtag !== "function") return;
-    const state = consentStateFor(choice === "accepted");
-    gtag("consent", "update", state);
-    // Same update for GTM, which reads its own layer.
-    const layer = (window as { gtmDataLayer?: unknown[] }).gtmDataLayer;
-    if (Array.isArray(layer)) {
-      (function (..._args: unknown[]) {
-        layer.push(arguments);
-      })("consent", "update", state);
-    }
-  } catch {
-    // Analytics must never surface errors to users.
-  }
 }
 
 /**
@@ -478,49 +436,53 @@ export function buildConsentBootstrap(measurementId: string, gtmId?: string): st
     "if(!ai){var rh='';try{rh=new URL(document.referrer).hostname;}catch(e){}ai=mh(rh);",
     "if(!ai){var us='';try{us=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase();}catch(e){}ai=mh(us);if(!ai){for(var j=0;j<A.length;j++){if(A[j][1]===us){ai=us;break;}}}}",
     `if(ai&&okc){try{window.sessionStorage.setItem(${JSON.stringify(AI_SOURCE_KEY)},ai);}catch(e){}}}`,
-    // After a refusal the AI source is neither kept nor sent (no global
-    // parameter, no user property), and a copy from earlier is wiped.
-    `if(!okc){try{window.sessionStorage.removeItem(${JSON.stringify(AI_SOURCE_KEY)});}catch(e){}}`,
-    // Keep a reference so refusal also scrubs the not-yet-consumed queues.
-    "var source={ai_source:ai};",
+    // One decision path for capture, hydrated settings and storage events.
+    // Both Google queues can still hold attribution until their own script runs.
+    "var gaReady=false,gtmReady=false,source={ai_source:ai};",
+    "function scrub(q){for(var i=q.length-1;i>=0;i--){var x=q[i];if(!x)continue;",
+    "if(x[0]==='event'||x.event||x.ai_source||(x[0]==='set'&&((x[1]&&x[1].ai_source)||(x[2]&&x[2].ai_source))))q.splice(i,1);}}",
+    "function refuse(){delete window.__aiSource;source.ai_source=null;",
+    `try{window.sessionStorage.removeItem('${AI_SOURCE_KEY}');}catch(e){}`,
+    "try{window.sessionStorage.removeItem('leadAttribution');}catch(e){}",
+    "if(!gaReady)scrub(window.dataLayer);if(!gtmReady)scrub(g);}",
+    "if(!okc)refuse();",
     "if(ai&&okc){window.__aiSource=ai;gtag('set','user_properties',source);gtag('set',source);g.push(source);}",
-    "var beforeConfig=window.dataLayer.length,loading=false;",
-    "gtag('js',new Date());",
-    `gtag('config',${id});`,
+    "function apply(v){c=v;var accepted=v==='accepted';if(!accepted)refuse();",
+    "if(window.__stopEarlyConsent){stop();document.documentElement.setAttribute('data-consent-stored','');}",
+    "both('consent','update',accepted?yes:no);",
+    "if(!accepted){gtag('set','user_properties',{ai_source:null});gtag('set',{ai_source:null});g.push({ai_source:undefined});}",
+    "window.dispatchEvent(new CustomEvent('cookie-consent-changed',{detail:v}));}",
+    "window.__applyConsent=apply;",
+    // A refusal mirrored by another tab also wins over an unwritable acceptance cookie.
+    `window.addEventListener('storage',function(e){if(e.key!==${key})return;var v=stored();`,
+    "if(e.newValue==='minimal'||e.newValue==='declined'){if(v!==e.newValue)window.__consentFallback=e.newValue;else delete window.__consentFallback;v=e.newValue;}",
+    "else if(window.__consentFallback&&window.__consentFallback!=='accepted')return;",
+    "else delete window.__consentFallback;if(v)apply(v);});",
     // Only the two SSR buttons. Capture before React can replay the click.
     // CookieConsent removes the listener synchronously on mount.
     "function stop(){window.removeEventListener('click',choose,true);delete window.__stopEarlyConsent;}",
     "function choose(e){",
     "var b=e.target.closest&&e.target.closest('.cookie-banner-prehydration button[data-consent]'),v=b&&b.getAttribute('data-consent');",
     "if(v!=='accepted'&&v!=='minimal')return;",
-    "e.stopPropagation();stop();",
+    "e.stopPropagation();",
     `var cookie=v+'; ${COOKIE_ATTRIBUTES}';`,
     `try{document.cookie='${SHARED_CONSENT_COOKIE}='+cookie+(/(^|\\.)ark-fid\\.ch$/i.test(location.hostname)?'; Domain=${SHARED_CONSENT_DOMAIN}':'')+(location.protocol==='https:'?'; Secure':'');}catch(e){}`,
     `try{document.cookie='${CONSENT_KEY}='+cookie;}catch(e){}`,
     `try{window.localStorage.setItem(${key},v);}catch(e){}`,
-    "if(!stored())window.__consentFallback=v;",
-    "document.documentElement.setAttribute('data-consent-stored','');",
-    // Before injection, queue the decision ahead of the initial page view.
-    "function update(){if(loading)gtag.apply(null,arguments);else window.dataLayer.splice(beforeConfig,0,arguments);gt.apply(null,arguments);}",
-    "update('consent','update',v==='accepted'?yes:no);",
-    "if(v==='minimal'){",
-    "delete window.__aiSource;source.ai_source=null;",
-    `try{window.sessionStorage.removeItem('${AI_SOURCE_KEY}');window.sessionStorage.removeItem('leadAttribution');}catch(e){}`,
-    "gtag('set','user_properties',{ai_source:null});gtag('set',{ai_source:null});g.push({ai_source:undefined});}",
-    "window.dispatchEvent(new CustomEvent('cookie-consent-changed',{detail:v}));}",
+    "var saved=stored();if(!saved||(saved!==v&&v!=='accepted'))window.__consentFallback=v;",
+    "apply(window.__consentFallback||saved||v);}",
     "if(!c){window.__stopEarlyConsent=stop;window.addEventListener('click',choose,true);}",
-    // gtag.js and gtm.js wait for the load event, the first gesture (8 s at
-    // most), then idle time: the consent defaults and the js/config calls above are already
-    // queued and are read when the libraries arrive. The nonce is read now,
-    // document.currentScript is gone once this script has run.
+    // Recheck at each load, even if the cookie changed without a storage event.
+    // Capture the nonce now, before document.currentScript disappears.
     "var cs=document.currentScript,nn=cs&&cs.nonce;",
-    "function add(src){var s=document.createElement('script');s.async=true;s.src=src;if(nn)s.nonce=nn;(document.head||document.documentElement).appendChild(s);}",
-    "function ld(){if(window.__mesureInterne)return;loading=true;",
-    `add('https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(${id}));`,
+    "function add(src,ready){var s=document.createElement('script');s.async=true;s.src=src;if(nn)s.nonce=nn;",
+    "s.onload=function(){var v=window.__consentFallback||stored();if(v&&v!==c)apply(v);ready();};",
+    "(document.head||document.documentElement).appendChild(s);}",
+    "function ld(){if(window.__mesureInterne)return;",
+    `add('https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(${id}),function(){gaReady=true;gtag('js',new Date());gtag('config',${id});});`,
     ...(gtm
       ? [
-          `g.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`,
-          `add('https://www.googletagmanager.com/gtm.js?id='+${JSON.stringify(gtm)}+'&l='+${layer});`,
+          `add('https://www.googletagmanager.com/gtm.js?id='+${JSON.stringify(gtm)}+'&l='+${layer},function(){gtmReady=true;g.push({'gtm.start':new Date().getTime(),event:'gtm.js'});});`,
         ]
       : []),
     "}",

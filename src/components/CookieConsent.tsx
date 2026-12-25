@@ -6,11 +6,7 @@ import { usePathname } from "next/navigation";
 import { CookieIcon } from "@/src/components/icons/CookieIcon";
 import { cn } from "@/src/lib/utils";
 import {
-  clearAiSource,
-  CONSENT_KEY,
-  normaliseStoredConsent,
   readStoredConsentValue,
-  updateConsentMode,
   writeStoredConsent,
   type StoredConsent,
 } from "@/src/lib/consent-mode";
@@ -91,25 +87,12 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
       setConsentState(stored);
     }
     const handler = () => setConsentState(null);
-    // Choice made in another tab: apply it here too (Consent Mode, banner,
-    // and listeners such as GTM loading and attribution storage).
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== CONSENT_KEY) return;
-      const value = getStoredConsent();
-      if (!value) return;
-      setConsentState(value);
-      updateConsentMode(normaliseStoredConsent(value) ?? "refused");
-      try {
-        window.dispatchEvent(
-          new CustomEvent("cookie-consent-changed", { detail: value }),
-        );
-      } catch {}
-    };
+    const onChoice = () => setConsentState(getStoredConsent());
     window.addEventListener("open-cookie-settings", handler);
-    window.addEventListener("storage", onStorage);
+    window.addEventListener("cookie-consent-changed", onChoice);
     return () => {
       window.removeEventListener("open-cookie-settings", handler);
-      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("cookie-consent-changed", onChoice);
     };
   }, []);
   // Minimal focus trap when the dialog is open
@@ -144,31 +127,12 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [hydrated, consent]);
 
-  const accept = () => {
-    setConsent("accepted");
-    setConsentState("accepted");
-    try {
-      window.dispatchEvent(
-        new CustomEvent("cookie-consent-changed", { detail: "accepted" }),
-      );
-    } catch {}
-    updateConsentMode("accepted");
-    // Return focus to manage button for a11y
+  const choose = (value: ConsentValue) => {
+    setConsent(value);
     setTimeout(() => focusWithoutScroll(manageBtnRef.current), 0);
   };
-  const enableMinimal = () => {
-    setConsent("minimal");
-    setConsentState("minimal");
-    try {
-      window.dispatchEvent(
-        new CustomEvent("cookie-consent-changed", { detail: "minimal" }),
-      );
-    } catch {}
-    updateConsentMode("refused");
-    // Here and not only in AttributionTracker, which may not be mounted yet.
-    clearAiSource();
-    setTimeout(() => focusWithoutScroll(manageBtnRef.current), 0);
-  };
+  const accept = () => choose("accepted");
+  const enableMinimal = () => choose("minimal");
 
   const legalCookiesHref = `/${locale}/legal/cookies/`;
   const minimalLabel = labels.Minimal || labels.Decline || "Refuse";

@@ -14,8 +14,8 @@ import {
 // Track viewport candidates once, including streamed footer links and portals.
 // Only test actual control boxes near the shortcut, never entire forms or footers.
 const panels = '[aria-labelledby="cookie-consent-title"],[data-agent-composer]';
-const endings = "footer > :last-child > span, main p:last-child, main li:last-child";
-const targets = `a[href],button,input,select,textarea,summary,[role=button],.fixed,.sticky,[style*="position: fixed"],[style*="position:fixed"],${panels},${endings}`;
+const prose = "footer > :last-child > span, :is(p,li,h1,h2,h3,h4,h5,h6,dt,dd,blockquote,figcaption,td,th,pre,address)";
+const targets = `a[href],button,input,select,textarea,summary,[role=button],.fixed,.sticky,[style*="position: fixed"],[style*="position:fixed"],${panels},${prose}`;
 
 function watchClearance(link: HTMLAnchorElement) {
   const visible = new Set<Element>();
@@ -40,8 +40,8 @@ function watchClearance(link: HTMLAnchorElement) {
       if (![...el.getClientRects()].some(overlaps)) continue;
       const style = getComputedStyle(el);
       if (style.visibility !== "visible" || style.opacity === "0") continue;
-      // Wide blocks often have clear space to the right of the last line.
-      if (el.matches(endings)) {
+      // Only measure text ranges for blocks intersecting the shortcut.
+      if (el.matches(prose)) {
         lines.selectNodeContents(el);
         if (![...lines.getClientRects()].some(overlaps)) continue;
       }
