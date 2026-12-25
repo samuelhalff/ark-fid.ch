@@ -36,6 +36,7 @@ import {
   type Resolver,
 } from "react-hook-form";
 import type { z } from "zod";
+import { ContactRequest } from "./contact-request";
 import { Input } from "@/src/components/ui/input";
 import { Button } from "@/src/components/ui/button";
 import { Textarea } from "@/src/components/ui/textarea";
@@ -61,6 +62,7 @@ const defaultValues = {
   message: "",
   consent: false,
   companyName: "",
+  leadIntent: "offer" as const,
   phone: "",
   subject: "",
   foundVia: "",
@@ -93,7 +95,12 @@ const loadValidation = () => {
   return validationPromise;
 };
 
+export type PendingField = Pick<HTMLInputElement, "value" | "selectionStart" | "selectionEnd" | "selectionDirection"> & {
+  name: "firstName" | "email" | "message";
+};
+
 interface ContactFormProps {
+  pendingField?: React.MutableRefObject<PendingField | null>;
   secondary?: boolean;
   showTitle?: boolean;
   showSubtitle?: boolean;
@@ -103,6 +110,10 @@ interface ContactFormProps {
     labels: {
       name: string;
       companyName: string;
+      requestType: string;
+      offer: string;
+      callback: string;
+      callbackPhone: string;
       phone: string;
       subject?: string;
       email: string;
@@ -161,6 +172,7 @@ interface ContactFormProps {
 }
 
 const ContactForm: FC<ContactFormProps> = ({
+  pendingField,
   secondary = false,
   showTitle = true,
   showSubtitle = true,
@@ -216,6 +228,27 @@ const ContactForm: FC<ContactFormProps> = ({
     mode: "onTouched",
   });
 
+  const formRef = React.useRef<HTMLFormElement>(null);
+  React.useLayoutEffect(() => {
+    if (!pendingField?.current) return;
+    const { name, value, selectionStart, selectionEnd, selectionDirection } = pendingField.current;
+    pendingField.current = null;
+    const field = formRef.current?.elements.namedItem(name);
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
+    // Keep a browser-prefilled value in sync with the controlled input.
+    if (value) {
+      form.setValue(name, value);
+      field.value = value;
+    }
+    field.focus({ preventScroll: true });
+    // Email inputs do not support the selection API.
+    if (selectionStart !== null && selectionEnd !== null && field.selectionStart !== null) {
+      field.setSelectionRange(selectionStart, selectionEnd, selectionDirection ?? "none");
+    }
+  }, [form, pendingField]);
+
+  const intent = form.watch("leadIntent");
+  const callback = intent === "callback";
   const foundViaValue = form.watch("foundVia");
 
   // The optional fields start folded; an error on one of them unfolds them.
@@ -226,14 +259,14 @@ const ContactForm: FC<ContactFormProps> = ({
     fieldErrors.root?.message ||
     (fieldErrors as Record<string, FieldError | undefined>)[VALIDATION_UNAVAILABLE]?.message;
   const optionalHasError = Boolean(
-    fieldErrors.companyName || fieldErrors.phone || fieldErrors.foundViaDetail
+    fieldErrors.companyName || (!callback && fieldErrors.phone) || fieldErrors.foundViaDetail
   );
   React.useEffect(() => {
     if (optionalHasError) setDetailsOpen(true);
   }, [optionalHasError]);
   // Also on every refused submit, in case the visitor folded them again.
   const openDetailsOnOptionalError = (errors: typeof fieldErrors) => {
-    if (errors.companyName || errors.phone || errors.foundViaDetail) {
+    if (errors.companyName || (!callback && errors.phone) || errors.foundViaDetail) {
       setDetailsOpen(true);
     }
   };
@@ -379,8 +412,33 @@ const ContactForm: FC<ContactFormProps> = ({
     }
   };
 
-  // Company, phone and "how did you find us": optional, shown in the
-  // disclosure below the message when a summary label is given.
+  const phoneField = (
+    <FormField
+      control={form.control}
+      name="phone"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel className="form-label">
+            {callback ? `${strings.labels.callbackPhone} *` : strings.labels.phone}
+          </FormLabel>
+          <FormControl described={false}>
+            <Input
+              {...field}
+              type="tel"
+              required={callback}
+              autoComplete="tel"
+              placeholder={strings.placeholders.phone}
+              disabled={sending}
+              readOnly={!hydrated}
+              aria-busy={!hydrated || undefined}
+            />
+          </FormControl>
+          <FormMessage className="place-self-start text-primary-red m-1!" />
+        </FormItem>
+      )}
+    />
+  );
+
   const optionalFields = (
     <>
       <FormField
@@ -406,29 +464,7 @@ const ContactForm: FC<ContactFormProps> = ({
           </FormItem>
         )}
       />
-      <FormField
-        control={form.control}
-        name="phone"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel className="form-label">
-              {strings.labels.phone}
-            </FormLabel>
-            <FormControl described={false}>
-              <Input
-                {...field}
-                type="tel"
-                autoComplete="tel"
-                placeholder={strings.placeholders.phone}
-                disabled={sending}
-                readOnly={!hydrated}
-                aria-busy={!hydrated || undefined}
-              />
-            </FormControl>
-            <FormMessage className="place-self-start text-primary-red m-1!" />
-          </FormItem>
-        )}
-      />
+      {!callback && phoneField}
       {strings.foundVia ? (
         <div className="flex flex-col gap-3">
           <FormField
@@ -533,6 +569,7 @@ const ContactForm: FC<ContactFormProps> = ({
             ) : null}
             <Form {...form}>
               <form
+                ref={formRef}
                 className="ph-no-capture flex flex-col gap-5 [&_input]:border [&_input]:border-border [&_select]:border [&_select]:border-border [&_textarea]:border [&_textarea]:border-border"
                 noValidate
                 id="contact-form"
@@ -686,6 +723,16 @@ const ContactForm: FC<ContactFormProps> = ({
                     </FormItem>
                   )}
                 />
+                <ContactRequest
+                  labels={strings.labels}
+                  value={intent}
+                  disabled={sending || !hydrated}
+                  onChange={(value) => {
+                    form.setValue("leadIntent", value, { shouldDirty: true });
+                    if (fieldErrors.phone) void form.trigger("phone");
+                  }}
+                />
+                {callback && phoneField}
                 {/* Optional fields behind a native disclosure: same fields, same
                     values submitted and same validation; it opens by itself when
                     one of them has an error. */}

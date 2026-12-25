@@ -505,3 +505,9 @@ Keys are available in French, English, German, Spanish and Portuguese.
 - `agent.Scope` names the services with indicative prices. `agent.Tailored` describes guidance for other mandates.
 - `agent.Example` and `agent.ExampleQuestion` label a static illustration. The answer comes from `StarterPrice` and the offers registry. It never starts a conversation.
 - `accounting.Hero.Location` explains how the Geneva office serves clients in Vaud.
+
+### R9 review follow-up (fr, en, de, es, pt)
+
+- `contact.Form.RequestType`, `WrittenOffer` and `Callback` label the choice on Home, Services and Contact. `contact.Form.CallbackPhone` labels the required phone field for callbacks.
+- `agent.PayrollGuidance` distinguishes payroll estimates from individually quoted HR advice. `agent.Scope`, `agent.Subtitle` and the assistant metadata include payroll. `agent.Tailored` and the outsourcing FAQ explain the pricing limit.
+- The liquidation article uses the same deregistration citation as its deadline table. The distribution reference stays on article 745.

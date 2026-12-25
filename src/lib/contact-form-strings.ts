@@ -15,6 +15,10 @@ export function buildContactFormStrings(locale: Locale, t: Translate, tFooter: T
       companyName:
         (t("Form.CompanyName") as string) || "Company Name (Optional)",
       phone: (t("Form.Phone") as string) || "Phone Number (Optional)",
+      requestType: t("Form.RequestType") as string,
+      offer: t("Form.WrittenOffer") as string,
+      callback: t("Form.Callback") as string,
+      callbackPhone: t("Form.CallbackPhone") as string,
       subject: t("Form.Subject") as string,
       messageHelp: t("Form.MessageHelp") as string,
       requiredFields: t("Form.RequiredFields") as string,

@@ -1,7 +1,7 @@
 "use client";
 
-import { startTransition, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import type ContactForm from "./contact-form";
+import { startTransition, useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import type { default as ContactForm, PendingField } from "./contact-form";
 
 // The observer controls the download only. Keep the server fields in place
 // through hydration, including if a slow connection delays or fails the import.
@@ -10,8 +10,25 @@ export default function ContactFormLoader({
   strings,
   secondary,
 }: ComponentProps<typeof ContactForm> & { children: ReactNode }) {
-  const container = useRef<HTMLDivElement>(null);
+  const container = useRef<HTMLDivElement | null>(null);
   const [Form, setForm] = useState<typeof ContactForm | null>(null);
+
+  // The keyed wrapper's ref detaches just before removal, even when the
+  // transition suspends and focus changes while the import is pending.
+  const pending = useRef<PendingField | null>(null);
+  const attach = useCallback((node: HTMLDivElement | null) => {
+    const previous = container.current;
+    container.current = node;
+    if (node) return;
+    pending.current = null;
+    const active = document.activeElement;
+    if (!previous?.contains(active)) return;
+    if (!(active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement)) return;
+    const { name, value, selectionStart, selectionEnd, selectionDirection } = active;
+    if (name === "firstName" || name === "email" || name === "message") {
+      pending.current = { name, value, selectionStart, selectionEnd, selectionDirection };
+    }
+  }, []);
 
   useEffect(() => {
     const node = container.current;
@@ -50,5 +67,9 @@ export default function ContactFormLoader({
     };
   }, []);
 
-  return <div ref={container}>{Form ? <Form strings={strings} secondary={secondary} /> : children}</div>;
+  return (
+    <div key={Form ? "ready" : "pending"} ref={attach}>
+      {Form ? <Form strings={strings} secondary={secondary} pendingField={pending} /> : children}
+    </div>
+  );
 }

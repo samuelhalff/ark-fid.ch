@@ -42,12 +42,44 @@ export default function ServiceHero({
   const localePrefix = `/${locale}`;
   const { title, subtitle } = splitTitle(text(t, "Hero.Title") || hero.titleFallback);
   const split = config.id === "accounting" || config.id === "outsourcing";
+  const starter = config.offer === "accountingStarter";
   const description = (
     <p className="mt-3 max-w-[58ch] text-sm leading-5 text-muted-foreground sm:mt-5 sm:text-lg sm:leading-7">
       {text(t, "Hero.Description") || hero.descriptionFallback}
     </p>
   );
   const hasFacts = Boolean(facts.audience || facts.nextStep);
+
+  const priceBlock = facts.price ? (
+    <div
+      data-price-facts
+      id={facts.priceId}
+      className={
+        starter
+          ? "scroll-mt-24 mt-4 sm:order-first sm:mt-0"
+          : split ? "scroll-mt-24" : "scroll-mt-24 max-w-[58ch] border-l-2 border-primary pl-4"
+      }
+    >
+      {starter ? (
+        <StarterPrice locale={locale} />
+      ) : (
+        <p className="text-base leading-6 text-foreground first-line:font-semibold sm:leading-7">
+          {facts.price}
+        </p>
+      )}
+      {facts.priceScope ? (
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">
+          {facts.priceScope.text}{" "}
+          <a
+            href={facts.priceScope.href}
+            className="font-medium text-foreground underline underline-offset-4 hover:no-underline"
+          >
+            {facts.priceScope.linkLabel}
+          </a>
+        </p>
+      ) : null}
+    </div>
+  ) : null;
 
   return (
     <section className="mx-auto grid w-full max-w-[1240px] items-center gap-5 px-5 py-8 sm:px-8 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-4 lg:py-14">
@@ -65,7 +97,7 @@ export default function ServiceHero({
       <div
         className={
           split
-            ? "min-w-0 rounded-2xl bg-surface-warm p-4 sm:p-7 lg:col-start-2 lg:row-start-1 lg:row-span-2 dark:bg-card"
+            ? "min-w-0 flex flex-col rounded-2xl bg-surface-warm p-4 sm:p-7 lg:col-start-2 lg:row-start-1 lg:row-span-2 dark:bg-card"
             : "min-w-0"
         }
       >
@@ -76,36 +108,11 @@ export default function ServiceHero({
             {facts.audience.text}
           </p>
         )}
-        {facts.price ? (
-          <div
-            data-price-facts
-            id={facts.priceId}
-            className={split ? "scroll-mt-24" : "scroll-mt-24 max-w-[58ch] border-l-2 border-primary pl-4"}
-          >
-            {config.offer === "accountingStarter" ? (
-              <StarterPrice locale={locale} />
-            ) : (
-              <p className="text-base leading-6 text-foreground first-line:font-semibold sm:leading-7">
-                {facts.price}
-              </p>
-            )}
-            {facts.priceScope ? (
-              <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                {facts.priceScope.text}{" "}
-                <a
-                  href={facts.priceScope.href}
-                  className="font-medium text-foreground underline underline-offset-4 hover:no-underline"
-                >
-                  {facts.priceScope.linkLabel}
-                </a>
-              </p>
-            ) : null}
-          </div>
-        ) : null}
+        {!starter && priceBlock}
         {!config.offer && facts.estimate && (
           <p className="text-sm leading-6 text-muted-foreground">{facts.estimate}</p>
         )}
-        <div className="mt-4 flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className={`${starter ? "sm:mt-4" : "mt-4"} flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center`}>
           <Button
             asChild
             size="lg"
@@ -131,6 +138,7 @@ export default function ServiceHero({
             {facts.request || text(t, "Hero.CTA") || hero.ctaFallback}
           </TrackedLink>
         </div>
+        {starter && priceBlock}
         {config.offer && facts.estimate && (
           <p className="mt-2 text-sm leading-5 text-muted-foreground">{facts.estimate}</p>
         )}

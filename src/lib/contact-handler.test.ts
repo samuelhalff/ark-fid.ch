@@ -209,3 +209,37 @@ test("browser and server agree: whitespace-only and over-long values are refused
     assert.equal(browserOk, res.status === 200, `${label}: browser ${browserOk}, server ${res.status}`);
   }
 });
+
+test("callbacks require a trimmed phone in the browser and handler, written offers do not", async () => {
+  const schema = createContactFormSchema({ required: "required", invalidEmail: "e", maxLength: "m", consent: "c" });
+  const { calls, post } = setup();
+  for (const phone of [undefined, "", " \t "]) {
+    const body = { ...valid, leadIntent: "callback", phone };
+    const parsed = schema.safeParse(body);
+    assert.ok(!parsed.success);
+    assert.deepEqual(parsed.error.flatten().fieldErrors.phone, ["required"]);
+    assert.equal((await post(body)).status, 400);
+  }
+  assert.equal((await post({ ...valid, leadIntent: "unknown" })).status, 400);
+  nothingCreated(calls);
+  const offer = { ...valid, leadIntent: "offer" };
+  assert.ok(schema.safeParse(offer).success);
+  assert.equal((await post(offer)).status, 200);
+});
+
+test("the request reaches both recipients, preserving subject and distinguishing retries", async () => {
+  const { calls, post } = setup();
+  const body = { ...valid, subject: "payroll", phone: " +41 22 000 00 00 ", submissionId: "a".repeat(32) };
+  for (const leadIntent of ["offer", "callback", "callback"]) {
+    assert.equal((await post({ ...body, leadIntent })).status, 200);
+  }
+  for (const deliveries of [calls.odoo, calls.formspark]) {
+    assert.equal(deliveries.length, 2);
+    for (const [index, item] of deliveries.entries()) {
+      const received = item as Record<string, unknown>;
+      assert.equal(received.subject, body.subject);
+      assert.equal(received.phone, body.phone.trim());
+      assert.equal(received.message, `Request: ${index ? "callback" : "written offer"}\n\n${body.message}`);
+    }
+  }
+});

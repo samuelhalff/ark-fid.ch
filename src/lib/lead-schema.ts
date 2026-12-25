@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LEAD_EMAIL_PATTERN, LEAD_LIMITS, isSubmissionId } from "./lead-contract";
+import { LEAD_EMAIL_PATTERN, LEAD_INTENTS, LEAD_LIMITS, type LeadIntent, isSubmissionId } from "./lead-contract";
 
 /**
  * Zod fields of a lead, built on LEAD_LIMITS (src/lib/lead-contract.ts) and
@@ -21,12 +21,18 @@ export function leadFields(messages: LeadFieldMessages = {}) {
       // Same rule as the assistant's dialog (LEAD_EMAIL_PATTERN, the pattern of zod's .email()).
       .regex(LEAD_EMAIL_PATTERN, { message: messages.invalidEmail }),
     companyName: max(LEAD_LIMITS.companyName).optional(),
+    leadIntent: z.enum(LEAD_INTENTS).optional(),
     phone: max(LEAD_LIMITS.phone).optional(),
     subject: max(LEAD_LIMITS.subject).optional(),
     message: required(LEAD_LIMITS.message),
     optionalName: max(LEAD_LIMITS.name).optional(),
     agentMessage: max(LEAD_LIMITS.agentMessage).optional(),
   };
+}
+
+/** Applied after trimming, including when the phone field is omitted. */
+export function hasCallbackPhone({ leadIntent, phone }: { leadIntent?: LeadIntent; phone?: string }) {
+  return leadIntent !== "callback" || Boolean(phone);
 }
 
 /** Idempotency key of the submission; an invalid one is dropped, never a reason to refuse a lead. */

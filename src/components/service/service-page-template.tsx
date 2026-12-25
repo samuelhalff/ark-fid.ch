@@ -1,3 +1,4 @@
+import { servicePriceCard } from "@/src/lib/agent/fees";
 import { headers } from "next/headers";
 import StructuredData from "@/src/components/seo/StructuredData";
 import { FaqSection } from "@/src/components/site/page-faq";
@@ -37,7 +38,7 @@ type Props = {
 
 /**
  * One template for the 11 service pages, each fact said once, blocks in a
- * fixed order: hero (price and what it leaves out before the actions on offer
+ * fixed order: hero (actions, price and scope on offer
  * pages, then audience and next step) → breadcrumb (visible and JSON-LD from
  * one array) → what the price includes (offer pages) → scope and deliverables →
  * typical situations (illustrative) → onboarding,
@@ -68,9 +69,10 @@ export default async function ServicePageTemplate({
   // The Starter statement already lists every inclusion, exclusion and fee.
   const fullScopeInHero = config.offer === "accountingStarter";
   const offerScope = config.offer && !fullScopeInHero ? getOfferScope(config.namespace, locale) : null;
+  const card = servicePriceCard(config);
   const facts: HeroFacts = {
     audience,
-    estimate: agent(config.offer ? "Guidance" : "Tailored"),
+    estimate: agent(card === "payroll" ? "PayrollGuidance" : card ? "Guidance" : "Tailored"),
     request: agent("Request"),
     price: config.offer
       ? text(t, "TypicalSituations.PriceNote") || offerStatement(config.offer, locale)

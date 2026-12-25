@@ -171,7 +171,7 @@ export const arkOrganization = {
     contactType: "customer service",
     telephone: "+41 22 512 50 50",
     email: "info@ark-fid.ch",
-    availableLanguage: ["fr", "en", "de", "es", "pt", "it"],
+    availableLanguage: ["fr", "en", "de", "es", "pt"],
   },
 } as const;
 

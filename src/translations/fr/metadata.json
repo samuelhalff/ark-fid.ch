@@ -51,7 +51,7 @@
     },
     "/agent": {
       "title": "Estimez votre budget avec l’assistant | Ark Fiduciaire",
-      "description": "Tarifs indicatifs pour le Pack Compta Starter, la création de Sàrl ou de SA et la domiciliation. Posez votre question sans donner vos coordonnées.",
+      "description": "Tarifs indicatifs pour le Pack Compta Starter, la paie, la création de Sàrl ou de SA et la domiciliation. Posez votre question sans donner vos coordonnées.",
       "keywords": "Interroger l’assistant, Ark Fiduciaire"
     },
     "/services": {

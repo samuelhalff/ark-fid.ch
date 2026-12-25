@@ -15,7 +15,7 @@ import { loadRessourcesData } from "./ressources.ts";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getTranslations } from "./i18n.ts";
-import { odooListing } from "./structuredData.ts";
+import { buildOrganizationGraph, odooListing } from "./structuredData.ts";
 import { SERVICE_PAGES } from "./service-pages.ts";
 
 const { default: ServiceHero } = await import("../components/service/service-hero.tsx");
@@ -65,7 +65,7 @@ test("accounting heroes link to the Odoo accounting firm directory in every loca
   }
 });
 
-test("Starter headline, scope and fees are listed once before the actions", async () => {
+test("mobile accounting actions precede the complete Starter block, with pricing first from sm", async () => {
   for (const locale of LOCALES) {
     const price = offerPrice("accountingStarter", locale);
     const stream = await renderToReadableStream(createElement(ServiceHero, {
@@ -78,7 +78,11 @@ test("Starter headline, scope and fees are listed once before the actions", asyn
     const block = html.slice(html.indexOf(price), html.indexOf("</dl>"));
     assert.equal(block.match(/<dt /g)?.length, 3);
     for (const line of [...scope.included, ...scope.excluded, scope.note!]) assert.ok(block.includes(line), line);
-    assert.ok(html.indexOf("</dl>") < html.indexOf("Estimate"));
+    const primary = html.indexOf("Estimate");
+    const secondary = html.search(/contact\/?\?service=accounting/);
+    assert.ok(primary > 0 && secondary > primary && secondary < html.indexOf("data-price-facts"), locale);
+    assert.match(html, /data-price-facts[^>]+sm:order-first/);
+    assert.doesNotMatch(block, /<details| hidden/);
   }
 });
 
@@ -94,6 +98,9 @@ test("Starter preview shows the complete registry statement without disclosure",
 test("each liquidation deadline cell carries its own translated column heading", async () => {
   for (const locale of LOCALES) {
     const article = loadRessourcesData(locale).Articles?.find((a) => a.slug === "liquidation-societe-suisse");
+    const refs = [...article!.content.matchAll(/\[([^\]]+)\]\([^)]*#art_(74[56])\)/g)];
+    assert.deepEqual(refs.slice(-2).map(m => m[2]), ["745", "746"], locale);
+    assert.equal(refs.at(-1)?.[1], locale === "de" ? "Art. 746 OR" : "art. 746 CO");
     const stream = await renderToReadableStream(createElement(ReactMarkdown, {
       remarkPlugins: [remarkGfm], rehypePlugins: [deadlineTable],
     }, article!.content));
@@ -181,10 +188,20 @@ test("home and services each start with one readable, guarded form", async () =>
       assert.ok(field && ("readonly" in field.attribs || "disabled" in field.attribs), name);
       assert.ok(field.parent && DomUtils.textContent(field.parent).includes(label), label);
     }
+    const choices = DomUtils.getElementsByTagName("input", form).filter(el => el.attribs.name === "leadIntent");
+    assert.deepEqual(choices.map(el => el.attribs.value), ["offer", "callback"]);
+    assert.ok(choices.every(el => "disabled" in el.attribs));
     const [submit] = DomUtils.getElementsByTagName("button", form);
     assert.equal(submit.attribs.type, "submit");
     assert.ok("disabled" in submit.attribs);
     assert.ok(DomUtils.textContent(submit).includes(strings.labels.submit));
     assert.ok(DomUtils.findOne(el => el.attribs.role === "status", doc.children));
   }
+});
+
+test("Italian is a team language only, for both customer service channels", () => {
+  const org = buildOrganizationGraph()["@graph"].find(node => "contactPoint" in node)!;
+  assert.ok(org.knowsLanguage.includes("it"));
+  assert.equal(org.contactPoint.length, 2);
+  for (const channel of org.contactPoint) assert.deepEqual(channel.availableLanguage, LOCALES);
 });

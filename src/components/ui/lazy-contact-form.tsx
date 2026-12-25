@@ -2,6 +2,7 @@ import type { buildContactFormStrings } from "@/src/lib/contact-form-strings";
 import { arkOrganization } from "@/src/lib/structuredData";
 import { hydrationPendingLabel } from "@/src/lib/hydration-label";
 import type { Locale } from "@/src/lib/i18n-locales";
+import { ContactRequest } from "./contact-request";
 import ContactFormLoader from "./contact-form-loader";
 import { Card, CardContent } from "./card";
 import { Input } from "./input";
@@ -64,6 +65,7 @@ export default function LazyContactForm({
                 aria-busy="true"
               />
             </label>
+            <ContactRequest labels={labels} disabled />
             <details inert>
               <summary className="font-medium">{labels.moreDetails}</summary>
               <label>
