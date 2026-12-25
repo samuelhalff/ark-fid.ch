@@ -8,7 +8,7 @@ import { withTrailingSlash } from "@/src/lib/paths";
 import { alternatePath } from "@/src/lib/alternate-href";
 // Use plain <a> for full document reload on language change
 import type { Locale } from "@/src/lib/i18n";
-import { Globe as GlobeIcon } from "@phosphor-icons/react";
+import { Globe as GlobeIcon } from "@/src/components/icons/lite-icons";
 
 const VALID_LOCALES = ["en", "fr", "de", "es", "pt"] as const;
 
