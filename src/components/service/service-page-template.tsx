@@ -21,7 +21,6 @@ import ServiceHero, { type HeroFacts } from "./service-hero";
 import ServiceScope from "./service-scope";
 import OfferScope, { offerScopeId } from "./offer-scope";
 import ServiceLongForm from "./service-longform";
-import ServiceMidCta from "./service-mid-cta";
 import { text } from "./text";
 
 type Props = {
@@ -58,6 +57,7 @@ export default async function ServicePageTemplate({
   const t = await getTranslations(locale, config.namespace);
   const tNav = await getTranslations(locale, "navbar");
   const tServices = await getTranslations(locale, "services");
+  const agent = await getTranslations(locale, "agent");
   const tContact = await getTranslations(locale, "contact");
   const localePrefix = `/${locale}`;
 
@@ -71,6 +71,7 @@ export default async function ServicePageTemplate({
   const offerScope = config.offer && !fullScopeInHero ? getOfferScope(config.namespace, locale) : null;
   const facts: HeroFacts = {
     audience,
+    estimate: `${agent("Subtitle")} ${agent("Intro")}`,
     price: config.offer
       ? text(t, "TypicalSituations.PriceNote") || offerStatement(config.offer, locale)
       : undefined,
@@ -99,7 +100,7 @@ export default async function ServicePageTemplate({
         config={config}
         locale={locale}
         t={t}
-        instantQuote={text(tServices, "ExpertBanner.SecondaryCTA") || "Get an instant quote"}
+        instantQuote={text(tServices, "ExpertBanner.SecondaryCTA") || "Get an instant estimate"}
         facts={facts}
       />
       <Breadcrumbs
@@ -120,7 +121,6 @@ export default async function ServicePageTemplate({
               cases={caseStudies.cases}
             />
           ) : null}
-          <ServiceMidCta locale={locale} service={config.id} />
           <ServiceLongForm title={text(t, "Presentation.LongFormTitle")} sections={approach} />
           <div className="flex justify-center">
             <GoogleReviewsBadge locale={locale} />

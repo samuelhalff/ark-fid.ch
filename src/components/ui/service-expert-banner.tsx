@@ -37,7 +37,7 @@ const ServiceExpertBanner = async ({
   const primary =
     primaryLabel || (t("ExpertBanner.PrimaryCTA") as string) || "Speak to an expert";
   const secondary =
-    (t("ExpertBanner.SecondaryCTA") as string) || "Get an instant quote";
+    (t("ExpertBanner.SecondaryCTA") as string) || "Get an instant estimate";
 
   return (
     <CtaBanner

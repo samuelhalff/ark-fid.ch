@@ -117,8 +117,6 @@ export type AgentChatStrings = {
     callbackDescription: string;
     /** Closes the contact dialog and keeps the typed question. */
     cancel?: string;
-    /** Shown under the composer until a lead is requested: no contact details needed to ask. */
-    notice?: string;
     /** Shown once the offer or callback request is confirmed. */
     confirmed: string;
     /** Field errors of the dialog (the contact form's wording). */
@@ -1543,11 +1541,6 @@ export default function AgentChat({
                 {strings.lead.callbackButton}
               </Button>
             </div>
-          )}
-          {!leadConfirmed && strings.lead.notice && (
-            <p className="mb-2 text-xs text-muted-foreground">
-              {strings.lead.notice}
-            </p>
           )}
           {turnstileEnabled && verificationRequested && !canChat && (
             <div className="mb-3 space-y-1">

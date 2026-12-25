@@ -72,6 +72,7 @@ export default async function ContactPage(
   const locale = (params?.locale as Locale) || ("fr" as Locale);
   const t = await getTranslations(locale, "contact");
   const tFooter = await getTranslations(locale, "footer");
+  const agent = await getTranslations(locale, "agent");
   const tNav = await getTranslations(locale, "navbar");
   const tServices = await getTranslations(locale, "servicesItems");
   const nonce = (await headers()).get("x-nonce") || undefined;
@@ -154,6 +155,11 @@ export default async function ContactPage(
           </p>
         ) : null}
         <DirectAnswer locale={locale} className="mt-3" />
+        <p className="mt-3 max-w-[62ch] text-sm leading-6 text-muted-foreground">
+          <a href={`${localePrefix}/agent/`} className="font-medium text-foreground underline underline-offset-4">
+            {agent("Subtitle")}
+          </a>{" "}{agent("Intro")}
+        </p>
       </Reveal>
       {/* Below lg the direct channels come before the form; from lg they sit in the side column. */}
       <ul
