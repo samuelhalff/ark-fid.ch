@@ -149,7 +149,6 @@ export const arkOrganization = {
     odooListing,
     "https://maps.google.com/?cid=14946625157719331801",
     zefixEntry,
-    "https://www.ax-fiduciaire.ch/",
     "https://www.facebook.com/profile.php?id=61591801622117",
     "https://www.wikidata.org/wiki/Q141877666",
   ],
