@@ -14,7 +14,7 @@
       "Company domiciliation in Geneva means establishing your company's registered office at a recognised business address, without renting your own premises. It covers the registered office address entered in the commercial register, mail reception, scanning and forwarding, and day-to-day administrative support.",
       "Ark Fiduciaire domiciles your company at 26 Boulevard Georges-Favon, in the heart of Geneva's business district: a business address in Geneva that inspires confidence among clients, banks and authorities.",
       "Our services ensure your company stays compliant with Swiss requirements and benefits from a professional image.",
-      "Mail is scanned the same day and forwarded as you prefer, with a simple monthly summary.",
+      "Mail is scanned and forwarded as you prefer, with a simple monthly summary.",
       "As a fiduciary, we go beyond the address itself: accounting, tax, payroll and administration can all be handled by a single point of contact."
     ],
     "ServicesTitle": "Our domiciliation services",
@@ -91,8 +91,8 @@
         "Title": "Frequently asked questions",
         "Body": [
           "What must a domiciliation agreement contain? At a minimum, it identifies the parties, the address made available as registered office, the services included (mail reception, scanning and forwarding, administrative options), the duration, the termination terms and the fees. It also records the information the domiciliation provider must know, in particular the identity of the beneficial owners.",
-          "What are the substance requirements? Swiss law requires that the company can be represented by at least one person domiciled in Switzerland, such as a board member or a director (art. 718 of the Swiss Code of Obligations for companies limited by shares). Beyond that, banks and authorities look at the reality of the activity: a registered office in Switzerland must never be used to create a fictitious presence.",
-          "How quickly can the setup be completed? Once the identification documents and company information are gathered, setup generally takes a few business days, attestation included. For a new incorporation, we coordinate domiciliation with the formation so the address is available as soon as the company is entered in the commercial register.",
+          "What are the substance requirements? Swiss law requires that the company can be represented by at least one person domiciled in Switzerland, such as a board member or a director (art. 718 of the Swiss Code of Obligations for companies limited by shares). Beyond that, banks and authorities look at the reality of the activity.",
+          "How long does setup take? Timing depends on the identity documents and company information to be checked.",
           "What is the difference between domiciliation and renting offices? Domiciliation provides a legal registered address and mail handling without a permanent workstation; meeting rooms remain available on demand. Renting offices makes sense when your team needs a daily physical presence, and the two solutions can be combined as the business grows."
         ]
       }
@@ -120,11 +120,11 @@
       },
       {
         "Question": "How much does company domiciliation cost in Geneva?",
-        "Answer": "With Ark Fiduciaire, a registered office address in Geneva costs [[offer.domiciliation.price]] per calendar year ([[offer.domiciliation.vat]]). The quote states what is included and what is charged according to use, such as a meeting room. We send you a detailed offer within 24 working hours."
+        "Answer": "With Ark Fiduciaire, a registered office address in Geneva costs [[offer.domiciliation.price]] per calendar year ([[offer.domiciliation.vat]]). The quote states what is included and what is charged according to use, such as a meeting room."
       },
       {
         "Question": "What is the domiciliation address and how is mail handled?",
-        "Answer": "At 26 Boulevard Georges-Favon in Geneva, we scan mail the day it arrives and forward it as you prefer. You receive a monthly summary."
+        "Answer": "At 26 Boulevard Georges-Favon in Geneva, we scan mail and forward it as you prefer. You receive a monthly summary."
       },
       {
         "Question": "Do you offer domiciliation in Lausanne or the canton of Vaud?",

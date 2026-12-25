@@ -4,16 +4,16 @@
     "WrittenOffer": "Schriftliche Offerte anfordern",
     "Request": "Offerte oder Rückruf anfordern",
     "Example": "Beispielantwort des Assistenten",
-    "ExampleQuestion": "Unsere Genfer GmbH hat zwei Gesellschafter, 150 Buchungen pro Jahr, kein Personal und keine MWST-Pflicht. Was kostet die Buchhaltung?",
+    "ExampleQuestion": "GmbH in Genf, 150 Buchungen pro Jahr, ohne Personal oder MWST. Was kostet die Buchhaltung?",
     "Scope": "Richtpreise für das Pack Compta Starter, die Lohnbuchhaltung, die Gründung einer GmbH oder AG und die Domizilierung. Fragen Sie ohne Angabe Ihrer Kontaktdaten.",
     "Tailored": "Der Assistent gibt eine erste Orientierung, kann die Kosten dieses Mandats aber nicht schätzen. Für eine individuelle Offerte nennen Sie dem Team Aufgaben, Umfang und Häufigkeit.",
     "Title": "Kosten mit dem Assistenten schätzen",
     "PayrollGuidance": "Der Assistent kann die Kosten der Lohnbuchhaltung schätzen. Für die Personalberatung erstellen wir eine individuelle Offerte.",
     "Guidance": "Sie erhalten sofort eine erste Orientierung ohne Angabe von Kontaktdaten.",
     "Subtitle": "Sie erhalten sofort eine erste Orientierung ohne Angabe von Kontaktdaten. Richtpreise gibt es nur für das Pack Compta Starter, die Lohnbuchhaltung, die Gründung einer GmbH oder AG und die Domizilierung.",
-    "Intro": "Nach der ersten Antwort können Sie eine schriftliche Offerte oder einen Rückruf anfordern.",
+    "Intro": "Sie können uns direkt kontaktieren oder nach der ersten Antwort im Chat eine schriftliche Offerte oder einen Rückruf anfordern.",
     "EstimateTitle": "Sofortige Orientierung",
-    "EstimateTips": "Für die Buchhaltung nennen Sie die Buchungen pro Jahr, für eine Gründung oder Domizilierung die Rechtsform und den Kanton.",
+    "EstimateTips": "Nennen Sie die Buchungen pro Jahr für die Buchhaltung, die Mitarbeiterzahl für die Lohnabrechnung sowie Rechtsform und Kanton für Gründung oder Domizilierung.",
     "Lead": {
         "Title": "Mit unserem Assistenten sprechen",
         "Description": "Geben Sie Ihren Namen und Ihre E-Mail ein, um eine schriftliche Antwort zu erhalten.",
@@ -38,7 +38,7 @@
         "CallbackButton": "Rückruf erhalten",
         "ActionsLabel": "Dieses Gespräch weiterverfolgen",
         "OfferTitle": "Schriftliche Offerte erhalten",
-        "OfferDescription": "Geben Sie Ihren Namen und Ihre E-Mail ein. Wir senden Ihnen eine schriftliche Offerte auf Grundlage dieses Gesprächs, das Ihrer Anfrage beigefügt wird.",
+        "OfferDescription": "Geben Sie Namen und E-Mail für eine schriftliche Offerte an. Der Chat wird Ihrer Anfrage beigefügt.",
         "CallbackTitle": "Rückruf erhalten",
         "CallbackDescription": "Geben Sie Ihren Namen, Ihre E-Mail und Ihre Telefonnummer ein. Wir rufen Sie zu diesem Gespräch zurück, das Ihrer Anfrage beigefügt wird."
     },
@@ -66,7 +66,8 @@
         "Items": [
             "Was kostet das Pack Compta Starter für eine GmbH mit 120 Buchungen pro Jahr?",
             "Wir gründen zu zweit eine AG in Genf. Sind Notariat und Handelsregister im Preis enthalten?",
-            "Meine GmbH hat keine eigenen Räume. Was kostet eine Domiziladresse in Genf pro Jahr?"
+            "Meine GmbH hat keine eigenen Räume. Was kostet eine Domiziladresse in Genf pro Jahr?",
+            "Was kostet die Lohnabrechnung für drei Mitarbeitende?"
         ],
         "ServiceContext": "Ihre Anfrage betrifft: {service}",
         "ServiceItems": [
@@ -75,6 +76,6 @@
             "Ich wohne in Frankreich und gründe eine GmbH in Genf. Lässt sich „{service}“ aus der Ferne organisieren?"
         ]
     },
-    "Disclaimer": "Die Antworten sind unverbindlich. Wenn Sie eine schriftliche Offerte anfordern, bestätigt eine Fachperson die Offerte.",
+    "Disclaimer": "Die Antworten sind unverbindlich. Sie können eine schriftliche Offerte anfordern.",
     "AttributionNotice": "Mit Ihrer Anfrage übermitteln wir auch, wie Sie auf unsere Website gekommen sind (Zugangskanal, verweisende Website, Kampagne, erste besuchte Seite), ausser wenn Sie Cookies abgelehnt haben: nie die Liste der angesehenen Seiten. Details in unserer Datenschutzerklärung."
 }

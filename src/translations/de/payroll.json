@@ -3,7 +3,7 @@
     "Badge": "Lohndienstleistungen",
     "BadgeTwo": "KI-gestützt",
     "Title": "Lohn-Outsourcing und Lohnbuchhaltung in der Schweiz",
-    "Description": "Ark Fiduciaire verwaltet Ihre Lohnbuchhaltung und HR-Administration mit Präzision und Vertraulichkeit. Wir achten auf die Einhaltung des schweizerischen Arbeitsrechts und bieten Unterstützung für alle Ihre HR-Bedürfnisse, inklusive ANOBAG-Lohnabrechnung für ausländische Arbeitgeber ohne Schweizer Gesellschaft.",
+    "Description": "Wir erstellen Lohnabrechnungen und Sozialversicherungsmeldungen und unterstützen Sie bei der Personaladministration in der Schweiz.",
     "CTA": "Lohnberatung erhalten",
     "SecondaryCTA": "Team kennenlernen"
   },
@@ -31,7 +31,7 @@
       },
       {
         "Title": "Expertise im schweizerischen Arbeitsrecht",
-        "Desc": "Unsere Spezialisten beherrschen den rechtlichen Rahmen und stellen sicher, dass Ihr HR-Management immer konform ist."
+        "Desc": "Wir prüfen Lohnparameter und Satzänderungen."
       },
       {
         "Title": "Persönliche Betreuung",
@@ -47,27 +47,27 @@
       "Questions": [
         {
           "Question": "Was kostet die Auslagerung der Lohnbuchhaltung für ein Startup in der Schweiz?",
-          "Answer": "Die Kosten hängen von der Zahl der Mitarbeitenden und der Komplexität der Lohnabrechnung ab. Zusätzliche Dienstleistungen wie jährliche Lohnausweise, Mitarbeiter-Onboarding und Vertragsaufbereitung können zusätzliche Kosten verursachen. Wir bieten transparente Preisgestaltung ohne versteckte Gebühren und bieten Startups vorhersehbare Kosten, während die Notwendigkeit teurer interner Lohnbuchhaltungsmitarbeiter und Software eliminiert wird."
+          "Answer": "Er hängt von der Zahl der Mitarbeitenden, der Häufigkeit der Mutationen, von Quellensteuer oder Grenzgängern und von variablen Bestandteilen wie Boni oder Überstunden ab. Wir erstellen eine transparente Preisgestaltung nach diesen Kriterien und überprüfen sie, wenn sich Ihre Situation ändert."
         },
         {
           "Question": "Welche Sozialversicherungsanforderungen müssen Schweizer Arbeitgeber erfüllen (AHV, BVG, UVG)?",
-          "Answer": "Schweizer Arbeitgeber müssen mehrere obligatorische Sozialversicherungsbeiträge verwalten: AHV (Alters- und Hinterlassenenversicherung) mit etwa 10,6%, aufgeteilt zwischen Arbeitgeber und Arbeitnehmer, BVG (berufliche Vorsorge) erforderlich für Löhne über CHF 22'680 (Eintrittsschwelle 2026; CHF 23'040 ab 2027, gemäss BSV) jährlich mit Beiträgen, die je nach Alter und Plan variieren, UVG (Unfallversicherung), die Berufs- und Nichtberufsunfälle abdeckt mit Sätzen abhängig vom Branchenrisiko, EO (Erwerbsersatzordnung) und Familienzulagen, die je nach Kanton variieren. Genfer Arbeitgeber zahlen auch Solidaritätsbeiträge und andere kantonale Abgaben. Wir bearbeiten alle Berechnungen, Registrierungen bei Ausgleichskassen, monatliche Berichterstattung und stellen korrekte Beitragssätze sicher, wenn sich Vorschriften ändern. Unsere Systeme generieren automatisch konforme Lohnaufschlüsselungen und führen prüfungssichere Dokumentation."
+          "Answer": "Planen Sie Beiträge für AHV/IV/EO, Arbeitslosen- und Unfallversicherung, Familienzulagen und bei Erreichen der Schwelle die berufliche Vorsorge ein. Die Sätze variieren je nach Kanton und Kasse."
         },
         {
           "Question": "Wie funktioniert die Swissdec-Compliance und was sind die Anforderungen für die elektronische Lohnauszustellung?",
-          "Answer": "Swissdec ist der Schweizer Standard für elektronischen Datenaustausch zwischen Lohnsoftware und Sozialversicherungsinstitutionen, Steuerbehörden und Unfallversicherern. Compliance erfordert die Verwendung zertifizierter Lohnsoftware, die standardisierte XML-Dateien für vierteljährliche und jährliche Lohnerklärungen generiert. Die elektronische Lohnauszustellung wird zunehmend verbreitet und erfordert sichere Mitarbeiterportale oder verschlüsselte E-Mail-Verteilung mit Audit-Trails. Wir verwenden Swissdec-zertifizierte Systeme, die sicherstellen, dass alle Ihre Lohnerklärungen elektronisch übermittelt werden, wodurch Verarbeitungszeit und Fehler reduziert werden. Mitarbeiter erhalten professionelle elektronische Lohnausweise über sichere Kanäle, mit archivierten Kopien für Hypothekenanträge, Visumsverlängerungen und andere offizielle Zwecke. Unsere Plattform bietet Mitarbeitern rund um die Uhr Zugriff auf aktuelle und historische Lohnausweise, Zertifikate und Steuerdokumente."
+          "Answer": "Swissdec standardisiert die elektronische Lohnmeldung an Institutionen. Für Lohnabrechnungen beschränken wir den Zugriff und nutzen sichere Kanäle."
         },
         {
           "Question": "Wie handhaben Sie die Lohnbuchhaltung für Grenzgänger, die von Frankreich in die Schweiz pendeln?",
-          "Answer": "Grenzgänger (Frontaliers) aus Frankreich, die in Genf arbeiten, unterliegen besonderen Vorschriften einschliesslich Quellensteuer, spezifischen Sozialversicherungsbefreiungen unter bilateralen Abkommen und koordinierten Gesundheitsversorgungsanforderungen. Arbeitgeber müssen sich für Grenzgänger-Quellensteuer registrieren, korrekte Sätze basierend auf Wohnsitz und Familiensituation anwenden, monatliche Erklärungen bei Genfer Steuerbehörden einreichen und jährliche Bescheinigungen für französische Steuererklärungen ausstellen. Die Sozialversicherung folgt den Regeln des Arbeitsortlandes, was bedeutet, dass schweizerische Beiträge trotz französischem Wohnsitz gelten. Wir verwalten alle Grenzgänger-Lohnkomplexitäten einschliesslich Quellensteuerberechnungen, Bescheinigungsvorbereitung, Koordination mit französischer Sozialversicherung wo nötig und Sicherstellung der Compliance mit schweizerischen und anwendbaren französischen Dokumentationsanforderungen für Ihre Frontalier-Mitarbeiter."
+          "Answer": "Wir prüfen die Situation der Grenzgänger, berechnen die anwendbaren Abzüge und erstellen die Bescheinigungen."
         },
         {
           "Question": "Was ist bei der Lohnbuchhaltung für Teilzeitmitarbeiter und freiberufliche Auftragnehmer erforderlich?",
-          "Answer": "Teilzeitmitarbeiter in der Schweiz benötigen die gleiche Lohnverarbeitung wie Vollzeitmitarbeiter, mit proportionalen Sozialversicherungsbeiträgen und -leistungen. Sozialversicherungsschwellen gelten weiterhin: AHV-Beiträge sind ab dem ersten Franken obligatorisch, während BVG (berufliche Vorsorge) nur gilt, wenn das Jahresgehalt CHF 22'680 (Eintrittsschwelle 2026; CHF 23'040 ab 2027, gemäss BSV) übersteigt. Freiberufliche Auftragnehmer (unabhängige Arbeiter) stellen Ihrem Unternehmen typischerweise direkt Rechnungen aus und verwalten ihre eigene Sozialversicherung als Selbständige, aber Fehlklassifizierungsrisiken bestehen. Schweizerische Behörden prüfen Arbeitsverhältnisse sorgfältig und untersuchen Kontrolle, Exklusivität und wirtschaftliche Abhängigkeit. Wir helfen bei der korrekten Strukturierung von Beschäftigung, verarbeiten Lohn für Teilzeitmitarbeiter mit genauen stündlichen oder prozentbasierten Berechnungen, beraten zur Klassifizierung von Auftragnehmern versus Mitarbeitern und stellen sicher, dass Sie Strafen von Sozialversicherungsbehörden für falsche Arbeitnehmerkategorisierung vermeiden."
+          "Answer": "Bei Teilzeit berechnen wir den Lohn nach Stunden oder Pensum. Prüfen Sie bei Selbstständigen zuerst den Status."
         },
         {
           "Question": "Wie bereiten Sie Jahres-Lohnausweise (Lohnausweis) für Mitarbeiter vor?",
-          "Answer": "Jahres-Lohnausweise sind obligatorische Dokumente in der Schweiz, die bis zum 31. Januar nach dem Steuerjahr erforderlich sind und alle Vergütungen, Sozialversicherungsbeiträge, Spesenentschädigungen und Leistungen für Steuererklärungszwecke detailliert aufführen. Diese Zertifikate müssen strengen kantonalen Formaten folgen, Brutto- und Nettoeinkommen genau widerspiegeln, alle Abzüge zeigen und Arbeitgeberbescheinigungen enthalten. Genf und Waadt haben spezifische Formatanforderungen. Wir erstellen umfassende Lohnausweise für alle Ihre Mitarbeiter automatisch aus Lohndaten und gewährleisten Genauigkeit und Compliance mit kantonalen Standards. Zertifikate werden elektronisch und in gedruckter Form geliefert, mit Erklärungen für Mitarbeiter für häufige Fragen. Wir führen sichere Archive für sieben Jahre und können Zertifikate für Mitarbeiter regenerieren, die Originale verlieren oder Kopien für Hypotheken, Visumsanträge oder Familienzulagenansprüche benötigen."
+          "Answer": "Wir erstellen Lohnausweise aus den jährlichen Lohndaten zu Vergütungen, Beiträgen, Spesen und Leistungen."
         }
       ]
     },
@@ -88,7 +88,7 @@
       "Steps": [
         {
           "Title": "Ersteinrichtung und Mitarbeiter-Onboarding (Woche 1-2)",
-          "Description": "Wir beginnen mit der Konfiguration Ihres Lohnsystems mit Unternehmensdetails, Lohnstrukturen und Leistungsplänen. Für jeden Mitarbeiter sammeln wir notwendige Informationen einschliesslich Verträgen, Sozialversicherungsnummern, Bankdaten, Quellensteuerstatus und BVG-Einschreibung. Wir registrieren Ihr Unternehmen bei relevanten Sozialversicherungsinstitutionen (AHV/BVG/UVG) und Steuerbehörden, falls noch nicht geschehen. Unser Team richtet individuelle Mitarbeiterprofile in unserer Swissdec-zertifizierten Lohnsoftware ein, konfiguriert wiederkehrende Lohnbestandteile, Zulagen und Abzüge. Wir etablieren sichere Datenaustauschprotokolle, richten elektronische Lohnausweis-Lieferung ein und bieten Mitarbeitern Portal-Zugriff. Diese Grundlage gewährleistet reibungslose monatliche Verarbeitung vom ersten Tag an."
+          "Description": "Wir richten die Lohndaten und die Zustellung der Abrechnungen ein."
         },
         {
           "Title": "Monatliche Datensammlung (20.-25. jeden Monats)",
@@ -100,7 +100,7 @@
         },
         {
           "Title": "Lohnzahlung und Mitarbeiterkommunikation (Letzter Werktag des Monats)",
-          "Description": "Wir führen Lohnzahlungen aus, indem wir genehmigte Zahlungsdateien an Ihre Bank zur Verarbeitung übermitteln und sicherstellen, dass Mitarbeiter Löhne am vereinbarten Datum erhalten. Elektronische Lohnausweise werden über unser sicheres Mitarbeiterportal mit E-Mail-Benachrichtigungen verteilt. Jeder Lohnausweis zeigt klar Bruttolohn, alle Abzüge mit Erklärungen, Arbeitgeberbeiträge, Nettozahlung und Jahresgesamtbeträge. Mitarbeiter können jederzeit auf aktuelle und historische Lohnausweise für persönliche Aufzeichnungen, Kreditanträge oder offizielle Zwecke zugreifen. Unser Team bleibt während des Zahlungstages verfügbar, um Mitarbeiterfragen zu Abzügen, Sozialversicherung, Quellensteuer oder Lohnausweisdetails zu bearbeiten. Wir wahren vollständige Vertraulichkeit bei gleichzeitiger Bereitstellung responsiver Unterstützung."
+          "Description": "Wir übermitteln die genehmigten Zahlungsdateien an Ihre Bank und beantworten Fragen zur Lohnabrechnung."
         },
         {
           "Title": "Berichterstattung und Compliance-Einreichungen (Laufend)",
@@ -209,7 +209,7 @@
       },
       {
         "Question": "Bleiben meine Lohndaten vertraulich?",
-        "Answer": "Ja. Wir beschränken den Zugriff auf befugte Personen und nutzen sichere Übertragungswege."
+        "Answer": "Wir beschränken den Zugriff auf Lohndaten auf befugte Personen und nutzen sichere Übertragungswege."
       },
       {
         "Question": "Wovon hängt der Preis für die ausgelagerte Lohnbuchhaltung ab?",

@@ -3,7 +3,7 @@
         "Badge": "Genève",
         "BadgeTwo": "Vertrauenspartner",
         "Title": "Corporate Administration und Gesellschaftssekretariat in Genf",
-        "Description": "Ark Fiduciaire bietet umfassende Unternehmensverwaltungsdienstleistungen und stellt sicher, dass Ihr Unternehmen konform, gut strukturiert und wachstumsbereit ist. Wir kümmern uns um alle administrativen, rechtlichen und regulatorischen Aspekte, damit Sie sich auf Ihr Geschäft konzentrieren können.",
+        "Description": "Wir bereiten Versammlungen vor, dokumentieren Beschlüsse und führen die Register Ihrer Gesellschaft nach.",
         "CTA": "Verwaltung vereinfachen",
         "SecondaryCTA": "Team kennenlernen"
     },
@@ -12,7 +12,7 @@
         "Subtitle": "Ein solides Fundament für Ihr Geschäft",
         "Intro": [
             "Unser Team unterstützt Sie in allen Phasen des Unternehmenslebens: von der Gründung bis zur täglichen Verwaltung, einschliesslich statutarischer Änderungen und Liquidationen.",
-            "Wir achten auf die Einhaltung schweizerischer Vorschriften und bieten strategische Beratung für optimale Governance.",
+            "Wir beraten Sie zu den Anforderungen des Schweizer Gesellschaftsrechts.",
             "Wir dokumentieren Beschlüsse, halten Register aktuell und erstellen saubere Protokolle, damit Prüfungen reibungslos verlaufen."
         ],
         "ServicesTitle": "Unsere Unternehmensdienstleistungen",
@@ -26,7 +26,7 @@
         "Strengths": [
             {
                 "Title": "Expertise im schweizerischen Recht",
-                "Desc": "Unsere Spezialisten beherrschen den rechtlichen und regulatorischen Rahmen und stellen sicher, dass Ihr Unternehmen immer konform ist."
+                "Desc": "Wir verfolgen die Pflichten Ihrer Gesellschaft und dokumentieren Beschlüsse."
             },
             {
                 "Title": "Persönliche Betreuung",
@@ -122,11 +122,11 @@
             },
             {
                 "Question": "Können Sie unsere Generalversammlungen und Verwaltungsratssitzungen organisieren?",
-                "Answer": "Ja, wir organisieren und dokumentieren Verwaltungsrats- und Generalversammlungen, mit klaren Protokollen für reibungslose Prüfungen."
+                "Answer": "Ja, wir organisieren Verwaltungsrats- und Generalversammlungen und erstellen die Protokolle."
             },
             {
                 "Question": "Übernehmen Sie Statutenänderungen?",
-                "Answer": "Ja, wir übernehmen alle Änderungen der Gesellschaftsstruktur professionell, im Einklang mit dem Obligationenrecht und den Vorgaben des Handelsregisters."
+                "Answer": "Ja, wir begleiten Statutenänderungen und Handelsregistermeldungen."
             },
             {
                 "Question": "Für welche Gesellschaften sind Sie tätig?",

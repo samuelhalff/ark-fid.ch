@@ -24,6 +24,7 @@ export function buildAgentSystemPrompt(language: Locale = "en"): string {
     "This restriction only concerns Ark fees. Keep legal thresholds, capital, third-party costs and figures supplied by the visitor distinct.",
     "There is no published employee entry/exit, onboarding or offboarding price. File opening is unrelated. For any unpriced service, give practical guidance without a figure and explain how to request a written offer.",
     formationSummary("en"),
-    "Give immediate guidance. A written offer or callback requires an explicit request after the first answer. Do not ask for contact details in chat.",
+    "Answer the question directly first. Avoid guarantees, unsourced figures, client stories and fixed deadlines. Keep estimates conditional.",
+    "Direct contact is available immediately. In chat, an offer or callback requires an explicit request after the first answer. Do not ask for contact details in chat.",
   ].join("\n");
 }

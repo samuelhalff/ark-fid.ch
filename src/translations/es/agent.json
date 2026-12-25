@@ -4,16 +4,16 @@
     "WrittenOffer": "Solicitar una oferta por escrito",
     "Request": "Pedir una oferta o una llamada",
     "Example": "Ejemplo de respuesta del asistente",
-    "ExampleQuestion": "Nuestra Sàrl en Ginebra tiene dos socios, 150 asientos al año, ningún empleado y no está registrada a efectos del IVA. ¿Cuánto cuesta la contabilidad?",
+    "ExampleQuestion": "Sàrl en Ginebra, 150 asientos al año, sin empleados ni IVA. ¿Cuánto cuesta la contabilidad?",
     "Scope": "Precios orientativos para el Pack Compta Starter, las nóminas, la creación de una Sàrl o SA y la domiciliación. Pregunte sin dar sus datos de contacto.",
     "Tailored": "El asistente le orienta, pero no puede estimar el coste de este servicio. Para recibir una oferta a medida, indique al equipo las tareas, su volumen y su frecuencia.",
     "Title": "Calcule su presupuesto con el asistente",
     "PayrollGuidance": "El asistente puede estimar el coste de la gestión de nóminas. La asesoría de recursos humanos se presupuesta a medida.",
     "Guidance": "Reciba orientación inmediata sin dar sus datos de contacto.",
     "Subtitle": "Reciba orientación inmediata sin dar sus datos de contacto. Solo hay precios orientativos para el Pack Compta Starter, las nóminas, la constitución de una Sàrl o SA y la domiciliación.",
-    "Intro": "Tras la primera respuesta, puede solicitar una oferta por escrito o pedir que le llamemos.",
+    "Intro": "Puede contactarnos directamente o, tras la primera respuesta del chat, pedir una oferta por escrito o una llamada.",
     "EstimateTitle": "Orientación inmediata",
-    "EstimateTips": "Para la contabilidad, indique los asientos anuales. Para la constitución o domiciliación, indique la forma jurídica y el cantón.",
+    "EstimateTips": "Indique los asientos anuales para contabilidad, la plantilla para nóminas y la forma jurídica y el cantón para constitución o domiciliación.",
     "Lead": {
         "Title": "Hablar con nuestro asistente",
         "Description": "Indique su nombre y su correo para recibir una respuesta por escrito.",
@@ -38,7 +38,7 @@
         "CallbackButton": "Que me llamen",
         "ActionsLabel": "Dar seguimiento a esta conversación",
         "OfferTitle": "Recibir una oferta escrita",
-        "OfferDescription": "Indique su nombre y su correo. Le enviaremos una oferta escrita a partir de esta conversación, que se adjunta a su solicitud.",
+        "OfferDescription": "Indique su nombre y correo para solicitar una oferta por escrito. Se adjunta la conversación a su solicitud.",
         "CallbackTitle": "Que me llamen",
         "CallbackDescription": "Indique su nombre, su correo y su número de teléfono. Le llamaremos sobre esta conversación, que se adjunta a su solicitud."
     },
@@ -66,7 +66,8 @@
         "Items": [
             "¿Cuánto cuesta el Pack Compta Starter para una Sàrl con 120 asientos al año?",
             "Somos dos fundadores de una SA en Ginebra. ¿El precio incluye notario y registro mercantil?",
-            "Mi Sàrl no tiene oficinas. ¿Cuánto cuesta al año domiciliarla en Ginebra?"
+            "Mi Sàrl no tiene oficinas. ¿Cuánto cuesta al año domiciliarla en Ginebra?",
+            "¿Cuánto cuesta gestionar las nóminas de tres empleados?"
         ],
         "ServiceContext": "Tu solicitud se refiere a: {service}",
         "ServiceItems": [
@@ -75,6 +76,6 @@
             "Vivo en Francia y voy a constituir una Sàrl en Ginebra. ¿Puedo gestionar el servicio de {service} a distancia?"
         ]
     },
-    "Disclaimer": "Las respuestas son orientativas. Si solicita una oferta por escrito, un especialista confirma el presupuesto.",
+    "Disclaimer": "Las respuestas son orientativas. Puede pedir una oferta por escrito.",
     "AttributionNotice": "Junto con su solicitud enviamos también cómo llegó a nuestro sitio (canal de llegada, sitio de origen, campaña, primera página visitada), salvo si ha rechazado las cookies: nunca la lista de páginas vistas. Más detalles en nuestra política de privacidad."
 }

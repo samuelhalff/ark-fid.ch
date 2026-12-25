@@ -4,16 +4,16 @@
     "WrittenOffer": "Pedir uma proposta escrita",
     "Request": "Pedir uma proposta ou uma chamada",
     "Example": "Exemplo de resposta do assistente",
-    "ExampleQuestion": "A nossa Sàrl em Genebra tem dois sócios, 150 lançamentos por ano, nenhum trabalhador e não está registada para efeitos de IVA. Quanto custa a contabilidade?",
+    "ExampleQuestion": "Sàrl em Genebra, 150 lançamentos por ano, sem pessoal nem IVA. Quanto custa a contabilidade?",
     "Scope": "Preços indicativos para o Pack Compta Starter, a folha de salários, a constituição de uma Sàrl ou SA e a domiciliação. Faça a sua pergunta sem dar os seus contactos.",
     "Tailored": "O assistente dá uma primeira orientação, mas não pode estimar o custo deste serviço. Para uma proposta à medida, indique à equipa as tarefas, o volume e a frequência.",
     "Title": "Estime os custos com o assistente",
     "PayrollGuidance": "O assistente pode estimar o custo do processamento de salários. A consultoria de recursos humanos é orçamentada à medida.",
     "Guidance": "Receba orientação imediata sem fornecer os seus dados de contacto.",
     "Subtitle": "Receba orientação imediata sem fornecer os seus dados de contacto. Os preços indicativos estão disponíveis apenas para o Pack Compta Starter, a folha de salários, a constituição de uma Sàrl ou SA e a domiciliação.",
-    "Intro": "Após a primeira resposta, pode pedir uma proposta por escrito ou solicitar que lhe liguemos.",
+    "Intro": "Pode contactar-nos diretamente ou, após a primeira resposta no chat, pedir uma proposta por escrito ou um contacto telefónico.",
     "EstimateTitle": "Orientação imediata",
-    "EstimateTips": "Para a contabilidade, indique o número anual de lançamentos. Para a constituição ou domiciliação, indique a forma jurídica e o cantão.",
+    "EstimateTips": "Indique os lançamentos anuais para contabilidade, o número de trabalhadores para salários e a forma jurídica e o cantão para constituição ou domiciliação.",
     "Lead": {
         "Title": "Falar com o nosso assistente",
         "Description": "Indique o seu nome e o seu e-mail para receber uma resposta por escrito.",
@@ -38,7 +38,7 @@
         "CallbackButton": "Pedir um contacto telefónico",
         "ActionsLabel": "Dar seguimento a esta conversa",
         "OfferTitle": "Receber uma proposta escrita",
-        "OfferDescription": "Indique o seu nome e o seu e-mail. Enviamos-lhe uma proposta escrita com base nesta conversa, que é anexada ao seu pedido.",
+        "OfferDescription": "Indique o seu nome e e-mail para pedir uma proposta por escrito. A conversa segue em anexo ao pedido.",
         "CallbackTitle": "Pedir um contacto telefónico",
         "CallbackDescription": "Indique o seu nome, o seu e-mail e o seu número de telefone. Contactamo-lo por telefone sobre esta conversa, que é anexada ao seu pedido."
     },
@@ -66,7 +66,8 @@
         "Items": [
             "Quanto custa o Pack Compta Starter para uma Sàrl com 120 lançamentos por ano?",
             "Vamos constituir uma SA em Genebra com dois sócios. O preço inclui o notário e o registo comercial?",
-            "A minha Sàrl não tem instalações próprias. Quanto custa por ano a domiciliação em Genebra?"
+            "A minha Sàrl não tem instalações próprias. Quanto custa por ano a domiciliação em Genebra?",
+            "Quanto custa processar os salários de três trabalhadores?"
         ],
         "ServiceContext": "O seu pedido diz respeito a: {service}",
         "ServiceItems": [
@@ -75,6 +76,6 @@
             "Vivo em França e vou constituir uma Sàrl em Genebra. Posso tratar do serviço de {service} à distância?"
         ]
     },
-    "Disclaimer": "As respostas são indicativas. Se pedir uma proposta por escrito, um especialista confirma o orçamento.",
+    "Disclaimer": "As respostas são indicativas. Pode solicitar uma proposta por escrito.",
     "AttributionNotice": "Junto com sua solicitação, enviamos também como você chegou ao nosso site (canal de chegada, site de origem, campanha, primeira página visitada), exceto se você recusou os cookies: nunca a lista de páginas vistas. Detalhes na nossa política de privacidade."
 }

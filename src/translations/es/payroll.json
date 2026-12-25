@@ -3,7 +3,7 @@
     "Badge": "Servicios de nómina",
     "BadgeTwo": "Impulsado por IA",
     "Title": "Externalización de nóminas y gestión salarial en Suiza",
-    "Description": "Ark Fiduciaire gestiona su nómina y administración de RRHH con precisión y confidencialidad. Aseguramos el cumplimiento con la ley laboral suiza y proporcionamos apoyo para todas sus necesidades de RRHH, incluida la nómina ANOBAG para empleadores extranjeros sin entidad en Suiza.",
+    "Description": "Preparamos nóminas y declaraciones de seguros sociales y le ayudamos con la gestión de personal en Suiza.",
     "CTA": "Obtener apoyo de nómina",
     "SecondaryCTA": "Conocer al equipo"
   },
@@ -31,7 +31,7 @@
       },
       {
         "Title": "Experiencia en ley laboral suiza",
-        "Desc": "Nuestros especialistas dominan el marco legal y aseguran que su gestión de RRHH sea siempre conforme."
+        "Desc": "Revisamos los parámetros de nómina y los cambios de tipos."
       },
       {
         "Title": "Apoyo personalizado",
@@ -47,27 +47,27 @@
       "Questions": [
         {
           "Question": "¿Cuáles son los costos de externalizar la nómina para una startup en Suiza?",
-          "Answer": "El coste depende del número de empleados y de la complejidad de las nóminas. Servicios adicionales como certificados salariales anuales, incorporación de empleados y preparación de contratos pueden incurrir en cargos extra. Ofrecemos precios transparentes sin tarifas ocultas, proporcionando a startups costos predecibles mientras eliminamos la necesidad de personal y software de nómina interno costoso."
+          "Answer": "Depende del número de empleados, de la frecuencia de los cambios, de la presencia de retención en la fuente o de transfronterizos y de elementos variables como bonus u horas extra. Establecemos una tarificación transparente según esos criterios y la revisamos cuando cambia su situación."
         },
         {
           "Question": "¿Qué requisitos de seguros sociales deben cumplir los empleadores suizos (AVS, LPP, LAA)?",
-          "Answer": "Los empleadores suizos deben gestionar múltiples contribuciones obligatorias de seguros sociales: AVS (seguro de vejez y supervivientes) a aproximadamente 10,6% dividido entre empleador y empleado, LPP (pensión ocupacional) requerido para salarios superiores a CHF 22.680 (umbral de acceso 2026; CHF 23.040 desde 2027, según la OFAS) anuales con contribuciones variando según edad y plan, LAA (seguro de accidentes) cubriendo accidentes ocupacionales y no ocupacionales con tasas dependiendo del riesgo industrial, APG (compensación por pérdida de ingresos), y contribuciones de asignaciones familiares variando por cantón. Los empleadores ginebrinos también pagan contribuciones de solidaridad y otros gravámenes cantonales. Gestionamos todos los cálculos, registros ante cajas de compensación, informes mensuales y aseguramos tasas de contribución correctas conforme cambian las regulaciones. Nuestros sistemas generan automáticamente desgloses salariales conformes y mantienen documentación lista para auditorías."
+          "Answer": "Prevea las cotizaciones AVS/AI/APG, el desempleo, el seguro de accidentes, las asignaciones familiares y la previsión profesional si se alcanza el umbral. Los tipos varían según el cantón y la caja."
         },
         {
           "Question": "¿Cómo funciona el cumplimiento Swissdec y cuáles son los requisitos de entrega electrónica de nóminas?",
-          "Answer": "Swissdec es el estándar suizo para intercambio electrónico de datos entre software de nómina e instituciones de seguros sociales, autoridades fiscales y aseguradoras de accidentes. El cumplimiento requiere usar software de nómina certificado que genere archivos XML estandarizados para declaraciones salariales trimestrales y anuales. La entrega electrónica de nóminas es cada vez más común, requiriendo portales seguros para empleados o distribución por correo electrónico cifrado con registros de auditoría. Utilizamos sistemas certificados Swissdec asegurando que todas sus declaraciones salariales se transmitan electrónicamente, reduciendo tiempo de procesamiento y errores. Los empleados reciben nóminas electrónicas profesionales a través de canales seguros, con copias archivadas disponibles para solicitudes de hipotecas, renovaciones de visas y otros propósitos oficiales. Nuestra plataforma proporciona acceso 24/7 a empleados a nóminas actuales e históricas, certificados y documentos fiscales."
+          "Answer": "Swissdec normaliza la transmisión electrónica de datos salariales a las instituciones. Para las nóminas limitamos el acceso y usamos canales seguros."
         },
         {
           "Question": "¿Cómo gestionan la nómina para trabajadores transfronterizos que viajan desde Francia a Suiza?",
-          "Answer": "Los trabajadores transfronterizos (frontaliers) de Francia trabajando en Ginebra enfrentan regulaciones especiales incluyendo impuesto retenido en origen, exenciones específicas de seguros sociales bajo acuerdos bilaterales y requisitos coordinados de atención sanitaria. Los empleadores deben registrarse para impuesto retenido de trabajadores transfronterizos, aplicar tasas correctas basadas en residencia y situación familiar, presentar declaraciones mensuales a autoridades fiscales ginebrinas y emitir certificaciones anuales para declaraciones fiscales francesas. Los seguros sociales siguen reglas del país de trabajo, significando que aplican contribuciones suizas a pesar de residencia francesa. Gestionamos todas las complejidades de nómina transfronteriza incluyendo cálculos de retención fiscal, preparación de certificaciones, coordinación con seguridad social francesa cuando sea necesario y asegurando cumplimiento con requisitos de documentación suizos y franceses aplicables para sus empleados frontaliers."
+          "Answer": "Revisamos la situación del trabajador fronterizo, calculamos las retenciones aplicables y preparamos los certificados."
         },
         {
           "Question": "¿Qué implica la nómina para empleados a tiempo parcial y contratistas freelance?",
-          "Answer": "Los empleados a tiempo parcial en Suiza requieren el mismo procesamiento de nómina que el personal a tiempo completo, con contribuciones proporcionales de seguros sociales y beneficios. Los umbrales de seguros sociales siguen aplicando: las contribuciones AVS son obligatorias desde el primer franco, mientras que LPP (pensión ocupacional) solo aplica si el salario anual supera CHF 22.680 (umbral de acceso 2026; CHF 23.040 desde 2027, según la OFAS). Los contratistas freelance (trabajadores independientes) típicamente facturan a su empresa directamente y gestionan sus propios seguros sociales como autónomos, pero existen riesgos de clasificación errónea. Las autoridades suizas examinan cuidadosamente las relaciones laborales, examinando control, exclusividad y dependencia económica. Ayudamos a estructurar el empleo correctamente, procesamos nómina para personal a tiempo parcial con cálculos precisos por hora o basados en porcentaje, asesoramos sobre clasificación de contratista versus empleado, y aseguramos que evite multas de autoridades de seguros sociales por categorización incorrecta de trabajadores."
+          "Answer": "Para los empleados a tiempo parcial calculamos la nómina según las horas o la jornada. Para autónomos, compruebe primero su condición."
         },
         {
           "Question": "¿Cómo preparan certificados salariales de fin de año (certificat de salaire) para empleados?",
-          "Answer": "Los certificados salariales de fin de año son documentos obligatorios en Suiza, requeridos antes del 31 de enero siguiente al año fiscal, detallando toda compensación, contribuciones de seguros sociales, asignaciones de gastos y beneficios para fines de declaración fiscal. Estos certificados deben seguir formatos cantonales estrictos, reflejar con precisión ingresos brutos y netos, mostrar todas las deducciones e incluir certificaciones del empleador. Ginebra y Vaud tienen requisitos de formato específicos. Preparamos certificados salariales completos para todos sus empleados automáticamente desde datos de nómina, asegurando precisión y cumplimiento con estándares cantonales. Los certificados se entregan electrónicamente e impresos, con explicaciones para empleados sobre preguntas comunes. Mantenemos archivos seguros durante siete años y podemos regenerar certificados para empleados que pierdan originales o necesiten copias para hipotecas, solicitudes de visas o reclamaciones de asignaciones familiares."
+          "Answer": "Preparamos los certificados con los datos anuales de nómina, incluidas remuneraciones, cotizaciones, gastos y prestaciones."
         }
       ]
     },
@@ -88,7 +88,7 @@
       "Steps": [
         {
           "Title": "Configuración inicial e incorporación de empleados (Semanas 1-2)",
-          "Description": "Comenzamos configurando su sistema de nómina con detalles de empresa, estructuras salariales y planes de beneficios. Para cada empleado, recopilamos información necesaria incluyendo contratos, números de seguros sociales, detalles bancarios, estatus de impuesto retenido y inscripción en plan de pensiones. Registramos su empresa ante instituciones relevantes de seguros sociales (AVS/LPP/LAA) y autoridades fiscales si aún no está hecho. Nuestro equipo configura perfiles individuales de empleados en nuestro software de nómina certificado Swissdec, configura componentes salariales recurrentes, asignaciones y deducciones. Establecemos protocolos seguros de intercambio de datos, configuramos entrega electrónica de nóminas y proporcionamos a empleados acceso al portal. Esta base asegura procesamiento mensual fluido desde el primer día."
+          "Description": "Configuramos el expediente salarial y la entrega de nóminas."
         },
         {
           "Title": "Recopilación mensual de datos (20-25 de cada mes)",
@@ -100,7 +100,7 @@
         },
         {
           "Title": "Pago salarial y comunicación con empleados (Último día hábil del mes)",
-          "Description": "Ejecutamos pagos salariales transmitiendo archivos de pago aprobados a su banco para procesamiento, asegurando que los empleados reciban salarios en la fecha acordada. Las nóminas electrónicas se distribuyen a través de nuestro portal seguro para empleados con notificaciones por correo electrónico. Cada nómina muestra claramente salario bruto, todas las deducciones con explicaciones, contribuciones patronales, pago neto y totales acumulados del año. Los empleados pueden acceder a nóminas actuales e históricas en cualquier momento para registros personales, solicitudes de préstamos o fines oficiales. Nuestro equipo permanece disponible durante todo el día de pago para manejar preguntas de empleados sobre deducciones, seguros sociales, impuestos retenidos o detalles de nómina. Mantenemos confidencialidad completa mientras proporcionamos apoyo receptivo."
+          "Description": "Enviamos los archivos de pago aprobados a su banco y respondemos a las preguntas sobre las nóminas."
         },
         {
           "Title": "Informes y presentaciones de cumplimiento (Continuo)",
@@ -205,7 +205,7 @@
       },
       {
         "Question": "¿Mis datos salariales siguen siendo confidenciales?",
-        "Answer": "Sí. Limitamos el acceso a las personas autorizadas y usamos canales de transmisión seguros."
+        "Answer": "Limitamos el acceso a los datos salariales a las personas autorizadas y usamos canales de transmisión seguros."
       },
       {
         "Question": "¿De qué depende el precio de externalizar las nóminas?",

@@ -3,7 +3,7 @@
         "Badge": "Serviços fiscais",
         "BadgeTwo": "Assistido por IA",
         "Title": "Consultoria fiscal e declarações de imposto em genebra",
-        "Description": "A Ark Fiduciaire oferece serviços fiscais especializados para indivíduos e empresas. Otimizamos sua situação fiscal, garantimos conformidade e fornecemos consultoria estratégica para todas suas obrigações fiscais na Suíça.",
+        "Description": "Aconselhamos particulares e empresas na Suíça e preparamos as suas declarações fiscais.",
         "CTA": "Otimizar meus impostos",
         "SecondaryCTA": "Conhecer a equipe"
     },
@@ -12,14 +12,14 @@
         "Subtitle": "Expertise e conformidade",
         "Intro": [
             "Nossos especialistas fiscais apoiam você em todas suas obrigações fiscais, desde declarações até planejamento estratégico.",
-            "Acompanhamos o cumprimento da lei fiscal suíça e ajudamos você a otimizar sua situação fiscal.",
+            "Analisamos a sua situação à luz das regras fiscais suíças.",
             "Mantemos um calendário de prazos, preparamos rulings quando necessário e cuidamos de fiscalizações com tranquilidade."
         ],
         "StrengthsTitle": "Nossos pontos fortes para suas necessidades fiscais",
         "Strengths": [
             {
                 "Title": "Expertise abrangente",
-                "Desc": "Nossa equipe cobre todas as áreas da tributação suíça, garantindo suporte completo e confiável."
+                "Desc": "Apoiamos particulares e empresas nos assuntos fiscais."
             },
             {
                 "Title": "Consultoria personalizada",
@@ -37,7 +37,7 @@
         "ServicesTitle": "Nossos Serviços Fiscais",
         "Services": [
             "Declarações Fiscais: Preparação e apresentação completa de declarações fiscais individuais e corporativas",
-            "Planejamento Fiscal: Planejamento estratégico para otimizar sua carga fiscal e garantir conformidade",
+            "Planeamento fiscal dos investimentos e das amortizações",
             "Gestão de IVA: Serviços abrangentes de registro, declaração e conformidade de IVA",
             "Representação Fiscal: Representação profissional junto às autoridades fiscais e negociações"
         ],

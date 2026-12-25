@@ -180,7 +180,8 @@ test("extracts contain complete sentences around links and no UI templates", () 
     assert.equal(block("/services/accounting").split(offerPrice("accountingStarter", l)).length, 2);
     if (l === "en") {
       assert.doesNotMatch(block("/services/domiciliation"), /one business day/);
-      assert.match(block("/services/domiciliation"), /24 working hours/);
+      assert.doesNotMatch(block("/services/domiciliation"), /24 working hours|the day it arrives|few business days/);
+      assert.match(block("/services/domiciliation"), /monthly summary/);
     }
   }
 });
@@ -197,5 +198,16 @@ test("assistant and both exports agree on representation, banking and formation 
   }
   for (const output of [txt, full]) {
     assert.doesNotMatch(output, /\[\[formation\.|instant[- ]quote|devis instantané|245[',]000 CHF|SO-FIT [—–] (Swiss professional training|Syndicat des organismes)/i);
+  }
+});
+
+test("published extracts avoid unsupported promises and precision", () => {
+  for (const output of [txt, full]) {
+    assert.doesNotMatch(output, /garantie de conformité lors de contrôles|garantit la conformité|compliance guaranteed during AVS|ensures compliance during AVS|trois fois le coût d'un accompagnement|80\s*% (?:des PME|of SMEs)|salaires restent confidentiels vis-à-vis|point qui bloque le plus facilement/i);
+  }
+  for (const locale of locales) {
+    const prompt = buildAgentSystemPrompt(locale);
+    assert.match(prompt, /Avoid guarantees, unsourced figures/);
+    assert.match(prompt, /Direct contact is available immediately/);
   }
 });

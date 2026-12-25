@@ -2,7 +2,7 @@ import EstimateExample from "@/src/components/agent/estimate-example";
 import { headers } from "next/headers";
 import { Metadata } from "next";
 import StructuredData from "@/src/components/seo/StructuredData";
-import { buildBreadcrumbList, buildSoftwareApplication, buildServiceSchema } from "@/src/lib/structuredData";
+import { arkEntityIds, buildBreadcrumbList, buildSoftwareApplication, buildServiceSchema } from "@/src/lib/structuredData";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import AgentChat from "@/src/components/agent/AgentChat";
@@ -88,14 +88,10 @@ export default async function AgentPage(props: { params: Promise<{ locale: strin
   const serviceJsonLd = buildServiceSchema({
     name: text("Title", "Immediate guidance"),
     description: summary,
-    serviceType: "Financial Service",
+    serviceType: text("EstimateTitle", "Assistant guidance"),
     url: `https://ark-fid.ch${localePrefix}/agent/`,
     areaServed: ["Geneva", "Romandy", "Switzerland"],
-    provider: {
-      name: "Ark Fiduciaire",
-      url: "https://ark-fid.ch",
-      logo: "https://ark-fid.ch/assets/arkfid--color.svg",
-    },
+    provider: { "@id": arkEntityIds.organization },
   });
 
   const chatStrings = {
@@ -172,7 +168,7 @@ export default async function AgentPage(props: { params: Promise<{ locale: strin
     },
     disclaimer: text(
       "Disclaimer",
-      "Responses are indicative. If you request a written offer, a specialist confirms the quote.",
+      "Answers are indicative. You can request a written offer.",
     ),
     attributionNotice: text(
       "AttributionNotice",
