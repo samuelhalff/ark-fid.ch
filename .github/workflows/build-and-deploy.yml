@@ -222,6 +222,7 @@ jobs:
           SP_LEADS_FIELD_INITIAL_MESSAGE: ${{ secrets.SP_LEADS_FIELD_INITIAL_MESSAGE }}
           AGENT_LEAD_TOKEN_SECRET: ${{ secrets.AGENT_LEAD_TOKEN_SECRET }}
           FORMSPARK_ACTION_URL: ${{ secrets.FORMSPARK_ACTION_URL }}
+          JUSTEO_FORMSPARK_WEBHOOK_SECRET: ${{ secrets.JUSTEO_FORMSPARK_WEBHOOK_SECRET }}
           TAX_QF_TOKEN_SECRET: ${{ secrets.TAX_QF_TOKEN_SECRET }}
           TAX_QF_CRON_SECRET: ${{ secrets.TAX_QF_CRON_SECRET }}
           TAX_QF_MAIL_TO: ${{ secrets.TAX_QF_MAIL_TO }}
@@ -250,7 +251,7 @@ jobs:
           import os, sys
           # Optional overrides owned by CI: when the secret is deleted, the line is removed from
           # the server file too (otherwise a stale value, e.g. TAX_QF_MAIL_CC=none, would stay).
-          removable = ["TAX_QF_MAIL_TO", "TAX_QF_MAIL_CC", "TAX_QF_CLIENTS_SOURCE"]
+          removable = ["TAX_QF_MAIL_TO", "TAX_QF_MAIL_CC", "TAX_QF_CLIENTS_SOURCE", "JUSTEO_FORMSPARK_WEBHOOK_SECRET"]
           keys = [
             "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
             "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN",
@@ -290,6 +291,7 @@ jobs:
             "SP_LEADS_FIELD_INITIAL_MESSAGE",
             "AGENT_LEAD_TOKEN_SECRET",
             "FORMSPARK_ACTION_URL",
+            "JUSTEO_FORMSPARK_WEBHOOK_SECRET",
             "TAX_QF_TOKEN_SECRET",
             "TAX_QF_CRON_SECRET",
             "TAX_QF_MAIL_TO",

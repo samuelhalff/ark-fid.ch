@@ -279,3 +279,51 @@ test("formatLeadDescription: what the visitor typed is text in the HTML descript
   // Ordinary text is unchanged.
   assert.match(formatLeadDescription({ email: "a@b.ch", sourceDetail: "contact_form", name: "Anne O'Neil", message: "Création d'une Sàrl \"Horizon\"" }), /Name: Anne O'Neil\n\nEmail: a@b\.ch\n\nMessage:\nCréation d'une Sàrl "Horizon"$/);
 });
+
+async function runJusteoCreate(t: test.TestContext, host: string, fields: Record<string, unknown>) {
+  process.env.ODOO_URL = `https://odoo-${host}.example.com`;
+  process.env.ODOO_DB = "db";
+  process.env.ODOO_TOKEN = "tok";
+  const { createOdooWebsiteLead } = await import("./leads.ts");
+  const calls: { url: string; body: Record<string, unknown> }[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    calls.push({ url, body });
+    if (url.endsWith("/crm.lead/fields_get")) return new Response(JSON.stringify(fields));
+    if (url.endsWith("/res.users/search_read") || url.endsWith("/crm.tag/search_read")) {
+      return new Response(JSON.stringify([]));
+    }
+    if (url.endsWith("/utm.source/search_read")) return new Response(JSON.stringify([]));
+    if (url.endsWith("/utm.source/create")) return new Response(JSON.stringify([77]));
+    if (url.endsWith("/crm.lead/create")) return new Response(JSON.stringify([43]));
+    throw new Error(`unexpected ${url}`);
+  });
+  const run = () =>
+    createOdooWebsiteLead({
+      email: "x@test.invalid",
+      sourceDetail: "justeo_contact_form",
+      website: "justeo.ch",
+      createSourceIfMissing: true,
+      externalRef: "sub_1",
+    });
+  return { run, calls };
+}
+
+test("a relayed lead creates its missing utm.source and carries it", async (t) => {
+  const { run, calls } = await runJusteoCreate(t, "justeo-src", { source_id: {}, name: {} });
+  assert.equal(await run(), 43);
+  const lookup = calls.find((c) => c.url.endsWith("/utm.source/search_read"));
+  assert.deepEqual(lookup?.body.domain, [["name", "=ilike", "justeo.ch"]]);
+  const created = calls.find((c) => c.url.endsWith("/utm.source/create"));
+  assert.deepEqual(created?.body.vals_list, [{ name: "justeo.ch" }]);
+  const lead = calls.find((c) => c.url.endsWith("/crm.lead/create"));
+  const vals = (lead?.body.vals_list as Record<string, unknown>[])[0];
+  assert.equal(vals.source_id, 77);
+  assert.match(String(vals.description), /^\[Formspark submission sub_1\]\n\nSource: justeo\.ch/);
+});
+
+test("a relayed lead is never created without its source field", async (t) => {
+  const { run, calls } = await runJusteoCreate(t, "justeo-nofield", { name: {} });
+  await assert.rejects(run(), /odoo_source_field_missing/);
+  assert.equal(calls.some((c) => c.url.endsWith("/crm.lead/create")), false);
+});
