@@ -41,6 +41,7 @@
     "lint:hero-blur": "node scripts/check-hero-blur.js",
     "assets:pdfs": "node scripts/download-missing-pdfs.js --locale fr",
     "test:form-guard": "node --import ./scripts/ts-relative-resolve.mjs --test src/lib/form-guard.test.ts src/lib/contact-handler.test.ts src/lib/lead-contract.test.ts src/lib/justeo-webhook.test.ts",
+    "test:no-google": "node scripts/check-no-google-before-consent.mjs",
     "test:guardrails": "node --test scripts/article-guardrails.test.js",
     "test:tax-qf": "node --import ./scripts/ts-relative-resolve.mjs --test src/lib/tax-questionnaire/*.test.ts",
     "test:kyc-qf": "node --import ./scripts/ts-relative-resolve.mjs --test src/lib/kyc-questionnaire/*.test.ts",

@@ -234,7 +234,9 @@ test("the early listener ignores invalid choices and yields to React on mount", 
 });
 
 test("bootstrap grants all four signals by default, everywhere, before js/config", () => {
-  const { calls, scripts } = runBootstrap({});
+  const { calls, scripts: none } = runBootstrap({});
+  // No Google request before a choice: nothing loads while undecided.
+  assert.equal(none.length, 0);
   const commands = calls.map((c) => `${c[0]}:${c[1]}`);
   assert.equal(CONSENT_DEFAULT_RULES.length, 1);
   assert.deepEqual(commands.slice(0, 1), ["consent:default"]);
@@ -245,15 +247,17 @@ test("bootstrap grants all four signals by default, everywhere, before js/config
   }
   // undecided: no update (ignoring the banner = accepting)
   assert.equal(commands.includes("consent:update"), false);
-  const jsIndex = calls.findIndex((c) => c[0] === "js");
-  const configIndex = commands.indexOf("config:G-TEST1234");
+  const accepted = runBootstrap({ cookie: "ark_consent=accepted" });
+  const scripts = accepted.scripts;
+  const jsIndex = accepted.calls.findIndex((c) => c[0] === "js");
+  const configIndex = accepted.calls.map((c) => `${c[0]}:${c[1]}`).indexOf("config:G-TEST1234");
   assert.ok(jsIndex > 0 && configIndex > jsIndex);
   assert.equal(scripts.length, 1);
   assert.equal(scripts[0].src, "https://www.googletagmanager.com/gtag/js?id=G-TEST1234");
 });
 
 test("bootstrap always loads gtm.js on its own layer with the same consent defaults", () => {
-  const run = runBootstrap({ gtmId: "GTM-ABCD123", readyState: "loading", hold: true });
+  const run = runBootstrap({ cookie: "ark_consent=accepted", gtmId: "GTM-ABCD123", readyState: "loading", hold: true });
   assert.equal(run.scripts.length, 0, "nothing before load + idle");
   const firstGtm = run.gtmCalls[0] as unknown[];
   assert.deepEqual(firstGtm.slice(0, 2), ["consent", "default"]);
@@ -280,7 +284,7 @@ test("a stored refusal reaches the GTM layer too", () => {
 });
 
 test("bootstrap ignores an invalid GTM id", () => {
-  const run = runBootstrap({ gtmId: "GTM-1');x(//" });
+  const run = runBootstrap({ cookie: "ark_consent=accepted", gtmId: "GTM-1');x(//" });
   assert.equal(run.scripts.length, 1);
 });
 
@@ -308,7 +312,7 @@ test("AI assistant referrers map to fixed labels", () => {
 });
 
 test("bootstrap sets ai_source as event param and user property before config", () => {
-  const run = runBootstrap({ referrer: "https://chatgpt.com/c/abc" });
+  const run = runBootstrap({ cookie: "ark_consent=accepted", referrer: "https://chatgpt.com/c/abc" });
   const setUser = run.calls.findIndex((c) => c[0] === "set" && c[1] === "user_properties");
   const configIndex = run.calls.findIndex((c) => c[0] === "config");
   assert.ok(setUser >= 0 && setUser < configIndex);
@@ -332,7 +336,7 @@ test("bootstrap sets ai_source as event param and user property before config", 
 });
 
 test("bootstrap defers config until gtag.js is ready", () => {
-  const run = runBootstrap({ readyState: "loading", hold: true, nonce: "abc" });
+  const run = runBootstrap({ cookie: "ark_consent=accepted", readyState: "loading", hold: true, nonce: "abc" });
   const commands = run.calls.map((c) => `${c[0]}:${c[1]}`);
   assert.deepEqual(commands.slice(0, 1), ["consent:default"]);
   assert.ok(!commands.includes("config:G-TEST1234"));
@@ -473,10 +477,10 @@ test("bootstrap: an internal device loads neither gtag.js nor gtm.js", () => {
   assert.equal(marked.win.__mesureInterne, true);
   const remembered = runBootstrap({ internal: "1", gtmId: "GTM-P6QT792D" });
   assert.equal(remembered.scripts.length, 0);
-  const cleared = runBootstrap({ internal: "1", search: "?interne=0", gtmId: "GTM-P6QT792D" });
+  const cleared = runBootstrap({ cookie: "ark_consent=accepted", internal: "1", search: "?interne=0", gtmId: "GTM-P6QT792D" });
   assert.equal(cleared.scripts.length, 2);
   assert.equal("mesure-interne" in cleared.local, false);
-  assert.equal(runBootstrap({ gtmId: "GTM-P6QT792D" }).scripts.length, 2);
+  assert.equal(runBootstrap({ cookie: "ark_consent=accepted", gtmId: "GTM-P6QT792D" }).scripts.length, 2);
 });
 
 test("bootstrap: ?interne=1 counts even without storage, and a flag set before the deferred load wins", () => {
@@ -509,7 +513,8 @@ for (const path of ["early", "hydrated", "cross-tab"]) {
     });
     run.fireGesture();
     run.flushIdle();
-    assert.deepEqual(run.scripts.map(s => s.nonce), ["test", "test"]);
+    // Undecided: no Google script, so no request at all.
+    assert.equal(run.scripts.length, 0);
     assert.ok(!run.calls.some(c => c[0] === "config"));
     assert.doesNotMatch(JSON.stringify(run.gtmCalls), /gtm\.js/);
     withBrowser(run, () => {
@@ -524,13 +529,9 @@ for (const path of ["early", "hydrated", "cross-tab"]) {
       assert.deepEqual(run.session, {});
       assert.equal(run.win.__aiSource, undefined);
       assert.doesNotMatch(JSON.stringify([run.calls, run.gtmCalls]), /claude|previous/);
-      run.execute();
-      for (const layer of [run.calls, run.gtmCalls]) {
-        const start = layer.findIndex(c => Array.isArray(c) ? c[0] === "config" : c?.event === "gtm.js");
-        assert.ok(start > 0);
-        const latest = layer.slice(0, start).filter(c => Array.isArray(c) && c[0] === "consent").at(-1);
-        assert.deepEqual(latest, ["consent", "update", consentStateFor(false)]);
-      }
+      run.fireGesture();
+      run.flushIdle();
+      assert.equal(run.scripts.length, 0, "a refusal never loads gtag.js or gtm.js");
     });
   });
 }
@@ -551,7 +552,7 @@ test("readable acceptance cannot defeat a refused write, even when localStorage 
 });
 
 test("each loader rechecks changes that arrive without a storage event", () => {
-  const run = runBootstrap({ hold: true, gtmId: "GTM-ABCD123" });
+  const run = runBootstrap({ cookie: "cookieConsent=accepted", hold: true, gtmId: "GTM-ABCD123" });
   run.fireGesture();
   run.flushIdle();
   run.scripts[1].onload();
@@ -569,4 +570,30 @@ test("early refusal overrides a newly readable acceptance even if cookies reject
   opts.cookie = "ark_consent=accepted";
   run.tap("minimal");
   withBrowser(run, () => assert.equal(hasEffectiveConsent(), false));
+});
+
+test("no Google script before a choice or after a refusal; a later acceptance loads both once", () => {
+  for (const cookie of ["", "ark_consent=minimal", "ark_consent=declined", "cookieConsent=minimal"]) {
+    const run = runBootstrap({ cookie, gtmId: "GTM-ABCD123" });
+    assert.equal(run.scripts.length, 0, cookie || "undecided");
+  }
+  const run = runBootstrap({ gtmId: "GTM-ABCD123", hold: true });
+  run.fireLoad();
+  run.fireGesture();
+  run.flushIdle();
+  assert.equal(run.scripts.length, 0);
+  run.tap("accepted");
+  run.flushIdle();
+  run.fireGesture();
+  run.flushIdle();
+  assert.deepEqual(run.scripts.map(s => s.src), [
+    "https://www.googletagmanager.com/gtag/js?id=G-TEST1234",
+    "https://www.googletagmanager.com/gtm.js?id=GTM-ABCD123&l=gtmDataLayer",
+  ]);
+  const refused = runBootstrap({ gtmId: "GTM-ABCD123", hold: true });
+  refused.fireLoad();
+  refused.tap("minimal");
+  refused.fireGesture();
+  refused.flushIdle();
+  assert.equal(refused.scripts.length, 0);
 });

@@ -380,7 +380,9 @@ export function isPostHogBlocked(): boolean {
  * event: the defaults (CONSENT_DEFAULT_RULES, most specific region first),
  * then the stored choice as an update, the AI-assistant referrer as
  * ai_source, then gtag.js (GA4) and gtm.js are injected after the load event,
- * at the first gesture (or 8 s later), in idle time, whatever the consent: Consent Mode governs what the tags do.
+ * at the first gesture (or 8 s later), in idle time, and only once the stored
+ * choice is 'accepted' (or when the visitor accepts later on the page, once).
+ * Undecided, 'minimal' and 'declined' load nothing: no Google request at all.
  *
  * GTM runs on its own layer (GTM_DATA_LAYER); the same consent defaults and
  * the stored choice are pushed there too, before gtm.js.
@@ -450,6 +452,8 @@ export function buildConsentBootstrap(measurementId: string, gtmId?: string): st
     "function apply(v){c=v;var accepted=v==='accepted';if(!accepted)refuse();",
     "if(window.__stopEarlyConsent){stop();document.documentElement.setAttribute('data-consent-stored','');}",
     "both('consent','update',accepted?yes:no);",
+    // Accepted later on the page: load the scripts then, once (after the page load).
+    "if(accepted&&document.readyState==='complete')idle();",
     "if(!accepted){gtag('set','user_properties',{ai_source:null});gtag('set',{ai_source:null});g.push({ai_source:undefined});}",
     "window.dispatchEvent(new CustomEvent('cookie-consent-changed',{detail:v}));}",
     "window.__applyConsent=apply;",
@@ -478,7 +482,10 @@ export function buildConsentBootstrap(measurementId: string, gtmId?: string): st
     "function add(src,ready){var s=document.createElement('script');s.async=true;s.src=src;if(nn)s.nonce=nn;",
     "s.onload=function(){var v=window.__consentFallback||stored();if(v&&v!==c)apply(v);ready();};",
     "(document.head||document.documentElement).appendChild(s);}",
-    "function ld(){if(window.__mesureInterne)return;",
+    // No Google request before a choice or after a refusal: the scripts load only
+    // once consent is 'accepted' (also no consent-mode cookieless pings).
+    "var loaded=false;",
+    "function ld(){if(window.__mesureInterne||loaded||c!=='accepted')return;loaded=true;",
     `add('https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(${id}),function(){gaReady=true;gtag('js',new Date());gtag('config',${id});});`,
     ...(gtm
       ? [
