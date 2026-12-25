@@ -26,9 +26,8 @@ import {
   FormLabel,
   FormMessage,
 } from "@/src/components/ui/form";
-import { SubmitHandler, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { SubmitHandler, useForm, type Resolver } from "react-hook-form";
+import type { z } from "zod";
 import { Input } from "@/src/components/ui/input";
 import { Button } from "@/src/components/ui/button";
 import { Checkbox } from "@/src/components/ui/checkbox";
@@ -36,19 +35,19 @@ import { Textarea } from "@/src/components/ui/textarea";
 import { Turnstile } from "@/src/components/tax-questionnaire/Turnstile";
 import { HydrationPending } from "@/src/components/ui/hydration-pending";
 import { useHydrated } from "@/src/lib/use-hydrated";
-import { createContactFormSchema } from "@/src/lib/contact-form-schema";
+import type { createContactFormSchema } from "@/src/lib/contact-form-schema";
 import { toContactServiceId } from "@/src/lib/contact-service";
-import { toast, Toaster } from "sonner";
+import { useLazyToaster } from "@/src/components/ui/lazy-toaster";
 import { useRouter } from "next/navigation";
 import React from "react";
-import { CaretDown as ChevronDownIcon, CircleNotch } from "@phosphor-icons/react";
+import { CaretDown as ChevronDownIcon, CircleNotch } from "@/src/components/icons/lite-icons";
 
 // Anti-abuse check of /api/contact (src/lib/form-guard.ts). Empty in local development: no widget.
 const TURNSTILE_SITE_KEY = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "").trim();
 const TURNSTILE_WAIT_MS = 15_000;
 
 // We keep the types and defaults outside the component
-type FormValues = z.infer<ReturnType<typeof createFormSchema>>;
+type FormValues = z.infer<ReturnType<typeof createContactFormSchema>>;
 
 const defaultValues = {
   firstName: "",
@@ -63,7 +62,29 @@ const defaultValues = {
 };
 
 // Same trimming and limits as the server (src/lib/contact-form-schema.ts).
-const createFormSchema = createContactFormSchema;
+// zod and the resolver (about 13 KB) are fetched when the visitor first
+// focuses the form, or at the latest on the first validation: react-hook-form
+// awaits an async resolver, so the checks and messages are unchanged.
+let validationPromise: Promise<{
+  zodResolver: typeof import("@hookform/resolvers/zod").zodResolver;
+  createContactFormSchema: typeof createContactFormSchema;
+}> | null = null;
+const loadValidation = () => {
+  validationPromise ??= Promise.all([
+    import("@hookform/resolvers/zod"),
+    import("@/src/lib/contact-form-schema"),
+  ]).then(
+    ([resolvers, schema]) => ({
+      zodResolver: resolvers.zodResolver,
+      createContactFormSchema: schema.createContactFormSchema,
+    }),
+    (error) => {
+      validationPromise = null; // let the next validation retry
+      throw error;
+    },
+  );
+  return validationPromise;
+};
 
 interface ContactFormProps {
   showTitle?: boolean;
@@ -134,15 +155,31 @@ const ContactForm: FC<ContactFormProps> = ({
   const router = useRouter();
   const [sending, setSending] = React.useState(false);
 
-  // Memoize schema based on provided error strings
-  const formSchema = useMemo(
-    () => createFormSchema(strings.errors),
-    [strings.errors]
-  );
+  // Resolver built from the provided error strings once zod is loaded.
+  const resolver = useMemo<Resolver<FormValues>>(() => {
+    let inner: Resolver<FormValues> | null = null;
+    return async (values, context, options) => {
+      if (!inner) {
+        const { zodResolver, createContactFormSchema } = await loadValidation();
+        inner = zodResolver(createContactFormSchema(strings.errors));
+      }
+      return inner(values, context, options);
+    };
+  }, [strings.errors]);
+  const toaster = useLazyToaster({
+    position: "top-center",
+    toastOptions: {
+      style: {
+        marginTop: "1rem",
+      },
+    },
+    expand: true,
+    richColors: true,
+  });
 
   const hydrated = useHydrated();
   const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+    resolver,
     defaultValues,
     mode: "onTouched",
   });
@@ -201,6 +238,8 @@ const ContactForm: FC<ContactFormProps> = ({
   const formStartTracked = React.useRef(false);
   const handleFormFocus = () => {
     if (formStartTracked.current) return;
+    void loadValidation().catch(() => {});
+    toaster.preload();
     formStartTracked.current = true;
     setCheckStarted(true);
     trackEvent("contact_form_start", { form_id: "contact" });
@@ -276,21 +315,23 @@ const ContactForm: FC<ContactFormProps> = ({
       // Select value only: the free-text detail never goes to analytics.
       trackEvent("generate_lead", analytics);
       form.reset(defaultValues);
-      toast.success(strings.toasts.success, {
-        action: { label: "Close", onClick: () => toast.dismiss },
-        duration: 5000,
-        onAutoClose: goHome,
-        onDismiss: goHome,
-      });
+      void toaster.ready().then(({ toast }) =>
+        toast.success(strings.toasts.success, {
+          action: { label: "Close", onClick: () => toast.dismiss },
+          duration: 5000,
+          onAutoClose: goHome,
+          onDismiss: goHome,
+        }),
+      );
     } catch (e) {
       trackEvent("form_submit_error", { form_id: "contact", error_type: errorType });
-      toast.error(
+      const message =
         (failure === "verification"
           ? strings.toasts.verification
           : failure === "rateLimited"
             ? strings.toasts.rateLimited
-            : strings.toasts.error) || "Something went wrong.",
-      );
+            : strings.toasts.error) || "Something went wrong.";
+      void toaster.ready().then(({ toast }) => toast.error(message));
     } finally {
       if (tokenSent) {
         tokenRef.current = "";
@@ -440,16 +481,7 @@ const ContactForm: FC<ContactFormProps> = ({
       <div className="flex items-center justify-center">
         <Card className={cn("w-full max-w-[1200px] min-w-0 animate-in slide-in-from-bottom-7 duration-500", cardClassName)}>
           <CardContent>
-            <Toaster
-              position="top-center"
-              toastOptions={{
-                style: {
-                  marginTop: '1rem',
-                },
-              }}
-              expand={true}
-              richColors
-            />
+            {toaster.element}
             <Form {...form}>
               <form
                 className="ph-no-capture flex flex-col gap-6"
