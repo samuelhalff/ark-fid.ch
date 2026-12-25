@@ -38,6 +38,7 @@
       "Title": "Published prices",
       "Items": [
         "[[offer.accountingStarter.statement]]",
+        "[[offer.payroll.statement]]",
         "[[offer.sarlFormation.statement]]",
         "[[offer.saFormation.statement]]",
         "[[scope.incorporation.included]]",

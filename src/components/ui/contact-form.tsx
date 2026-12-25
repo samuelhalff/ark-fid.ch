@@ -60,7 +60,6 @@ const defaultValues = {
   message: "",
   consent: false,
   companyName: "",
-  leadIntent: "offer" as const,
   phone: "",
   subject: "",
   foundVia: "",
@@ -111,6 +110,7 @@ interface ContactFormProps {
       name: string;
       companyName: string;
       requestType: string;
+      general: string;
       offer: string;
       callback: string;
       callbackPhone: string;

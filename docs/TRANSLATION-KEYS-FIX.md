@@ -444,7 +444,7 @@ Added to the `agent` namespace in all locales (`fr`, `en`, `de`, `es`, `pt`), re
 Added to the `agent` namespace in all locales (`fr`, `en`, `de`, `es`, `pt`):
 
 - `agent:Chat.InputLabel` — visually hidden label of the assistant's message field (`src/components/agent/AgentChat.tsx`); the placeholder is no longer its only name.
-- `agent:EstimateTips` — line under the intro of `app/[locale]/agent/page.tsx` listing what makes a useful estimate request (service, legal form, size indicators) and recalling that the answer stays indicative (same claim as `agent:Disclaimer`).
+- `agent:EstimateTips` lists useful details in the assistant extract. `agent:Outcome` introduces the indicative estimate and optional written offer on the page.
 
 `contact:Form.Success` now says that Ark Fiduciaire received the message and reuses the reply time of `contact:Subtitle`; it is shown as a persistent confirmation in place of the form (`src/components/ui/contact-form.tsx`) instead of a toast followed by a redirect.
 
@@ -462,7 +462,7 @@ Clés synchronisées en français, anglais, allemand, espagnol et portugais.
 
 | Fichier | Clés | Usage |
 | --- | --- | --- |
-| `agent.json` | `EstimateTitle`, `Suggestions.ServiceItems[2]` | Estimation indicative et question sur l’offre écrite |
+| `agent.json` | `EstimateTitle`, `Suggestions.ServiceItems` | Estimation indicative et question sur l’offre écrite |
 | `contact.json` | `Form.Subject`, `Form.ChooseSubject`, `Form.MessageHelp`, `Form.RequiredFields`, `Form.ExtraDetails`, `Form.DataUse` | Libellés du formulaire, aide, précisions et transmission des données |
 | `faq.json` | `Question11` à `Question16`, `Answer11` à `Answer16` | Même ordre dans les cinq langues, dont les délais de constitution (11), le siège (14), les honoraires (15) et la fiscalité (16) |
 | `home.json`, `accounting.json`, `odoo.json` | `Hero.OdooListingBadge` | Inscription dans l’annuaire des fiduciaires Odoo |
@@ -484,7 +484,7 @@ Les cinq langues utilisent les mêmes textes de référence de `src/lib/formatio
 | `agent.Guidance` | Première réponse sans promesse de prix pour les services sans offre au registre |
 | `ressources.CategoryFilter` | Nom accessible du sélecteur de catégories |
 | `ressources.Categories.general` | Libellé de la catégorie générale |
-| `agent.Suggestions.Items` et `agent.Suggestions.ServiceItems` | Questions modifiables avant envoi, avec ou sans service présélectionné |
+| `agent.Suggestions.Items` et `agent.Suggestions.ServiceItems` | Chaque bouton associe `label` et `question`. Le champ `service` de `Items` identifie la prestation tarifée. Les modèles de `ServiceItems` contiennent `{service}`. |
 
 Les montants et les conditions restent dans `src/lib/offers.ts`. Les réponses 10 à 12 de `faq.json` et la FAQ de `incorporation.json` réutilisent les jetons de constitution. Les guides de création et du registre du commerce reprennent le même calendrier. Le délai d’une succursale reste distinct.
 
@@ -501,16 +501,19 @@ Les sources externes sont celles relevées dans la revue. La correction a été 
 Keys are available in French, English, German, Spanish and Portuguese.
 
 - `agent.Action` opens the assistant for questions and indicative estimates. It is primary on Home and in service introductions with a registry price card, including payroll.
-- `agent.Request` leads to the written offer or callback form. It is primary on Contact and closes priced service pages.
+- `agent.Request` links to the contact form from priced service pages. The form also accepts general enquiries.
 - Services without a price card lead with `agent.WrittenOffer`. The secondary `agent.AskQuestion` links to the assistant. Both links keep the selected service.
 - `contact.Form.LoadError` explains a failed download and offers a retry or a call. `contact.Form.NoScript` introduces the phone and email links when JavaScript is off.
 - `contact.Form.Loading` explains an early activation. `contact.Form.MessageHelp`, `AccountingHelp`, `PayrollHelp`, `OutsourcingHelp` and `CallbackHelp` guide the message by subject and intent.
 - `agent.Scope` names the services with indicative prices. `agent.Tailored` describes guidance for other mandates.
-- `agent.Example` and `agent.ExampleQuestion` label a static illustration. The answer comes from `StarterPrice` and the offers registry. It never starts a conversation.
+- `agent.Example` and `agent.ExampleQuestion` label a static illustration. The two amounts come from `StarterPreview` and the offers registry. The link opens the full accounting terms. It never starts a conversation.
 - `accounting.Hero.Location` explains how the Geneva office serves clients in Vaud.
 
 ### R9 review follow-up (fr, en, de, es, pt)
 
-- `contact.Form.RequestType`, `WrittenOffer` and `Callback` label the choice on Home, Services and Contact. `contact.Form.CallbackPhone` labels the required phone field for callbacks.
+- `contact.Form.Title` heads the contact form. `contact.Form.RequestType`, `General` (default), `WrittenOffer` and `Callback` label the choice on Home, Services and Contact. `contact.Form.CallbackPhone` labels the required phone field for callbacks.
 - `agent.PayrollGuidance` distinguishes payroll estimates from individually quoted HR advice. `agent.Scope`, `agent.Subtitle` and the assistant metadata include payroll. `agent.Tailored` and the outsourcing FAQ explain the pricing limit.
 - The liquidation article uses the same deregistration citation as its deadline table. The distribution reference stays on article 745.
+
+- `services.Directory.<service id>` provides the short summaries on the services index. `services.Directory.quote` labels services without a published price.
+- `[[offer.payroll.statement]]` supplies `agent.PayrollGuidance`, payroll FAQs and the French and English AI profiles with the processing fee and the boundary for separate quotes.

@@ -23,6 +23,7 @@ export function buildContactFormStrings(locale: Locale, t: Translate, tFooter: T
         (t("Form.CompanyName") as string) || "Company Name (Optional)",
       phone: (t("Form.Phone") as string) || "Phone Number (Optional)",
       requestType: t("Form.RequestType") as string,
+      general: t("Form.General") as string,
       offer: t("Form.WrittenOffer") as string,
       callback: t("Form.Callback") as string,
       callbackPhone: t("Form.CallbackPhone") as string,

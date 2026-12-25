@@ -705,6 +705,16 @@ body:has([aria-modal="true"]) .agent-whatsapp {
   font-display: swap;
 }
 
+.contact-intent {
+  @apply flex min-h-11 items-center gap-2 rounded-lg border border-border px-3;
+}
+.contact-intent:has(:enabled) {
+  cursor: pointer;
+}
+.contact-intent:has(:checked) {
+  @apply border-brand bg-brand-soft font-semibold dark:bg-brand/15;
+}
+
 [data-contact-failed] #contact-form [role="status"] {
   display: none;
 }

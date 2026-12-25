@@ -1,4 +1,18 @@
 {
+  "Directory": {
+    "accounting": "Contabilidade e contas anuais",
+    "taxes": "Declarações fiscais e de IVA",
+    "payroll": "Processamento mensal de salários",
+    "incorporation": "Constituição de Sàrl ou SA",
+    "immigration": "Autorizações de residência e trabalho",
+    "outsourcing": "Faturação e administração",
+    "mergers-acquisitions": "Avaliação e venda de empresas",
+    "corporate": "Assembleias e decisões do conselho",
+    "domiciliation": "Sede em Genebra e correio",
+    "odoo": "Contabilidade e automatização",
+    "family-office": "Gestão de assuntos familiares",
+    "quote": "Sob consulta"
+  },
   "Accounting": {
     "Title": "Contabilidade",
     "Description": "Serviços contábeis abrangentes, incluindo escrituração e relatórios financeiros. Utilizamos ferramentas de IA personalizadas para ganhar eficiência e facilitar sua vida."

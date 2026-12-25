@@ -8,11 +8,12 @@
     "Scope": "Get indicative prices for Pack Compta Starter, payroll processing, Sàrl or SA formation and domiciliation. Ask a question without giving contact details.",
     "Tailored": "The assistant can guide you but cannot price this service. For a tailored quote, tell the team which tasks you need, the volume and how often.",
     "Title": "Estimate your costs with the assistant",
-    "PayrollGuidance": "The assistant can estimate payroll processing costs. HR advice is quoted separately.",
+    "PayrollGuidance": "[[offer.payroll.statement]]",
     "Guidance": "Without giving contact details, you get immediate guidance.",
     "Subtitle": "Without giving contact details, you get immediate guidance. Indicative prices are available only for Pack Compta Starter, payroll processing, Sàrl or SA formation and domiciliation.",
     "Intro": "You can contact us directly or, after the first reply in chat, request a written offer or a callback.",
     "EstimateTitle": "Immediate guidance",
+    "Outcome": "Get an estimate based on published prices, then a written offer on request.",
     "EstimateTips": "Give annual entries for bookkeeping, headcount for payroll, and legal form and canton for formation or domiciliation.",
     "Lead": {
         "Title": "Speak to our agent",
@@ -64,16 +65,15 @@
     "Suggestions": {
         "Title": "Editable examples",
         "Items": [
-            "How much is Pack Compta Starter for a Sàrl with 120 entries a year?",
-            "Two of us are forming an SA in Geneva. Does the price include notary and register fees?",
-            "My Sàrl has no premises. What is the annual fee for a registered address in Geneva?",
-            "What does payroll processing cost for three employees?"
+            {"service": "accounting", "label": "Sàrl bookkeeping", "question": "How much is Pack Compta Starter for a Sàrl with 120 entries a year?"},
+            {"service": "payroll", "label": "Payroll for 3 employees", "question": "What does payroll for 3 employees cost?"},
+            {"service": "incorporation", "label": "Forming a Sàrl", "question": "What does Sàrl formation in Geneva cost?"},
+            {"service": "domiciliation", "label": "Geneva address", "question": "What is the annual cost of a registered office for a Sàrl in Geneva?"}
         ],
         "ServiceContext": "Your request concerns: {service}",
         "ServiceItems": [
-            "I run a Sàrl in Geneva. How do I get started with {service}?",
-            "I run an SA in Lausanne with 5 employees. What documents should I prepare for {service}?",
-            "I live in France and am setting up a Sàrl in Geneva. Can I arrange {service} remotely?"
+            {"label": "First steps", "question": "How do I get started with {service}?"},
+            {"label": "Documents needed", "question": "What documents do I need for {service}?"}
         ]
     },
     "Disclaimer": "Answers are indicative. You can request a written offer.",

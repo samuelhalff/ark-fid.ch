@@ -20,7 +20,15 @@ export default function LazyContactForm({
   const { labels, placeholders } = strings;
   const loading = hydrationPendingLabel(locale);
   return (
-    <ContactFormLoader strings={strings}>
+    <ContactFormLoader
+      strings={strings}
+      loadError={
+        <p role="alert" className="mt-3 text-sm">
+          {strings.fallback.loadError}{" "}
+          <a href="tel:+41225125050" className="underline">{strings.fallback.telephone}</a>
+        </p>
+      }
+    >
       <h2 className="mb-6 text-2xl font-semibold tracking-tight sm:text-3xl">{strings.title}</h2>
       <p className="mb-8 text-muted-foreground">{strings.subtitle}</p>
       <Card>

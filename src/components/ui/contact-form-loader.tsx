@@ -7,8 +7,9 @@ import type { default as ContactForm, PendingField } from "./contact-form";
 // through hydration, including if a slow connection delays or fails the import.
 export default function ContactFormLoader({
   children,
+  loadError,
   strings,
-}: ComponentProps<typeof ContactForm> & { children: ReactNode }) {
+}: ComponentProps<typeof ContactForm> & { children: ReactNode; loadError: ReactNode }) {
   const container = useRef<HTMLDivElement | null>(null);
   const [Form, setForm] = useState<typeof ContactForm | null>(null);
   const [failed, setFailed] = useState(false);
@@ -82,12 +83,7 @@ export default function ContactFormLoader({
   return (
     <div key={Form ? "ready" : "pending"} ref={attach} data-contact-failed={failed || undefined}>
       {Form ? <Form strings={strings} pendingField={pending} /> : children}
-      {failed && (
-        <p role="alert" className="mt-3 text-sm">
-          {strings.fallback.loadError}{" "}
-          <a href="tel:+41225125050" className="underline">{strings.fallback.telephone}</a>
-        </p>
-      )}
+      {failed && loadError}
     </div>
   );
 }

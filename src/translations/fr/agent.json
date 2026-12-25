@@ -8,11 +8,12 @@
     "Scope": "Tarifs indicatifs pour le Pack Compta Starter, la paie, la création de Sàrl ou de SA et la domiciliation. Posez votre question sans donner vos coordonnées.",
     "Tailored": "L’assistant vous guide sans chiffrer ce mandat. Pour une offre sur mesure, précisez les tâches, leur volume et leur fréquence.",
     "Title": "Estimez votre budget avec l’assistant",
-    "PayrollGuidance": "L’assistant peut estimer le coût du traitement des salaires. Le conseil RH fait l’objet d’une offre sur mesure.",
+    "PayrollGuidance": "[[offer.payroll.statement]]",
     "Guidance": "Sans donner vos coordonnées, vous obtenez une première réponse immédiate.",
     "Subtitle": "Sans donner vos coordonnées, vous obtenez une première réponse immédiate. Les tarifs indicatifs concernent uniquement le Pack Compta Starter, la paie, la création de Sàrl ou de SA et la domiciliation.",
     "Intro": "Vous pouvez nous contacter directement ou, après la première réponse du chat, demander une offre écrite ou un rappel.",
     "EstimateTitle": "Orientation immédiate",
+    "Outcome": "Estimation indicative selon nos tarifs publiés, puis offre écrite sur demande.",
     "EstimateTips": "Indiquez les écritures annuelles pour la comptabilité, l’effectif pour la paie, la forme juridique et le canton pour une création ou une domiciliation.",
     "Lead": {
         "Title": "Parler à notre agent",
@@ -64,16 +65,15 @@
     "Suggestions": {
         "Title": "Exemples à adapter",
         "Items": [
-            "Combien coûte le Pack Compta Starter pour une Sàrl avec 120 écritures par an ?",
-            "Nous sommes deux à créer une SA à Genève. Le prix inclut-il le notaire et le registre du commerce ?",
-            "Ma Sàrl sans locaux a besoin d’une adresse à Genève. Quel est le tarif annuel de domiciliation ?",
-            "Combien coûte le traitement de la paie pour trois salariés ?"
+            {"service": "accounting", "label": "Comptabilité d’une Sàrl", "question": "Combien coûte le Pack Compta Starter pour une Sàrl avec 120 écritures par an ?"},
+            {"service": "payroll", "label": "Salaires de 3 employés", "question": "Quel est le tarif de la paie pour 3 employés ?"},
+            {"service": "incorporation", "label": "Création d’une Sàrl", "question": "Quel est le prix de la création d’une Sàrl à Genève ?"},
+            {"service": "domiciliation", "label": "Domiciliation à Genève", "question": "Combien coûte la domiciliation d’une Sàrl à Genève par an ?"}
         ],
         "ServiceContext": "Votre demande concerne : {service}",
         "ServiceItems": [
-            "Par où commencer pour le service « {service} » si je dirige une Sàrl à Genève ?",
-            "Je dirige une SA à Lausanne avec 5 salariés. Pour le service « {service} », quelles pièces préparer ?",
-            "Je vis en France et je crée une Sàrl à Genève. Puis-je organiser à distance le service « {service} » ?"
+            {"label": "Premières étapes", "question": "Par où commencer pour le service « {service} » ?"},
+            {"label": "Documents à préparer", "question": "Quels documents préparer pour le service « {service} » ?"}
         ]
     },
     "Disclaimer": "Les réponses sont indicatives. Vous pouvez demander une offre écrite.",

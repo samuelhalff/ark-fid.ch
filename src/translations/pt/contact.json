@@ -18,6 +18,8 @@
         "Phone": "Número de telefone (opcional)",
         "Message": "Mensagem",
         "RequestType": "O que deseja?",
+        "Title": "Escreva-nos",
+        "General": "Pedido geral",
         "WrittenOffer": "Uma proposta escrita",
         "Callback": "Um contacto telefónico",
         "CallbackPhone": "Número de telefone",

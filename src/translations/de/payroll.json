@@ -47,7 +47,7 @@
       "Questions": [
         {
           "Question": "Was kostet die Auslagerung der Lohnbuchhaltung für ein Startup in der Schweiz?",
-          "Answer": "Er hängt von der Zahl der Mitarbeitenden, der Häufigkeit der Mutationen, von Quellensteuer oder Grenzgängern und von variablen Bestandteilen wie Boni oder Überstunden ab. Wir erstellen eine transparente Preisgestaltung nach diesen Kriterien und überprüfen sie, wenn sich Ihre Situation ändert."
+          "Answer": "[[offer.payroll.statement]] Bei einem umfassenderen Mandat berücksichtigen wir für die Offerte Personalbestand, Mutationen, Quellensteuer und variable Vergütungen."
         },
         {
           "Question": "Welche Sozialversicherungsanforderungen müssen Schweizer Arbeitgeber erfüllen (AHV, BVG, UVG)?",
@@ -213,7 +213,7 @@
       },
       {
         "Question": "Wovon hängt der Preis für die ausgelagerte Lohnbuchhaltung ab?",
-        "Answer": "Er hängt von der Zahl der Mitarbeitenden, der Häufigkeit der Mutationen, von Quellensteuer oder Grenzgängern und von variablen Bestandteilen wie Boni oder Überstunden ab. Wir erstellen eine transparente Preisgestaltung nach diesen Kriterien und überprüfen sie, wenn sich Ihre Situation ändert."
+        "Answer": "[[offer.payroll.statement]] Bei einem umfassenderen Mandat berücksichtigen wir für die Offerte Personalbestand, Mutationen, Quellensteuer und variable Vergütungen."
       }
     ]
   }

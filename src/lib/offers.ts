@@ -95,9 +95,12 @@ const starterHeadlines = (p: string): Localized => ({
 
 export const starterHeadline = (locale: Locale) => starterHeadlines(offerPrice("accountingStarter", locale))[locale];
 
+export const starterFirstYearTotal = (locale: Locale) =>
+  formatChf(12 * OFFERS.accountingStarter.amount + FEES.fileOpening, locale);
+
 /** Twelve monthly instalments and one opening fee, before other services. */
 export function starterFirstYear(locale: Locale): string {
-  const total = formatChf(12 * OFFERS.accountingStarter.amount + FEES.fileOpening, locale);
+  const total = starterFirstYearTotal(locale);
   const opening = formatChf(FEES.fileOpening, locale);
   const vat = VAT_EXCLUDED[locale];
   return {
@@ -428,6 +431,19 @@ export function offerConditions(id: OfferId, locale: Locale): string[] {
 export const offerStatement = (id: OfferId, locale: Locale) =>
   [offerSummary(id, locale), ...offerConditions(id, locale)].join(" ");
 
+/** The processing fee is separate from Starter. No per-event fee is published. */
+export function payrollStatement(locale: Locale): string {
+  const price = formatChf(FEES.payrollPerEmployeeMonth, locale);
+  const vat = VAT_EXCLUDED[locale];
+  return {
+    fr: `Le traitement de la paie coûte ${price} par employé et par mois (${vat}), hors Pack Compta Starter. Le conseil RH fait l’objet d’une offre séparée. Pour les entrées et sorties, demandez un devis, car aucun tarif n’est publié.`,
+    en: `Payroll processing costs ${price} per employee per month (${vat}), separate from Pack Compta Starter. HR advice is quoted separately. Ask for a quote for employee onboarding and offboarding, as no price is published for either.`,
+    de: `Die Lohnabrechnung kostet ${price} pro Person und Monat (${vat}) und wird separat vom Pack Compta Starter verrechnet. Für die Personalberatung erstellen wir eine eigene Offerte. Für Ein- und Austritte gibt es keinen veröffentlichten Tarif. Bitte fragen Sie nach einer Offerte.`,
+    es: `El procesamiento de nóminas cuesta ${price} por empleado y mes (${vat}), aparte del Pack Compta Starter. La asesoría de personal se presupuesta por separado. Para altas y bajas, solicite un presupuesto, ya que no hay tarifa publicada.`,
+    pt: `O processamento salarial custa ${price} por colaborador e por mês (${vat}), à parte do Pack Compta Starter. A consultoria de RH tem orçamento próprio. Para admissões e saídas, peça um orçamento, pois não há preço publicado.`,
+  }[locale];
+}
+
 // ---- translation tokens ----
 
 const TOKEN = /\[\[(offer|scope)\.([A-Za-z]+)\.([A-Za-z]+)\]\]/g;
@@ -439,6 +455,7 @@ function resolveToken(match: string, kind: string, key: string, field: string, l
     if (field !== "included" && field !== "excluded" && field !== "note") throw new Error(`Unknown token ${match}`);
     return scopeSentence(key, field, loc);
   }
+  if (key === "payroll" && field === "statement") return payrollStatement(loc);
   if (!(key in OFFERS)) throw new Error(`Unknown offer token ${match}`);
   const id = key as OfferId;
   if (field === "price") return offerPrice(id, loc);
@@ -483,6 +500,7 @@ export function fillOfferTokens<T>(value: T, locale: string): T {
 export function offerFactLines(): string[] {
   return [
     ...OFFER_LIST.map((o) => offerStatement(o.id, "en")),
+    payrollStatement("en"),
     `Formation price, ${scopeSentence("incorporation", "included", "en").replace(/^Included/, "included")}`,
     `Formation price, ${scopeSentence("incorporation", "excluded", "en").replace(/^Not included/, "not included")}`,
   ];

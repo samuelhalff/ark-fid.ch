@@ -1,7 +1,6 @@
 import type { buildContactFormStrings } from "@/src/lib/contact-form-strings";
-import { cn } from "@/src/lib/utils";
 import { Button } from "./button";
-import { LEAD_INTENTS, type LeadIntent } from "@/src/lib/lead-contract";
+import type { LeadIntent } from "@/src/lib/lead-contract";
 
 type ContactFallback = ReturnType<typeof buildContactFormStrings>["fallback"];
 
@@ -19,25 +18,19 @@ export function ContactNoScript({ noScript, telephone, email }: ContactFallback)
 }
 
 export function ContactRequest({
-  labels, value = "offer", disabled, onChange,
+  labels, value = "general", disabled, onChange,
 }: {
-  labels: Record<LeadIntent | "requestType", string>;
-  value?: LeadIntent;
+  labels: Record<LeadIntent | "general" | "requestType", string>;
+  value?: LeadIntent | "general";
   disabled: boolean;
-  onChange?: (intent: LeadIntent) => void;
+  onChange?: (intent?: LeadIntent) => void;
 }) {
+  // A general enquiry uses the existing no-intent path in both contact schemas.
   return (
-    <fieldset disabled={disabled} className="grid min-w-0 gap-2 text-sm sm:grid-cols-2">
+    <fieldset disabled={disabled} className="grid min-w-0 gap-2 text-sm sm:grid-cols-3">
       <legend className="mb-2 font-medium">{labels.requestType}</legend>
-      {LEAD_INTENTS.map((intent) => (
-        <label
-          key={intent}
-          className={cn(
-            "flex min-h-11 items-center gap-3 rounded-lg border px-3",
-            value === intent ? "border-brand bg-brand-soft font-semibold dark:bg-brand/15" : "border-border",
-            !disabled && "cursor-pointer",
-          )}
-        >
+      {(["general", "offer", "callback"] as const).map((intent) => (
+        <label key={intent} className="contact-intent">
           <input
             type="radio"
             className="size-4 shrink-0 accent-primary"
@@ -45,7 +38,7 @@ export function ContactRequest({
             value={intent}
             checked={value === intent}
             disabled={disabled}
-            onChange={onChange && (() => onChange(intent))}
+            onChange={onChange && (() => onChange(intent === "general" ? undefined : intent))}
           />
           {labels[intent]}
         </label>

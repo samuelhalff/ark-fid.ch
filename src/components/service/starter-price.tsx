@@ -1,15 +1,63 @@
 import type { Locale } from "@/src/lib/i18n-locales";
-import { getOfferScope, offerConditions, offerSummary, starterFirstYear, starterHeadline } from "@/src/lib/offers";
-/** Complete, linked by the enclosing accounting directory entry. */
+import {
+  FEES, formatChf, getOfferScope, offerPrice, starterFirstYear, starterFirstYearTotal,
+  starterHeadline, VAT_EXCLUDED,
+} from "@/src/lib/offers";
+
+/** Both figures exclude VAT. The first year includes the one-off opening fee. */
 export function StarterPreview({ locale }: { locale: Locale }) {
-  const [extras, adjustment] = offerConditions("accountingStarter", locale);
+  const price = offerPrice("accountingStarter", locale);
+  const total = starterFirstYearTotal(locale);
+  const [month, year] = {
+    fr: [`Dès ${price}/mois`, `1re année dès ${total}`],
+    en: [`From ${price}/month`, `First year from ${total}`],
+    de: [`Ab ${price}/Monat`, `Erstes Jahr ab ${total}`],
+    es: [`Desde ${price}/mes`, `Primer año desde ${total}`],
+    pt: [`Desde ${price}/mês`, `Primeiro ano desde ${total}`],
+  }[locale];
   return (
-    <span className="grid gap-2 text-sm leading-5">
-      <strong className="text-base leading-6">{offerSummary("accountingStarter", locale)}</strong>
-      <span>{extras}</span>
-      <span>{adjustment}</span>
+    <span className="grid">
+      <strong>{month} · {VAT_EXCLUDED[locale]}</strong>
+      <span>{year}</span>
     </span>
   );
+}
+
+export function DirectoryPrice({ href, locale, quote }: { href: string; locale: Locale; quote: string }) {
+  const vat = VAT_EXCLUDED[locale];
+  switch (href) {
+    case "/services/accounting":
+      return <StarterPreview locale={locale} />;
+    case "/services/payroll": {
+      const unit = {
+        fr: "par employé et par mois", en: "per employee per month", de: "pro Person und Monat",
+        es: "por empleado y mes", pt: "por pessoa e por mês",
+      }[locale];
+      return <>{formatChf(FEES.payrollPerEmployeeMonth, locale)} {unit} · {vat}</>;
+    }
+    case "/services/incorporation": {
+      const terms = {
+        fr: "Notaire inclus, registre en sus", en: "Notary included, registry fees extra",
+        de: "Inkl. Notar, zzgl. Registergebühren", es: "Notario incluido, registro aparte",
+        pt: "Notário incluído, registo à parte",
+      }[locale];
+      return (
+        <>
+          {locale === "de" ? "GmbH" : "Sàrl"} {offerPrice("sarlFormation", locale)} · {locale === "de" ? "AG" : "SA"} {offerPrice("saFormation", locale)}
+          <span className="block text-xs font-normal">{terms} · {vat}</span>
+        </>
+      );
+    }
+    case "/services/domiciliation": {
+      const unit = {
+        fr: "par année civile", en: "per calendar year", de: "pro Kalenderjahr",
+        es: "por año natural", pt: "por ano civil",
+      }[locale];
+      return <>{offerPrice("domiciliation", locale)} {unit} · {vat}</>;
+    }
+    default:
+      return <>{quote}</>;
+  }
 }
 
 export function StarterPrice({ locale }: { locale: Locale }) {

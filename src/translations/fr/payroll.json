@@ -47,7 +47,7 @@
       "Questions": [
         {
           "Question": "Quels sont les coûts d'externalisation de la paie pour une startup en Suisse ?",
-          "Answer": "Il dépend du nombre de collaborateurs, de la fréquence des mutations, de la présence d'impôt à la source ou de frontaliers et des éléments variables comme les bonus ou les heures supplémentaires. Nous établissons une tarification transparente sur ces critères et la revoyons lorsque votre situation évolue."
+          "Answer": "[[offer.payroll.statement]] Pour un mandat plus large, le devis tient compte de l’effectif, des mutations, de l’impôt à la source et des rémunérations variables."
         },
         {
           "Question": "Quelles sont les obligations d'assurances sociales pour les employeurs suisses (AVS, LPP, LAA) ?",
@@ -201,7 +201,7 @@
       },
       {
         "Question": "De quoi dépend le prix de l'externalisation de la paie ?",
-        "Answer": "Il dépend du nombre de collaborateurs, de la fréquence des mutations, de la présence d'impôt à la source ou de frontaliers et des éléments variables comme les bonus ou les heures supplémentaires. Nous établissons une tarification transparente sur ces critères et la revoyons lorsque votre situation évolue."
+        "Answer": "[[offer.payroll.statement]] Pour un mandat plus large, le devis tient compte de l’effectif, des mutations, de l’impôt à la source et des rémunérations variables."
       }
     ]
   }

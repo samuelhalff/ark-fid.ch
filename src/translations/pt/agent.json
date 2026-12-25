@@ -8,11 +8,12 @@
     "Scope": "Preços indicativos para o Pack Compta Starter, a folha de salários, a constituição de uma Sàrl ou SA e a domiciliação. Faça a sua pergunta sem dar os seus contactos.",
     "Tailored": "O assistente dá uma primeira orientação, mas não pode estimar o custo deste serviço. Para uma proposta à medida, indique à equipa as tarefas, o volume e a frequência.",
     "Title": "Estime os custos com o assistente",
-    "PayrollGuidance": "O assistente pode estimar o custo do processamento de salários. A consultoria de recursos humanos é orçamentada à medida.",
+    "PayrollGuidance": "[[offer.payroll.statement]]",
     "Guidance": "Receba orientação imediata sem fornecer os seus dados de contacto.",
     "Subtitle": "Receba orientação imediata sem fornecer os seus dados de contacto. Os preços indicativos estão disponíveis apenas para o Pack Compta Starter, a folha de salários, a constituição de uma Sàrl ou SA e a domiciliação.",
     "Intro": "Pode contactar-nos diretamente ou, após a primeira resposta no chat, pedir uma proposta por escrito ou um contacto telefónico.",
     "EstimateTitle": "Orientação imediata",
+    "Outcome": "Estimativa com base nos preços publicados e, se desejar, proposta escrita.",
     "EstimateTips": "Indique os lançamentos anuais para contabilidade, o número de trabalhadores para salários e a forma jurídica e o cantão para constituição ou domiciliação.",
     "Lead": {
         "Title": "Falar com o nosso assistente",
@@ -64,16 +65,15 @@
     "Suggestions": {
         "Title": "Exemplos editáveis",
         "Items": [
-            "Quanto custa o Pack Compta Starter para uma Sàrl com 120 lançamentos por ano?",
-            "Vamos constituir uma SA em Genebra com dois sócios. O preço inclui o notário e o registo comercial?",
-            "A minha Sàrl não tem instalações próprias. Quanto custa por ano a domiciliação em Genebra?",
-            "Quanto custa processar os salários de três trabalhadores?"
+            {"service": "accounting", "label": "Contabilidade de Sàrl", "question": "Quanto custa o Pack Compta Starter para uma Sàrl com 120 lançamentos por ano?"},
+            {"service": "payroll", "label": "3 salários", "question": "Quanto custa a folha de salários de 3 colaboradores?"},
+            {"service": "incorporation", "label": "Criar uma Sàrl", "question": "Quanto custa constituir uma Sàrl em Genebra?"},
+            {"service": "domiciliation", "label": "Sede em Genebra", "question": "Quanto custa por ano a domiciliação de uma Sàrl em Genebra?"}
         ],
         "ServiceContext": "O seu pedido diz respeito a: {service}",
         "ServiceItems": [
-            "Tenho uma Sàrl em Genebra. Quais são os primeiros passos para o serviço de {service}?",
-            "Dirijo uma SA em Lausana com 5 empregados. Que documentos preparo para o serviço de {service}?",
-            "Vivo em França e vou constituir uma Sàrl em Genebra. Posso tratar do serviço de {service} à distância?"
+            {"label": "Primeiros passos", "question": "Como começar com o serviço de {service}?"},
+            {"label": "Documentos", "question": "Que documentos são necessários para o serviço de {service}?"}
         ]
     },
     "Disclaimer": "As respostas são indicativas. Pode solicitar uma proposta por escrito.",

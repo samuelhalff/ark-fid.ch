@@ -15,7 +15,9 @@ import remarkGfm from "remark-gfm";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { parseFaq, parseHomeFaq } from "./page-faq.ts";
 import { formation } from "./formation.ts";
-import { fillOfferTokens } from "./offers.ts";
+import { servicePriceCard } from "./agent/fees.ts";
+import { SERVICE_PAGES } from "./service-pages.ts";
+import { fillOfferTokens, payrollStatement } from "./offers.ts";
 import { normalizeArticleUiLabels } from "./article-labels.ts";
 import { extractFaqFromContent } from "./articleFaq.ts";
 import { buildFAQPage } from "./structuredData.ts";
@@ -195,10 +197,34 @@ test("only the published offers feature in price prompts", () => {
     assert.ok(agent.Subtitle.startsWith(agent.Guidance + " "), locale);
     assert.ok(agent.Subtitle.includes("Pack Compta Starter"), locale);
     assert.equal(resources.AssistantBlock.Description, agent.Guidance + " " + agent.Intro, locale);
-    assert.match(agent.Suggestions.Items[0], /Pack Compta Starter/);
-    for (const prompt of agent.Suggestions.ServiceItems) {
+    assert.match(agent.Suggestions.Items[0].question, /Pack Compta Starter/);
+    const priced = Object.values(SERVICE_PAGES).filter(servicePriceCard).map(page => page.id);
+    assert.deepEqual(agent.Suggestions.Items.map((item: { service: string }) => item.service).sort(), priced.sort());
+    for (const { label, question } of [...agent.Suggestions.Items, ...agent.Suggestions.ServiceItems]) {
+      assert.ok(label.length > 0 && label.length <= 26 && question.endsWith("?"), label);
+    }
+    for (const { question: prompt } of agent.Suggestions.ServiceItems) {
       assert.ok(prompt.includes("{service}"), locale);
       assert.doesNotMatch(prompt, /budget|coût|price|cost|kostet|presupuesto|orçamento/i);
     }
+  }
+});
+
+test("the Geneva VAT reform article and FAQ date the rates separately from filing changes", () => {
+  const dates = { fr: "1er janvier 2024", en: "1 January 2024", de: "1. Januar 2024", es: "1 de enero de 2024", pt: "1 de janeiro de 2024" };
+  for (const locale of LOCALES) {
+    const article = read(locale, "ressources").Articles.find((a: { slug: string }) => a.slug === "impacts-tva-2025-geneve-pme");
+    const rates = article.content.split("\n").filter((line: string) => /8[.,]1\s*%/.test(line));
+    assert.equal(rates.length, 2, locale);
+    for (const line of rates) assert.ok(line.includes(dates[locale]), locale);
+    assert.doesNotMatch(article.content, /1\.1\.2025/);
+    assert.ok(!article.content.includes(dates[locale].replace("2024", "2025")));
+  }
+});
+
+test("payroll FAQs distinguish processing from unpriced services", () => {
+  for (const locale of LOCALES) {
+    const payroll = fillOfferTokens(read(locale, "payroll"), locale);
+    assert.ok(payroll.Faq.Questions.at(-1).Answer.startsWith(payrollStatement(locale)), locale);
   }
 });

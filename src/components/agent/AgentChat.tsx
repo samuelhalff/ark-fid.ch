@@ -152,8 +152,6 @@ export type AgentChatStrings = {
   };
   suggestions: {
     title: string;
-    /** "{service}" is replaced by the name of the service page the visitor came from. */
-    serviceContext?: string;
   };
   disclaimer: string;
   /** One-line notice about the attribution sent with the lead. */
@@ -203,18 +201,16 @@ const fetchWithTimeout = async (
   }
 };
 
+export type Suggestion = { label: string; question: string; service?: string };
+
 export default function AgentChat({
   strings,
   suggestions,
-  serviceSuggestions = [],
-  serviceNames = {},
+  contexts,
 }: {
   strings: AgentChatStrings;
-  suggestions: string[];
-  /** Templates with "{service}", used when the page was opened from a service page. */
-  serviceSuggestions?: string[];
-  /** Allowlisted service id → its name (the contact form's subject list). */
-  serviceNames?: Record<string, string>;
+  suggestions: Suggestion[];
+  contexts: Record<string, { title: string; drafts: Suggestion[] }>;
 }) {
   const hydrated = useHydrated();
   const [contact, setContact] = useState<ContactInfo>(defaultContact);
@@ -565,8 +561,8 @@ export default function AgentChat({
 
   useEffect(() => {
     const id = toContactServiceId(new URLSearchParams(window.location.search).get("service"));
-    if (id && serviceNames[id]) setService(id);
-  }, [serviceNames]);
+    if (id && contexts[id]) setService(id);
+  }, [contexts]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -1387,11 +1383,8 @@ export default function AgentChat({
     });
   };
 
-  const serviceName = service ? serviceNames[service] : "";
-  const shownSuggestions =
-    serviceName && serviceSuggestions.length
-      ? serviceSuggestions.map((item) => item.replace("{service}", serviceName))
-      : suggestions;
+  const context = service ? contexts[service] : null;
+  const shownSuggestions = context?.drafts ?? suggestions;
 
   return (
     <>
@@ -1516,9 +1509,9 @@ export default function AgentChat({
               {strings.lead.received}
             </p>
           )}
-          {serviceName && strings.suggestions.serviceContext && messages.length === 0 && (
+          {context && messages.length === 0 && (
             <p className="mb-2 text-xs text-muted-foreground">
-              {strings.suggestions.serviceContext.replace("{service}", serviceName)}
+              {context.title}
             </p>
           )}
           {leadConfirmed && leadCreated && (
@@ -1669,16 +1662,16 @@ export default function AgentChat({
                 <p className="text-xs font-semibold text-foreground">
                   {strings.suggestions.title}
                 </p>
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {shownSuggestions.map((item) => (
+                <div className="grid auto-rows-fr grid-cols-2 gap-2">
+                  {shownSuggestions.map(({ label, question }) => (
                     <button
-                      key={item}
+                      key={label}
                       type="button"
-                      onClick={() => applySuggestion(item)}
+                      onClick={() => applySuggestion(question)}
                       className="min-h-11 rounded-xl bg-surface-warm px-3 py-2 text-left text-sm hover:underline"
                       disabled={sending}
                     >
-                      {item}
+                      {label}
                     </button>
                   ))}
                 </div>

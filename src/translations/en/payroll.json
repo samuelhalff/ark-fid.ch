@@ -47,7 +47,7 @@
       "Questions": [
         {
           "Question": "What are the costs of outsourcing payroll for a startup in Switzerland?",
-          "Answer": "It depends on the number of employees, how often there are changes, whether there is withholding tax or cross-border workers, and variable items such as bonuses or overtime. We set transparent pricing on these criteria and review it when your situation changes."
+          "Answer": "[[offer.payroll.statement]] For a broader mandate, the quote takes account of headcount, staff changes, withholding tax and variable pay."
         },
         {
           "Question": "What social insurance requirements must Swiss employers comply with (AVS, LPP, LAA)?",
@@ -177,7 +177,7 @@
       },
       {
         "Question": "What determines the price of payroll outsourcing?",
-        "Answer": "It depends on the number of employees, how often there are changes, whether there is withholding tax or cross-border workers, and variable items such as bonuses or overtime. We set transparent pricing on these criteria and review it when your situation changes."
+        "Answer": "[[offer.payroll.statement]] For a broader mandate, the quote takes account of headcount, staff changes, withholding tax and variable pay."
       }
     ]
   }

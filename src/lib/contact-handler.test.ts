@@ -229,6 +229,16 @@ test("callbacks require a trimmed phone in the browser and handler, written offe
   assert.equal((await post(offer)).status, 200);
 });
 
+test("a general enquiry keeps its service subject without a quote or callback request", async () => {
+  const { calls, post } = setup();
+  assert.equal((await post({ ...valid, subject: "payroll" })).status, 200);
+  for (const item of [calls.odoo[0], calls.formspark[0]]) {
+    const received = item as Record<string, unknown>;
+    assert.equal(received.subject, "payroll");
+    assert.equal(received.message, valid.message);
+  }
+});
+
 test("the request reaches both recipients, preserving subject and distinguishing retries", async () => {
   const { calls, post } = setup();
   const body = { ...valid, subject: "payroll", phone: " +41 22 000 00 00 ", submissionId: "a".repeat(32) };

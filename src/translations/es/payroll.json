@@ -47,7 +47,7 @@
       "Questions": [
         {
           "Question": "¿Cuáles son los costos de externalizar la nómina para una startup en Suiza?",
-          "Answer": "Depende del número de empleados, de la frecuencia de los cambios, de la presencia de retención en la fuente o de transfronterizos y de elementos variables como bonus u horas extra. Establecemos una tarificación transparente según esos criterios y la revisamos cuando cambia su situación."
+          "Answer": "[[offer.payroll.statement]] Para un encargo más amplio, el presupuesto tiene en cuenta la plantilla, los cambios de personal, la retención en la fuente y la remuneración variable."
         },
         {
           "Question": "¿Qué requisitos de seguros sociales deben cumplir los empleadores suizos (AVS, LPP, LAA)?",
@@ -209,7 +209,7 @@
       },
       {
         "Question": "¿De qué depende el precio de externalizar las nóminas?",
-        "Answer": "Depende del número de empleados, de la frecuencia de los cambios, de la presencia de retención en la fuente o de transfronterizos y de elementos variables como bonus u horas extra. Establecemos una tarificación transparente según esos criterios y la revisamos cuando cambia su situación."
+        "Answer": "[[offer.payroll.statement]] Para un encargo más amplio, el presupuesto tiene en cuenta la plantilla, los cambios de personal, la retención en la fuente y la remuneración variable."
       }
     ]
   }

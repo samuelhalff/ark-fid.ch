@@ -118,7 +118,7 @@ export default async function ServicesPage(
       <section className="mx-auto mt-10 max-w-3xl">
         <ContactForm
           locale={locale}
-          strings={{ ...contactStrings, title: agent("Request") }}
+          strings={contactStrings}
         />
       </section>
     </div>

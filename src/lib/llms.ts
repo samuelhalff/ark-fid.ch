@@ -3,7 +3,7 @@
  * page list as the sitemap and /llms-full.txt (src/lib/public-pages.ts):
  * absolute, localized Markdown links, dates taken from the content.
  */
-import { SITE_URL, assistantSummary, pageUrl, publicPages, type PublicLocale, type PublicPage } from "./public-pages";
+import { SITE_URL, assistantSummary, contactRequirements, pageUrl, publicPages, type PublicLocale, type PublicPage } from "./public-pages";
 import { arkOrganization } from "./structuredData";
 import { formationSummary } from "./formation";
 import { offerFactLines } from "./offers";
@@ -109,7 +109,7 @@ function requestChannels(): string {
     "## How to request a quote",
     "",
     `- Immediate guidance from the assistant, ${both("/agent")}. ${assistantSummary("en")}`,
-    `- Contact form, ${both("/contact")}: written request to the Geneva team. Phone ${arkOrganization.telephone}, email ${arkOrganization.email}.`,
+    `- Contact form, ${both("/contact")}. ${contactRequirements.en} Phone ${arkOrganization.telephone}, email ${arkOrganization.email}.`,
   ].join("\n");
 }
 

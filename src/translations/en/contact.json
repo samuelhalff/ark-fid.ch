@@ -18,6 +18,8 @@
         "Phone": "Phone number (optional)",
         "Message": "Message",
         "RequestType": "What would you like?",
+        "Title": "Send us a message",
+        "General": "General enquiry",
         "WrittenOffer": "A written offer",
         "Callback": "A callback",
         "CallbackPhone": "Phone number",

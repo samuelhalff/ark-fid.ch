@@ -16,7 +16,7 @@ import { buildAgentSystemPrompt } from "./agent/system-prompt.ts";
 import { llmsTxt } from "./llms.ts";
 import { llmsFullTxt } from "./llms-full.ts";
 import { PUBLIC_LOCALES, canonicalLinks, canonicalUrl, pageUrl, publicPages } from "./public-pages.ts";
-import { fillOfferTokens, offerPrice, offerStatement } from "./offers.ts";
+import { fillOfferTokens, offerPrice, offerStatement, payrollStatement } from "./offers.ts";
 
 const txt = llmsTxt();
 const full = llmsFullTxt();
@@ -87,6 +87,15 @@ test("llms-full.txt keeps the fictional-example label next to every scenario", (
     const block = full.split("\n---\n").find((b) => b.includes(`URL: https://ark-fid.ch/fr/services/${slug}/`));
     assert.match(block ?? "", /\*\*Exemple fictif 1\.\*\*/, `fr/${slug}`);
   }
+});
+
+test("both extracts describe required contact fields and separate payroll pricing", () => {
+  for (const output of [txt, full]) {
+    assert.match(output, /name, email, message and consent to be contacted.*phone number is required only for a callback/);
+    assert.ok(output.includes(payrollStatement("en")));
+  }
+  assert.match(full, /nom, votre e-mail, un message et votre accord.*téléphone est obligatoire uniquement pour un rappel/);
+  assert.ok(full.includes(payrollStatement("fr")));
 });
 
 test("the assistant is a request channel next to the contact form", () => {

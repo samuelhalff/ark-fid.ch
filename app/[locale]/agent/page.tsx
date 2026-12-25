@@ -5,7 +5,7 @@ import StructuredData from "@/src/components/seo/StructuredData";
 import { arkEntityIds, buildBreadcrumbList, buildSoftwareApplication, buildServiceSchema } from "@/src/lib/structuredData";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { generateMetadataForPage } from "@/src/lib/metadata";
-import AgentChat from "@/src/components/agent/AgentChat";
+import AgentChat, { type Suggestion } from "@/src/components/agent/AgentChat";
 import services from "@/app/[locale]/home/components/services-items";
 
 export const revalidate = false;
@@ -35,27 +35,17 @@ export default async function AgentPage(props: { params: Promise<{ locale: strin
     return typeof value === "string" && value !== key ? value : fallback;
   };
 
-  const defaultSuggestions = [
-    "Estimate the cost for domiciliation in Geneva",
-    "What documents are needed to incorporate a company in Switzerland?",
-    "We need payroll for 12 employees—what's the next step?",
-  ];
-  const suggestionsRaw = t("Suggestions.Items");
-  const suggestions = Array.isArray(suggestionsRaw)
-    ? suggestionsRaw.filter((item) => typeof item === "string")
-    : defaultSuggestions;
-
-  const serviceSuggestionsRaw = t("Suggestions.ServiceItems");
-  const serviceSuggestions = Array.isArray(serviceSuggestionsRaw)
-    ? serviceSuggestionsRaw.filter((item) => typeof item === "string")
-    : [];
-  // Service ids of ?service=<id> (allowlisted in AgentChat with src/lib/contact-service.ts) → names.
-  const serviceNames = Object.fromEntries(
-    services.map((service) => [
-      service.href.replace("/services/", ""),
-      tServices(service.titleKey) as string,
-    ]),
-  );
+  // Keep each draft paired with its short label. Expand service templates on the server.
+  const suggestions: Suggestion[] = t("Suggestions.Items");
+  const templates: Suggestion[] = t("Suggestions.ServiceItems");
+  const contexts = Object.fromEntries(services.map(({ href, titleKey }) => {
+    const name = tServices(titleKey);
+    const id = href.replace("/services/", "");
+    const priced = suggestions.find(item => item.service === id);
+    const drafts = templates.map(({ label, question }) => ({ label, question: question.replace("{service}", name) }));
+    if (priced) drafts[0] = priced;
+    return [id, { title: t("Suggestions.ServiceContext").replace("{service}", name), drafts }];
+  }));
   const contactText = (key: string, fallback: string) => {
     const value = tContact(key);
     return typeof value === "string" && value !== key ? value : fallback;
@@ -164,7 +154,6 @@ export default async function AgentPage(props: { params: Promise<{ locale: strin
     },
     suggestions: {
       title: text("Suggestions.Title", "Examples to adapt before sending"),
-      serviceContext: text("Suggestions.ServiceContext", "Your request concerns: {service}"),
     },
     disclaimer: text(
       "Disclaimer",
@@ -187,16 +176,12 @@ export default async function AgentPage(props: { params: Promise<{ locale: strin
               <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
                 {text("Title", "Immediate guidance")}
               </h1>
-              <p className="my-4 max-w-[65ch] text-base leading-6">{t("Scope")}</p>
-              <p data-agent-estimate-tips className="text-sm leading-6 text-muted-foreground">
-                {text("EstimateTips", "")}
-              </p>
+              <p className="mt-3 max-w-[60ch] text-base leading-6">{t("Outcome")}</p>
             </div>
             <AgentChat
               strings={chatStrings}
               suggestions={suggestions}
-              serviceSuggestions={serviceSuggestions}
-              serviceNames={serviceNames}
+              contexts={contexts}
             />
             <p className="px-5 text-sm leading-6 text-muted-foreground sm:px-8 group-has-[[role=log]:not([hidden])]/chat:hidden">
               {t("Intro")}{" "}
