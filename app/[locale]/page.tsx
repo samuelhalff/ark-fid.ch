@@ -172,7 +172,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
       {/* Closing call to action, server-rendered: the former client-only
           form left an empty placeholder until its script ran (cookies
           refused, slow JS). The form lives on the contact page. */}
-      <section id="contact" className="mx-auto w-full max-w-[900px] px-5 py-10 sm:px-8">
+      <section id="contact" className="mx-auto w-full max-w-[900px] px-5 pb-12 sm:px-8">
         <CtaBanner
           variant="warm"
           className="rounded-[28px] p-6 sm:p-8"
