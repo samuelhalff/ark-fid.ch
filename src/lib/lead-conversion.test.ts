@@ -30,7 +30,7 @@ test("the first question travels whole with the lead-only call (longer than the 
   const messages = leadOnlyMessages(`  ${question}  `, AGENT_CHAT_MESSAGE_MAX_LENGTH);
   assert.deepEqual(messages, [{ role: "user", content: question }]);
 
-  const parsed = parseAgentChatRequest({ email: "jeanne@bluewin.ch", name: "Jeanne", leadOnly: true, messages });
+  const parsed = parseAgentChatRequest({ email: "jeanne@bluewin.ch", name: "Jeanne", leadOnly: true, leadIntent: "offer", messages });
   assert.equal(parsed.success, true);
   if (parsed.success) {
     const last = parsed.data.messages?.filter((m) => m.role === "user").at(-1)?.content;
