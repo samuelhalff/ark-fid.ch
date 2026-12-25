@@ -170,27 +170,29 @@ export default function WhatsAppLink({
   if (!desktop) return null;
 
   return (
-    <a
-      ref={floatingRef}
-      href={WHATSAPP_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${ctaLabel} ${WHATSAPP_NUMBER}`}
-      onClick={() =>
-        trackEvent("contact_channel_click", {
-          channel: "whatsapp",
-          placement: "floating",
-        })
-      }
-      className={cn(
-        "whatsapp-float-entry group fixed right-4 z-40 bottom-[var(--floating-secondary-bottom)] flex size-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-md transition-colors duration-200 hover:bg-[#1da851] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:right-6",
-        className
-      )}
-    >
-      <WhatsAppIcon className="relative size-5" />
-      <span className="sr-only">
-        {badgeText} - {ctaLabel}
-      </span>
-    </a>
+    <aside aria-label={ctaLabel}>
+      <a
+        ref={floatingRef}
+        href={WHATSAPP_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${ctaLabel} ${WHATSAPP_NUMBER}`}
+        onClick={() =>
+          trackEvent("contact_channel_click", {
+            channel: "whatsapp",
+            placement: "floating",
+          })
+        }
+        className={cn(
+          "whatsapp-float-entry group fixed right-4 z-40 bottom-[var(--floating-secondary-bottom)] flex size-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-md transition-colors duration-200 hover:bg-[#1da851] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:right-6",
+          className
+        )}
+      >
+        <WhatsAppIcon className="relative size-5" />
+        <span className="sr-only">
+          {badgeText} - {ctaLabel}
+        </span>
+      </a>
+    </aside>
   );
 }
