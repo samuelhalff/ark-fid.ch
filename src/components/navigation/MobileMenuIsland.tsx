@@ -1,7 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { NavData } from "@/src/components/navigation/types";
-import dynamic from "next/dynamic";
 import { cn } from "@/src/lib/utils";
 import { List, X } from "@/src/components/icons/lite-icons";
 
@@ -10,10 +9,16 @@ import { List, X } from "@/src/components/icons/lite-icons";
 // or focuses the menu button, or at the latest when they press it. The button
 // itself is rendered here, so it is the same element before and after the
 // panel's code arrives (focus stays on it and returns to it on close).
-const MobileMenu = dynamic(
-  () => import("@/src/components/navigation/MobileMenu"),
-  { ssr: false },
-);
+type MobileMenuModule = typeof import("@/src/components/navigation/MobileMenu");
+type MobileMenuPanel = MobileMenuModule["default"];
+let menuPromise: Promise<MobileMenuModule> | null = null;
+const loadMenu = () => {
+  menuPromise ??= import("@/src/components/navigation/MobileMenu").catch((error) => {
+    menuPromise = null; // the next intent retries
+    throw error;
+  });
+  return menuPromise;
+};
 
 // The classes of buttonVariants({ variant: "ghost" }) (src/components/ui/button.tsx),
 // written out so the header does not ship cva and the Radix Slot on every page.
@@ -28,9 +33,16 @@ export default function MobileMenuIsland({
   navData: NavData;
 }) {
   const [shouldRender, setShouldRender] = useState(false);
-  const [wanted, setWanted] = useState(false);
+  const [Panel, setPanel] = useState<MobileMenuPanel | null>(null);
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+
+  const warm = useCallback(() => {
+    loadMenu().then(
+      (mod) => setPanel(() => mod.default),
+      () => setOpen(false), // no panel to show: do not stay "opening"
+    );
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
@@ -50,7 +62,8 @@ export default function MobileMenuIsland({
 
   if (!shouldRender) return null;
 
-  const warm = () => setWanted(true);
+  // Pressed before the panel's code arrived: opening, not open yet.
+  const pending = open && !Panel;
 
   return (
     <>
@@ -64,15 +77,19 @@ export default function MobileMenuIsland({
           open ? "text-primary" : "hover:text-primary",
         )}
         aria-haspopup="dialog"
-        aria-expanded={open}
+        aria-expanded={open && !!Panel}
+        aria-busy={pending || undefined}
         aria-controls="mobile-menu-panel"
         aria-label={open ? "Close menu" : "Open menu"}
         onPointerEnter={warm}
         onPointerDown={warm}
         onTouchStart={warm}
         onFocus={warm}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && pending) setOpen(false);
+        }}
         onClick={() => {
-          setWanted(true);
+          warm();
           setOpen((current) => !current);
         }}
       >
@@ -82,8 +99,8 @@ export default function MobileMenuIsland({
           <List aria-hidden className="h-6 w-6" />
         )}
       </button>
-      {wanted ? (
-        <MobileMenu
+      {Panel ? (
+        <Panel
           locale={locale}
           navData={navData}
           open={open}
