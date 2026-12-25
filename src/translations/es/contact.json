@@ -24,6 +24,8 @@
         "Subject": "Asunto (opcional)",
         "ChooseSubject": "Elegir un asunto",
         "Loading": "Cargando el formulario…",
+        "LoadError": "No se pudo cargar el formulario. Vuelva a intentarlo o llámenos.",
+        "NoScript": "Este formulario requiere JavaScript. Puede contactarnos por teléfono o correo electrónico.",
         "MessageHelp": "Describa brevemente lo que necesita.",
         "AccountingHelp": "Para la contabilidad, indique el número aproximado de asientos al año. Si no lo sabe, indique cuántas facturas tiene al mes.",
         "PayrollHelp": "Para las nóminas, indique el número de empleados. Para consultas de recursos humanos, describa su situación.",

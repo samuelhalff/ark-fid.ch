@@ -1,8 +1,7 @@
 import type { buildContactFormStrings } from "@/src/lib/contact-form-strings";
-import { arkOrganization } from "@/src/lib/structuredData";
 import { hydrationPendingLabel } from "@/src/lib/hydration-label";
 import type { Locale } from "@/src/lib/i18n-locales";
-import { ContactRequest, ContactSubmit } from "./contact-request";
+import { ContactNoScript, ContactRequest, ContactSubmit } from "./contact-request";
 import ContactFormLoader from "./contact-form-loader";
 import { Card, CardContent } from "./card";
 import { Input } from "./input";
@@ -26,13 +25,14 @@ export default function LazyContactForm({
       <p className="mb-8 text-muted-foreground">{strings.subtitle}</p>
       <Card>
         <CardContent>
+          <ContactNoScript {...strings.fallback} />
           <form method="dialog" id="contact-form" aria-busy="true" className="ph-no-capture flex flex-col gap-5 text-sm">
             <div className="flex flex-wrap justify-between gap-1 text-muted-foreground">
               <p>{labels.requiredFields}</p>
               <p role="status">
                 {loading}{" "}
                 <a href="tel:+41225125050" className="underline">
-                  {arkOrganization.telephone}
+                  {strings.fallback.telephone}
                 </a>
               </p>
             </div>

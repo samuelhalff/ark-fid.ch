@@ -190,6 +190,14 @@ test("lazy and direct contact forms guard early activation without dimming the b
       const html = await new Response(stream).text();
       assert.doesNotMatch(html, /<div hidden|<template|animate-pulse|min-h-96/);
       const doc = parseDocument(html);
+      const [fallback] = DomUtils.getElementsByTagName("noscript", doc);
+      for (const message of [strings.fallback.noScript, strings.fallback.loadError]) {
+        assert.ok(message?.trim() && !message.startsWith("Form."), locale);
+      }
+      assert.ok(DomUtils.textContent(fallback).includes(strings.fallback.noScript));
+      assert.deepEqual(DomUtils.getElementsByTagName("a", fallback).map(a => a.attribs.href),
+        ["tel:+41225125050", "mailto:info@ark-fid.ch"]);
+      assert.match(DomUtils.textContent(fallback), /#contact-form\[method="dialog"\] \{ display: none;/);
       const forms = DomUtils.getElementsByTagName("form", doc);
       assert.equal(forms.length, 1);
       const [form] = forms;

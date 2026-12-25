@@ -332,7 +332,7 @@ const SPECS: Spec[] = [
   { path: "/services", rubric: (l) => nav(l, "Services"), lead: (l) => [offerStatement("accountingStarter", l), assistantSummary(l)].join(" "), sections: [{ ns: "servicesItems" }] },
   ...SERVICES.map(([p, ns]): Spec => ({ path: p, rubric: (l) => nav(l, "Services"), sections: [{ ns }], after: (l) => offerScopeMarkdown(ns, l) })),
   { path: "/partners", rubric: (l) => nav(l, "Our partners"), sections: [{ ns: "partners" }] },
-  { path: "/contact", rubric: (l) => nav(l, "Contact"), lead: (l) => contactLead(l), sections: [{ ns: "contact", only: ["Title", "Subtitle"] }] },
+  { path: "/contact", rubric: (l) => nav(l, "Contact"), lead: (l) => contactLead(l), sections: [{ ns: "contact", only: ["Title"] }] },
   { path: "/agent", rubric: (l) => nav(l, "Contact"), lead: (l) => agentLead(l), sections: [] },
   { path: "/ressources", rubric: (l) => nav(l, "Ressources"), sections: [{ ns: "ressources", only: ["IntroLead", "IntroText"] }],
     after: (l) => `[${str(readNs(l, "ressources")?.ArticlesTitle)}](${pageUrl("/ressources/articles", l)})` },

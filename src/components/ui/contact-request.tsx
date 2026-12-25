@@ -1,6 +1,22 @@
+import type { buildContactFormStrings } from "@/src/lib/contact-form-strings";
 import { cn } from "@/src/lib/utils";
 import { Button } from "./button";
 import { LEAD_INTENTS, type LeadIntent } from "@/src/lib/lead-contract";
+
+type ContactFallback = ReturnType<typeof buildContactFormStrings>["fallback"];
+
+export function ContactNoScript({ noScript, telephone, email }: ContactFallback) {
+  return (
+    <noscript>
+      <style>{`#contact-form[method="dialog"] { display: none; }`}</style>
+      <p className="text-sm">{noScript}</p>
+      <div className="mt-2 flex flex-wrap gap-4">
+        <a className="underline" href="tel:+41225125050">{telephone}</a>
+        <a className="underline" href={`mailto:${email}`}>{email}</a>
+      </div>
+    </noscript>
+  );
+}
 
 export function ContactRequest({
   labels, value = "offer", disabled, onChange,

@@ -24,6 +24,8 @@
         "Subject": "Subject (optional)",
         "ChooseSubject": "Choose a subject",
         "Loading": "Loading the form…",
+        "LoadError": "The form could not load. Try again or call us.",
+        "NoScript": "This form requires JavaScript. You can reach us by phone or email.",
         "MessageHelp": "Briefly describe what you need.",
         "AccountingHelp": "For accounting, estimate the number of entries per year. If you’re unsure, give the number of invoices per month.",
         "PayrollHelp": "For payroll, tell us how many employees you have. For HR advice, describe your situation.",

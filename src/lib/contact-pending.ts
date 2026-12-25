@@ -11,4 +11,5 @@ export const CONTACT_PENDING_SCRIPT = `document.addEventListener("click",functio
   e.stopPropagation();
   var notice=document.getElementById("contact-loading");
   if(notice)notice.hidden=false;
+  b.dispatchEvent(new Event("contact-retry",{bubbles:true}));
 },true);`;

@@ -684,9 +684,12 @@ body:has([aria-modal="true"]) .agent-whatsapp {
   font-display: swap;
 }
 
+[data-contact-failed] #contact-form [role="status"] {
+  display: none;
+}
 /* Keep the same contrast while the form is loading. */
 #contact-form :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
-  border-color: oklch(var(--foreground) / 0.35);
+  border-color: oklch(var(--foreground) / 0.5);
 }
 #contact-form[method="dialog"] :is(input, textarea, select) {
   cursor: progress;

@@ -24,6 +24,8 @@
         "Subject": "Sujet (facultatif)",
         "ChooseSubject": "Choisir un sujet",
         "Loading": "Chargement du formulaire…",
+        "LoadError": "Le formulaire n’a pas pu se charger. Réessayez ou appelez-nous.",
+        "NoScript": "Ce formulaire nécessite JavaScript. Vous pouvez nous contacter par téléphone ou par e-mail.",
         "MessageHelp": "Décrivez votre besoin en quelques mots.",
         "AccountingHelp": "Pour la comptabilité, estimez le nombre d’écritures par an. Si vous ne le connaissez pas, indiquez le nombre de factures par mois.",
         "PayrollHelp": "Pour la paie, indiquez le nombre de salariés. Pour une question RH, décrivez votre situation.",

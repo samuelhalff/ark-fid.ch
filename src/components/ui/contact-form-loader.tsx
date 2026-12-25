@@ -11,6 +11,7 @@ export default function ContactFormLoader({
 }: ComponentProps<typeof ContactForm> & { children: ReactNode }) {
   const container = useRef<HTMLDivElement | null>(null);
   const [Form, setForm] = useState<typeof ContactForm | null>(null);
+  const [failed, setFailed] = useState(false);
 
   // The keyed wrapper's ref detaches just before removal, even when the
   // transition suspends and focus changes while the import is pending.
@@ -35,9 +36,18 @@ export default function ContactFormLoader({
 
   useEffect(() => {
     const node = container.current;
+    const form = node?.querySelector("form");
     let disposed = false;
+    // The pre-hydration guard consumes clicks, including Enter and Space,
+    // and forwards contact-retry without replaying a submission.
+    const triggers = ["pointerdown", "focusin", "contact-retry"];
+    const stopRetry = () => {
+      for (const type of triggers) form?.removeEventListener(type, load);
+    };
     const load = () => {
       observer?.disconnect();
+      stopRetry();
+      setFailed(false);
       void import("./contact-form").then(
         (module) => {
           // Keep the current fields visible even if the first interactive render suspends.
@@ -45,8 +55,8 @@ export default function ContactFormLoader({
         },
         () => {
           if (!disposed) {
-            node?.addEventListener("pointerdown", load, { once: true });
-            node?.addEventListener("focusin", load, { once: true });
+            setFailed(true);
+            for (const type of triggers) form?.addEventListener(type, load);
           }
         },
       );
@@ -65,14 +75,19 @@ export default function ContactFormLoader({
     return () => {
       disposed = true;
       observer?.disconnect();
-      node?.removeEventListener("focusin", load);
-      node?.removeEventListener("pointerdown", load);
+      stopRetry();
     };
   }, []);
 
   return (
-    <div key={Form ? "ready" : "pending"} ref={attach}>
+    <div key={Form ? "ready" : "pending"} ref={attach} data-contact-failed={failed || undefined}>
       {Form ? <Form strings={strings} pendingField={pending} /> : children}
+      {failed && (
+        <p role="alert" className="mt-3 text-sm">
+          {strings.fallback.loadError}{" "}
+          <a href="tel:+41225125050" className="underline">{strings.fallback.telephone}</a>
+        </p>
+      )}
     </div>
   );
 }

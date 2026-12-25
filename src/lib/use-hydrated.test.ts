@@ -43,16 +43,23 @@ test("early contact activations reveal the notice without replay or interception
     },
     getElementById: (id: string) => id === "contact-loading" ? notice : null,
   };
-  runInNewContext(CONTACT_PENDING_SCRIPT, { document });
+  runInNewContext(CONTACT_PENDING_SCRIPT, { document, Event });
   for (const pending of [true, true, false]) {
     notice.hidden = true;
     const event = new Event("click", { cancelable: true, bubbles: true });
-    const target = { closest: (selector: string) => pending && selector === "button[data-contact-pending]" };
+    const retries: string[] = [];
+    const button = new EventTarget();
+    button.addEventListener("contact-retry", (e) => {
+      assert.ok(e.bubbles);
+      retries.push(e.type);
+    });
+    const target = { closest: (selector: string) => pending && selector === "button[data-contact-pending]" && button };
     Object.defineProperty(event, "target", { value: target });
     click(event);
     assert.equal(event.defaultPrevented, pending);
     assert.equal(event.cancelBubble, pending);
     assert.equal(notice.hidden, !pending);
+    assert.deepEqual(retries, pending ? ["contact-retry"] : []);
   }
 });
 

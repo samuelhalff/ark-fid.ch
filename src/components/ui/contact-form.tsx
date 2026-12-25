@@ -36,7 +36,7 @@ import {
   type Resolver,
 } from "react-hook-form";
 import type { z } from "zod";
-import { ContactRequest, ContactSubmit } from "./contact-request";
+import { ContactNoScript, ContactRequest, ContactSubmit } from "./contact-request";
 import { Input } from "@/src/components/ui/input";
 import { Textarea } from "@/src/components/ui/textarea";
 import { Turnstile } from "@/src/components/tax-questionnaire/Turnstile";
@@ -106,6 +106,7 @@ interface ContactFormProps {
   strings: {
     title: string;
     subtitle: string;
+    fallback: React.ComponentProps<typeof ContactNoScript>;
     labels: {
       name: string;
       companyName: string;
@@ -591,6 +592,7 @@ const ContactForm: FC<ContactFormProps> = ({
                 {strings.toasts.success}
               </p>
             ) : null}
+            {!hydrated && <ContactNoScript {...strings.fallback} />}
             <Form {...form}>
               <form
                 ref={formRef}
