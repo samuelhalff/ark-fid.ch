@@ -1,0 +1,404 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ark Fiduciaire//Calendrier 2027//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Steuer- und Sozialtermine 2027 – Waadt (Ark Fiduciaire)
+X-WR-TIMEZONE:Europe/Zurich
+BEGIN:VEVENT
+UID:avs-declaration-salaires-2026-20270130-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:AHV/IV/EO: Lohnbescheinigung 2026 an die Ausgleichskasse
+DESCRIPTION:30. Januar nach Ende des Beitragsjahres\; danach Verzugszinsen 
+ auf einer Differenz.\nQuelle: Mémento AVS/AI 2.01\, état au 1er janvier 
+ 2026 (Centre d'information AVS/AI) https://www.ahv-iv.ch/p/2.01.f\nFrist v
+ orbehaltlich Verlängerung oder Verschiebung durch die Behörde\; Quelle p
+ rüfen.\nhttps://ark-fid.ch/de/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-trimestriels-20270110-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:AHV/IV/EO: Akontobeiträge des Quartals (Lohnsumme bis 200 000 Fran
+ ken)
+DESCRIPTION:Vierteljährlich\, wenn die jährliche Lohnsumme 200 000 Franke
+ n nicht übersteigt\, spätestens am 10. Tag nach Quartalsende.\nQuelle: M
+ émento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS/
+ AI) https://www.ahv-iv.ch/p/2.01.f\nFrist vorbehaltlich Verlängerung oder
+  Verschiebung durch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/
+ calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-trimestriels-20270410-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270410
+DTEND;VALUE=DATE:20270411
+SUMMARY:AHV/IV/EO: Akontobeiträge des Quartals (Lohnsumme bis 200 000 Fran
+ ken)
+DESCRIPTION:Vierteljährlich\, wenn die jährliche Lohnsumme 200 000 Franke
+ n nicht übersteigt\, spätestens am 10. Tag nach Quartalsende.\nQuelle: M
+ émento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS/
+ AI) https://www.ahv-iv.ch/p/2.01.f\nFrist vorbehaltlich Verlängerung oder
+  Verschiebung durch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/
+ calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-trimestriels-20270710-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270710
+DTEND;VALUE=DATE:20270711
+SUMMARY:AHV/IV/EO: Akontobeiträge des Quartals (Lohnsumme bis 200 000 Fran
+ ken)
+DESCRIPTION:Vierteljährlich\, wenn die jährliche Lohnsumme 200 000 Franke
+ n nicht übersteigt\, spätestens am 10. Tag nach Quartalsende.\nQuelle: M
+ émento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS/
+ AI) https://www.ahv-iv.ch/p/2.01.f\nFrist vorbehaltlich Verlängerung oder
+  Verschiebung durch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/
+ calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-trimestriels-20271010-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20271010
+DTEND;VALUE=DATE:20271011
+SUMMARY:AHV/IV/EO: Akontobeiträge des Quartals (Lohnsumme bis 200 000 Fran
+ ken)
+DESCRIPTION:Vierteljährlich\, wenn die jährliche Lohnsumme 200 000 Franke
+ n nicht übersteigt\, spätestens am 10. Tag nach Quartalsende.\nQuelle: M
+ émento AVS/AI 2.01\, état au 1er janvier 2026 (Centre d'information AVS/
+ AI) https://www.ahv-iv.ch/p/2.01.f\nFrist vorbehaltlich Verlängerung oder
+  Verschiebung durch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/
+ calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270110-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:AHV/IV/EO: monatliche Akontobeiträge (Lohnsumme über 200 000 Fran
+ ken)
+DESCRIPTION:Monatlich\, wenn die jährliche Lohnsumme 200 000 Franken über
+ steigt\, spätestens am 10. Tag nach Monatsende.\nQuelle: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nFrist vorbehaltlich Verlängerung oder Verschiebung d
+ urch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/calendrier-fisc
+ al-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270210-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270211
+SUMMARY:AHV/IV/EO: monatliche Akontobeiträge (Lohnsumme über 200 000 Fran
+ ken)
+DESCRIPTION:Monatlich\, wenn die jährliche Lohnsumme 200 000 Franken über
+ steigt\, spätestens am 10. Tag nach Monatsende.\nQuelle: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nFrist vorbehaltlich Verlängerung oder Verschiebung d
+ urch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/calendrier-fisc
+ al-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270310-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:AHV/IV/EO: monatliche Akontobeiträge (Lohnsumme über 200 000 Fran
+ ken)
+DESCRIPTION:Monatlich\, wenn die jährliche Lohnsumme 200 000 Franken über
+ steigt\, spätestens am 10. Tag nach Monatsende.\nQuelle: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nFrist vorbehaltlich Verlängerung oder Verschiebung d
+ urch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/calendrier-fisc
+ al-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270410-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270410
+DTEND;VALUE=DATE:20270411
+SUMMARY:AHV/IV/EO: monatliche Akontobeiträge (Lohnsumme über 200 000 Fran
+ ken)
+DESCRIPTION:Monatlich\, wenn die jährliche Lohnsumme 200 000 Franken über
+ steigt\, spätestens am 10. Tag nach Monatsende.\nQuelle: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nFrist vorbehaltlich Verlängerung oder Verschiebung d
+ urch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/calendrier-fisc
+ al-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270510-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270510
+DTEND;VALUE=DATE:20270511
+SUMMARY:AHV/IV/EO: monatliche Akontobeiträge (Lohnsumme über 200 000 Fran
+ ken)
+DESCRIPTION:Monatlich\, wenn die jährliche Lohnsumme 200 000 Franken über
+ steigt\, spätestens am 10. Tag nach Monatsende.\nQuelle: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nFrist vorbehaltlich Verlängerung oder Verschiebung d
+ urch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/calendrier-fisc
+ al-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270610-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270610
+DTEND;VALUE=DATE:20270611
+SUMMARY:AHV/IV/EO: monatliche Akontobeiträge (Lohnsumme über 200 000 Fran
+ ken)
+DESCRIPTION:Monatlich\, wenn die jährliche Lohnsumme 200 000 Franken über
+ steigt\, spätestens am 10. Tag nach Monatsende.\nQuelle: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nFrist vorbehaltlich Verlängerung oder Verschiebung d
+ urch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/calendrier-fisc
+ al-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270710-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270710
+DTEND;VALUE=DATE:20270711
+SUMMARY:AHV/IV/EO: monatliche Akontobeiträge (Lohnsumme über 200 000 Fran
+ ken)
+DESCRIPTION:Monatlich\, wenn die jährliche Lohnsumme 200 000 Franken über
+ steigt\, spätestens am 10. Tag nach Monatsende.\nQuelle: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nFrist vorbehaltlich Verlängerung oder Verschiebung d
+ urch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/calendrier-fisc
+ al-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270810-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270810
+DTEND;VALUE=DATE:20270811
+SUMMARY:AHV/IV/EO: monatliche Akontobeiträge (Lohnsumme über 200 000 Fran
+ ken)
+DESCRIPTION:Monatlich\, wenn die jährliche Lohnsumme 200 000 Franken über
+ steigt\, spätestens am 10. Tag nach Monatsende.\nQuelle: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nFrist vorbehaltlich Verlängerung oder Verschiebung d
+ urch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/calendrier-fisc
+ al-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20270910-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270910
+DTEND;VALUE=DATE:20270911
+SUMMARY:AHV/IV/EO: monatliche Akontobeiträge (Lohnsumme über 200 000 Fran
+ ken)
+DESCRIPTION:Monatlich\, wenn die jährliche Lohnsumme 200 000 Franken über
+ steigt\, spätestens am 10. Tag nach Monatsende.\nQuelle: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nFrist vorbehaltlich Verlängerung oder Verschiebung d
+ urch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/calendrier-fisc
+ al-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20271010-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20271010
+DTEND;VALUE=DATE:20271011
+SUMMARY:AHV/IV/EO: monatliche Akontobeiträge (Lohnsumme über 200 000 Fran
+ ken)
+DESCRIPTION:Monatlich\, wenn die jährliche Lohnsumme 200 000 Franken über
+ steigt\, spätestens am 10. Tag nach Monatsende.\nQuelle: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nFrist vorbehaltlich Verlängerung oder Verschiebung d
+ urch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/calendrier-fisc
+ al-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20271110-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20271110
+DTEND;VALUE=DATE:20271111
+SUMMARY:AHV/IV/EO: monatliche Akontobeiträge (Lohnsumme über 200 000 Fran
+ ken)
+DESCRIPTION:Monatlich\, wenn die jährliche Lohnsumme 200 000 Franken über
+ steigt\, spätestens am 10. Tag nach Monatsende.\nQuelle: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nFrist vorbehaltlich Verlängerung oder Verschiebung d
+ urch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/calendrier-fisc
+ al-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avs-acomptes-mensuels-20271210-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20271210
+DTEND;VALUE=DATE:20271211
+SUMMARY:AHV/IV/EO: monatliche Akontobeiträge (Lohnsumme über 200 000 Fran
+ ken)
+DESCRIPTION:Monatlich\, wenn die jährliche Lohnsumme 200 000 Franken über
+ steigt\, spätestens am 10. Tag nach Monatsende.\nQuelle: Mémento AVS/AI 
+ 2.01\, état au 1er janvier 2026 (Centre d'information AVS/AI) https://www
+ .ahv-iv.ch/p/2.01.f\nFrist vorbehaltlich Verlängerung oder Verschiebung d
+ urch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/calendrier-fisc
+ al-social-2027-geneve-vaud/
+URL:https://www.ahv-iv.ch/p/2.01.f
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tva-trimestre-4-2026-20270301-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:MWST: Abrechnung und Zahlung 4. Quartal 2026 (und 2. Semester 2026)
+DESCRIPTION:60 Tage nach Ende der Abrechnungsperiode (Art. 71 und 86 MWSTG)
+ .\nQuelle: AFC\, TVA : prolongation du délai de remise du décompte https
+ ://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decompte\nQuel
+ le: Loi sur la TVA (LTVA)\, art. 86 : paiement dans les 60 jours\, Fedlex 
+ https://www.fedlex.admin.ch/eli/cc/2009/615/fr#art_86\nFrist vorbehaltlich
+  Verlängerung oder Verschiebung durch die Behörde\; Quelle prüfen.\nhtt
+ ps://ark-fid.ch/de/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decomp
+ te
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:vd-declaration-pp-2026-20270315-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:Waadt: Steuererklärung 2026 natürliche Personen (inkl. Selbständ
+ ige)
+DESCRIPTION:Allgemeine Frist 15. März\; Toleranzfrist bis 30. Juni bei unb
+ eschränkter Steuerpflicht.\nQuelle: Canton de Vaud\, ACI : demander un d
+ élai pour le dépôt de la déclaration d'impôt https://www.vd.ch/presta
+ tion/demander-un-delai-pour-le-depot-de-la-declaration-dimpot-pour-les-ind
+ ividus-personnes-physiques-et-les-societes-personnes-morales\nFrist vorbeh
+ altlich Verlängerung oder Verschiebung durch die Behörde\; Quelle prüfe
+ n.\nhttps://ark-fid.ch/de/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.vd.ch/prestation/demander-un-delai-pour-le-depot-de-la-decl
+ aration-dimpot-pour-les-individus-personnes-physiques-et-les-societes-pers
+ onnes-morales
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:source-rectification-2026-20270331-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Quellensteuer: letzter Tag für eine Verfügung über die Abzüge 2
+ 026
+DESCRIPTION:Die steuerpflichtige Person oder der Schuldner der steuerbaren 
+ Leistung kann bis 31. März des Folgejahres eine Verfügung verlangen (Art
+ . 137 DBG).\nQuelle: Loi fédérale sur l'impôt fédéral direct (LIFD)\,
+  art. 137\, Fedlex https://www.fedlex.admin.ch/eli/cc/1991/1184_1184_1184/
+ fr#art_137\nFrist vorbehaltlich Verlängerung oder Verschiebung durch die 
+ Behörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/calendrier-fiscal-social
+ -2027-geneve-vaud/
+URL:https://www.fedlex.admin.ch/eli/cc/1991/1184_1184_1184/fr#art_137
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tva-trimestre-1-2027-20270530-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270530
+DTEND;VALUE=DATE:20270531
+SUMMARY:MWST: Abrechnung und Zahlung 1. Quartal 2027
+DESCRIPTION:60 Tage nach Ende der Abrechnungsperiode (Art. 71 und 86 MWSTG)
+ . Der 60. Tag ist ein Sonntag.\nQuelle: AFC\, TVA : prolongation du délai
+  de remise du décompte https://www.estv.admin.ch/fr/tva-prolongation-du-d
+ elai-remise-du-decompte\nQuelle: Loi sur la TVA (LTVA)\, art. 86 : paiemen
+ t dans les 60 jours\, Fedlex https://www.fedlex.admin.ch/eli/cc/2009/615/f
+ r#art_86\nFrist vorbehaltlich Verlängerung oder Verschiebung durch die Be
+ hörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/calendrier-fiscal-social-2
+ 027-geneve-vaud/
+URL:https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decomp
+ te
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tva-trimestre-2-2027-20270829-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270829
+DTEND;VALUE=DATE:20270830
+SUMMARY:MWST: Abrechnung und Zahlung 2. Quartal 2027 (und 1. Semester 2027)
+DESCRIPTION:60 Tage nach Ende der Abrechnungsperiode (Art. 71 und 86 MWSTG)
+ . Der 60. Tag ist ein Sonntag.\nQuelle: AFC\, TVA : prolongation du délai
+  de remise du décompte https://www.estv.admin.ch/fr/tva-prolongation-du-d
+ elai-remise-du-decompte\nQuelle: Loi sur la TVA (LTVA)\, art. 86 : paiemen
+ t dans les 60 jours\, Fedlex https://www.fedlex.admin.ch/eli/cc/2009/615/f
+ r#art_86\nFrist vorbehaltlich Verlängerung oder Verschiebung durch die Be
+ hörde\; Quelle prüfen.\nhttps://ark-fid.ch/de/calendrier-fiscal-social-2
+ 027-geneve-vaud/
+URL:https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decomp
+ te
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:vd-declaration-pm-2026-20270912-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270912
+DTEND;VALUE=DATE:20270913
+SUMMARY:Waadt: Steuererklärung 2026 juristische Personen (Abschluss 31. De
+ zember)
+DESCRIPTION:255 Tage nach dem Abschlussdatum\, ohne Fristgesuch\; mit Verl
+ ängerung höchstens 285 Tage. Der 255. Tag nach dem 31.12.2026 ist ein So
+ nntag.\nQuelle: Canton de Vaud\, ACI : demander un délai pour le dépôt 
+ de la déclaration d'impôt https://www.vd.ch/prestation/demander-un-delai
+ -pour-le-depot-de-la-declaration-dimpot-pour-les-individus-personnes-physi
+ ques-et-les-societes-personnes-morales\nFrist vorbehaltlich Verlängerung 
+ oder Verschiebung durch die Behörde\; Quelle prüfen.\nhttps://ark-fid.ch
+ /de/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.vd.ch/prestation/demander-un-delai-pour-le-depot-de-la-decl
+ aration-dimpot-pour-les-individus-personnes-physiques-et-les-societes-pers
+ onnes-morales
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tva-trimestre-3-2027-20271129-vd@ark-fid.ch
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20271129
+DTEND;VALUE=DATE:20271130
+SUMMARY:MWST: Abrechnung und Zahlung 3. Quartal 2027
+DESCRIPTION:60 Tage nach Ende der Abrechnungsperiode (Art. 71 und 86 MWSTG)
+ .\nQuelle: AFC\, TVA : prolongation du délai de remise du décompte https
+ ://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decompte\nQuel
+ le: Loi sur la TVA (LTVA)\, art. 86 : paiement dans les 60 jours\, Fedlex 
+ https://www.fedlex.admin.ch/eli/cc/2009/615/fr#art_86\nFrist vorbehaltlich
+  Verlängerung oder Verschiebung durch die Behörde\; Quelle prüfen.\nhtt
+ ps://ark-fid.ch/de/calendrier-fiscal-social-2027-geneve-vaud/
+URL:https://www.estv.admin.ch/fr/tva-prolongation-du-delai-remise-du-decomp
+ te
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
