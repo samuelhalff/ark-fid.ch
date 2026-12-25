@@ -22,6 +22,14 @@ export const CONSENT_KEY = "cookieConsent";
 
 /** Values written by current and older banner versions. */
 export type StoredConsent = "accepted" | "minimal" | "declined";
+
+declare global {
+  interface Window {
+    __stopEarlyConsent?: () => void;
+    __consentFallback?: StoredConsent;
+  }
+}
+
 /** Normalised choice: accepted = all granted, refused = all denied. */
 export type ConsentChoice = "accepted" | "refused";
 
@@ -198,7 +206,7 @@ function isStoredConsent(value: unknown): value is StoredConsent {
  */
 export const SHARED_CONSENT_COOKIE = "ark_consent";
 export const SHARED_CONSENT_DOMAIN = ".ark-fid.ch";
-const CONSENT_MAX_AGE = 60 * 60 * 24 * 365;
+const COOKIE_ATTRIBUTES = "Path=/; Max-Age=31536000; SameSite=Lax";
 
 /** Domain attribute for the shared cookie, or null for a host-only cookie. */
 export function sharedConsentDomain(hostname: string): string | null {
@@ -211,9 +219,7 @@ export function buildSharedConsentCookie(value: StoredConsent, hostname: string,
   const domain = sharedConsentDomain(hostname);
   return [
     `${SHARED_CONSENT_COOKIE}=${value}`,
-    "Path=/",
-    `Max-Age=${CONSENT_MAX_AGE}`,
-    "SameSite=Lax",
+    COOKIE_ATTRIBUTES,
     ...(domain ? [`Domain=${domain}`] : []),
     ...(secure ? ["Secure"] : []),
   ].join("; ");
@@ -271,7 +277,8 @@ export function readStoredConsentValue(): StoredConsent | null {
   const value = pickStoredConsent(localValue, cookieValue, cookiesEnabled, sharedValue);
   // A choice made before the shared cookie existed is copied into it once.
   if (value && isStoredConsent(cookieValue) && !isStoredConsent(sharedValue)) writeSharedCookie(value);
-  return value;
+  // A tap still applies to this document when the browser rejects storage.
+  return value ?? window.__consentFallback ?? null;
 }
 
 function writeSharedCookie(value: StoredConsent) {
@@ -285,15 +292,17 @@ function writeSharedCookie(value: StoredConsent) {
 /** Stores a choice: shared cookie, this host's cookie (read server-side) and the localStorage mirror. */
 export function writeStoredConsent(value: StoredConsent) {
   if (typeof window === "undefined") return;
+  delete window.__consentFallback;
   writeSharedCookie(value);
   try {
-    document.cookie = `${CONSENT_KEY}=${value}; Path=/; Max-Age=${CONSENT_MAX_AGE}; SameSite=Lax`;
+    document.cookie = `${CONSENT_KEY}=${value}; ${COOKIE_ATTRIBUTES}`;
   } catch {}
   try {
     window.localStorage.setItem(CONSENT_KEY, value);
   } catch {
     // localStorage blocked (private browsing mode): the cookies are enough.
   }
+  if (!readStoredConsentValue()) window.__consentFallback = value;
 }
 
 export function readConsentChoice(): ConsentChoice | null {
@@ -446,18 +455,19 @@ export function buildConsentBootstrap(measurementId: string, gtmId?: string): st
     "both('set','ads_data_redaction',true);",
     // Same rule as pickStoredConsent: the cookie wins, localStorage only
     // counts where cookies cannot be stored.
-    "var c=null,l=null,k=null,ce=true;",
+    "function stored(){var c=null,l=null,k=null,ce=true;",
     "function ok(v){return v==='accepted'||v==='minimal'||v==='declined';}",
     `try{l=window.localStorage.getItem(${key});}catch(e){}`,
     `try{var m=document.cookie.match(/(?:^|; )${CONSENT_KEY}=([^;]*)/);if(m)c=m[1];var n=document.cookie.match(/(?:^|; )${SHARED_CONSENT_COOKIE}=([^;]*)/);if(n)k=n[1];}catch(e){}`,
     "try{ce=navigator.cookieEnabled!==false;}catch(e){}",
-    "if(ok(k)){c=k;}else if(!ok(c)){c=(!ce&&ok(l))?l:null;}",
+    "return ok(k)?k:ok(c)?c:!ce&&ok(l)?l:null;}",
+    "var c=stored();",
     // A visitor who already chose: the server-rendered cookie banner stays
     // hidden until React confirms the stored choice (no flash, and the banner
     // text is no longer the first large paint of the page).
     "if(c){try{document.documentElement.setAttribute('data-consent-stored','');}catch(e){}}",
-    `if(c==='accepted'){both('consent','update',${JSON.stringify(granted)});}`,
-    `else if(c==='minimal'||c==='declined'){both('consent','update',${JSON.stringify(denied)});}`,
+    `var yes=${JSON.stringify(granted)},no=${JSON.stringify(denied)};`,
+    "if(c)both('consent','update',c==='accepted'?yes:no);",
     // Client-side consent (same rule as hasEffectiveConsent) only decides
     // whether ai_source may be kept in sessionStorage.
     `var okc=c==='accepted'||(c===null&&${JSON.stringify(defaultGrantedClientSide())});`,
@@ -471,16 +481,41 @@ export function buildConsentBootstrap(measurementId: string, gtmId?: string): st
     // After a refusal the AI source is neither kept nor sent (no global
     // parameter, no user property), and a copy from earlier is wiped.
     `if(!okc){try{window.sessionStorage.removeItem(${JSON.stringify(AI_SOURCE_KEY)});}catch(e){}}`,
-    "if(ai&&okc){window.__aiSource=ai;gtag('set','user_properties',{ai_source:ai});gtag('set',{ai_source:ai});g.push({ai_source:ai});}",
+    // Keep a reference so refusal also scrubs the not-yet-consumed queues.
+    "var source={ai_source:ai};",
+    "if(ai&&okc){window.__aiSource=ai;gtag('set','user_properties',source);gtag('set',source);g.push(source);}",
+    "var beforeConfig=window.dataLayer.length,loading=false;",
     "gtag('js',new Date());",
     `gtag('config',${id});`,
+    // Only the two SSR buttons. Capture before React can replay the click.
+    // CookieConsent removes the listener synchronously on mount.
+    "function stop(){window.removeEventListener('click',choose,true);delete window.__stopEarlyConsent;}",
+    "function choose(e){",
+    "var b=e.target.closest&&e.target.closest('.cookie-banner-prehydration button[data-consent]'),v=b&&b.getAttribute('data-consent');",
+    "if(v!=='accepted'&&v!=='minimal')return;",
+    "e.stopPropagation();stop();",
+    `var cookie=v+'; ${COOKIE_ATTRIBUTES}';`,
+    `try{document.cookie='${SHARED_CONSENT_COOKIE}='+cookie+(/(^|\\.)ark-fid\\.ch$/i.test(location.hostname)?'; Domain=${SHARED_CONSENT_DOMAIN}':'')+(location.protocol==='https:'?'; Secure':'');}catch(e){}`,
+    `try{document.cookie='${CONSENT_KEY}='+cookie;}catch(e){}`,
+    `try{window.localStorage.setItem(${key},v);}catch(e){}`,
+    "if(!stored())window.__consentFallback=v;",
+    "document.documentElement.setAttribute('data-consent-stored','');",
+    // Before injection, queue the decision ahead of the initial page view.
+    "function update(){if(loading)gtag.apply(null,arguments);else window.dataLayer.splice(beforeConfig,0,arguments);gt.apply(null,arguments);}",
+    "update('consent','update',v==='accepted'?yes:no);",
+    "if(v==='minimal'){",
+    "delete window.__aiSource;source.ai_source=null;",
+    `try{window.sessionStorage.removeItem('${AI_SOURCE_KEY}');window.sessionStorage.removeItem('leadAttribution');}catch(e){}`,
+    "gtag('set','user_properties',{ai_source:null});gtag('set',{ai_source:null});g.push({ai_source:undefined});}",
+    "window.dispatchEvent(new CustomEvent('cookie-consent-changed',{detail:v}));}",
+    "if(!c){window.__stopEarlyConsent=stop;window.addEventListener('click',choose,true);}",
     // gtag.js and gtm.js wait for the load event, the first gesture (8 s at
     // most), then idle time: the consent defaults and the js/config calls above are already
     // queued and are read when the libraries arrive. The nonce is read now,
     // document.currentScript is gone once this script has run.
     "var cs=document.currentScript,nn=cs&&cs.nonce;",
     "function add(src){var s=document.createElement('script');s.async=true;s.src=src;if(nn)s.nonce=nn;(document.head||document.documentElement).appendChild(s);}",
-    "function ld(){if(window.__mesureInterne)return;",
+    "function ld(){if(window.__mesureInterne)return;loading=true;",
     `add('https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(${id}));`,
     ...(gtm
       ? [
