@@ -6,11 +6,7 @@ import { usePathname } from "next/navigation";
 import { CookieIcon } from "@/src/components/icons/CookieIcon";
 import { cn } from "@/src/lib/utils";
 import {
-  clearAiSource,
-  CONSENT_KEY,
-  normaliseStoredConsent,
   readStoredConsentValue,
-  updateConsentMode,
   writeStoredConsent,
   type StoredConsent,
 } from "@/src/lib/consent-mode";
@@ -80,6 +76,8 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
   };
 
   useEffect(() => {
+    // Take over clicks before reading the choice, in the same turn.
+    window.__stopEarlyConsent?.();
     setHydrated(true);
     const stored = getStoredConsent();
     if (stored === "declined") {
@@ -89,35 +87,17 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
       setConsentState(stored);
     }
     const handler = () => setConsentState(null);
-    // Choice made in another tab: apply it here too (Consent Mode, banner,
-    // and listeners such as GTM loading and attribution storage).
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== CONSENT_KEY) return;
-      const value = getStoredConsent();
-      if (!value) return;
-      setConsentState(value);
-      updateConsentMode(normaliseStoredConsent(value) ?? "refused");
-      try {
-        window.dispatchEvent(
-          new CustomEvent("cookie-consent-changed", { detail: value }),
-        );
-      } catch {}
-    };
+    const onChoice = () => setConsentState(getStoredConsent());
     window.addEventListener("open-cookie-settings", handler);
-    window.addEventListener("storage", onStorage);
+    window.addEventListener("cookie-consent-changed", onChoice);
     return () => {
       window.removeEventListener("open-cookie-settings", handler);
-      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("cookie-consent-changed", onChoice);
     };
   }, []);
-  // The floating WhatsApp button reads the banner height only when the banner
-  // appears or goes away, instead of watching every DOM change in the page.
-  useEffect(() => {
-    window.dispatchEvent(new Event("cookie-banner-change"));
-  }, [consent]);
   // Minimal focus trap when the dialog is open
   useEffect(() => {
-    if (consent !== null) return; // only when banner is visible
+    if (!hydrated || consent !== null) return;
     const root = dialogRef.current;
     if (!root) return;
     const focusable = root.querySelectorAll<HTMLElement>(
@@ -145,33 +125,14 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [consent]);
+  }, [hydrated, consent]);
 
-  const accept = () => {
-    setConsent("accepted");
-    setConsentState("accepted");
-    try {
-      window.dispatchEvent(
-        new CustomEvent("cookie-consent-changed", { detail: "accepted" }),
-      );
-    } catch {}
-    updateConsentMode("accepted");
-    // Return focus to manage button for a11y
+  const choose = (value: ConsentValue) => {
+    setConsent(value);
     setTimeout(() => focusWithoutScroll(manageBtnRef.current), 0);
   };
-  const enableMinimal = () => {
-    setConsent("minimal");
-    setConsentState("minimal");
-    try {
-      window.dispatchEvent(
-        new CustomEvent("cookie-consent-changed", { detail: "minimal" }),
-      );
-    } catch {}
-    updateConsentMode("refused");
-    // Here and not only in AttributionTracker, which may not be mounted yet.
-    clearAiSource();
-    setTimeout(() => focusWithoutScroll(manageBtnRef.current), 0);
-  };
+  const accept = () => choose("accepted");
+  const enableMinimal = () => choose("minimal");
 
   const legalCookiesHref = `/${locale}/legal/cookies/`;
   const minimalLabel = labels.Minimal || labels.Decline || "Refuse";
@@ -243,6 +204,7 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
               <div className="flex gap-2 shrink-0 max-md:[&>button]:flex-1">
                 <button
                   type="button"
+                  data-consent="minimal"
                   onClick={enableMinimal}
                   className="inline-flex items-center justify-center rounded-md bg-surface-warm px-3 py-2 text-sm max-sm:py-1.5 shadow-sm hover:bg-muted"
                 >
@@ -250,6 +212,7 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
                 </button>
                 <button
                   type="button"
+                  data-consent="accepted"
                   onClick={accept}
                   className="inline-flex items-center justify-center rounded-md bg-primary px-3 py-2 text-sm max-sm:py-1.5 text-primary-foreground hover:opacity-90"
                 >

@@ -21,6 +21,7 @@
  * Guarded by src/lib/offers.test.ts (no price literal anywhere else).
  */
 import type { Locale } from "./i18n-locales";
+import { formation } from "./formation";
 import { frenchSpacing } from "./typography";
 
 type Localized = Record<Locale, string>;
@@ -84,6 +85,16 @@ const RC_EXTRA: Localized = {
   pt: "honorários notariais incluídos, emolumentos do registo comercial à parte",
 };
 
+const starterHeadlines = (p: string): Localized => ({
+  fr: `Pack Compta Starter : dès ${p} par mois (${VAT_EXCLUDED.fr})`,
+  en: `Pack Compta Starter: from ${p} per month (${VAT_EXCLUDED.en})`,
+  de: `Pack Compta Starter: ab ${p} pro Monat (${VAT_EXCLUDED.de})`,
+  es: `Pack Compta Starter: desde ${p} al mes (${VAT_EXCLUDED.es})`,
+  pt: `Pack Compta Starter: a partir de ${p} por mês (${VAT_EXCLUDED.pt})`,
+});
+
+export const starterHeadline = (locale: Locale) => starterHeadlines(offerPrice("accountingStarter", locale))[locale];
+
 export const OFFERS: Record<OfferId, OfferFact> = {
   accountingStarter: {
     id: "accountingStarter",
@@ -94,13 +105,16 @@ export const OFFERS: Record<OfferId, OfferFact> = {
     page: "/services/accounting",
     namespace: "accounting",
     terms: STARTER_TERMS,
-    summary: (p) => ({
-      fr: `Pack Compta Starter : dès ${p} par mois (${VAT_EXCLUDED.fr}), ${STARTER_TERMS.fr}.`,
-      en: `Pack Compta Starter: from ${p} per month (${VAT_EXCLUDED.en}), ${STARTER_TERMS.en}.`,
-      de: `Pack Compta Starter: ab ${p} pro Monat (${VAT_EXCLUDED.de}), ${STARTER_TERMS.de}.`,
-      es: `Pack Compta Starter: desde ${p} al mes (${VAT_EXCLUDED.es}), ${STARTER_TERMS.es}.`,
-      pt: `Pack Compta Starter: a partir de ${p} por mês (${VAT_EXCLUDED.pt}), ${STARTER_TERMS.pt}.`,
-    }),
+    summary: (p) => {
+      const headline = starterHeadlines(p);
+      return {
+        fr: `${headline.fr}, ${STARTER_TERMS.fr}.`,
+        en: `${headline.en}, ${STARTER_TERMS.en}.`,
+        de: `${headline.de}, ${STARTER_TERMS.de}.`,
+        es: `${headline.es}, ${STARTER_TERMS.es}.`,
+        pt: `${headline.pt}, ${STARTER_TERMS.pt}.`,
+      };
+    },
   },
   // Sàrl before SA: the incorporation page's main offer (src/lib/service-pages.ts).
   sarlFormation: {
@@ -428,9 +442,12 @@ function resolveToken(match: string, kind: string, key: string, field: string, l
  */
 export function fillOfferTokensInString(text: string, locale: string): string {
   const filled =
-    !text.includes("[[offer.") && !text.includes("[[scope.")
+    !text.includes("[[")
       ? text
-      : text.replace(TOKEN, (match, kind: string, key: string, field: string) =>
+      : text.replace(/\[\[formation\.(\w+)\]\]/g, (match, key: string) => {
+          if (!Object.hasOwn(formation, key)) throw new Error(`Unknown token ${match}`);
+          return formation[key as keyof typeof formation][isLocale(locale) ? locale : "en"];
+        }).replace(TOKEN, (match, kind: string, key: string, field: string) =>
           resolveToken(match, kind, key, field, isLocale(locale) ? locale : "en"),
         );
   return locale === "fr" ? frenchSpacing(filled) : filled;
@@ -460,7 +477,7 @@ export function offerFactLines(): string[] {
 /** Facts for the assistant's system prompt, in English. */
 export function offerFactsForAssistant(): string {
   return [
-    "Prices published on ark-fid.ch (quote only these, with their conditions; never state any other price):",
+    "Ark fees published on ark-fid.ch (quote with their conditions):",
     ...offerFactLines().map((l) => `- ${l}`),
   ].join("\n");
 }

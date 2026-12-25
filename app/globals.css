@@ -482,17 +482,45 @@ html[data-consent-stored] .cookie-banner-prehydration {
   /* The scroll container belongs to the Markdown renderer. Keep row labels
      visible while the visitor scrolls across the remaining columns. */
   @media (max-width: 640px) {
-    #article-content table {
+    #article-content table:not(.deadline-table) {
       min-width: 42rem;
     }
 
-    #article-content tr > :first-child {
+    #article-content table:not(.deadline-table) tr > :first-child {
       @apply sticky left-0 bg-background pr-3;
       width: 36vw;
       overflow-wrap: anywhere;
     }
 
-    #article-content td:not(:first-child) a {
+    #article-content .deadline-table thead {
+      @apply sr-only;
+    }
+
+    #article-content .deadline-table,
+    #article-content .deadline-table :is(tbody, tr, td) {
+      display: block;
+      width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    #article-content .deadline-table tr {
+      @apply mb-4 rounded-xl border border-border px-4 py-2;
+    }
+
+    #article-content .deadline-table td {
+      @apply p-0 py-2 text-base leading-6;
+    }
+
+    #article-content .deadline-table td:first-child {
+      @apply font-semibold;
+    }
+
+    #article-content .deadline-table td::before {
+      content: attr(data-label);
+      @apply block text-xs font-medium uppercase tracking-wide text-muted-foreground;
+    }
+
+    #article-content table:not(.deadline-table) td:not(:first-child) a {
       white-space: nowrap;
     }
   }
@@ -546,43 +574,17 @@ summary.faq-summary::marker {
   }
 }
 
-@keyframes whatsapp-float-entry {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.88);
-  }
-  65% {
-    opacity: 1;
-    transform: translate3d(0, -4px, 0) scale(1.03);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+/* Reserve the shortcut height and offset below the final line. */
+@media (min-width: 768px) {
+  [data-locale] > footer {
+    padding-bottom: calc(var(--floating-secondary-bottom) + 4rem);
   }
 }
 
-@keyframes whatsapp-float-pulse {
-  0%,
-  100% {
-    opacity: 0;
-    transform: scale(1);
-  }
-  18% {
-    opacity: 0.4;
-    transform: scale(1.02);
-  }
-  60% {
-    opacity: 0;
-    transform: scale(1.12);
-  }
-}
-
-.whatsapp-float-entry {
-  animation: whatsapp-float-entry 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.whatsapp-float-pulse {
-  animation: whatsapp-float-pulse 2.8s ease-out 0.35s 2;
+.whatsapp-float-entry:not([data-clear]),
+body:has([aria-modal="true"]:not([aria-labelledby="cookie-consent-title"])) .whatsapp-float-entry,
+body:has([aria-modal="true"]) .agent-whatsapp {
+  visibility: hidden;
 }
 
 .faq-icon svg {

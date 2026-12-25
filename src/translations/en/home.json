@@ -7,7 +7,7 @@
         "Title": "Fiduciary services in Geneva – trusted partner for SMEs",
         "Description": "Expert fiduciary support that blends Swiss precision with digital efficiency, covering accounting, tax, payroll and corporate governance from launch to expansion.",
         "CTA": "Contact us",
-        "SecondaryCTA": "Open the quote assistant",
+        "SecondaryCTA": "Get immediate guidance",
         "Badge": "Genève",
         "BadgeTwo": "AI powered",
         "OdooBadge": "Digital & ERP solutions",
@@ -83,7 +83,7 @@
     },
     "DirectAnswer": {
         "Start": "To get started: {quote} or {contact}.",
-        "Quote": "get an instant quote",
+        "Quote": "get immediate guidance",
         "Contact": "get in touch"
     }
 }

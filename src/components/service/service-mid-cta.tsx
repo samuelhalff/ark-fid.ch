@@ -8,14 +8,14 @@ import { text } from "./text";
 /**
  * Compact mid-page prompt of a service page: one line saying what happens
  * next and the closing block's two actions (contact with the service
- * preselected, instant quote). It does not repeat the closing block's title.
+ * preselected, immediate guidance). It does not repeat the closing block's title.
  */
 export default async function ServiceMidCta({ locale, service }: { locale: Locale; service: ContactServiceId }) {
   const t = await getTranslations(locale, "services");
   const localePrefix = `/${locale}`;
   const label = text(t, "InlineContact.Title") || "Contact us";
   const primary = text(t, "ExpertBanner.PrimaryCTA") || "Speak to an expert";
-  const secondary = text(t, "ExpertBanner.SecondaryCTA") || "Get an instant quote";
+  const secondary = text(t, "ExpertBanner.SecondaryCTA") || "Get immediate guidance";
   // Existing wording of the former inline contact block (what happens next).
   const description = text(t, "InlineContact.Description");
   return (

@@ -210,6 +210,7 @@ Added for the new AI agent chat page. Ensure all locales include:
 - `agent:Chat.Send`
 - `agent:Chat.Thinking`
 - `agent:Chat.Error`
+- `agent:Chat.UnverifiedPrice`
 - `agent:Chat.RateLimit`
 - `agent:Chat.StartHint`
 - `agent:Chat.InvalidEmailDomain`
@@ -469,3 +470,28 @@ Clés synchronisées en français, anglais, allemand, espagnol et portugais.
 | `ressources.json` | `Contents`, `Categories.liquidation` | Sommaire des articles et classement de la liquidation |
 
 Le formulaire réutilise `footer.Legal.Privacy` pour le lien vers la politique de confidentialité.
+
+### 25 décembre 2026 · Constitution, offres et assistant
+
+Les cinq langues utilisent les mêmes textes de référence de `src/lib/formation.ts`. Le chargeur de traductions résout ces jetons avant le rendu HTML, la création des FAQ structurées et les exports.
+
+| Jeton ou clé | Utilisation |
+| --- | --- |
+| `[[formation.founders]]` | Représentation en Suisse et distinction entre domicile et autorisation de travail |
+| `[[formation.bank]]` | Consignation du capital, puis demande de compte courant |
+| `[[formation.timing]]` | Constitution et inscription, puis délai global jusqu’au démarrage |
+| `agent.Subtitle` et `agent.Intro` | Première réponse sans coordonnées, périmètre des prix indicatifs et demande explicite d’offre écrite ou de rappel |
+| `agent.Guidance` | Première réponse sans promesse de prix pour les services sans offre au registre |
+| `ressources.CategoryFilter` | Nom accessible du sélecteur de catégories |
+| `ressources.Categories.general` | Libellé de la catégorie générale |
+| `agent.Suggestions.Items` et `agent.Suggestions.ServiceItems` | Questions modifiables avant envoi, avec ou sans service présélectionné |
+
+Les montants et les conditions restent dans `src/lib/offers.ts`. Les réponses 10 à 12 de `faq.json` et la FAQ de `incorporation.json` réutilisent les jetons de constitution. Les guides de création et du registre du commerce reprennent le même calendrier. Le délai d’une succursale reste distinct.
+
+#### Sources et périmètre des corrections du 25 décembre 2026
+
+- **Accueil, réponse 2.** La [fiche de l’administration fiscale genevoise](https://www.ge.ch/impot-source/qui-est-soumis-impot-source) citée dans la revue distingue les salariés étrangers résidant en Suisse sans permis C des salariés résidant à l’étranger. La précision sur le ménage commun avec un conjoint suisse ou titulaire d’un permis C concerne le premier groupe.
+- **Constitution.** Dans la version `1125d6dd`, le guide `creer-entreprise-suisse` de `fr/ressources.json` indiquait 1 à 3 semaines, formalités comprises. Ark réserve cette estimation aux dossiers simples de Sàrl ou de SA, de la réception du dossier complet à l’inscription. La rubrique `Presentation.CommonQuestions` de `fr/incorporation.json` indiquait 3 à 6 semaines à Genève du premier entretien au démarrage de l’activité. Les deux estimations se recouvrent. La revue cite le [Portail PME de la Confédération](https://www.kmu.admin.ch/fr/voici-comment-inscrire-une-entreprise) qui indique 5 à 60 jours pour la seule inscription selon les circonstances. Cette source justifie la réserve sur le délai de traitement. Les deux estimations d’Ark restent indicatives.
+- **Liquidation.** Le rapport r8, point 8, documente le retrait volontaire du communiqué `admin.ch/fr/newnsb/UDalr4CV5UX2_sLwdBHN_` sur la gestion durable des entreprises. Il ne justifiait aucune étape de la liquidation. Les références pertinentes du guide sont conservées.
+
+Les sources externes sont celles relevées dans la revue. La correction a été effectuée hors ligne.

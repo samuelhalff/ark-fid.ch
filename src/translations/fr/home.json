@@ -7,7 +7,7 @@
         "Title": "Comptabilité, fiscalité, tranquillité.",
         "Description": "Une fiduciaire genevoise complète, exécutée avec précision suisse et la vitesse des outils numériques modernes pour accompagner PME, entrepreneurs et familles.",
         "CTA": "Nous contacter",
-        "SecondaryCTA": "Ouvrir l’assistant de devis",
+        "SecondaryCTA": "Obtenir une réponse immédiate",
         "Badge": "Genève",
         "BadgeTwo": "Assisté par l'IA",
         "OdooBadge": "Solutions digitales & ERP",
@@ -89,7 +89,7 @@
     },
     "DirectAnswer": {
         "Start": "Pour commencer : {quote} ou {contact}.",
-        "Quote": "obtenez un devis instantané",
+        "Quote": "obtenir une réponse immédiate",
         "Contact": "écrivez-nous"
     }
 }

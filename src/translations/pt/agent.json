@@ -1,9 +1,10 @@
 {
-    "Title": "Orçamento imediato",
-    "Subtitle": "Obtenha uma estimativa indicativa sem fornecer os seus dados de contacto.",
+    "Title": "Orientação imediata",
+    "Guidance": "Receba orientação imediata sem fornecer os seus dados de contacto.",
+    "Subtitle": "Receba orientação imediata sem fornecer os seus dados de contacto. Os preços indicativos estão disponíveis apenas para o Pack Compta Starter, a constituição de uma Sàrl ou SA e a domiciliação.",
     "Intro": "Após a primeira resposta, pode pedir uma proposta por escrito ou solicitar que lhe liguemos.",
-    "EstimateTitle": "Estimativa indicativa",
-    "EstimateTips": "Indique o serviço, a forma jurídica e o número mensal de faturas ou recibos de vencimento.",
+    "EstimateTitle": "Orientação imediata",
+    "EstimateTips": "Indique a forma jurídica e o volume de trabalho.",
     "Lead": {
         "Title": "Falar com o nosso assistente",
         "Description": "Indique o seu nome e o seu e-mail para receber uma resposta por escrito.",
@@ -33,11 +34,12 @@
         "CallbackDescription": "Indique o seu nome, o seu e-mail e o seu número de telefone. Contactamo-lo por telefone sobre esta conversa, que é anexada ao seu pedido."
     },
     "Chat": {
-        "Placeholder": "Descreva o seu pedido...",
+        "Placeholder": "A sua pergunta",
         "InputLabel": "A sua mensagem ao assistente",
         "Send": "Enviar",
         "Thinking": "A pensar...",
         "Error": "Não conseguimos contactar o assistente. Tente novamente.",
+        "UnverifiedPrice": "Não consigo confirmar um preço para este pedido. Indique as tarefas e a frequência, sem partilhar dados pessoais. Pode pedir uma proposta por escrito.",
         "RateLimit": "Demasiados pedidos. Aguarde um momento.",
         "StartHint": "Preencha os campos obrigatórios para enviar o pedido.",
         "InvalidEmailDomain": "Utilize um domínio de e-mail profissional válido.",
@@ -51,17 +53,17 @@
         "NewConversationCancel": "Manter a conversa"
     },
     "Suggestions": {
-        "Title": "Exemplos para adaptar antes de enviar",
+        "Title": "Exemplos editáveis",
         "Items": [
-            "Quanto custa a domiciliação em Genebra?",
-            "Como constituir uma sociedade por quotas?",
-            "Quanto custa o processamento salarial?"
+            "A minha Sàrl em Genebra pode aderir ao Pack Compta Starter e quanto custa?",
+            "Vamos constituir uma SA em Genebra com dois sócios. O preço inclui o notário e o registo comercial?",
+            "A minha Sàrl não tem instalações próprias. Quanto custa por ano a domiciliação em Genebra?"
         ],
         "ServiceContext": "O seu pedido diz respeito a: {service}",
         "ServiceItems": [
-            "{service}: gostaria de uma estimativa para a minha situação",
-            "{service}: que informações são necessárias para uma estimativa?",
-            "{service}: como peço uma proposta por escrito?"
+            "Tenho uma Sàrl em Genebra. Quais são os primeiros passos para o serviço de {service}?",
+            "Dirijo uma SA em Lausana com 5 empregados. Que documentos preparo para o serviço de {service}?",
+            "Vivo em França e vou constituir uma Sàrl em Genebra. Posso tratar do serviço de {service} à distância?"
         ]
     },
     "Disclaimer": "As respostas são indicativas. Se pedir uma proposta por escrito, um especialista confirma o orçamento.",

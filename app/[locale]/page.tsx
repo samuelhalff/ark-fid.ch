@@ -8,7 +8,7 @@ import Testimonials from "@/app/[locale]/home/components/testimonials";
 import { generateMetadataForPage } from "@/src/lib/metadata";
 import { getTranslations, isValidLocale, type Locale } from "@/src/lib/i18n";
 import { CtaBanner } from "@/src/components/ui/surface";
-import { Lightning } from "@phosphor-icons/react/dist/ssr";
+import { StarterPreview } from "@/src/components/service/starter-price";
 import { odooListing, zefixEntry, arkOrganization } from "@/src/lib/structuredData";
 import { homeDirectAnswer } from "@/src/lib/home-content";
 
@@ -100,8 +100,11 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
           translations={heroTranslations}
           facts={heroFacts}
           directAnswer={directAnswer}
+          offer={<StarterPreview locale={activeLocale} />}
+          estimate={`${agentT("Subtitle")} ${agentT("Intro")}`}
         />
       </section>
+      <Services locale={activeLocale} />
       <section
         id="affiliations"
         className="mx-auto w-full max-w-[1240px] border-y border-border/50 px-5 py-8 sm:px-8 sm:py-10"
@@ -141,30 +144,6 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
           {arkOrganization.legalName} · {arkOrganization.taxID} · Zefix
         </a>
       </section>
-      {/* Services, FAQ and Testimonials carry their own section id. */}
-      <Services locale={activeLocale} />
-      <section
-        id="instant-quote"
-        className="mx-auto w-full max-w-[900px] px-5 py-10 sm:px-8"
-      >
-        <CtaBanner
-          variant="warm"
-          className="rounded-[28px] p-6 sm:p-8"
-          eyebrow={agentT("Title") as string}
-          title={agentT("Lead.Title") as string}
-          description={`${agentT("Subtitle") as string} ${agentT("Intro") as string}`}
-          icon={
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
-              <Lightning className="size-4" weight="fill" aria-hidden="true" />
-            </span>
-          }
-          primary={{
-            href: `${localePrefix}/agent/`,
-            label: homeT("Hero.SecondaryCTA") as string,
-            cta: "home_agent_banner",
-          }}
-        />
-      </section>
       {/* Rendered on the server (#14): the text, the FAQ answers matching the
           FAQPage JSON-LD and the reviews are in the HTML, without JavaScript. */}
       <section id="about">
@@ -186,12 +165,6 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
             label: homeT("Hero.CTA") as string,
             locale: activeLocale,
             cta: "home_contact_primary",
-          }}
-          secondary={{
-            href: `${localePrefix}/agent/`,
-            label: homeT("Hero.SecondaryCTA") as string,
-            locale: activeLocale,
-            cta: "home_contact_secondary",
           }}
         />
       </section>

@@ -153,8 +153,9 @@ export const agentChatRequestSchema = z
       if (!value.name) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: "name required", path: ["name"] });
       }
-      // Asked from the conversation (the buttons appear after the first answer): it carries it.
-      if (!messages.some((message) => message.role === "user")) {
+      // Require a question followed by an answer, even for direct API requests.
+      const firstUser = messages.findIndex((message) => message.role === "user");
+      if (firstUser < 0 || !messages.some((message, i) => i > firstUser && message.role === "assistant")) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: "conversation required", path: ["messages"] });
       }
       return;

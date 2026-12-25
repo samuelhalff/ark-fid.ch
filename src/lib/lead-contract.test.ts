@@ -30,7 +30,10 @@ import {
 
 const browser = createContactFormSchema({ required: "r", invalidEmail: "e", maxLength: "m", consent: "c" });
 const contactBase = { firstName: "Jeanne", email: "jeanne@bluewin.ch", message: "Bonjour", consent: true, companyName: "", phone: "", subject: "" };
-const agentBase = { email: "jeanne@bluewin.ch", name: "Jeanne", leadOnly: true, leadIntent: "offer", messages: [{ role: "user" as const, content: "Combien pour une Sàrl ?" }] };
+const agentBase = { email: "jeanne@bluewin.ch", name: "Jeanne", leadOnly: true, leadIntent: "offer", messages: [
+  { role: "user" as const, content: "Combien pour une Sàrl ?" },
+  { role: "assistant" as const, content: "Cela dépend du volume." },
+] };
 const emailOfLength = (length: number) => `${"a".repeat(length - "@bluewin.ch".length)}@bluewin.ch`;
 
 test("limits: the browser form, /api/contact and the assistant accept and refuse the same lengths", () => {

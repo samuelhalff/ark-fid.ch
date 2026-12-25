@@ -99,6 +99,13 @@ test("parseAgentChatRequest: a lead request needs the intent, the name and the c
     ],
   };
   assert.equal(parseAgentChatRequest(base).success, true);
+  for (const leadIntent of ["offer", "callback"]) {
+    const request = { ...base, leadIntent, phone: "+41 22 000 00 00" };
+    for (const messages of [[base.messages[0]], [...base.messages].reverse()]) {
+      assert.deepEqual(parseAgentChatRequest({ ...request, messages }),
+        { success: false, error: "invalid_request", status: 400 }, leadIntent);
+    }
+  }
   for (const broken of [
     { ...base, leadIntent: undefined },
     { ...base, name: "" },

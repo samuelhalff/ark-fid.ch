@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import vm from "node:vm";
+import { ATTRIBUTION_STORAGE_KEY, getAnalyticsAttribution, getAttributionPayload } from "./attribution.ts";
 
 import {
   CONSENT_DEFAULT_RULES,
   buildConsentBootstrap,
+  consentStateFor,
+  hasEffectiveConsent,
+  readStoredConsentValue,
+  writeStoredConsent,
   detectAiSource,
   effectiveConsent,
   pickStoredConsent,
@@ -17,13 +22,12 @@ import {
   isLocalHost,
 } from "./consent-mode.ts";
 
-type Run = { calls: unknown[][]; gtmCalls: unknown[]; scripts: { src: string; nonce?: string }[]; session: Record<string, string>; local: Record<string, string>; win: Record<string, unknown> };
-
 function runBootstrap(opts: {
   stored?: string;
   internal?: string;
   storageThrows?: boolean;
   cookie?: string;
+  rejectWrites?: boolean;
   nonce?: string;
   cookiesEnabled?: boolean;
   /** Document state when the bootstrap runs; "complete" by default. */
@@ -34,31 +38,51 @@ function runBootstrap(opts: {
   search?: string;
   gtmId?: string;
   session?: Record<string, string>;
-}): Run & { fireLoad: () => void; fireGesture: () => void; flushIdle: () => void; timers: number[]; idleOptions: unknown[] } {
+  choice?: string;
+  hydrated?: boolean;
+}) {
+  const writes: string[] = [];
+  const changes: string[] = [];
+  let hidden = false;
+  let storage: ((event: unknown) => void) | undefined;
+  let click: ((e: unknown) => void) | undefined;
   const loadListeners: (() => void)[] = [];
   const gestureListeners: (() => void)[] = [];
   const timers: number[] = [];
   const idleQueue: (() => void)[] = [];
   const idleOptions: unknown[] = [];
   const dataLayer: unknown[] = [];
-  const scripts: { src: string; nonce?: string }[] = [];
+  const scripts: { src: string; nonce?: string; onload?: () => void }[] = [];
   const head = {
+    setAttribute: (name: string) => { hidden = name === "data-consent-stored"; },
     appendChild: (el: { src: string; nonce?: string }) => scripts.push(el),
   };
   const sandbox = {
     window: {
-      addEventListener: (type: string, fn: () => void) => {
+      addEventListener: (type: string, fn: () => void, capture: boolean) => {
+        if (type === "storage") storage = fn;
+        if (type === "click" && capture) click = fn;
         if (type === "load") loadListeners.push(fn);
         else if (type === "pointerdown") gestureListeners.push(fn);
       },
-      removeEventListener: () => {},
+      removeEventListener: (type: string, fn: () => void, capture: boolean) => {
+        if (type === "click" && fn === click && capture) click = undefined;
+      },
+      dispatchEvent: (event: CustomEvent) => {
+        if (event.type === "cookie-consent-changed") changes.push(event.detail);
+      },
       requestIdleCallback: (fn: () => void, options: unknown) => {
         idleOptions.push(options);
         idleQueue.push(fn);
       },
     } as Record<string, unknown>,
     document: {
-      cookie: opts.cookie || "",
+      get cookie() {
+        return [opts.cookie, ...writes.map(s => s.split(";")[0])].filter(Boolean).join("; ");
+      },
+      set cookie(value: string) {
+        if (!opts.rejectWrites && opts.cookiesEnabled !== false) writes.push(value);
+      },
       head,
       documentElement: head,
       readyState: opts.readyState ?? "complete",
@@ -66,7 +90,8 @@ function runBootstrap(opts: {
       createElement: () => ({ src: "", async: false }),
     },
     navigator: { cookieEnabled: opts.cookiesEnabled !== false },
-    location: { search: opts.search || "" },
+    location: { search: opts.search || "", hostname: "www.ark-fid.ch", protocol: "https:" },
+    CustomEvent,
     URL,
     URLSearchParams,
     Date,
@@ -84,6 +109,7 @@ function runBootstrap(opts: {
       delete session[k];
     },
   };
+  sandbox.window.location = sandbox.location;
   sandbox.window.dataLayer = dataLayer;
   const local: Record<string, string> = opts.internal ? { "mesure-interne": opts.internal } : {};
   const boom = () => {
@@ -99,6 +125,15 @@ function runBootstrap(opts: {
     },
   };
   vm.runInNewContext(buildConsentBootstrap("G-TEST1234", opts.gtmId), sandbox);
+  if (opts.hydrated) (sandbox.window.__stopEarlyConsent as () => void)();
+  let stopped = 0;
+  const tap = (value: string) => {
+    const target = { closest: () => ({ getAttribute: () => value }) };
+    // Two taps on the SSR node must produce a single decision.
+    for (let i = 0; i < 2; i++) click?.({ target, stopPropagation: () => stopped++ });
+  };
+  if (opts.choice) tap(opts.choice);
+  const execute = () => scripts.forEach(script => script.onload?.());
   const fireLoad = () => loadListeners.splice(0).forEach((fn) => fn());
   const fireGesture = () => gestureListeners.splice(0).forEach((fn) => fn());
   const flushIdle = () => idleQueue.splice(0).forEach((fn) => fn());
@@ -106,19 +141,22 @@ function runBootstrap(opts: {
     fireLoad();
     fireGesture();
     flushIdle();
+    execute();
   }
   // Normalise objects created inside the vm realm.
   return {
-    calls: JSON.parse(
+    tap, execute, crossTab: (newValue: string) => storage?.({ key: "cookieConsent", newValue }),
+    writes, changes, hidden, stopped, document: sandbox.document,
+    get calls() { return JSON.parse(
       JSON.stringify(dataLayer.map((entry) => Array.from(entry as ArrayLike<unknown>))),
-    ),
-    gtmCalls: JSON.parse(
+    ) as unknown[][]; },
+    get gtmCalls() { return JSON.parse(
       JSON.stringify(
         ((sandbox.window.gtmDataLayer as unknown[]) || []).map((entry) =>
           entry && typeof entry === "object" && "length" in (entry as object) ? Array.from(entry as ArrayLike<unknown>) : entry,
         ),
       ),
-    ),
+    ) as unknown[]; },
     scripts,
     session,
     local,
@@ -130,6 +168,70 @@ function runBootstrap(opts: {
     timers,
   };
 }
+
+function withBrowser(run: ReturnType<typeof runBootstrap>, check: () => void) {
+  Object.assign(globalThis, { window: run.win, document: run.document });
+  try {
+    check();
+  } finally {
+    Reflect.deleteProperty(globalThis, "window");
+    Reflect.deleteProperty(globalThis, "document");
+  }
+}
+
+for (const choice of ["accepted", "minimal"] as const) {
+  test(`early ${choice} tap survives hydration and updates each consent layer once`, () => {
+    const run = runBootstrap({ choice, hold: true, session: { ai_source: "claude", [ATTRIBUTION_STORAGE_KEY]: "previous" } });
+    assert.equal(run.hidden, true);
+    assert.equal(run.stopped, 1);
+    assert.deepEqual(run.changes, [choice]);
+    assert.equal(run.local.cookieConsent, choice);
+    assert.deepEqual(run.writes, [
+      buildSharedConsentCookie(choice, "www.ark-fid.ch", true),
+      `cookieConsent=${choice}; Path=/; Max-Age=31536000; SameSite=Lax`,
+    ]);
+    assert.equal(run.win.__consentFallback, undefined);
+    const accepted = choice === "accepted";
+    for (const layer of [run.calls, run.gtmCalls]) {
+      const updates = layer.filter(c => Array.isArray(c) && c[0] === "consent" && c[1] === "update");
+      assert.deepEqual(updates, [["consent", "update", consentStateFor(accepted)]]);
+      if (!accepted) assert.doesNotMatch(JSON.stringify(layer), /claude/);
+    }
+    assert.ok(!run.calls.some(c => c[0] === "config"));
+    assert.equal(run.win.__aiSource, accepted ? "claude" : undefined);
+    if (!accepted) assert.deepEqual(run.session, {});
+    assert.equal(run.scripts.length, 0);
+    withBrowser(run, () => {
+      assert.equal(readStoredConsentValue(), choice);
+      assert.equal(hasEffectiveConsent(), accepted);
+      if (!accepted) {
+        assert.deepEqual(getAnalyticsAttribution(hasEffectiveConsent()), {});
+        assert.equal(getAttributionPayload(hasEffectiveConsent()), undefined);
+      }
+    });
+  });
+}
+
+test("refusal survives blocked storage for this page, including later settings changes", () => {
+  const blocked = runBootstrap({ choice: "minimal", cookiesEnabled: false, storageThrows: true });
+  assert.equal(blocked.hidden, true);
+  withBrowser(blocked, () => {
+    assert.equal(readStoredConsentValue(), "minimal");
+    assert.equal(hasEffectiveConsent(), false);
+    writeStoredConsent("accepted");
+    assert.equal(hasEffectiveConsent(), true);
+    writeStoredConsent("minimal");
+    assert.equal(hasEffectiveConsent(), false);
+  });
+});
+
+test("the early listener ignores invalid choices and yields to React on mount", () => {
+  for (const run of [runBootstrap({ hydrated: true, choice: "accepted" }), runBootstrap({ choice: "invalid" })]) {
+    assert.deepEqual(run.writes, []);
+    assert.deepEqual(run.changes, []);
+    assert.equal(run.stopped, 0);
+  }
+});
 
 test("bootstrap grants all four signals by default, everywhere, before js/config", () => {
   const { calls, scripts } = runBootstrap({});
@@ -166,6 +268,7 @@ test("bootstrap always loads gtm.js on its own layer with the same consent defau
       "https://www.googletagmanager.com/gtm.js?id=GTM-ABCD123&l=gtmDataLayer",
     ],
   );
+  run.execute();
   const layer = (run.win.gtmDataLayer as unknown[]).map((e) => JSON.parse(JSON.stringify(e)));
   assert.ok(layer.some((e) => e && e.event === "gtm.js"));
 });
@@ -228,11 +331,11 @@ test("bootstrap sets ai_source as event param and user property before config", 
   assert.equal(none.calls.some((c) => c[0] === "set" && c[1] === "user_properties"), false);
 });
 
-test("bootstrap queues consent and config at once but loads gtag.js after load, in idle time", () => {
+test("bootstrap defers config until gtag.js is ready", () => {
   const run = runBootstrap({ readyState: "loading", hold: true, nonce: "abc" });
   const commands = run.calls.map((c) => `${c[0]}:${c[1]}`);
   assert.deepEqual(commands.slice(0, 1), ["consent:default"]);
-  assert.ok(commands.includes("config:G-TEST1234"));
+  assert.ok(!commands.includes("config:G-TEST1234"));
   assert.equal(run.scripts.length, 0, "no script before the load event");
   run.fireLoad();
   assert.equal(run.scripts.length, 0, "no script before the first gesture");
@@ -396,4 +499,74 @@ test("refusedInCookieHeader: refusal read from the request cookies, shared cooki
   assert.equal(refusedInCookieHeader("cookieConsent=declined; ark_consent=accepted"), false);
   assert.equal(refusedInCookieHeader("cookieConsent=accepted; ark_consent=declined"), true);
   assert.equal(refusedInCookieHeader("ark_consent=garbage; cookieConsent=declined"), true);
+});
+
+for (const path of ["early", "hydrated", "cross-tab"]) {
+  test(path + " refusal after pointerdown and idle precedes both initial events and scrubs both queues", () => {
+    const run = runBootstrap({
+      hold: true, hydrated: path === "hydrated", gtmId: "GTM-ABCD123", nonce: "test",
+      session: { ai_source: "claude", [ATTRIBUTION_STORAGE_KEY]: "previous" },
+    });
+    run.fireGesture();
+    run.flushIdle();
+    assert.deepEqual(run.scripts.map(s => s.nonce), ["test", "test"]);
+    assert.ok(!run.calls.some(c => c[0] === "config"));
+    assert.doesNotMatch(JSON.stringify(run.gtmCalls), /gtm\.js/);
+    withBrowser(run, () => {
+      window.gtag("event", "queued", { ai_source: "claude" });
+      window.gtag("set", "user_properties", { ai_source: "previous" });
+      window.gtmDataLayer!.push({ ai_source: "previous" });
+      window.gtmDataLayer!.push({ event: "queued", utm_source: "previous" });
+      if (path === "early") run.tap("minimal");
+      else if (path === "hydrated") writeStoredConsent("minimal");
+      else run.crossTab("minimal");
+      assert.equal(hasEffectiveConsent(), false);
+      assert.deepEqual(run.session, {});
+      assert.equal(run.win.__aiSource, undefined);
+      assert.doesNotMatch(JSON.stringify([run.calls, run.gtmCalls]), /claude|previous/);
+      run.execute();
+      for (const layer of [run.calls, run.gtmCalls]) {
+        const start = layer.findIndex(c => Array.isArray(c) ? c[0] === "config" : c?.event === "gtm.js");
+        assert.ok(start > 0);
+        const latest = layer.slice(0, start).filter(c => Array.isArray(c) && c[0] === "consent").at(-1);
+        assert.deepEqual(latest, ["consent", "update", consentStateFor(false)]);
+      }
+    });
+  });
+}
+
+test("readable acceptance cannot defeat a refused write, even when localStorage works", () => {
+  const run = runBootstrap({ cookie: "ark_consent=accepted", rejectWrites: true, hold: true });
+  withBrowser(run, () => {
+    assert.equal(hasEffectiveConsent(), true);
+    writeStoredConsent("minimal");
+    assert.equal(run.win.__consentFallback, "minimal");
+    assert.equal(hasEffectiveConsent(), false);
+    run.fireGesture();
+    run.flushIdle();
+    run.execute();
+    assert.equal(hasEffectiveConsent(), false);
+    assert.deepEqual(run.calls.filter(c => c[0] === "consent").at(-1)?.[2], consentStateFor(false));
+  });
+});
+
+test("each loader rechecks changes that arrive without a storage event", () => {
+  const run = runBootstrap({ hold: true, gtmId: "GTM-ABCD123" });
+  run.fireGesture();
+  run.flushIdle();
+  run.scripts[1].onload();
+  assert.ok(!run.calls.some(c => c[0] === "config"));
+  run.document.cookie = "ark_consent=minimal";
+  run.scripts[0].onload();
+  const config = run.calls.findIndex(c => c[0] === "config");
+  assert.ok(config > 0);
+  assert.deepEqual(run.calls.slice(0, config).filter(c => c[0] === "consent").at(-1)?.[2], consentStateFor(false));
+});
+
+test("early refusal overrides a newly readable acceptance even if cookies reject the write", () => {
+  const opts = { hold: true, rejectWrites: true, cookie: "" };
+  const run = runBootstrap(opts);
+  opts.cookie = "ark_consent=accepted";
+  run.tap("minimal");
+  withBrowser(run, () => assert.equal(hasEffectiveConsent(), false));
 });

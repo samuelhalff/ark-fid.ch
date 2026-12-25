@@ -73,7 +73,7 @@ export default function MobileMenuIsland({
         data-slot="button"
         className={cn(
           GHOST_BUTTON_CLASSES,
-          "p-2 text-foreground transition-colors",
+          "w-full p-2 text-foreground transition-colors",
           open ? "text-primary" : "hover:text-primary",
         )}
         aria-haspopup="dialog"

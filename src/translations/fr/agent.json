@@ -1,9 +1,10 @@
 {
-    "Title": "Devis instantané",
-    "Subtitle": "Posez une question sans donner vos coordonnées. Vous obtenez une estimation indicative.",
+    "Title": "Orientation immédiate",
+    "Guidance": "Sans donner vos coordonnées, vous obtenez une première réponse immédiate.",
+    "Subtitle": "Sans donner vos coordonnées, vous obtenez une première réponse immédiate. Les tarifs indicatifs concernent uniquement le Pack Compta Starter, la création de Sàrl ou de SA et la domiciliation.",
     "Intro": "Après la première réponse, vous pouvez demander une offre écrite ou un rappel.",
-    "EstimateTitle": "Estimation indicative",
-    "EstimateTips": "Précisez le service, la forme juridique et le volume mensuel de factures ou de salaires.",
+    "EstimateTitle": "Orientation immédiate",
+    "EstimateTips": "Indiquez votre forme juridique et le volume à traiter.",
     "Lead": {
         "Title": "Parler à notre agent",
         "Description": "Indiquez votre nom et votre e-mail pour recevoir une réponse écrite.",
@@ -33,11 +34,12 @@
         "CallbackDescription": "Indiquez votre nom, votre e-mail et votre numéro de téléphone. Nous vous rappelons au sujet de cette conversation, qui est jointe à votre demande."
     },
     "Chat": {
-        "Placeholder": "Décrivez votre demande...",
+        "Placeholder": "Votre question",
         "InputLabel": "Votre message à l'assistant",
         "Send": "Envoyer",
         "Thinking": "En cours...",
         "Error": "Impossible de joindre l'assistant. Réessayez.",
+        "UnverifiedPrice": "Je ne peux pas confirmer de tarif pour cette demande. Précisez les tâches et leur fréquence, sans données personnelles. Vous pouvez demander une offre écrite.",
         "RateLimit": "Trop de requêtes. Merci d'attendre un instant.",
         "StartHint": "Complétez les champs obligatoires pour envoyer la demande.",
         "InvalidEmailDomain": "Merci d'utiliser un domaine email professionnel valide.",
@@ -51,17 +53,17 @@
         "NewConversationCancel": "Garder la conversation"
     },
     "Suggestions": {
-        "Title": "Exemples à compléter avant l'envoi",
+        "Title": "Exemples à adapter",
         "Items": [
-            "Combien coûte une domiciliation à Genève ?",
-            "Comment créer une Sàrl ?",
-            "Quel budget prévoir pour la paie ?"
+            "Ma Sàrl à Genève peut-elle bénéficier du Pack Compta Starter et à quel prix ?",
+            "Nous sommes deux à créer une SA à Genève. Le prix inclut-il le notaire et le registre du commerce ?",
+            "Ma Sàrl sans locaux a besoin d’une adresse à Genève. Quel est le tarif annuel de domiciliation ?"
         ],
         "ServiceContext": "Votre demande concerne : {service}",
         "ServiceItems": [
-            "{service} : je souhaite une estimation pour ma situation",
-            "{service} : quelles informations faut-il pour une estimation ?",
-            "{service} : comment demander une offre écrite ?"
+            "Par où commencer pour le service « {service} » si je dirige une Sàrl à Genève ?",
+            "Je dirige une SA à Lausanne avec 5 salariés. Pour le service « {service} », quelles pièces préparer ?",
+            "Je vis en France et je crée une Sàrl à Genève. Puis-je organiser à distance le service « {service} » ?"
         ]
     },
     "Disclaimer": "Les réponses sont indicatives. Si vous demandez une offre écrite, un spécialiste confirme le devis.",

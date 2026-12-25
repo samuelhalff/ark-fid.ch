@@ -1,3 +1,4 @@
+import { StarterPrice } from "./starter-price";
 import { odooListing } from "@/src/lib/structuredData";
 import Image from "next/image";
 import { Button } from "@/src/components/ui/button";
@@ -14,6 +15,7 @@ export type HeroFacts = {
   audience?: { label: string; text: string };
   /** Price line of the registry (src/lib/offers.ts), with its conditions. */
   price?: string;
+  estimate?: string;
   priceId?: string;
   /** What the price leaves out (registry sentence) and a link to the full scope block. */
   priceScope?: { text: string; linkLabel: string; href: string };
@@ -65,7 +67,9 @@ export default function ServiceHero({
           {!facts.priceId && description}
           {facts.price ? (
             <div data-price-facts id={facts.priceId} className="scroll-mt-24 mt-6 max-w-[58ch] border-l-2 border-primary pl-4">
-              <p className="text-base leading-6 text-foreground first-line:font-semibold sm:leading-7">{facts.price}</p>
+              {config.offer === "accountingStarter" ? <StarterPrice locale={locale} /> : (
+                <p className="text-base leading-6 text-foreground first-line:font-semibold sm:leading-7">{facts.price}</p>
+              )}
               {facts.priceScope ? (
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">
                   {facts.priceScope.text}{" "}
@@ -79,11 +83,12 @@ export default function ServiceHero({
               ) : null}
             </div>
           ) : null}
-          <div className="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+          {facts.estimate && <p className="mt-4 max-w-[58ch] text-sm leading-5 text-muted-foreground">{facts.estimate}</p>}
+          <div className="mt-4 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
             <Button
               asChild
               size="lg"
-              className="btn-main-cta w-full rounded-full bg-foreground px-6 text-base text-background transition-colors sm:w-auto"
+              className="btn-main-cta w-full min-h-11 h-auto py-2 whitespace-normal text-center rounded-full bg-foreground px-6 text-base text-background transition-colors sm:w-auto"
             >
               <TrackedLink
                 cta="service_hero_primary"
@@ -98,7 +103,7 @@ export default function ServiceHero({
               asChild
               size="lg"
               variant="secondary"
-              className="btn-secondary-cta w-full rounded-full px-6 text-base sm:w-auto"
+              className="btn-secondary-cta w-full min-h-11 h-auto py-2 whitespace-normal text-center rounded-full px-6 text-base sm:w-auto"
             >
               <TrackedLink
                 cta="service_hero_secondary"
@@ -117,7 +122,7 @@ export default function ServiceHero({
                 <p className="text-sm leading-6 text-muted-foreground">
                   <span className="font-semibold text-foreground">
                     {facts.audience.label}
-                    {locale === "fr" ? " : " : ": "}
+                    {locale === "fr" ? " : " : ": "}
                   </span>
                   {facts.audience.text}
                 </p>

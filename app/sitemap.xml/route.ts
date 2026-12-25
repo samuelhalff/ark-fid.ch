@@ -27,16 +27,16 @@ function getPlaceholderLocales(): Set<string> {
 
 // static routes (content date in brackets: source translation file)
 const staticPaths: PathEntry[] = [
-  { path: "/", date: "2026-12-24" }, // home.json, faq.json (dividend withholding tax answer)
+  { path: "/", date: "2026-12-25" }, // home.json, faq.json
   { path: "/about", date: "2026-12-24" }, // about-us.json (tools described concretely)
   // Real profiles exist in French and English only (ai-profile.json); the other
   // languages fall back to English, so they are not listed.
   { path: "/ai-profile", date: "2026-12-24", locales: ["fr", "en"] }, // domiciliation price added
-  { path: "/services", date: "2026-12-09" }, // servicesItems.json, services.json (24.12: one fr description reworded, date kept)
-  { path: "/ressources", date: "2026-12-24" }, // ressources.json (articles before the intro, shorter intro)
+  { path: "/services", date: "2026-12-25" }, // services.json, Starter and contact form
+  { path: "/ressources", date: "2026-12-25" }, // ressources.json, article summaries
   { path: "/ressources/articles", date: "2026-12-22" }, // ressources.json (article index)
-  { path: "/contact", date: "2026-12-24" }, // contact.json
-  { path: "/agent", date: "2026-12-24" }, // agent.json (contact details announced)
+  { path: "/contact", date: "2026-12-25" }, // contact and estimate options
+  { path: "/agent", date: "2026-12-25" }, // agent.json, estimate and written offer
   { path: "/team", date: "2026-12-24" }, // team.json, team-bios.json (French bios on the list)
   { path: "/partners", date: "2026-11-23" }, // partners.json
   { path: "/legal/terms", date: "2026-12-08" }, // legal.json
@@ -49,13 +49,13 @@ const staticPaths: PathEntry[] = [
 
 // dynamic routes
 const servicePaths: PathEntry[] = [
-  { path: "/services/accounting", date: "2026-12-24" },
+  { path: "/services/accounting", date: "2026-12-25" },
   { path: "/services/taxes", date: "2026-12-24" },
   { path: "/services/payroll", date: "2026-12-24" },
-  { path: "/services/incorporation", date: "2026-12-24" },
-  { path: "/services/outsourcing", date: "2026-12-24" },
+  { path: "/services/incorporation", date: "2026-12-25" },
+  { path: "/services/outsourcing", date: "2026-12-25" },
   { path: "/services/corporate", date: "2026-12-24" },
-  { path: "/services/domiciliation", date: "2026-12-24" },
+  { path: "/services/domiciliation", date: "2026-12-25" },
   { path: "/services/odoo", date: "2026-12-24" },
   { path: "/services/family-office", date: "2026-11-23" },
   { path: "/services/mergers-acquisitions", date: "2026-11-23" }, // mna.json

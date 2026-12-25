@@ -2,12 +2,12 @@ import React from "react";
 import { buildContactFormStrings } from "@/src/lib/contact-form-strings";
 import { headers } from "next/headers";
 import { Metadata } from "next";
-import { LazyContactFormWithSkeleton as ContactForm } from "@/src/components/ui/lazy-contact-form";
+import ContactForm from "@/src/components/ui/lazy-contact-form";
 import Service from "@/app/[locale]/home/components/services";
 import Breadcrumbs, { serviceCrumbs } from "@/src/components/site/breadcrumbs";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { generateMetadataForPage } from "@/src/lib/metadata";
-import Defer from "@/src/components/Defer";
+import { StarterPreview } from "@/src/components/service/starter-price";
 import DirectAnswer from "@/src/components/site/direct-answer";
 
 export const revalidate = false; // fully static; updates on redeploy
@@ -49,6 +49,7 @@ export default async function ServicesPage(
   });
 
   const t = await getTranslations(locale, "contact");
+  const agent = await getTranslations(locale, "agent");
   const tFooter = await getTranslations(locale, "footer");
   const contactStrings = buildContactFormStrings(locale, t, tFooter);
 
@@ -61,7 +62,13 @@ export default async function ServicesPage(
           {(tHome("Services.Title") as string) || "Services"}
         </h1>
         <Breadcrumbs items={crumbs} nonce={nonce} className="mb-6 mt-2" />
-        <DirectAnswer locale={locale} withStart className="mb-2" />
+        <DirectAnswer locale={locale} className="mb-2" />
+        <StarterPreview locale={locale} />
+        <p className="mt-4 max-w-[62ch] text-sm leading-6 text-muted-foreground">
+          <a href={`${localePrefix}/agent/`} className="font-medium text-foreground underline underline-offset-4">
+            {agent("Subtitle")}
+          </a>{" "}{agent("Intro")}
+        </p>
       </header>
       <Service showSubtitle={true} showHeading={false} locale={locale} flush />
       <div className="mt-8 max-w-3xl text-sm leading-6 text-muted-foreground">
@@ -106,11 +113,11 @@ export default async function ServicesPage(
           </a>
         </p>
       </div>
-      <Defer rootMargin="0px" idle={200} placeholder={null}>
+      <section className="mt-10">
         <ContactForm
           strings={contactStrings}
         />
-      </Defer>
+      </section>
     </div>
   );
 }

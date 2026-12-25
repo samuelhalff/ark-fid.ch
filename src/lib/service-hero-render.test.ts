@@ -4,9 +4,16 @@
  */
 import assert from "node:assert/strict";
 import test from "node:test";
+import { DomUtils, parseDocument } from "htmlparser2";
 import { createElement } from "react";
 import { renderToReadableStream } from "react-dom/server";
 
+import { StarterPreview } from "../components/service/starter-price.tsx";
+import { getOfferScope, offerPrice, offerStatement } from "./offers.ts";
+import { deadlineTable } from "./deadline-table.ts";
+import { loadRessourcesData } from "./ressources.ts";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { getTranslations } from "./i18n.ts";
 import { odooListing } from "./structuredData.ts";
 import { SERVICE_PAGES } from "./service-pages.ts";
@@ -55,5 +62,69 @@ test("accounting heroes link to the Odoo accounting firm directory in every loca
     assert.ok(html.includes(`href="${odooListing}"`), locale);
     assert.ok(html.includes(t("Hero.OdooListingBadge")), locale);
     assert.doesNotMatch(html, /\b(?:partner|partenaire|socio|parceiro)\b/i, locale);
+  }
+});
+
+test("Starter headline, scope and fees are listed once before the actions", async () => {
+  for (const locale of LOCALES) {
+    const price = offerPrice("accountingStarter", locale);
+    const stream = await renderToReadableStream(createElement(ServiceHero, {
+      config: SERVICE_PAGES.accounting, locale, t: await getTranslations(locale, "accounting"),
+      instantQuote: "Estimate", facts: { price: offerStatement("accountingStarter", locale), priceId: "offer-scope-accounting" },
+    }));
+    const html = (await new Response(stream).text()).replaceAll("&#x27;", "'");
+    const scope = getOfferScope("accounting", locale)!;
+    assert.equal(html.split(price).length, 2);
+    const block = html.slice(html.indexOf(price), html.indexOf("</dl>"));
+    assert.equal(block.match(/<dt /g)?.length, 3);
+    for (const line of [...scope.included, ...scope.excluded, scope.note!]) assert.ok(block.includes(line), line);
+    assert.ok(html.indexOf("</dl>") < html.indexOf("Estimate"));
+  }
+});
+
+test("Starter preview shows the complete registry statement without disclosure", async () => {
+  for (const locale of LOCALES) {
+    const stream = await renderToReadableStream(createElement(StarterPreview, { locale }));
+    const html = (await new Response(stream).text()).replaceAll("&#x27;", "'");
+    assert.ok(html.includes(offerStatement("accountingStarter", locale)), locale);
+    assert.doesNotMatch(html, /<details| hidden/);
+  }
+});
+
+test("each liquidation deadline cell carries its own translated column heading", async () => {
+  for (const locale of LOCALES) {
+    const article = loadRessourcesData(locale).Articles?.find((a) => a.slug === "liquidation-societe-suisse");
+    const stream = await renderToReadableStream(createElement(ReactMarkdown, {
+      remarkPlugins: [remarkGfm], rehypePlugins: [deadlineTable],
+    }, article!.content));
+    const html = await new Response(stream).text();
+    const headers = [...html.matchAll(/<th role="columnheader" scope="col">([^<]+)<\/th>/g)].map((m) => m[1]);
+    assert.equal(headers.length, 3);
+    assert.deepEqual([...html.matchAll(/<td role="cell" data-label="([^"]+)"/g)].map((m) => m[1]), Array(5).fill(headers).flat());
+    assert.match(html, /<table class="deadline-table" role="table">/);
+    assert.equal(html.match(/<t(?:head|body) role="rowgroup">/g)?.length, 2);
+    assert.equal(html.match(/<tr role="row">/g)?.length, 6);
+  }
+});
+
+test("the resource selector has a localized name distinct from its All option", async () => {
+  const { default: Grid } = await import("../../app/[locale]/ressources/components/ProgressiveResourceGrid.tsx");
+  for (const locale of LOCALES) {
+    const t = await getTranslations(locale, "ressources");
+    const categories = t("Categories");
+    const label = t("CategoryFilter");
+    assert.ok(label && label !== "CategoryFilter" && label !== categories.all);
+    assert.ok(categories.general);
+    const stream = await renderToReadableStream(createElement(Grid, {
+      articles: [{ slug: "example", title: "Example", description: "" }],
+      locale, categoryFilter: label, categoryLabels: categories,
+      loadMoreLabel: t("LoadMoreArticles"), showAllLabel: t("ShowAllArticles"),
+    }));
+    const doc = parseDocument(await new Response(stream).text());
+    const [select] = DomUtils.getElementsByTagName("select", doc);
+    assert.equal(select.attribs["aria-label"], label, locale);
+    const option = DomUtils.getElementsByTagName("option", select).find((o) => o.attribs.value === "general");
+    assert.ok(option, locale);
+    assert.equal(DomUtils.textContent(option), `${categories.general} (1)`, locale);
   }
 });

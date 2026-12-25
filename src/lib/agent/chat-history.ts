@@ -26,11 +26,12 @@ export function outgoingChat(input: string, pending?: string) {
   return { trimmed, remainingDraft: input.trim() === trimmed ? "" : input };
 }
 
-export const STORAGE_KEY = "ark-agent-chat-v2";
+export const STORAGE_KEY = "ark-agent-chat-v3";
 
 export function readChatStorage(browser: Pick<Window, "localStorage">) {
   try {
     browser.localStorage.removeItem("ark-agent-chat");
+    browser.localStorage.removeItem("ark-agent-chat-v2");
     return browser.localStorage.getItem(STORAGE_KEY);
   } catch {
     // Private browsing may deny the getter itself or either operation. React keeps the session.

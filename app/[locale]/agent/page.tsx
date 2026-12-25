@@ -76,17 +76,15 @@ export default async function AgentPage(
       item: `https://ark-fid.ch${localePrefix}/`,
     },
     {
-      name: text("Title", "Instant quote"),
+      name: text("Title", "Immediate guidance"),
       item: `https://ark-fid.ch${localePrefix}/agent/`,
     },
   ]);
 
+  const summary = `${text("Subtitle", "")} ${text("Intro", "")}`;
   const softwareAppJsonLd = buildSoftwareApplication({
-    name: text("Title", "Instant Quote Assistant"),
-    description: text(
-      "Subtitle",
-      "AI-powered quote assistant for fiduciary services in Geneva and French-speaking Switzerland"
-    ),
+    name: text("Title", "Immediate guidance"),
+    description: summary,
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web Browser",
     // No offers/price: the page shows no price for the assistant.
@@ -97,11 +95,8 @@ export default async function AgentPage(
   });
 
   const serviceJsonLd = buildServiceSchema({
-    name: text("Title", "Instant Quote Service"),
-    description: text(
-      "Intro",
-      "Get instant estimates for accounting, tax, payroll and fiduciary services"
-    ),
+    name: text("Title", "Immediate guidance"),
+    description: summary,
     serviceType: "Financial Service",
     url: `https://ark-fid.ch${localePrefix}/agent/`,
     areaServed: ["Geneva", "Romandy", "Switzerland"],
@@ -141,6 +136,8 @@ export default async function AgentPage(
       button: text("Lead.Button", "Send my request"),
       offerButton: text("Lead.OfferButton", "Get a written offer"),
       callbackButton: text("Lead.CallbackButton", "Request a callback"),
+      whatsappLabel: contactText("WhatsApp.Badge", "WhatsApp"),
+      whatsappOpen: contactText("WhatsApp.Open", "WhatsApp"),
       actionsLabel: text("Lead.ActionsLabel", "Follow up on this conversation"),
       offerTitle: text("Lead.OfferTitle", "Get a written offer"),
       offerDescription: text(
@@ -153,10 +150,6 @@ export default async function AgentPage(
         "Enter your name, e-mail and phone number. We will call you back about this conversation, which is attached to your request.",
       ),
       cancel: text("Lead.Cancel", "Cancel"),
-      notice: text(
-        "Lead.Notice",
-        "Ask your question without identifying yourself. We only ask for your details if you want a written offer or a callback.",
-      ),
       confirmed: text(
         "Lead.Confirmed",
         "Thank you, Ark Fiduciaire has received your request. We usually reply within 24 hours. You can continue the conversation here.",
@@ -230,18 +223,9 @@ export default async function AgentPage(
         <StructuredData nonce={nonce} data={[breadcrumbJsonLd, softwareAppJsonLd, serviceJsonLd]} />
         <div className="mx-auto w-full max-w-4xl px-5 sm:px-8">
           <h1 className="pt-6 text-3xl font-semibold tracking-tight sm:pt-10 sm:text-5xl">
-            {text("Title", "Instant quote")}
+            {text("Title", "Immediate guidance")}
           </h1>
-          <div className="my-5 grid gap-4 text-sm leading-6 sm:grid-cols-2 sm:gap-8">
-            <section className="border-l-2 border-primary pl-4">
-              <h2 className="font-semibold">{text("EstimateTitle", "Indicative estimate")}</h2>
-              <p>{text("Subtitle", "")}</p>
-            </section>
-            <section className="border-l-2 border-border pl-4">
-              <h2 className="font-semibold">{text("Lead.OfferTitle", "Written offer")}</h2>
-              <p>{text("Intro", "")}</p>
-            </section>
-          </div>
+          <p className="my-4 max-w-[65ch] text-base leading-6">{summary}</p>
           <p data-agent-estimate-tips className="text-sm leading-6 text-muted-foreground">
             {text("EstimateTips", "")}
           </p>

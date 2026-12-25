@@ -313,6 +313,7 @@ export default async function RessourcesPage(
             articles={articleCards}
             locale={locale}
             labels={labels}
+            categoryFilter={tRessources("CategoryFilter") as string}
             categoryLabels={categoryLabels}
             step={12}
             loadMoreLabel={ressources.LoadMoreArticles || "Load more articles"}
@@ -411,7 +412,7 @@ export default async function RessourcesPage(
         }
         secondaryButtonText={
           (tRessources("Contact.SecondaryButtonText") as string) ||
-          "Get an instant quote"
+          "Get immediate guidance"
         }
       />
     </div>

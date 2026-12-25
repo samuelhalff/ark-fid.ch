@@ -1,9 +1,10 @@
 {
-    "Title": "Sofortangebot",
-    "Subtitle": "Sie erhalten eine unverbindliche Schätzung, ohne Kontaktdaten anzugeben.",
+    "Title": "Sofortige Orientierung",
+    "Guidance": "Sie erhalten sofort eine erste Orientierung ohne Angabe von Kontaktdaten.",
+    "Subtitle": "Sie erhalten sofort eine erste Orientierung ohne Angabe von Kontaktdaten. Richtpreise gibt es nur für das Pack Compta Starter, die Gründung einer GmbH oder AG und die Domizilierung.",
     "Intro": "Nach der ersten Antwort können Sie eine schriftliche Offerte oder einen Rückruf anfordern.",
-    "EstimateTitle": "Unverbindliche Schätzung",
-    "EstimateTips": "Nennen Sie die Leistung, die Rechtsform und die monatliche Anzahl Rechnungen oder Lohnabrechnungen.",
+    "EstimateTitle": "Sofortige Orientierung",
+    "EstimateTips": "Nennen Sie Rechtsform und Umfang der Arbeiten.",
     "Lead": {
         "Title": "Mit unserem Assistenten sprechen",
         "Description": "Geben Sie Ihren Namen und Ihre E-Mail ein, um eine schriftliche Antwort zu erhalten.",
@@ -33,11 +34,12 @@
         "CallbackDescription": "Geben Sie Ihren Namen, Ihre E-Mail und Ihre Telefonnummer ein. Wir rufen Sie zu diesem Gespräch zurück, das Ihrer Anfrage beigefügt wird."
     },
     "Chat": {
-        "Placeholder": "Beschreiben Sie Ihre Anfrage...",
+        "Placeholder": "Ihre Frage",
         "InputLabel": "Ihre Nachricht an den Assistenten",
         "Send": "Senden",
         "Thinking": "Einen Moment...",
         "Error": "Der Assistent ist derzeit nicht erreichbar. Bitte versuchen Sie es erneut.",
+        "UnverifiedPrice": "Ich kann für diese Anfrage keinen Preis bestätigen. Beschreiben Sie die Aufgaben und deren Häufigkeit, ohne persönliche Daten anzugeben. Sie können eine schriftliche Offerte anfordern.",
         "RateLimit": "Zu viele Anfragen. Bitte kurz warten.",
         "StartHint": "Füllen Sie die Pflichtfelder aus, um die Anfrage zu senden.",
         "InvalidEmailDomain": "Bitte verwenden Sie eine gültige geschäftliche E-Mail-Domain.",
@@ -51,17 +53,17 @@
         "NewConversationCancel": "Unterhaltung behalten"
     },
     "Suggestions": {
-        "Title": "Beispiele zum Anpassen vor dem Senden",
+        "Title": "Beispiele zum Anpassen",
         "Items": [
-            "Was kostet ein Firmensitz in Genf?",
-            "Wie gründe ich eine GmbH?",
-            "Wie viel kostet die Lohnabrechnung?"
+            "Kommt das Pack Compta Starter für meine Genfer GmbH infrage und was kostet es?",
+            "Wir gründen zu zweit eine AG in Genf. Sind Notariat und Handelsregister im Preis enthalten?",
+            "Meine GmbH hat keine eigenen Räume. Was kostet eine Domiziladresse in Genf pro Jahr?"
         ],
         "ServiceContext": "Ihre Anfrage betrifft: {service}",
         "ServiceItems": [
-            "{service}: Ich möchte eine Schätzung für meine Situation",
-            "{service}: Welche Angaben brauchen Sie für eine Schätzung?",
-            "{service}: Wie fordere ich eine schriftliche Offerte an?"
+            "Ich führe eine Genfer GmbH. Was sind die ersten Schritte für die Leistung „{service}“?",
+            "Ich leite eine AG in Lausanne mit 5 Angestellten. Welche Unterlagen brauchen Sie für „{service}“?",
+            "Ich wohne in Frankreich und gründe eine GmbH in Genf. Lässt sich „{service}“ aus der Ferne organisieren?"
         ]
     },
     "Disclaimer": "Die Antworten sind unverbindlich. Wenn Sie eine schriftliche Offerte anfordern, bestätigt eine Fachperson die Offerte.",

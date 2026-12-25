@@ -18,6 +18,9 @@ import {
   type FoundryAgentReferenceCacheEntry,
 } from "@/src/lib/ai/foundryAgent";
 import { isFreshCacheEntry, runWithTimeout } from "@/src/lib/agent/resilience";
+import { displayReply } from "@/src/lib/agent/pricing";
+import { conversationLanguage } from "@/src/lib/agent/language";
+import type { Locale } from "@/src/lib/i18n-locales";
 import { buildAgentSystemPrompt } from "@/src/lib/agent/system-prompt";
 import { turnstileForeignHostname } from "@/src/lib/form-guard";
 import {
@@ -228,8 +231,8 @@ const graphSiteCache = { id: "", expiresAt: 0 };
 const graphListCache = new Map<string, { id: string; expiresAt: number }>();
 
 // Coordonnées de l'identification non ajoutées (src/lib/agent/system-prompt.ts) ; messages transmis tels qu'écrits.
-const buildConversationItems = (messages: AgentChatMessage[]) => {
-  const systemPrompt = buildAgentSystemPrompt();
+const buildConversationItems = (messages: AgentChatMessage[], language: Locale) => {
+  const systemPrompt = buildAgentSystemPrompt(language);
   return [
     {
       type: "message",
@@ -790,6 +793,7 @@ const askFoundryAgent = async (
   messages: AgentChatMessage[],
   safetyIdentifier: string,
   aiSessionKey: string,
+  language: string,
 ): Promise<string> => {
   const azureEndpoint = getEnv("AZURE_AGENT_ENDPOINT");
   const agentName = getEnv("AZURE_AGENT_CHAT_NAME", getEnv("AZURE_AGENT_NAME"));
@@ -846,7 +850,8 @@ const askFoundryAgent = async (
     agentRef = parseAgentReference(agentName);
   }
 
-  const aiInput = buildConversationItems(messages).map(
+  const resolved = conversationLanguage(messages, language);
+  const aiInput = buildConversationItems(messages, resolved).map(
     (message) => ({
       role: message.role as AiChatMessage["role"],
       content: message.content,
@@ -890,8 +895,8 @@ const askFoundryAgent = async (
     throw error;
   }
 
-  const reply = extractResponseText(response);
-  if (!reply) {
+  const rawReply = extractResponseText(response);
+  if (!rawReply) {
     const error = new Error("Empty response from agent");
     await captureAiGeneration({
       distinctId: aiSessionId,
@@ -905,6 +910,8 @@ const askFoundryAgent = async (
     });
     throw error;
   }
+  // Both anonymous and confirmed chats pass here before display or lead logging.
+  const reply = displayReply(rawReply, resolved);
   const responseLatencyMs = Date.now() - responseStartedAt;
   await captureAiGeneration({
     distinctId: aiSessionId,
@@ -954,6 +961,7 @@ export async function POST(request: Request) {
   if (!validation.success) {
     return NextResponse.json({ error: validation.error }, { status: validation.status });
   }
+  const language = request.headers.get("accept-language")?.slice(0, 2).toLowerCase() ?? "en";
   let payload = validation.data;
   // A refusal stored in the cookies wins over what the page sent (src/lib/lead-contract.ts).
   if (refusedInCookieHeader(request.headers.get("cookie"))) payload = { ...payload, attribution: undefined };
@@ -968,7 +976,7 @@ export async function POST(request: Request) {
       production: process.env.NODE_ENV === "production",
       verifyTurnstile: (token) => verifyTurnstile(token, rateKey),
       reply: (messages, safetyIdentifier) =>
-        askFoundryAgent(messages, safetyIdentifier, payload.leadId || ""),
+        askFoundryAgent(messages, safetyIdentifier, payload.leadId || "", language),
       rateLimit: applyRateLimit,
     });
     if (result.status >= 500 || result.status === 429) {
@@ -1047,6 +1055,7 @@ export async function POST(request: Request) {
       // after a lost answer or a restart) gets the first lead back: one Odoo lead, one notification.
       const leadResult = await confirmLead(payload, leadMessage, {
         persistentSession: sharePointEnabled && !missingLeadTokenField,
+        pageLanguage: language,
       });
       return NextResponse.json(leadResult.body, {
         status: leadResult.status,
@@ -1168,7 +1177,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const reply = await askFoundryAgent(messages, buildSafetyIdentifier(email), payload.leadId || "");
+    const reply = await askFoundryAgent(messages, buildSafetyIdentifier(email), payload.leadId || "", language);
     unansweredNote = undefined;
 
     // Log assistant reply (skip for internal users – no SharePoint record)

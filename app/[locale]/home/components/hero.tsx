@@ -20,9 +20,11 @@ interface HeroProps {
   facts?: HeroFact[];
   /** Approved identity sentence shown under the H1 (direct answer). */
   directAnswer?: string;
+  offer: React.ReactNode;
+  estimate: string;
 }
 
-const Hero = ({ locale, translations, facts, directAnswer }: HeroProps) => {
+const Hero = ({ locale, translations, facts, directAnswer, offer, estimate }: HeroProps) => {
   const currentLocale = (locale || "fr") as string;
   // const { t } = useTranslation("home");
   const t = (key: string) => translations?.[key] || key; // fallback to key if translation missing
@@ -59,12 +61,16 @@ const Hero = ({ locale, translations, facts, directAnswer }: HeroProps) => {
             </p>
           ) : null}
 
-          <div className="mt-4 flex w-full flex-col sm:mt-10 items-stretch gap-2 sm:gap-3 sm:w-auto sm:flex-row sm:items-center">
+          {offer}
+          <p id="instant-quote" className="mt-4 max-w-[62ch] scroll-mt-28 text-sm leading-6 text-muted-foreground">
+            {estimate}
+          </p>
+          <div className="mt-4 flex w-full flex-col sm:mt-6 items-stretch gap-2 sm:gap-3 sm:w-auto sm:flex-row sm:items-center">
             <Button
               asChild
               size="lg"
               variant="brand"
-              className="btn-main-cta w-full rounded-full px-6 text-base transition-colors sm:w-auto"
+              className="btn-main-cta w-full min-h-11 h-auto py-2 whitespace-normal text-center rounded-full px-6 text-base transition-colors sm:w-auto"
             >
               <TrackedLink
                 cta="home_hero_agent"
@@ -79,7 +85,7 @@ const Hero = ({ locale, translations, facts, directAnswer }: HeroProps) => {
               asChild
               size="lg"
               variant="secondary"
-              className="btn-secondary-cta w-full rounded-full px-6 text-base sm:w-auto"
+              className="btn-secondary-cta w-full min-h-11 h-auto py-2 whitespace-normal text-center rounded-full px-6 text-base sm:w-auto"
             >
               <Link href={`${localePrefix}/contact/`} locale={locale}>
                 <span>{t("Hero.CTA")}</span>
@@ -90,7 +96,7 @@ const Hero = ({ locale, translations, facts, directAnswer }: HeroProps) => {
           <GoogleRating locale={currentLocale} className="mt-6" />
 
           {facts && facts.length > 0 && (
-            <div className="mt-8 border-t border-border/50 pt-6 grid grid-cols-1 gap-8 sm:mt-16 sm:pt-10 sm:grid-cols-3 sm:gap-10">
+            <div className="mt-8 hidden border-t border-border/50 pt-6 sm:grid gap-8 sm:mt-16 sm:pt-10 sm:grid-cols-3 sm:gap-10">
               {facts.map((fact) => (
                 <div key={fact.label} className="flex flex-col gap-2">
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">

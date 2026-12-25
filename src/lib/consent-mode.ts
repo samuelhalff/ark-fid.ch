@@ -22,6 +22,15 @@ export const CONSENT_KEY = "cookieConsent";
 
 /** Values written by current and older banner versions. */
 export type StoredConsent = "accepted" | "minimal" | "declined";
+
+declare global {
+  interface Window {
+    __applyConsent?: (value: StoredConsent) => void;
+    __stopEarlyConsent?: () => void;
+    __consentFallback?: StoredConsent;
+  }
+}
+
 /** Normalised choice: accepted = all granted, refused = all denied. */
 export type ConsentChoice = "accepted" | "refused";
 
@@ -117,32 +126,6 @@ export function detectAiSource(referrer: string | null | undefined, utmSource: s
 
 export const AI_SOURCE_KEY = "ai_source";
 
-/**
- * Refusal during the visit: the AI source set by the bootstrap is dropped from
- * the page, the session copy and the analytics globals (GA4 and GTM).
- */
-export function clearAiSource(): void {
-  if (typeof window === "undefined") return;
-  try {
-    const w = window as unknown as {
-      __aiSource?: string;
-      gtag?: (...args: unknown[]) => void;
-      dataLayer?: unknown[];
-      gtmDataLayer?: unknown[];
-    };
-    delete w.__aiSource;
-    try {
-      window.sessionStorage.removeItem(AI_SOURCE_KEY);
-    } catch {}
-    if (typeof w.gtag === "function") {
-      w.gtag("set", "user_properties", { ai_source: null });
-      w.gtag("set", { ai_source: null });
-    }
-    // GTM keeps its own data layer: overwrite the value its tags would read.
-    if (Array.isArray(w.gtmDataLayer)) w.gtmDataLayer.push({ ai_source: undefined });
-  } catch {}
-}
-
 export function consentStateFor(granted: boolean): ConsentModeState {
   const value = granted ? "granted" : "denied";
   return {
@@ -198,7 +181,7 @@ function isStoredConsent(value: unknown): value is StoredConsent {
  */
 export const SHARED_CONSENT_COOKIE = "ark_consent";
 export const SHARED_CONSENT_DOMAIN = ".ark-fid.ch";
-const CONSENT_MAX_AGE = 60 * 60 * 24 * 365;
+const COOKIE_ATTRIBUTES = "Path=/; Max-Age=31536000; SameSite=Lax";
 
 /** Domain attribute for the shared cookie, or null for a host-only cookie. */
 export function sharedConsentDomain(hostname: string): string | null {
@@ -211,9 +194,7 @@ export function buildSharedConsentCookie(value: StoredConsent, hostname: string,
   const domain = sharedConsentDomain(hostname);
   return [
     `${SHARED_CONSENT_COOKIE}=${value}`,
-    "Path=/",
-    `Max-Age=${CONSENT_MAX_AGE}`,
-    "SameSite=Lax",
+    COOKIE_ATTRIBUTES,
     ...(domain ? [`Domain=${domain}`] : []),
     ...(secure ? ["Secure"] : []),
   ].join("; ");
@@ -271,7 +252,8 @@ export function readStoredConsentValue(): StoredConsent | null {
   const value = pickStoredConsent(localValue, cookieValue, cookiesEnabled, sharedValue);
   // A choice made before the shared cookie existed is copied into it once.
   if (value && isStoredConsent(cookieValue) && !isStoredConsent(sharedValue)) writeSharedCookie(value);
-  return value;
+  // A tap still applies to this document when the browser rejects storage.
+  return window.__consentFallback ?? value;
 }
 
 function writeSharedCookie(value: StoredConsent) {
@@ -285,39 +267,24 @@ function writeSharedCookie(value: StoredConsent) {
 /** Stores a choice: shared cookie, this host's cookie (read server-side) and the localStorage mirror. */
 export function writeStoredConsent(value: StoredConsent) {
   if (typeof window === "undefined") return;
+  delete window.__consentFallback;
   writeSharedCookie(value);
   try {
-    document.cookie = `${CONSENT_KEY}=${value}; Path=/; Max-Age=${CONSENT_MAX_AGE}; SameSite=Lax`;
+    document.cookie = `${CONSENT_KEY}=${value}; ${COOKIE_ATTRIBUTES}`;
   } catch {}
   try {
     window.localStorage.setItem(CONSENT_KEY, value);
   } catch {
     // localStorage blocked (private browsing mode): the cookies are enough.
   }
+  const stored = readStoredConsentValue();
+  // A rejected acceptance must never override a persisted refusal.
+  if (!stored || (stored !== value && value !== "accepted")) window.__consentFallback = value;
+  window.__applyConsent?.(window.__consentFallback ?? stored ?? value);
 }
 
 export function readConsentChoice(): ConsentChoice | null {
   return normaliseStoredConsent(readStoredConsentValue());
-}
-
-/** Sends a Consent Mode update for all four v2 keys. Never throws. */
-export function updateConsentMode(choice: ConsentChoice) {
-  try {
-    if (typeof window === "undefined") return;
-    const gtag = (window as { gtag?: (...args: unknown[]) => void }).gtag;
-    if (typeof gtag !== "function") return;
-    const state = consentStateFor(choice === "accepted");
-    gtag("consent", "update", state);
-    // Same update for GTM, which reads its own layer.
-    const layer = (window as { gtmDataLayer?: unknown[] }).gtmDataLayer;
-    if (Array.isArray(layer)) {
-      (function (..._args: unknown[]) {
-        layer.push(arguments);
-      })("consent", "update", state);
-    }
-  } catch {
-    // Analytics must never surface errors to users.
-  }
 }
 
 /**
@@ -446,18 +413,19 @@ export function buildConsentBootstrap(measurementId: string, gtmId?: string): st
     "both('set','ads_data_redaction',true);",
     // Same rule as pickStoredConsent: the cookie wins, localStorage only
     // counts where cookies cannot be stored.
-    "var c=null,l=null,k=null,ce=true;",
+    "function stored(){var c=null,l=null,k=null,ce=true;",
     "function ok(v){return v==='accepted'||v==='minimal'||v==='declined';}",
     `try{l=window.localStorage.getItem(${key});}catch(e){}`,
     `try{var m=document.cookie.match(/(?:^|; )${CONSENT_KEY}=([^;]*)/);if(m)c=m[1];var n=document.cookie.match(/(?:^|; )${SHARED_CONSENT_COOKIE}=([^;]*)/);if(n)k=n[1];}catch(e){}`,
     "try{ce=navigator.cookieEnabled!==false;}catch(e){}",
-    "if(ok(k)){c=k;}else if(!ok(c)){c=(!ce&&ok(l))?l:null;}",
+    "return ok(k)?k:ok(c)?c:!ce&&ok(l)?l:null;}",
+    "var c=stored();",
     // A visitor who already chose: the server-rendered cookie banner stays
     // hidden until React confirms the stored choice (no flash, and the banner
     // text is no longer the first large paint of the page).
     "if(c){try{document.documentElement.setAttribute('data-consent-stored','');}catch(e){}}",
-    `if(c==='accepted'){both('consent','update',${JSON.stringify(granted)});}`,
-    `else if(c==='minimal'||c==='declined'){both('consent','update',${JSON.stringify(denied)});}`,
+    `var yes=${JSON.stringify(granted)},no=${JSON.stringify(denied)};`,
+    "if(c)both('consent','update',c==='accepted'?yes:no);",
     // Client-side consent (same rule as hasEffectiveConsent) only decides
     // whether ai_source may be kept in sessionStorage.
     `var okc=c==='accepted'||(c===null&&${JSON.stringify(defaultGrantedClientSide())});`,
@@ -468,24 +436,53 @@ export function buildConsentBootstrap(measurementId: string, gtmId?: string): st
     "if(!ai){var rh='';try{rh=new URL(document.referrer).hostname;}catch(e){}ai=mh(rh);",
     "if(!ai){var us='';try{us=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase();}catch(e){}ai=mh(us);if(!ai){for(var j=0;j<A.length;j++){if(A[j][1]===us){ai=us;break;}}}}",
     `if(ai&&okc){try{window.sessionStorage.setItem(${JSON.stringify(AI_SOURCE_KEY)},ai);}catch(e){}}}`,
-    // After a refusal the AI source is neither kept nor sent (no global
-    // parameter, no user property), and a copy from earlier is wiped.
-    `if(!okc){try{window.sessionStorage.removeItem(${JSON.stringify(AI_SOURCE_KEY)});}catch(e){}}`,
-    "if(ai&&okc){window.__aiSource=ai;gtag('set','user_properties',{ai_source:ai});gtag('set',{ai_source:ai});g.push({ai_source:ai});}",
-    "gtag('js',new Date());",
-    `gtag('config',${id});`,
-    // gtag.js and gtm.js wait for the load event, the first gesture (8 s at
-    // most), then idle time: the consent defaults and the js/config calls above are already
-    // queued and are read when the libraries arrive. The nonce is read now,
-    // document.currentScript is gone once this script has run.
+    // One decision path for capture, hydrated settings and storage events.
+    // Both Google queues can still hold attribution until their own script runs.
+    "var gaReady=false,gtmReady=false,source={ai_source:ai};",
+    "function scrub(q){for(var i=q.length-1;i>=0;i--){var x=q[i];if(!x)continue;",
+    "if(x[0]==='event'||x.event||x.ai_source||(x[0]==='set'&&((x[1]&&x[1].ai_source)||(x[2]&&x[2].ai_source))))q.splice(i,1);}}",
+    "function refuse(){delete window.__aiSource;source.ai_source=null;",
+    `try{window.sessionStorage.removeItem('${AI_SOURCE_KEY}');}catch(e){}`,
+    "try{window.sessionStorage.removeItem('leadAttribution');}catch(e){}",
+    "if(!gaReady)scrub(window.dataLayer);if(!gtmReady)scrub(g);}",
+    "if(!okc)refuse();",
+    "if(ai&&okc){window.__aiSource=ai;gtag('set','user_properties',source);gtag('set',source);g.push(source);}",
+    "function apply(v){c=v;var accepted=v==='accepted';if(!accepted)refuse();",
+    "if(window.__stopEarlyConsent){stop();document.documentElement.setAttribute('data-consent-stored','');}",
+    "both('consent','update',accepted?yes:no);",
+    "if(!accepted){gtag('set','user_properties',{ai_source:null});gtag('set',{ai_source:null});g.push({ai_source:undefined});}",
+    "window.dispatchEvent(new CustomEvent('cookie-consent-changed',{detail:v}));}",
+    "window.__applyConsent=apply;",
+    // A refusal mirrored by another tab also wins over an unwritable acceptance cookie.
+    `window.addEventListener('storage',function(e){if(e.key!==${key})return;var v=stored();`,
+    "if(e.newValue==='minimal'||e.newValue==='declined'){if(v!==e.newValue)window.__consentFallback=e.newValue;else delete window.__consentFallback;v=e.newValue;}",
+    "else if(window.__consentFallback&&window.__consentFallback!=='accepted')return;",
+    "else delete window.__consentFallback;if(v)apply(v);});",
+    // Only the two SSR buttons. Capture before React can replay the click.
+    // CookieConsent removes the listener synchronously on mount.
+    "function stop(){window.removeEventListener('click',choose,true);delete window.__stopEarlyConsent;}",
+    "function choose(e){",
+    "var b=e.target.closest&&e.target.closest('.cookie-banner-prehydration button[data-consent]'),v=b&&b.getAttribute('data-consent');",
+    "if(v!=='accepted'&&v!=='minimal')return;",
+    "e.stopPropagation();",
+    `var cookie=v+'; ${COOKIE_ATTRIBUTES}';`,
+    `try{document.cookie='${SHARED_CONSENT_COOKIE}='+cookie+(/(^|\\.)ark-fid\\.ch$/i.test(location.hostname)?'; Domain=${SHARED_CONSENT_DOMAIN}':'')+(location.protocol==='https:'?'; Secure':'');}catch(e){}`,
+    `try{document.cookie='${CONSENT_KEY}='+cookie;}catch(e){}`,
+    `try{window.localStorage.setItem(${key},v);}catch(e){}`,
+    "var saved=stored();if(!saved||(saved!==v&&v!=='accepted'))window.__consentFallback=v;",
+    "apply(window.__consentFallback||saved||v);}",
+    "if(!c){window.__stopEarlyConsent=stop;window.addEventListener('click',choose,true);}",
+    // Recheck at each load, even if the cookie changed without a storage event.
+    // Capture the nonce now, before document.currentScript disappears.
     "var cs=document.currentScript,nn=cs&&cs.nonce;",
-    "function add(src){var s=document.createElement('script');s.async=true;s.src=src;if(nn)s.nonce=nn;(document.head||document.documentElement).appendChild(s);}",
+    "function add(src,ready){var s=document.createElement('script');s.async=true;s.src=src;if(nn)s.nonce=nn;",
+    "s.onload=function(){var v=window.__consentFallback||stored();if(v&&v!==c)apply(v);ready();};",
+    "(document.head||document.documentElement).appendChild(s);}",
     "function ld(){if(window.__mesureInterne)return;",
-    `add('https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(${id}));`,
+    `add('https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(${id}),function(){gaReady=true;gtag('js',new Date());gtag('config',${id});});`,
     ...(gtm
       ? [
-          `g.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`,
-          `add('https://www.googletagmanager.com/gtm.js?id='+${JSON.stringify(gtm)}+'&l='+${layer});`,
+          `add('https://www.googletagmanager.com/gtm.js?id='+${JSON.stringify(gtm)}+'&l='+${layer},function(){gtmReady=true;g.push({'gtm.start':new Date().getTime(),event:'gtm.js'});});`,
         ]
       : []),
     "}",

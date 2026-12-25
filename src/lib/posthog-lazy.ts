@@ -157,11 +157,17 @@ async function load() {
 /** Starts PostHog at the first gesture after load (or 8 s after load), in idle time. */
 export function startPostHogAfterLoad() {
   if (typeof window === "undefined" || loading || postHogOff()) return;
+  // A refusal while the import is pending invalidates queued attribution.
+  const discard = () => { if (!hasEffectiveConsent()) queue.length = 0; };
+  window.addEventListener("cookie-consent-changed", discard);
   loading = new Promise<void>((resolve) => {
     const go = () => {
       load()
         .catch(() => {})
-        .finally(resolve);
+        .finally(() => {
+          window.removeEventListener("cookie-consent-changed", discard);
+          resolve();
+        });
     };
     afterFirstInteraction(go);
   });

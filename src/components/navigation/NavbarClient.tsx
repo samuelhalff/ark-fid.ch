@@ -1,5 +1,8 @@
 "use client";
 
+import { WhatsAppIcon } from "@/src/components/icons/WhatsAppIcon";
+import { WHATSAPP_URL } from "@/src/lib/whatsapp";
+import { trackEvent } from "@/src/lib/analytics";
 import Link from "next/link";
 import TrackedLink from "@/src/components/ui/tracked-link";
 import Defer from "@/src/components/Defer";
@@ -186,15 +189,23 @@ export default function NavbarClient({
           </div>
 
           {/* Mobile menu (client-only, deferred with safety maxDelay) */}
-          <div className="flex md:hidden">
-            <Defer
-              rootMargin="100px"
-              idle={150}
-              maxDelay={1800}
-              placeholder={null}
+          <div className="flex items-center gap-1 md:hidden">
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={navData.labels.whatsapp}
+              onClick={() => trackEvent("contact_channel_click", { channel: "whatsapp", placement: "header" })}
+              className="inline-flex size-11 items-center justify-center rounded-full text-[#1f9d55] focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <MobileMenuIsland locale={locale} navData={navData} />
-            </Defer>
+              <WhatsAppIcon className="size-6" />
+            </a>
+            {/* Reserve the trigger through both deferral and the media-query effect. */}
+            <div className="w-11 shrink-0">
+              <Defer rootMargin="100px" idle={150} maxDelay={1800}>
+                <MobileMenuIsland locale={locale} navData={navData} />
+              </Defer>
+            </div>
           </div>
         </div>
       </nav>
