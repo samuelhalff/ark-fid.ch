@@ -17,6 +17,7 @@ import {
   agentLeadContactWithinLimits,
   clearSubmissionId,
   createLeadDedupe,
+  fetchLead,
   getSubmissionId,
   isLeadEmail,
   leadFingerprint,
@@ -65,6 +66,32 @@ test("limits: the browser form, /api/contact and the assistant accept and refuse
   assert.equal(AGENT_LEAD_MESSAGE_MAX_LENGTH, LEAD_LIMITS.agentMessage);
   assert.equal(agentChatRequestSchema.safeParse({ ...agentBase, leadMessage: "a".repeat(LEAD_LIMITS.agentMessage) }).success, true);
   assert.equal(agentChatRequestSchema.safeParse({ ...agentBase, leadMessage: "a".repeat(LEAD_LIMITS.agentMessage + 1) }).success, false);
+});
+
+test("contact and assistant fetches keep the page query out of Referer after refusal", async (t) => {
+  const requests: RequestInit[] = [];
+  t.mock.method(globalThis, "fetch", async (_path: string, init: RequestInit) => {
+    requests.push(init);
+    return new Response();
+  });
+
+  for (const [form, path] of [["contact", "/api/contact/"], ["agent_lead", "/api/agent/chat/"]] as const) {
+    const { crm } = projectLead({
+      form,
+      consented: false,
+      attribution: { landingPage: "/fr/", utm: { source: "refused-campaign" } },
+    });
+    await fetchLead(path, {
+      method: "POST",
+      referrerPolicy: "unsafe-url",
+      body: JSON.stringify(crm),
+    });
+  }
+  assert.equal(requests.length, 2);
+  for (const init of requests) {
+    assert.equal(init.referrerPolicy, "origin");
+    assert.equal(init.body, "{}");
+  }
 });
 
 test("consent projection: a refusal leaves nothing in the CRM payload; analytics never gets it", () => {

@@ -1,7 +1,7 @@
 {
     "Title": "Orçamento imediato",
     "Subtitle": "Obtenha uma estimativa indicativa sem fornecer os seus dados de contacto.",
-    "Intro": "Após a primeira resposta, pode pedir uma proposta por escrito. Um especialista confirma o orçamento.",
+    "Intro": "Após a primeira resposta, pode pedir uma proposta por escrito ou solicitar que lhe liguemos.",
     "EstimateTitle": "Estimativa indicativa",
     "EstimateTips": "Indique o serviço, a forma jurídica e o número mensal de faturas ou recibos de vencimento.",
     "Lead": {
@@ -64,6 +64,6 @@
             "{service}: como peço uma proposta por escrito?"
         ]
     },
-    "Disclaimer": "As respostas são indicativas e serão confirmadas por um especialista.",
+    "Disclaimer": "As respostas são indicativas. Se pedir uma proposta por escrito, um especialista confirma o orçamento.",
     "AttributionNotice": "Junto com sua solicitação, enviamos também como você chegou ao nosso site (canal de chegada, site de origem, campanha, primeira página visitada), exceto se você recusou os cookies: nunca a lista de páginas vistas. Detalhes na nossa política de privacidade."
 }

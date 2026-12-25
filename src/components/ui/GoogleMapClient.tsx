@@ -76,7 +76,7 @@ const GoogleMapClient: React.FC<ClientProps> = ({
             title={title}
             allowFullScreen
             loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
+            referrerPolicy="origin"
             onLoad={() => setLoaded(true)}
             tabIndex={loaded ? undefined : -1}
             className={`absolute inset-0 h-full w-full border-0 transition-opacity duration-300 ${

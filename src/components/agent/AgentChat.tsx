@@ -29,6 +29,7 @@ import {
   clearSubmissionId,
   getSubmissionId,
   leadFingerprint,
+  fetchLead,
   projectLead,
   readLeadOutcome,
 } from "@/src/lib/lead-contract";
@@ -191,7 +192,7 @@ const fetchWithTimeout = async (
   const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    return await fetch(input, {
+    return await fetchLead(input, {
       ...init,
       signal: controller.signal,
     });

@@ -1,7 +1,7 @@
 {
     "Title": "Instant quote",
     "Subtitle": "Ask without giving contact details. You get an indicative estimate.",
-    "Intro": "After the first reply, you can request a written offer. A specialist confirms the quote.",
+    "Intro": "After the first reply, you can request a written offer or a callback.",
     "EstimateTitle": "Indicative estimate",
     "EstimateTips": "Include the service, legal structure and monthly invoice or payroll volume.",
     "Lead": {
@@ -64,6 +64,6 @@
             "{service}: how do I request a written offer?"
         ]
     },
-    "Disclaimer": "Responses are indicative and will be confirmed by a specialist.",
+    "Disclaimer": "Responses are indicative. If you request a written offer, a specialist confirms the quote.",
     "AttributionNotice": "With your request we also send how you found our site (arrival channel, referring site, campaign, first page visited), unless you have refused cookies: never the list of pages viewed. Details in our privacy policy."
 }

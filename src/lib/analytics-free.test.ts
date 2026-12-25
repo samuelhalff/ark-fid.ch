@@ -44,6 +44,12 @@ test("the client can send files to SharePoint (uploads go browser → upload ses
   }
 });
 
+test("analytics beacons and standalone LBA chat inherit an origin-only referrer", () => {
+  const middleware = readFileSync(new URL("../../middleware.ts", import.meta.url), "utf8");
+  assert.match(middleware, /response\.headers\.set\("Referrer-Policy", "origin"\)/);
+  assert.match(middleware, /applySecurityHeaders\(response, \{ nonce: "", csp: LBA_PAGE_CSP/);
+});
+
 test("middleware and root layout are wired to the analytics-free rule", () => {
   const middleware = readFileSync(new URL("../../middleware.ts", import.meta.url), "utf8");
   // kyc. branch, tax. branch and the main-host branch all use the header and the strict CSP.

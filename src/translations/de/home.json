@@ -11,7 +11,7 @@
         "Badge": "Genève",
         "BadgeTwo": "KI-gestützt",
         "OdooBadge": "Digitale & ERP-Lösungen",
-        "OdooPartnerBadge": "Offizieller Odoo-Partner",
+        "OdooListingBadge": "Im Odoo-Verzeichnis für Treuhandfirmen aufgeführt",
         "ImageAlt": "Ark Fiduciaire Fachleute unterstützen Schweizer Unternehmen mit Treuhand-, Buchhaltungs- und Steuerleistungen",
         "ScrollHint": "Mehr entdecken",
         "Facts": {
@@ -45,7 +45,7 @@
         },
         "Odoo": {
             "Title": "Odoo",
-            "Description": "Ark Fiduciaire SA im Odoo-Partnerverzeichnis."
+            "Description": "Ark Fiduciaire SA ist im Odoo-Verzeichnis für Treuhandfirmen aufgeführt."
         },
         "Gaap": {
             "Title": "Swiss GAAP FER",

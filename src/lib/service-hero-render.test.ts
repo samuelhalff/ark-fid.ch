@@ -8,6 +8,7 @@ import { createElement } from "react";
 import { renderToReadableStream } from "react-dom/server";
 
 import { getTranslations } from "./i18n.ts";
+import { odooListing } from "./structuredData.ts";
 import { SERVICE_PAGES } from "./service-pages.ts";
 
 const { default: ServiceHero } = await import("../components/service/service-hero.tsx");
@@ -45,4 +46,14 @@ test("héros des pages de service : alt vide rendu, dans les 5 langues", async (
 test("héros des pages de service : une traduction d'alt ne peut pas réapparaître", async () => {
   const t = (key: string) => (/ImageAlt/.test(key) ? "Paysage décrit" : key);
   assert.match(heroImg(await render("accounting", "fr", t)), /\salt=""/);
+});
+
+test("accounting heroes link to the Odoo accounting firm directory in every locale", async () => {
+  for (const locale of LOCALES) {
+    const t = await getTranslations(locale, "accounting");
+    const html = await render("accounting", locale);
+    assert.ok(html.includes(`href="${odooListing}"`), locale);
+    assert.ok(html.includes(t("Hero.OdooListingBadge")), locale);
+    assert.doesNotMatch(html, /\b(?:partner|partenaire|socio|parceiro)\b/i, locale);
+  }
 });

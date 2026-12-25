@@ -77,6 +77,19 @@ test("article FAQs give valid FAQPage JSON-LD", () => {
   }
 });
 
+test("home FAQ: all locales have the same 16 question and answer IDs", () => {
+  const ids = Array.from({ length: 16 }, (_, i) => i + 1);
+  for (const locale of LOCALES) {
+    const raw = read(locale, "faq");
+    for (const prefix of ["Question", "Answer"]) {
+      const keys = Object.keys(raw).filter((key) => key.startsWith(prefix));
+      assert.deepEqual(keys.sort(), ids.map((id) => prefix + id).sort(), locale);
+    }
+    assert.equal(parseHomeFaq(raw)?.entries.length, ids.length, locale);
+    assert.match(raw.Answer15, /\[\[offer\.accountingStarter\.price\]\]/, locale);
+  }
+});
+
 test("home FAQ: JSON-LD built from the visible entries", () => {
   for (const locale of LOCALES) {
     const raw = fillOfferTokens(read(locale, "faq"), locale);

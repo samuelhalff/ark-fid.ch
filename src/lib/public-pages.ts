@@ -239,6 +239,7 @@ function nsMarkdown(locale: PublicLocale, ns: string, pick?: string, only?: stri
 
 /** Meta description of a static page (lead paragraph). */
 function metaDescription(locale: PublicLocale, p: string): string {
+  if (p === "/agent") return assistantSummary(locale);
   const pages = (readNs(locale, "metadata")?.pages ?? {}) as Record<string, { description?: string }>;
   return clean(str(pages[p]?.description));
 }
@@ -253,22 +254,27 @@ function metaTitle(locale: PublicLocale, p: string): string {
 
 const nav = (locale: PublicLocale, key: string) => str(readNs(locale, "navbar")?.[key]);
 
-/*
- * The two ways to send a request, stated on both pages: the contact form and the
- * instant-quote assistant (/agent). Wording from contact.json and agent.json
- * (EstimateTips, Disclaimer); contact details from the organization (structuredData).
- */
+/** Same anonymous estimate and optional follow-up as the assistant banner. */
+export function assistantSummary(l: PublicLocale): string {
+  const agent = readNs(l, "agent");
+  return [str(agent?.Subtitle), str(agent?.Intro)].join(" ");
+}
+
 const ORG = arkOrganization;
 const postal = `${ORG.address.streetAddress}, ${ORG.address.postalCode} ${ORG.address.addressLocality}`;
 function contactLead(l: PublicLocale): string {
+  const assistant = pageUrl("/agent", l);
   return l === "fr"
-    ? frenchSpacing(`Deux façons de nous envoyer une demande : le formulaire de contact de cette page, ou l'assistant de devis instantané (${pageUrl("/agent", l)}) pour une estimation indicative immédiate, confirmée ensuite par un spécialiste. Téléphone : ${ORG.telephone}. E-mail : ${ORG.email}. Adresse : ${postal}.`)
-    : `Two ways to send us a request: the contact form on this page, or the instant-quote assistant (${pageUrl("/agent", l)}) for an immediate indicative estimate, then confirmed by a specialist. Phone: ${ORG.telephone}. Email: ${ORG.email}. Address: ${postal}.`;
+    ? frenchSpacing(`Utilisez le formulaire de contact de cette page ou l’assistant de devis instantané (${assistant}). ${assistantSummary(l)} Téléphone : ${ORG.telephone}. E-mail : ${ORG.email}. Adresse : ${postal}.`)
+    : `Use the contact form on this page or the instant-quote assistant (${assistant}). ${assistantSummary(l)} Phone: ${ORG.telephone}. Email: ${ORG.email}. Address: ${postal}.`;
 }
+
 function agentLead(l: PublicLocale): string {
-  return l === "fr"
-    ? frenchSpacing(`Assistant de devis instantané : décrivez votre besoin en indiquant le service, votre forme juridique et la taille de votre activité (transactions ou factures par mois, nombre d'employés). La réponse est indicative et confirmée par un spécialiste. Pour une demande écrite, utilisez le formulaire de contact (${pageUrl("/contact", l)}).`)
-    : `Instant-quote assistant: describe what you need, with the service, your legal form and the size of your business (transactions or invoices per month, number of employees). The answer is indicative and confirmed by a specialist. For a written request, use the contact form (${pageUrl("/contact", l)}).`;
+  const contact = pageUrl("/contact", l);
+  const alternative = l === "fr"
+    ? `Vous pouvez aussi utiliser le formulaire de contact (${contact}).`
+    : `You can also use the contact form (${contact}).`;
+  return [str(readNs(l, "agent")?.EstimateTips), alternative].join(" ");
 }
 
 type Spec = {
