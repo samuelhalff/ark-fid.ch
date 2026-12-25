@@ -4,11 +4,20 @@
         "BadgeTwo": "Expertos BPO",
         "Title": "Externalización de back-office en suiza francófona",
         "Description": "Asumimos su contabilidad, sus nóminas, su facturación y el seguimiento administrativo, con un alcance por escrito, en Odoo o en las herramientas que ya utiliza.",
-        "CTA": "Optimizar mis procesos",
+        "CTA": "Contactar",
         "SecondaryCTA": "Conocer al Equipo"
     },
     "Presentation": {
         "Title": "Externalización administrativa y contable para PYMES",
+        "Handover": {
+            "Title": "Traspaso de su contabilidad",
+            "Steps": [
+                "Analizar la organización actual",
+                "Transferir los saldos y el historial",
+                "Configurar el plan contable y el flujo de documentos",
+                "Trabajar en paralelo antes del traspaso completo"
+            ]
+        },
         "ServicesTitle": "Tareas que asume nuestro equipo",
         "Services": [
             "Contabilidad: Registro y llevanza de libros, facturas de proveedores, notas de gastos, conciliaciones bancarias, declaraciones de IVA, cierres mensuales o trimestrales y estados financieros anuales según el Código de Obligaciones.",

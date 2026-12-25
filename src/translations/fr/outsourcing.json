@@ -4,11 +4,20 @@
     "BadgeTwo": "Experts BPO",
     "Title": "Externalisation back-office en Suisse romande",
     "Description": "Nous reprenons votre comptabilité, votre paie, votre facturation et le suivi administratif, sur un périmètre écrit, dans Odoo ou dans vos outils actuels.",
-    "CTA": "Optimiser mon organisation",
+    "CTA": "Nous contacter",
     "SecondaryCTA": "Rencontrer l'Équipe"
   },
   "Presentation": {
     "Title": "Externalisation administrative et comptable pour PME",
+    "Handover": {
+      "Title": "Reprise de votre comptabilité",
+      "Steps": [
+        "Analyse de votre organisation actuelle",
+        "Transfert des soldes et de l’historique",
+        "Paramétrage du plan comptable et des flux de documents",
+        "Travail en parallèle avant la reprise complète"
+      ]
+    },
     "ServicesTitle": "Tâches reprises par notre équipe",
     "Services": [
       "Comptabilité : Saisie et tenue des livres, factures fournisseurs, notes de frais, rapprochements bancaires, décomptes TVA, clôtures mensuelles ou trimestrielles et états financiers annuels selon le Code des obligations.",

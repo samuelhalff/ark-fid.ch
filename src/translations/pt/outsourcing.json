@@ -4,11 +4,20 @@
         "BadgeTwo": "Especialistas BPO",
         "Title": "Outsourcing de back-office na suíça francófona",
         "Description": "Assumimos a sua contabilidade, os seus salários, a sua faturação e o acompanhamento administrativo, com um âmbito definido por escrito, no Odoo ou nas ferramentas que já utiliza.",
-        "CTA": "Otimizar operações",
+        "CTA": "Contactar",
         "SecondaryCTA": "Conhecer a Equipe"
     },
     "Presentation": {
         "Title": "Outsourcing administrativo e contábil para PMEs",
+        "Handover": {
+            "Title": "Transição da contabilidade",
+            "Steps": [
+                "Analisar a organização atual",
+                "Transferir os saldos e o histórico",
+                "Configurar o plano de contas e o fluxo de documentos",
+                "Trabalhar em paralelo antes da transição completa"
+            ]
+        },
         "ServicesTitle": "Tarefas que a nossa equipa assume",
         "Services": [
             "Contabilidade: Lançamento e escrituração, faturas de fornecedores, despesas, reconciliações bancárias, declarações de IVA, fechos mensais ou trimestrais e demonstrações financeiras anuais segundo o Código das Obrigações.",

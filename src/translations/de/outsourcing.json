@@ -4,11 +4,20 @@
         "BadgeTwo": "BPO-Experten",
         "Title": "Backoffice-Outsourcing in der Romandie",
         "Description": "Wir übernehmen Ihre Buchhaltung, Lohnabrechnung, Fakturierung und administrative Nachverfolgung, mit schriftlich festgelegtem Umfang, in Odoo oder in Ihren bestehenden Tools.",
-        "CTA": "Abläufe optimieren",
+        "CTA": "Kontakt aufnehmen",
         "SecondaryCTA": "Team kennenlernen"
     },
     "Presentation": {
         "Title": "Administratives und finanzielles outsourcing für KMU",
+        "Handover": {
+            "Title": "Übernahme Ihrer Buchhaltung",
+            "Steps": [
+                "Bisherige Abläufe prüfen",
+                "Salden und bisherige Buchungen übernehmen",
+                "Kontenplan und Dokumentenflüsse einrichten",
+                "Kurzer Parallelbetrieb vor der vollständigen Übernahme"
+            ]
+        },
         "ServicesTitle": "Aufgaben, die unser Team übernimmt",
         "Services": [
             "Buchhaltung: Erfassung und Buchführung, Lieferantenrechnungen, Spesen, Bankabstimmungen, MWST-Abrechnungen, Monats- oder Quartalsabschlüsse und Jahresrechnung nach Obligationenrecht.",

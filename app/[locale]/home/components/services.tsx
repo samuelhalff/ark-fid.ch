@@ -33,12 +33,8 @@ const Services = async ({
         {showHeading && (
           <Reveal className="grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.7fr)] md:items-end">
             <SectionHeading
-              eyebrow={(tHome("Services.Eyebrow") as string) || (tHome("Services.Title") as string)}
-              title={
-                currentLocale === "fr"
-                  ? "Tout ce dont une entreprise a besoin — sous un seul toit."
-                  : tidyTitle(tHome("Services.Title") as string)
-              }
+              eyebrow={tHome("Services.Eyebrow") !== tHome("Services.Title") ? tHome("Services.Eyebrow") as string : undefined}
+              title={tidyTitle(tHome("Services.Title") as string)}
               align="left"
               titleClassName="max-w-[18ch] text-4xl sm:text-5xl lg:text-[3.25rem]"
             />
@@ -49,90 +45,36 @@ const Services = async ({
             ) : null}
           </Reveal>
         )}
-        <div className="mt-8 grid w-full grid-cols-1 gap-3 sm:mt-12 sm:gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:auto-rows-[minmax(180px,auto)]">
+        <div className="mt-8 grid grid-cols-1 gap-x-12 sm:mt-12 lg:grid-cols-2">
           {services.map((service, index) => {
-            const headingId = `service-card-${service.titleKey.replace(
-              /\./g,
-              "-",
-            )}`;
-            const serviceHref = buildInternalUrl(service.href, currentLocale);
-            const isHero = index === 0;
-            const isHighlighted =
-              service.titleKey === "OdooImplementation.Title";
-            // 6-column grid: the first card spans 4 columns on one row (no tall
-            // card with an empty middle), every other card 2 columns, so 11
-            // cards fill 4 full rows (no empty cell).
-            const spanClass = isHero ? "sm:col-span-2 lg:col-span-4" : "lg:col-span-2";
-            const surfaceClass = isHero
-              ? "bg-[#1f1b19] text-white dark:bg-surface-warm dark:text-foreground"
-              : isHighlighted
-                ? "bg-brand-soft"
-                : "bg-surface-warm";
-            const hoverClass = isHero
-              ? "hover:bg-[#2a211d] dark:hover:bg-card"
-              : isHighlighted
-                ? "hover:bg-brand-soft/80 dark:hover:bg-brand-soft"
-                : "hover:bg-card dark:hover:bg-surface-warm";
-            const description = tItems(service.descriptionKey) as string;
+            const headingId = `service-card-${service.titleKey.replace(/\./g, "-")}`;
+            const featured = index === 0;
             return (
-              <Reveal
-                key={service.titleKey}
-                className={`group relative h-full ${spanClass}`}
-                delay={Math.min(index * 0.05, 0.24)}
-              >
+              <Reveal key={service.titleKey} className={featured ? "lg:col-span-2" : "border-b border-border"}>
                 <Link
-                  href={serviceHref}
+                  href={buildInternalUrl(service.href, currentLocale)}
                   prefetch={false}
-                  locale={locale}
                   data-service-card
-                  className={`relative flex h-full min-w-0 flex-row items-center gap-4 overflow-hidden rounded-2xl p-4 text-left sm:min-h-[220px] sm:flex-col sm:items-stretch sm:justify-between sm:gap-0 sm:p-6 shadow-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:p-6 ${surfaceClass} ${hoverClass}`}
                   aria-labelledby={headingId}
+                  className={`group grid h-full grid-cols-[auto_1fr_auto] items-start gap-4 py-6 focus-visible:ring-2 focus-visible:ring-brand sm:gap-6 ${
+                    featured
+                      ? "rounded-2xl bg-foreground px-5 text-background sm:p-8 lg:items-center"
+                      : "text-foreground"
+                  }`}
                 >
-                  <span className="flex shrink-0 items-start justify-between gap-4">
-                    <span
-                      className={`inline-flex size-11 shrink-0 items-center justify-center rounded-2xl shadow-sm transition-colors duration-200 ${
-                        isHero
-                          ? "bg-white/12 text-white group-hover:bg-brand dark:bg-background/75 dark:text-brand-hover dark:group-hover:bg-brand dark:group-hover:text-white"
-                          : "bg-background/80 text-brand-hover group-hover:bg-brand group-hover:text-white dark:bg-background/10 dark:text-brand dark:group-hover:bg-brand dark:group-hover:text-white"
-                      }`}
-                      aria-hidden="true"
-                    >
-                      {service.icon}
-                    </span>
-                    <span
-                      className={`hidden size-9 shrink-0 items-center justify-center rounded-full shadow-sm transition-colors sm:inline-flex ${
-                        isHero
-                          ? "bg-white/12 text-white group-hover:bg-brand dark:bg-background/75 dark:text-foreground dark:group-hover:bg-brand dark:group-hover:text-white"
-                          : "bg-background text-foreground group-hover:bg-foreground group-hover:text-background dark:bg-background/10 dark:text-foreground dark:group-hover:bg-background dark:group-hover:text-foreground"
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <ArrowUpRightIcon className="h-4 w-4" />
-                    </span>
-                  </span>
-                  <div className="min-w-0 sm:mt-10">
+                  <span className="mt-1" aria-hidden="true">{service.icon}</span>
+                  <div className={featured ? "min-w-0 lg:grid lg:grid-cols-2 lg:items-center lg:gap-10" : "min-w-0"}>
                     <h3
                       id={headingId}
-                      className={`text-balance font-semibold leading-[1.08] tracking-tight ${
-                        isHero
-                          ? "text-lg sm:max-w-[16ch] sm:text-2xl lg:text-4xl"
-                          : "text-lg sm:text-2xl"
-                      }`}
+                      className={`break-words font-semibold leading-tight tracking-tight group-hover:underline underline-offset-4 ${featured ? "text-2xl sm:text-4xl" : "text-xl sm:text-2xl"}`}
                     >
                       {tItems(service.titleKey)}
                     </h3>
-                    {/* Below sm the cards list the titles only: each service page
-                        carries the description. */}
-                    <p
-                      className={`mt-4 hidden max-w-[42ch] text-sm leading-6 transition-colors duration-200 sm:block ${
-                        isHero
-                          ? "text-muted-inverse dark:text-muted-foreground"
-                          : "text-muted-foreground"
-                      }`}
-                    >
-                      {description}
+                    <p className={`mt-2 text-sm leading-6 ${featured ? "lg:mt-0 sm:text-base" : "text-muted-foreground"}`}>
+                      {tItems(service.descriptionKey)}
                     </p>
                   </div>
+                  <ArrowUpRightIcon aria-hidden="true" className="mt-1 size-5" />
                 </Link>
               </Reveal>
             );

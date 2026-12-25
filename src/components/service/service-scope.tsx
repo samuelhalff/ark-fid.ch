@@ -42,6 +42,7 @@ export default function ServiceScope({
   const intro = strings(t, "Presentation.Intro");
   const partnerNote = text(t, "Presentation.PartnerNote");
   const servicesTitle = text(t, "Presentation.ServicesTitle");
+  const steps = strings(t, "Presentation.Handover.Steps");
   const hasServices = strings(t, "Presentation.Services").length > 0;
   const details = (config.detailKeys ?? []).flatMap((key) => {
     const blockTitle = text(t, `Presentation.${key}.Title`);
@@ -63,10 +64,10 @@ export default function ServiceScope({
 
   return (
     <section aria-labelledby="service-scope-title" className="space-y-16">
-      <div>
+      <div className={subtitle || intro.length || partnerNote ? "grid gap-x-12 lg:grid-cols-[2fr_3fr]" : undefined}>
         <h2
           id="service-scope-title"
-          className="mb-6 max-w-[18ch] text-4xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-5xl"
+          className="mb-6 max-w-[24ch] lg:row-span-2 text-4xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-5xl"
         >
           {tidyTitle(title)}
         </h2>
@@ -95,6 +96,22 @@ export default function ServiceScope({
         </div>
       </div>
 
+      {steps.length > 0 && (
+        <div>
+          <h3 className={blockTitleClass}>{text(t, "Presentation.Handover.Title")}</h3>
+          <ol className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map((step, index) => (
+              <li key={step} className="flex gap-4 border-t border-border pt-4 leading-6 lg:block">
+                <span aria-hidden="true" className="block text-2xl font-semibold tabular-nums text-brand-hover lg:mb-3">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                {step}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
       {hasServices ? (
         <div>
           {servicesTitle ? <h3 className={`mb-8 ${blockTitleClass}`}>{tidyTitle(servicesTitle)}</h3> : null}
@@ -102,7 +119,7 @@ export default function ServiceScope({
             ns={config.namespace}
             translationKey="Presentation.Services"
             fallbackText={[]}
-            className="space-y-6"
+            className="divide-y divide-border border-y border-border"
             locale={locale}
           />
           {crossLink?.text && crossLink.label && config.crossLink ? (
@@ -121,22 +138,24 @@ export default function ServiceScope({
       ) : null}
 
       {details.length ? (
-        <div className="max-w-3xl space-y-8">
+        <div className="divide-y divide-border border-y border-border">
           {details.map((block) => (
-            <div key={block.key}>
+            <div key={block.key} className="grid gap-4 py-7 lg:grid-cols-[2fr_3fr] lg:gap-12">
               <h3 className="text-left text-lg font-semibold">{tidyTitle(block.title)}</h3>
-              {block.desc ? <p className="mt-2 text-muted-foreground">{block.desc}</p> : null}
-              {block.items.length ? (
-                <ul className="mt-4 grid gap-3">
-                  {block.items.map((item, index) => (
-                    <li key={index} className="flex items-start gap-3">
-                      <CheckCircle className="mt-1 h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" />
-                      <span className="text-muted-foreground">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              {block.followup ? <p className="mt-4 text-muted-foreground">{block.followup}</p> : null}
+              <div>
+                {block.desc ? <p className="mt-2 text-muted-foreground">{block.desc}</p> : null}
+                {block.items.length ? (
+                  <ul className="mt-4 grid gap-3">
+                    {block.items.map((item, index) => (
+                      <li key={index} className="flex items-start gap-3">
+                        <CheckCircle className="mt-1 h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" />
+                        <span className="text-muted-foreground">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {block.followup ? <p className="mt-4 text-muted-foreground">{block.followup}</p> : null}
+              </div>
             </div>
           ))}
         </div>

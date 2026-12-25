@@ -48,7 +48,6 @@ const ResourceGrid: React.FC<ResourceGridProps> = ({
               title={article.title}
               description={article.description}
               href={`${prefix}/ressources/articles/${article.slug}/`}
-              author={article.author}
               date={article.date}
               category={
                 categoryBySlug?.[article.slug] && categoryLabels
