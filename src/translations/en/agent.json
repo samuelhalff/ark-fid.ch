@@ -39,6 +39,7 @@
         "Send": "Send",
         "Thinking": "Thinking...",
         "Error": "We couldn't reach the assistant. Please try again.",
+        "UnverifiedPrice": "I can’t confirm a price for this request. Describe the work and how often you need it, without sharing personal details. You can request a written offer.",
         "RateLimit": "Too many requests. Please wait a moment.",
         "StartHint": "Complete the required fields to send your request.",
         "InvalidEmailDomain": "Please use a valid business email domain.",

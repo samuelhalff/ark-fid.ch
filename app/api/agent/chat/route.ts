@@ -18,6 +18,8 @@ import {
   type FoundryAgentReferenceCacheEntry,
 } from "@/src/lib/ai/foundryAgent";
 import { isFreshCacheEntry, runWithTimeout } from "@/src/lib/agent/resilience";
+import { hasUnpublishedPrice } from "@/src/lib/agent/pricing";
+import { getTranslations, isValidLocale } from "@/src/lib/i18n";
 import { buildAgentSystemPrompt } from "@/src/lib/agent/system-prompt";
 import { turnstileForeignHostname } from "@/src/lib/form-guard";
 import {
@@ -791,6 +793,7 @@ const askFoundryAgent = async (
   messages: AgentChatMessage[],
   safetyIdentifier: string,
   aiSessionKey: string,
+  language: string,
 ): Promise<string> => {
   const azureEndpoint = getEnv("AZURE_AGENT_ENDPOINT");
   const agentName = getEnv("AZURE_AGENT_CHAT_NAME", getEnv("AZURE_AGENT_NAME"));
@@ -891,8 +894,8 @@ const askFoundryAgent = async (
     throw error;
   }
 
-  const reply = extractResponseText(response);
-  if (!reply) {
+  const rawReply = extractResponseText(response);
+  if (!rawReply) {
     const error = new Error("Empty response from agent");
     await captureAiGeneration({
       distinctId: aiSessionId,
@@ -905,6 +908,12 @@ const askFoundryAgent = async (
       error,
     });
     throw error;
+  }
+  // Both anonymous and confirmed chats pass here before display or lead logging.
+  let reply = rawReply;
+  if (hasUnpublishedPrice(rawReply)) {
+    const t = await getTranslations(isValidLocale(language) ? language : "en", "agent");
+    reply = t("Chat.UnverifiedPrice");
   }
   const responseLatencyMs = Date.now() - responseStartedAt;
   await captureAiGeneration({
@@ -955,6 +964,7 @@ export async function POST(request: Request) {
   if (!validation.success) {
     return NextResponse.json({ error: validation.error }, { status: validation.status });
   }
+  const language = request.headers.get("accept-language")?.slice(0, 2).toLowerCase() ?? "en";
   let payload = validation.data;
   // A refusal stored in the cookies wins over what the page sent (src/lib/lead-contract.ts).
   if (refusedInCookieHeader(request.headers.get("cookie"))) payload = { ...payload, attribution: undefined };
@@ -969,7 +979,7 @@ export async function POST(request: Request) {
       production: process.env.NODE_ENV === "production",
       verifyTurnstile: (token) => verifyTurnstile(token, rateKey),
       reply: (messages, safetyIdentifier) =>
-        askFoundryAgent(messages, safetyIdentifier, payload.leadId || ""),
+        askFoundryAgent(messages, safetyIdentifier, payload.leadId || "", language),
       rateLimit: applyRateLimit,
     });
     if (result.status >= 500 || result.status === 429) {
@@ -1171,7 +1181,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const reply = await askFoundryAgent(messages, buildSafetyIdentifier(email), payload.leadId || "");
+    const reply = await askFoundryAgent(messages, buildSafetyIdentifier(email), payload.leadId || "", language);
     unansweredNote = undefined;
 
     // Log assistant reply (skip for internal users – no SharePoint record)

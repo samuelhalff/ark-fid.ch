@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 import { WhatsAppIcon } from "@/src/components/icons/WhatsAppIcon";
 import { cn } from "@/src/lib/utils";
@@ -10,13 +11,54 @@ import {
   WHATSAPP_URL,
 } from "@/src/lib/whatsapp";
 
-const FLOATING_VISIBILITY_SYNC_DELAY_MS = 180;
-const COOKIE_UI_SPACING_PX = 16;
+// Observe the space occupied by the shortcut, with clearance on every side.
+// The browser handles scrolling and layout shifts without per-scroll layout reads.
+function watchClearance(link: HTMLAnchorElement) {
+  const { top, right, bottom, left } = link.getBoundingClientRect();
+  const { clientWidth, clientHeight } = document.documentElement;
+  const gap = 12;
+  const occupied = new Set<Element>();
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) occupied.add(target);
+      else occupied.delete(target);
+    }
+    link.toggleAttribute("data-clear", occupied.size === 0);
+  }, {
+    rootMargin: [gap - top, right + gap - clientWidth,
+      bottom + gap - clientHeight, gap - left].map(n => `${n}px`).join(" "),
+  });
 
-function getFloatingBottomOffset(cookieDialog: HTMLElement | null) {
-  if (!cookieDialog) return undefined;
-
-  return `calc(env(safe-area-inset-bottom, 0px) + ${Math.ceil(cookieDialog.getBoundingClientRect().height) + COOKIE_UI_SPACING_PX}px)`;
+  // Include text containers as well as controls, even in streamed page sections.
+  const obstacles = "a,button,input,select,textarea,form,footer,[role=button],.fixed,.sticky";
+  const watchTree = (root: Element) => {
+    if (root.matches(obstacles)) observer.observe(root);
+    root.querySelectorAll(obstacles).forEach(el => observer.observe(el));
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement;
+      if (parent && !parent.matches("script,style") && node.textContent?.trim()) {
+        observer.observe(parent);
+      }
+    }
+  };
+  const main = document.querySelector("main");
+  if (main) watchTree(main);
+  document.querySelectorAll("footer,[role=contentinfo]").forEach(el => observer.observe(el));
+  const additions = new MutationObserver(records => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node instanceof Element) watchTree(node);
+        else if (node.parentElement) observer.observe(node.parentElement);
+      }
+    }
+  });
+  if (main) additions.observe(main, { childList: true, subtree: true });
+  return () => {
+    additions.disconnect();
+    observer.disconnect();
+    link.removeAttribute("data-clear");
+  };
 }
 
 type WhatsAppLinkProps = {
@@ -32,74 +74,37 @@ export default function WhatsAppLink({
   variant = "floating",
   className,
 }: WhatsAppLinkProps) {
-  const [isFloatingVisible, setIsFloatingVisible] = useState(false);
-  const [floatingBottom, setFloatingBottom] = useState<string | undefined>(
-    undefined
-  );
-  const [isCookieBannerVisible, setIsCookieBannerVisible] = useState(false);
-  // Hidden until the first screen (hero CTAs) has scrolled away.
-  const [isPastHero, setIsPastHero] = useState(false);
+  const pathname = usePathname();
+  const floatingRef = useRef<HTMLAnchorElement>(null);
+  const isAgent = /(^|\/)agent(\/|$)/.test(pathname);
 
   useEffect(() => {
-    if (variant !== "floating") return;
-    const onScroll = () => setIsPastHero(window.scrollY > window.innerHeight * 0.9);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [variant]);
-
-  useEffect(() => {
-    if (variant !== "floating") return;
-
-    let observer: ResizeObserver | null = null;
-    let frameId: ReturnType<typeof requestAnimationFrame> | null = null;
-    let timeoutId: ReturnType<typeof setTimeout> | null = null;
-
-    const syncFloatingState = () => {
-      const cookieBanner = document.querySelector<HTMLElement>(
-        '[aria-labelledby="cookie-consent-title"]'
-      );
-      const cookieDialog = cookieBanner?.closest<HTMLElement>('[role="dialog"]');
-
-      setIsCookieBannerVisible(Boolean(cookieDialog));
-      setFloatingBottom(getFloatingBottomOffset(cookieDialog ?? null));
-      setIsFloatingVisible(true);
-
-      observer?.disconnect();
-      observer = null;
-
-      if (cookieDialog && typeof ResizeObserver !== "undefined") {
-        observer = new ResizeObserver(() => {
-          if (frameId !== null) window.cancelAnimationFrame(frameId);
-          frameId = window.requestAnimationFrame(syncFloatingState);
-        });
-        observer.observe(cookieDialog);
+    const link = floatingRef.current;
+    if (!link || !window.IntersectionObserver) return;
+    // Keep the first screen clear and defer observation until needed.
+    let stop: (() => void) | undefined;
+    const sync = () => {
+      if (window.scrollY > window.innerHeight * 0.9) {
+        stop ??= watchClearance(link);
+      } else if (stop) {
+        stop();
+        stop = undefined;
       }
     };
-
-    const scheduleSync = () => {
-      if (frameId !== null) window.cancelAnimationFrame(frameId);
-      frameId = window.requestAnimationFrame(syncFloatingState);
+    const resize = () => {
+      stop?.();
+      stop = undefined;
+      sync();
     };
-
-    scheduleSync();
-    timeoutId = setTimeout(scheduleSync, FLOATING_VISIBILITY_SYNC_DELAY_MS);
-
-    window.addEventListener("resize", scheduleSync);
-    window.addEventListener("cookie-banner-change", scheduleSync);
-    window.addEventListener("cookie-consent-changed", scheduleSync);
-    window.addEventListener("open-cookie-settings", scheduleSync);
-
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", resize);
     return () => {
-      if (frameId !== null) window.cancelAnimationFrame(frameId);
-      if (timeoutId !== null) clearTimeout(timeoutId);
-      observer?.disconnect();
-      window.removeEventListener("resize", scheduleSync);
-      window.removeEventListener("cookie-banner-change", scheduleSync);
-      window.removeEventListener("cookie-consent-changed", scheduleSync);
-      window.removeEventListener("open-cookie-settings", scheduleSync);
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", resize);
+      stop?.();
     };
-  }, [variant]);
+  }, [pathname, variant]);
 
   if (variant === "badge") {
     return (
@@ -134,10 +139,11 @@ export default function WhatsAppLink({
     );
   }
 
-  if (!isFloatingVisible || !isPastHero) return null;
+  if (isAgent) return null;
 
   return (
     <a
+      ref={floatingRef}
       href={WHATSAPP_URL}
       target="_blank"
       rel="noopener noreferrer"
@@ -148,20 +154,11 @@ export default function WhatsAppLink({
           placement: "floating",
         })
       }
-      style={floatingBottom ? { bottom: floatingBottom } : undefined}
       className={cn(
         "whatsapp-float-entry group fixed right-4 z-40 bottom-[var(--floating-secondary-bottom)] flex size-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-md transition-colors duration-200 hover:bg-[#1da851] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:right-6",
-        isCookieBannerVisible && "shadow-sm",
         className
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "whatsapp-float-pulse absolute inset-0 rounded-full bg-white/15",
-          isCookieBannerVisible && "opacity-0"
-        )}
-      />
       <WhatsAppIcon className="relative size-5" />
       <span className="sr-only">
         {badgeText} - {ctaLabel}

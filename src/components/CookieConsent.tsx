@@ -110,11 +110,6 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
       window.removeEventListener("storage", onStorage);
     };
   }, []);
-  // The floating WhatsApp button reads the banner height only when the banner
-  // appears or goes away, instead of watching every DOM change in the page.
-  useEffect(() => {
-    window.dispatchEvent(new Event("cookie-banner-change"));
-  }, [consent]);
   // Minimal focus trap when the dialog is open
   useEffect(() => {
     if (consent !== null) return; // only when banner is visible
