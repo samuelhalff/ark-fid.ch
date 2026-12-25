@@ -54,7 +54,7 @@
                 },
                 {
                     "Question": "¿Qué capital exige una Sàrl o SA?",
-                    "Answer": "Los requisitos de capital mínimo en 2026 permanecen en CHF 20.000 para Sàrl (totalmente desembolsado en constitución) y CHF 100.000 para SA (mínimo CHF 50.000 desembolsado). Para una Sàrl, nuestro precio de constitución es de [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]), honorarios notariales incluidos; para una SA, [[offer.saFormation.price]] ([[offer.saFormation.vat]]), sobre la misma base. [[scope.incorporation.excluded]] La domiciliación y los libros corporativos se facturan aparte si es necesario. Proporcionamos estimaciones detalladas de costos por adelantado sin tarifas ocultas, ayudándole a presupuestar con precisión para su constitución de empresa suiza."
+                    "Answer": "CHF 20.000 para Sàrl, totalmente desembolsado en constitución, y CHF 100.000 para SA, con al menos CHF 50.000 desembolsado. Nuestro precio de constitución es de [[offer.sarlFormation.price]] ([[offer.sarlFormation.vat]]) para Sàrl y de [[offer.saFormation.price]] ([[offer.saFormation.vat]]) para SA, honorarios notariales incluidos. [[scope.incorporation.excluded]] La domiciliación y los libros corporativos se facturan aparte si es necesario."
                 },
                 {
                     "Question": "¿Cuál es el cronograma completo para constitución de empresa en Ginebra de principio a fin?",

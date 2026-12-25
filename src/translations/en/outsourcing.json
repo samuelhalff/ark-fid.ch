@@ -78,7 +78,7 @@
       },
       {
         "Question": "How do you price back-office outsourcing?",
-        "Answer": "The cost depends on transaction volume, the number of contacts, the tools, the reporting frequency and the level of coordination. The assistant can guide you but cannot price this service. For a tailored quote, tell the team which tasks you need, the volume and how often. After the first reply, you can request a written offer or a callback."
+        "Answer": "It depends on transaction volume, the number of contacts, the tools, the reporting frequency and the level of coordination. The assistant can guide you but cannot price this service. For a tailored quote, tell the team which tasks you need, the volume and how often."
       },
       {
         "Question": "How do I outsource payroll in Geneva or Lausanne?",
@@ -90,7 +90,7 @@
       },
       {
         "Question": "Do you work in Odoo or with my own tools?",
-        "Answer": "We work primarily in Odoo, which we specialise in. If you already use another tool, we can work directly in your existing environment."
+        "Answer": "Both. We work primarily in Odoo, which we specialise in, and we can also work directly in your existing environment."
       },
       {
         "Question": "Do you work outside Geneva?",
