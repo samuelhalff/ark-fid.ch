@@ -29,6 +29,9 @@ const PartnersPresentation = ({
     contactDescription: string;
     contactCta: string;
     contactSecondaryCta: string;
+    /** Template with a {name} placeholder. */
+    logoAlt: string;
+    visitWebsite: string;
   };
 }) => {
   const s = strings;
@@ -55,7 +58,11 @@ const PartnersPresentation = ({
             <h2 className="text-2xl font-semibold mb-4">{s.partnersTitle}</h2>
             <p className="max-w-3xl text-base leading-8 text-muted-foreground sm:text-lg">{s.partnersDescription}</p>
           </div>
-          <PartnersGrid partners={partners} />
+          <PartnersGrid
+            partners={partners}
+            logoAlt={s.logoAlt}
+            visitWebsite={s.visitWebsite}
+          />
         </section>
 
         {/* Service Areas Section */}

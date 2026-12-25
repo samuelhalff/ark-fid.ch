@@ -1,14 +1,11 @@
 import { type Metadata } from "next";
-import { buildFoundViaStrings } from "@/src/lib/found-via";
 import { headers } from "next/headers";
 import Hero from "@/app/[locale]/home/components/hero";
-import ContactForm from "@/src/components/ui/lazy-contact-form";
 import Services from "@/app/[locale]/home/components/services";
 import About from "@/app/[locale]/home/components/about";
 import FAQ from "@/app/[locale]/home/components/faq";
 import Testimonials from "@/app/[locale]/home/components/testimonials";
 import { generateMetadataForPage } from "@/src/lib/metadata";
-import Defer from "@/src/components/Defer";
 import { getTranslations, isValidLocale, type Locale } from "@/src/lib/i18n";
 import { CtaBanner } from "@/src/components/ui/surface";
 import { Lightning } from "@phosphor-icons/react/dist/ssr";
@@ -40,6 +37,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
   const t = await getTranslations(activeLocale, "contact");
   const homeT = await getTranslations(activeLocale, "home");
   const agentT = await getTranslations(activeLocale, "agent");
+  const servicesT = await getTranslations(activeLocale, "services");
   const heroTranslations = {
     "Hero.Title": homeT("Hero.Title"),
     "Hero.CTA": homeT("Hero.CTA"),
@@ -72,51 +70,6 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
     .split("")
     .reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
   const heroIndex = indexSeed % 9; // there are 9 service hero images
-
-  const contactStrings = {
-    title: (t("Title") as string) || "Get in Touch",
-    subtitle: (t("Subtitle") as string) || "",
-    labels: {
-      name: (t("Form.Name") as string) || "Name",
-      companyName:
-        (t("Form.CompanyName") as string) || "Company Name (Optional)",
-      phone: (t("Form.Phone") as string) || "Phone Number (Optional)",
-      email: (t("Form.Email") as string) || "Email",
-      message: (t("Form.Message") as string) || "Message",
-      consent: (t("Form.Consent") as string) || "I consent to being contacted",
-      submit: (t("Form.Submit") as string) || "Submit",
-      sending: (t("Form.Sending") as string) || "Sending...",
-      attributionNotice: t("Form.AttributionNotice") as string,
-      moreDetails: t("Form.MoreDetails") as string,
-    },
-    placeholders: {
-      name: (t("Form.Placeholders.Name") as string) || "Your name",
-      companyName:
-        (t("Form.Placeholders.CompanyName") as string) || "Company name",
-      phone: (t("Form.Placeholders.Phone") as string) || "Phone number",
-      email: (t("Form.Placeholders.Email") as string) || "email@example.com",
-      message: (t("Form.Placeholders.Message") as string) || "How can we help?",
-    },
-    errors: {
-      required: (t("Errors.Required") as string) || "This field is required",
-      invalidEmail:
-        (t("Errors.InvalidEmail") as string) || "Invalid email address",
-      maxLength: (t("Errors.MaxLength") as string) || "Message is too long",
-      consent: (t("Errors.Consent") as string) || "Please provide consent",
-    },
-    toasts: {
-      success:
-        (t("Form.Success") as string) || "Thanks! We'll get back to you soon.",
-      error: (t("Form.Error") as string) || "Something went wrong.",
-      verification:
-        (t("Form.VerificationError") as string) ||
-        "We could not verify your request. Please try again.",
-      rateLimited:
-        (t("Form.RateLimited") as string) ||
-        "Too many messages. Please try again later.",
-    },
-    foundVia: buildFoundViaStrings(t),
-  } as const;
 
   const trustItems = [
     {
@@ -216,15 +169,28 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
       </section>
       <FAQ />
       <Testimonials />
-      <section id="contact" className="px-5 py-10 sm:px-8">
-        <Defer
-          rootMargin="300px"
-          idle={200}
-          maxDelay={8000}
-          placeholder={<div className="h-64 w-full rounded-lg bg-muted/40" />}
-        >
-          <ContactForm strings={contactStrings} redirectPath={`${localePrefix}/`} />
-        </Defer>
+      {/* Closing call to action, server-rendered: the former client-only
+          form left an empty placeholder until its script ran (cookies
+          refused, slow JS). The form lives on the contact page. */}
+      <section id="contact" className="mx-auto w-full max-w-[900px] px-5 pb-12 sm:px-8">
+        <CtaBanner
+          variant="warm"
+          className="rounded-[28px] p-6 sm:p-8"
+          title={t("Title") as string}
+          description={t("Subtitle") as string}
+          primary={{
+            href: `${localePrefix}/contact/`,
+            label: servicesT("ExpertBanner.PrimaryCTA") as string,
+            locale: activeLocale,
+            cta: "home_contact_primary",
+          }}
+          secondary={{
+            href: `${localePrefix}/agent/`,
+            label: servicesT("ExpertBanner.SecondaryCTA") as string,
+            locale: activeLocale,
+            cta: "home_contact_secondary",
+          }}
+        />
       </section>
     </div>
   );

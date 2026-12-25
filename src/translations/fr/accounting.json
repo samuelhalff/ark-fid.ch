@@ -37,38 +37,11 @@
         "Conseil d'administration"
       ]
     },
-    "Dashboards": {
-      "Title": "Tableaux de bord",
-      "Desc": "Nous travaillons avec vos outils ou mettons en place des tableaux de bord simples pour que vous voyiez toujours l’essentiel."
-    },
-    "LongFormTitle": "Approche, livrables et points de vigilance en comptabilité",
     "LongFormSections": [
       {
         "Title": "Qui nous accompagnons",
         "Body": [
-          "PME suisses, entrepreneurs, filiales étrangères et équipes finance qui ont besoin d’une comptabilité fiable à Genève ou en Suisse romande.",
-          "Nous intervenons lorsque les écritures, la TVA, les bouclements ou le reporting doivent devenir plus lisibles et plus réguliers."
-        ]
-      },
-      {
-        "Title": "Ce que nous prenons en charge",
-        "Body": [
-          "Tenue comptable, TVA, bouclements mensuels ou annuels, reporting de gestion, tableaux de bord et coordination avec banques, réviseurs ou conseils.",
-          "Nous structurons le plan comptable, les justificatifs et les routines de validation pour réduire les écarts et accélérer les décisions."
-        ]
-      },
-      {
-        "Title": "Processus et livrables",
-        "Body": [
-          "Le mandat commence par un diagnostic des volumes, outils, délais et obligations. Nous définissons ensuite un calendrier, les responsabilités et le format des livrables.",
-          "Les livrables peuvent inclure balances, comptes annuels, reporting périodique, dossiers TVA, notes de contrôle et recommandations de processus."
-        ]
-      },
-      {
-        "Title": "Coûts et continuité",
-        "Body": [
-          "Les coûts dépendent du volume d’écritures, du nombre d’entités, du niveau de reporting, des outils utilisés et du besoin de coordination externe.",
-          "Lorsque l’activité évolue, nous adaptons le dispositif sans changer inutilement les habitudes qui fonctionnent déjà."
+          "PME suisses, entrepreneurs, filiales étrangères et équipes finance qui ont besoin d’une comptabilité fiable à Genève ou en Suisse romande."
         ]
       }
     ]
@@ -94,24 +67,12 @@
         "Answer": "Notre Pack Compta Starter démarre à [[offer.accountingStarter.price]] par mois ([[offer.accountingStarter.vat]]), [[offer.accountingStarter.terms]]. [[scope.accounting.excluded]] [[scope.accounting.note]] Pour une mission plus large, le prix dépend du nombre d'entités, du niveau de reporting, des outils utilisés et du besoin de coordination externe."
       },
       {
-        "Question": "Que comprend un service de comptabilité pour PME ?",
-        "Answer": "Il couvre la comptabilité générale (plan comptable personnalisé, comptes fournisseurs et clients, paiements, trésorerie), la comptabilité analytique, le reporting financier et des tableaux de bord adaptés à votre entreprise."
-      },
-      {
-        "Question": "Gérez-vous aussi la TVA et les clôtures ?",
-        "Answer": "Oui, nous préparons la clôture intermédiaire ou annuelle, la TVA semestrielle ou trimestrielle, les assurances sociales et la déclaration fiscale. Nous pouvons aussi préparer les assemblées générales et le conseil d'administration."
-      },
-      {
         "Question": "Pouvez-vous travailler avec mes outils actuels ?",
         "Answer": "Oui, nous travaillons avec vos outils ou nous mettons en place des tableaux de bord simples pour que vous voyiez toujours l'essentiel."
       },
       {
         "Question": "Comment démarre un mandat de comptabilité ?",
         "Answer": "Nous commençons par un diagnostic des volumes, des outils, des délais et des obligations. Nous fixons ensuite un calendrier, les responsabilités et le format des livrables, comme les balances, les comptes annuels, le reporting périodique ou les dossiers TVA."
-      },
-      {
-        "Question": "Quels services une fiduciaire en Suisse propose-t-elle ?",
-        "Answer": "Une fiduciaire en Suisse comme Ark Fiduciaire propose la tenue de comptabilité, la gestion de la TVA, l’établissement de rapports financiers et la comptabilité analytique pour les PME suisses. Les services comprennent la gestion des comptes fournisseurs et clients, la préparation des états financiers, la mise en place de tableaux de bord et le respect des réglementations suisses. L’équipe apporte également des conseils stratégiques et des solutions personnalisées adaptées aux besoins de chaque client, en utilisant des technologies comptables avancées."
       }
     ]
   }

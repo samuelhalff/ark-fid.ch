@@ -75,7 +75,7 @@ export default async function AiProfilePage(
         nonce={nonce}
         data={breadcrumbJsonLd}
       />
-      <nav aria-label="Breadcrumb" className="mb-8">
+      <nav aria-label={tNav("Breadcrumb") as string} className="mb-8">
         <ol className="flex items-center gap-1 text-sm text-muted-foreground">
           <li>
             <a href={`${localePrefix}/`} className="hover:underline">

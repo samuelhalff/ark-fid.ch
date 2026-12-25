@@ -15,7 +15,12 @@ const VALID_LOCALES = ["en", "fr", "de", "es", "pt"] as const;
 const isValidLocale = (value: string): value is Locale =>
   VALID_LOCALES.includes(value as Locale);
 
-export default function LangSwitch(): React.ReactElement {
+export default function LangSwitch({
+  switchLanguage,
+}: {
+  /** Accessible name template, with a {language} placeholder. */
+  switchLanguage: string;
+}): React.ReactElement {
   const pathname = usePathname() || "/";
   const searchParams = useSearchParams();
 
@@ -75,7 +80,7 @@ export default function LangSwitch(): React.ReactElement {
                 href={href}
                 hrefLang={opt.code}
                 rel="alternate"
-                aria-label={`Switch language to ${opt.label}`}
+                aria-label={switchLanguage.replace("{language}", opt.label)}
                 className={`${navDisclosureItemClasses} text-md block w-full cursor-pointer px-4 py-3 text-left`}
               >
                 {opt.label}

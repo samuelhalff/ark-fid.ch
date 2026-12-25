@@ -37,5 +37,8 @@
     "Copyright": "All rights reserved",
     "Ark Fiduciaire SA": "Ark Fiduciaire SA",
     "SoFitAffiliationPrefix": "Affiliated with the SRO of",
-    "MadeBy": "Site by"
+    "MadeBy": "Site by",
+    "LogoAlt": "Ark Fiduciaire logo",
+    "CallArk": "Call Ark Fiduciaire at {phone}",
+    "CallUs": "Call us at {phone}"
 }

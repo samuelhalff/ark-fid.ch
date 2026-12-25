@@ -46,7 +46,8 @@
             "DetailLabel": "Précisez (facultatif)",
             "DetailPlaceholderAi": "Par exemple, ce que vous avez demandé à l'IA",
             "DetailPlaceholderOther": "Par exemple, un salon, un article, un partenaire"
-        }
+        },
+        "Notifications": "Notifications"
     },
     "Errors": {
         "Required": "Ce champ est obligatoire",

@@ -113,7 +113,7 @@ const Footer = async ({ locale }: { locale?: string }) => {
               src="/assets/arkfid--light.svg"
               width={100}
               height={40}
-              alt="Logo Ark Fiduciaire"
+              alt={tFooter("LogoAlt") as string}
               sizes="(max-width: 768px) 88px, 100px"
               loading="lazy"
               decoding="async"
@@ -123,7 +123,7 @@ const Footer = async ({ locale }: { locale?: string }) => {
               src="/assets/arkfid--color.svg"
               width={100}
               height={40}
-              alt="Logo Ark Fiduciaire"
+              alt={tFooter("LogoAlt") as string}
               sizes="(max-width: 768px) 88px, 100px"
               loading="lazy"
               decoding="async"
@@ -158,7 +158,7 @@ const Footer = async ({ locale }: { locale?: string }) => {
               href="tel:+41225125050"
               className="text-brand-hover hover:underline"
               itemProp="telephone"
-              aria-label="Call Ark Fiduciaire at +41 22 512 50 50"
+              aria-label={(tFooter("CallArk") as string).replace("{phone}", "+41 22 512 50 50")}
             >
               +41 22 512 50 50
             </a>

@@ -378,7 +378,7 @@ export default async function ArticlePage(props: Params) {
         <ReadingProgress targetSelector="#article-content" />
       </Defer>
       <Defer rootMargin="300px" idle={200}>
-        <BackToTop />
+        <BackToTop label={tNav("BackToTop") as string} />
       </Defer>
       <script
         type="application/ld+json"
@@ -399,6 +399,7 @@ export default async function ArticlePage(props: Params) {
       )}
       <Breadcrumbs
         className="mb-6"
+        ariaLabel={tNav("Breadcrumb") as string}
         baseLabel={ressources.IntroShort || "Resources"}
         rootLabel={(tNav("Home") as string) || "Home"}
         segments={[
@@ -503,6 +504,7 @@ export default async function ArticlePage(props: Params) {
               shareEmail: tRessources("Share.Email") as string,
               copyLink: tRessources("Share.CopyLink") as string,
               copied: tRessources("Share.Copied") as string,
+              email: tNav("Email") as string,
             }}
           />
         </Defer>

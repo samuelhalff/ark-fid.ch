@@ -155,6 +155,7 @@ export default async function ContactPage(
       rateLimited:
         (t("Form.RateLimited") as string) ||
         "Too many messages. Please try again later.",
+      notifications: (t("Form.Notifications") as string) || undefined,
     },
     foundVia: buildFoundViaStrings(t),
     subjects: services.map((service) => ({
@@ -170,7 +171,7 @@ export default async function ContactPage(
         nonce={nonce}
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <nav aria-label="Breadcrumb" className="mb-3 px-0">
+      <nav aria-label={tNav("Breadcrumb") as string} className="mb-3 px-0">
         <ol className="flex items-center gap-1 text-sm text-muted-foreground">
           <li>
             <a href={`${localePrefix}/`} className="hover:underline">
