@@ -26,7 +26,13 @@ import {
   FormLabel,
   FormMessage,
 } from "@/src/components/ui/form";
-import { SubmitHandler, useForm, type Resolver } from "react-hook-form";
+import {
+  SubmitHandler,
+  useForm,
+  type FieldError,
+  type FieldErrors,
+  type Resolver,
+} from "react-hook-form";
 import type { z } from "zod";
 import { Input } from "@/src/components/ui/input";
 import { Button } from "@/src/components/ui/button";
@@ -65,6 +71,7 @@ const defaultValues = {
 // zod and the resolver (about 13 KB) are fetched when the visitor first
 // focuses the form, or at the latest on the first validation: react-hook-form
 // awaits an async resolver, so the checks and messages are unchanged.
+const VALIDATION_UNAVAILABLE = "validationUnavailable";
 let validationPromise: Promise<{
   zodResolver: typeof import("@hookform/resolvers/zod").zodResolver;
   createContactFormSchema: typeof createContactFormSchema;
@@ -160,12 +167,24 @@ const ContactForm: FC<ContactFormProps> = ({
     let inner: Resolver<FormValues> | null = null;
     return async (values, context, options) => {
       if (!inner) {
-        const { zodResolver, createContactFormSchema } = await loadValidation();
-        inner = zodResolver(createContactFormSchema(strings.errors));
+        try {
+          const { zodResolver, createContactFormSchema } = await loadValidation();
+          inner = zodResolver(createContactFormSchema(strings.errors));
+        } catch {
+          // The checks could not be fetched (network): refuse this attempt
+          // with a visible message; the next one retries the download. Not
+          // under "root": handleSubmit drops root errors and would send.
+          return {
+            values: {},
+            errors: {
+              [VALIDATION_UNAVAILABLE]: { type: "network", message: strings.toasts.error },
+            } as unknown as FieldErrors<FormValues>,
+          };
+        }
       }
       return inner(values, context, options);
     };
-  }, [strings.errors]);
+  }, [strings.errors, strings.toasts.error]);
   const toaster = useLazyToaster({
     position: "top-center",
     toastOptions: {
@@ -189,6 +208,10 @@ const ContactForm: FC<ContactFormProps> = ({
   // The optional fields start folded; an error on one of them unfolds them.
   const [detailsOpen, setDetailsOpen] = React.useState(false);
   const fieldErrors = form.formState.errors;
+  // Shown only when the lazily loaded checks or toasts could not be fetched.
+  const formLevelError =
+    fieldErrors.root?.message ||
+    (fieldErrors as Record<string, FieldError | undefined>)[VALIDATION_UNAVAILABLE]?.message;
   const optionalHasError = Boolean(
     fieldErrors.companyName || fieldErrors.phone || fieldErrors.foundViaDetail
   );
@@ -315,13 +338,16 @@ const ContactForm: FC<ContactFormProps> = ({
       // Select value only: the free-text detail never goes to analytics.
       trackEvent("generate_lead", analytics);
       form.reset(defaultValues);
-      void toaster.ready().then(({ toast }) =>
-        toast.success(strings.toasts.success, {
-          action: { label: "Close", onClick: () => toast.dismiss },
-          duration: 5000,
-          onAutoClose: goHome,
-          onDismiss: goHome,
-        }),
+      toaster.ready().then(
+        ({ toast }) =>
+          toast.success(strings.toasts.success, {
+            action: { label: "Close", onClick: () => toast.dismiss },
+            duration: 5000,
+            onAutoClose: goHome,
+            onDismiss: goHome,
+          }),
+        // No toast could be shown: go on as when it closes.
+        goHome,
       );
     } catch (e) {
       trackEvent("form_submit_error", { form_id: "contact", error_type: errorType });
@@ -331,7 +357,10 @@ const ContactForm: FC<ContactFormProps> = ({
           : failure === "rateLimited"
             ? strings.toasts.rateLimited
             : strings.toasts.error) || "Something went wrong.";
-      void toaster.ready().then(({ toast }) => toast.error(message));
+      toaster.ready().then(
+        ({ toast }) => toast.error(message),
+        () => form.setError("root", { type: "send", message }),
+      );
     } finally {
       if (tokenSent) {
         tokenRef.current = "";
@@ -685,10 +714,17 @@ const ContactForm: FC<ContactFormProps> = ({
                     onToken={handleToken}
                   />
                 ) : null}
+                {formLevelError ? (
+                  <p role="alert" className="text-sm text-destructive">
+                    {formLevelError}
+                  </p>
+                ) : null}
                 <Button
                   type="submit"
                   name="submit"
-                  disabled={sending || !hydrated}
+                  // isSubmitting also covers the first validation, while
+                  // its code may still be downloading: no second send.
+                  disabled={sending || !hydrated || form.formState.isSubmitting}
                   aria-busy={sending || !hydrated || undefined}
                   style={{ cursor: "pointer" }}
                 >

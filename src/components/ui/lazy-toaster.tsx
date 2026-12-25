@@ -34,28 +34,39 @@ function MountedToaster({
 /**
  * Lazily mounted sonner <Toaster>. `preload()` fetches and mounts it;
  * `ready()` resolves with the sonner module once the Toaster listens, so
- * `ready().then(({ toast }) => toast.success(…))` always shows the toast.
+ * `ready().then(({ toast }) => toast.success(…))` shows the toast; it
+ * rejects if sonner cannot be fetched, so the caller can fall back.
  */
 export function useLazyToaster(props: ToasterProps) {
   const [sonner, setSonner] = React.useState<Sonner | null>(null);
   const mountedRef = React.useRef<Sonner | null>(null);
-  const waitersRef = React.useRef<Array<(sonner: Sonner) => void>>([]);
+  const waitersRef = React.useRef<
+    Array<{ resolve: (sonner: Sonner) => void; reject: (error: unknown) => void }>
+  >([]);
 
   const preload = React.useCallback(() => {
-    loadSonner().then(setSonner, () => {});
+    loadSonner().then(setSonner, (error) => {
+      // Do not leave a toast waiting forever: the caller shows its fallback.
+      const waiters = waitersRef.current;
+      waitersRef.current = [];
+      waiters.forEach(({ reject }) => reject(error));
+    });
   }, []);
 
   const ready = React.useCallback((): Promise<Sonner> => {
     if (mountedRef.current) return Promise.resolve(mountedRef.current);
+    const promise = new Promise<Sonner>((resolve, reject) =>
+      waitersRef.current.push({ resolve, reject }),
+    );
     preload();
-    return new Promise((resolve) => waitersRef.current.push(resolve));
+    return promise;
   }, [preload]);
 
   const onMounted = React.useCallback((mod: Sonner) => {
     mountedRef.current = mod;
     const waiters = waitersRef.current;
     waitersRef.current = [];
-    waiters.forEach((resolve) => resolve(mod));
+    waiters.forEach(({ resolve }) => resolve(mod));
   }, []);
 
   const element = sonner ? (
