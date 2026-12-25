@@ -516,7 +516,7 @@ html[data-consent-stored] .cookie-banner-prehydration {
     }
 
     #article-content .deadline-table td::before {
-      content: attr(data-label) / "";
+      content: attr(data-label);
       @apply block text-xs font-medium uppercase tracking-wide text-muted-foreground;
     }
 

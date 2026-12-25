@@ -1,6 +1,6 @@
 /**
  * /llms.txt and /llms-full.txt: every link is the canonical URL of its page,
- * the fictional scenarios keep their label, the instant-quote assistant sits
+ * the fictional scenarios keep their label, the assistant sits
  * next to the contact form, and quoted prices keep their conditions.
  * Run with the tsx loader (JSON imports): see "test:faq" in package.json.
  */
@@ -89,7 +89,7 @@ test("llms-full.txt keeps the fictional-example label next to every scenario", (
   }
 });
 
-test("the instant-quote assistant is a request channel next to the contact form", () => {
+test("the assistant is a request channel next to the contact form", () => {
   for (const l of PUBLIC_LOCALES) {
     for (const p of ["/agent", "/contact"]) assert.ok(txt.includes(`](${pageUrl(p, l)})`), `llms.txt: ${l} ${p}`);
     assert.ok(full.includes(`URL: ${pageUrl("/agent", l)}`), `llms-full.txt: ${l} agent page`);
@@ -100,13 +100,13 @@ test("the instant-quote assistant is a request channel next to the contact form"
   assert.ok(channels.indexOf("/fr/agent/") < channels.indexOf("/fr/contact/"));
 });
 
-test("both exports explain anonymous estimates and explicit offer or callback requests", () => {
+test("both exports explain anonymous guidance and explicit offer or callback requests", () => {
   for (const l of PUBLIC_LOCALES) {
     const agent = JSON.parse(fs.readFileSync(`src/translations/${l}/agent.json`, "utf8"));
     const summary = `${agent.Subtitle} ${agent.Intro}`;
     assert.match(summary, l === "fr"
-      ? /[Ss]ans donner vos coordonnées.*estimation indicative.*première réponse.*demander une offre écrite ou un rappel/
-      : /[Ww]ithout giving contact details.*indicative estimate.*first reply.*request a written offer or a callback/);
+      ? /[Ss]ans donner vos coordonnées.*réponse immédiate.*tarifs indicatifs.*uniquement.*Pack Compta Starter.*première réponse.*demander une offre écrite ou un rappel/
+      : /[Ww]ithout giving contact details.*immediate guidance.*Indicative prices.*only.*Pack Compta Starter.*first reply.*request a written offer or a callback/);
     for (const p of ["/", "/services", "/contact", "/agent"]) {
       const block = full.split("\n---\n").find((b) => b.includes(`URL: ${pageUrl(p, l)}\n`));
       assert.ok(block?.includes(summary), `${l}${p}`);

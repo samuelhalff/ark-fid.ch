@@ -71,7 +71,7 @@ export default async function ServicePageTemplate({
   const offerScope = config.offer && !fullScopeInHero ? getOfferScope(config.namespace, locale) : null;
   const facts: HeroFacts = {
     audience,
-    estimate: `${agent("Subtitle")} ${agent("Intro")}`,
+    estimate: `${agent(config.offer ? "Subtitle" : "Guidance")} ${agent("Intro")}`,
     price: config.offer
       ? text(t, "TypicalSituations.PriceNote") || offerStatement(config.offer, locale)
       : undefined,
@@ -100,7 +100,7 @@ export default async function ServicePageTemplate({
         config={config}
         locale={locale}
         t={t}
-        instantQuote={text(tServices, "ExpertBanner.SecondaryCTA") || "Get an instant estimate"}
+        instantQuote={text(tServices, "ExpertBanner.SecondaryCTA") || "Get immediate guidance"}
         facts={facts}
       />
       <Breadcrumbs

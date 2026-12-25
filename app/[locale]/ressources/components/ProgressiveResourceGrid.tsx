@@ -25,6 +25,7 @@ interface ProgressiveResourceGridProps {
     By?: string;
     Published?: string;
   };
+  categoryFilter: string;
   categoryLabels: ResourceCategoryLabels;
   step?: number;
   loadMoreLabel: string;
@@ -35,6 +36,7 @@ export default function ProgressiveResourceGrid({
   articles,
   locale,
   labels,
+  categoryFilter,
   categoryLabels,
   step = 12,
   loadMoreLabel,
@@ -65,7 +67,7 @@ export default function ProgressiveResourceGrid({
   return (
     <>
       <select
-        aria-label={categoryLabels.all}
+        aria-label={categoryFilter}
         className="mb-6 min-h-12 w-full rounded-xl border border-border bg-background px-4 font-medium sm:max-w-sm"
         value={activeCategory}
         onChange={(event) => setFilter(event.currentTarget.value as ResourceCategoryId | "all")}

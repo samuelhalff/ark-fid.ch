@@ -7,7 +7,7 @@
         "Title": "Servicios Fiduciarios en Ginebra – Socio de Confianza para PYMES",
         "Description": "Acompañamiento fiduciario con precisión suiza y eficiencia digital para gestionar contabilidad, impuestos, nóminas y gobierno corporativo desde la creación hasta la expansión.",
         "CTA": "Contactar",
-        "SecondaryCTA": "Obtener una estimación inmediata",
+        "SecondaryCTA": "Obtener orientación inmediata",
         "Badge": "Genève",
         "BadgeTwo": "Impulsado por IA",
         "OdooBadge": "Soluciones digitales y ERP",
@@ -83,7 +83,7 @@
     },
     "DirectAnswer": {
         "Start": "Para empezar: {quote} o {contact}.",
-        "Quote": "obtener una estimación inmediata",
+        "Quote": "obtener orientación inmediata",
         "Contact": "escríbanos"
     }
 }

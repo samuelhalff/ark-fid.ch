@@ -17,6 +17,6 @@ export function buildAgentSystemPrompt(): string {
     // Published prices, from src/lib/offers.ts (same facts as the site).
     offerFactsForAssistant(),
     formationSummary("en"),
-    "Give indicative estimates only. A written offer or callback requires an explicit request after the first answer. Do not ask for contact details in chat.",
+    "Give immediate guidance. Quote indicative prices only for the published offers above. For other services, explain the next steps without estimating a price. A written offer or callback requires an explicit request after the first answer. Do not ask for contact details in chat.",
   ].join("\n");
 }

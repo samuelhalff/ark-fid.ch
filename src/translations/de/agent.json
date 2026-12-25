@@ -1,8 +1,9 @@
 {
-    "Title": "Sofortige Schätzung",
-    "Subtitle": "Sie erhalten sofort eine unverbindliche Schätzung ohne Angabe von Kontaktdaten.",
+    "Title": "Sofortige Orientierung",
+    "Guidance": "Sie erhalten sofort eine erste Orientierung ohne Angabe von Kontaktdaten.",
+    "Subtitle": "Sie erhalten sofort eine erste Orientierung ohne Angabe von Kontaktdaten. Richtpreise gibt es nur für das Pack Compta Starter, die Gründung einer GmbH oder AG und die Domizilierung.",
     "Intro": "Nach der ersten Antwort können Sie eine schriftliche Offerte oder einen Rückruf anfordern.",
-    "EstimateTitle": "Unverbindliche Schätzung",
+    "EstimateTitle": "Sofortige Orientierung",
     "EstimateTips": "Nennen Sie Rechtsform und Umfang der Arbeiten.",
     "Lead": {
         "Title": "Mit unserem Assistenten sprechen",
@@ -53,13 +54,13 @@
     "Suggestions": {
         "Title": "Beispiele zum Anpassen",
         "Items": [
-            "Was kostet die Buchhaltung einer Genfer GmbH mit 2 Gesellschaftern und 80 Rechnungen pro Jahr?",
+            "Kommt das Pack Compta Starter für meine Genfer GmbH infrage und was kostet es?",
             "Wir gründen zu zweit eine AG in Genf. Sind Notariat und Handelsregister im Preis enthalten?",
             "Meine GmbH hat keine eigenen Räume. Was kostet eine Domiziladresse in Genf pro Jahr?"
         ],
         "ServiceContext": "Ihre Anfrage betrifft: {service}",
         "ServiceItems": [
-            "Was kostet die Leistung „{service}“ für meine Genfer GmbH mit zwei Gesellschaftern ohne Angestellte?",
+            "Ich führe eine Genfer GmbH. Was sind die ersten Schritte für die Leistung „{service}“?",
             "Ich leite eine AG in Lausanne mit 5 Angestellten. Welche Unterlagen brauchen Sie für „{service}“?",
             "Ich wohne in Frankreich und gründe eine GmbH in Genf. Lässt sich „{service}“ aus der Ferne organisieren?"
         ]

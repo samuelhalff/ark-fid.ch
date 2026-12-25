@@ -5,7 +5,7 @@ import { agentHref, contactHref } from "@/src/lib/contact-service";
 
 /**
  * The one closing call to action of a service page: contact (service
- * preselected) and instant quote. A service may word it in its own terms
+ * preselected) and immediate guidance. A service may word it in its own terms
  * (title, description, contact label) without changing the two actions.
  */
 const ServiceExpertBanner = async ({
@@ -37,7 +37,7 @@ const ServiceExpertBanner = async ({
   const primary =
     primaryLabel || (t("ExpertBanner.PrimaryCTA") as string) || "Speak to an expert";
   const secondary =
-    (t("ExpertBanner.SecondaryCTA") as string) || "Get an instant estimate";
+    (t("ExpertBanner.SecondaryCTA") as string) || "Get immediate guidance";
 
   return (
     <CtaBanner

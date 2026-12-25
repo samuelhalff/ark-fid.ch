@@ -1,8 +1,15 @@
 import type { Locale } from "./i18n-locales";
 
 // Sources in ressources.json: domiciliation-suisse-substance-risques-guide-2026
-// (CO 718(4), 814(3)), creer-entreprise-suisse (capital and formation),
-// and incorporation.Presentation.CommonQuestions (initial meeting to operation).
+// (CO 718(4), 814(3)) and creer-entreprise-suisse (capital).
+// Timing evidence recorded 2026-12-25, from pre-tokenisation commit 1125d6dd:
+// fr/ressources.json, creer-entreprise-suisse (1–3 weeks including formalities,
+// now limited to straightforward files from receipt of complete documents),
+// fr/incorporation.json, Presentation.CommonQuestions (3–6 weeks, Geneva,
+// first meeting to operations). Ark planning estimates, not measured averages.
+// Federal SME portal, as cited in the 2026-12-25 review: registration alone
+// can take 5–60 days depending on circumstances. It supports the caveat only.
+// https://www.kmu.admin.ch/fr/voici-comment-inscrire-une-entreprise
 export const formation = {
   founders: {
     fr: "Un non-résident peut fonder une Sàrl ou une SA, mais la société doit pouvoir être représentée par une personne domiciliée en Suisse. Un administrateur ou gérant domicilié à l’étranger ne suffit donc pas à lui seul. Un permis de travail ne remplace pas cette exigence (art. 718 al. 4 et 814 al. 3 CO). Les autorisations de séjour et de travail dépendent de la nationalité et de la situation du fondateur.",
@@ -19,11 +26,11 @@ export const formation = {
     pt: "Ajudamos a depositar o capital numa conta bloqueada antes da escritura e a solicitar uma conta à ordem após o registo. O banco decide sobre a abertura após as suas verificações.",
   },
   timing: {
-    fr: "Pour une Sàrl ou une SA, la constitution prend généralement 1 à 3 semaines, formalités et inscription au registre du commerce comprises. À Genève, prévoyez plutôt 3 à 6 semaines du premier entretien au démarrage de l’activité, préparation et ouverture du compte courant comprises. Ces délais indicatifs varient selon le canton, les pièces à légaliser, la banque et les disponibilités du notaire.",
-    en: "For a Sàrl or SA, allow about 1 to 3 weeks for formation through commercial register entry, including administrative formalities. In Geneva, allow 3 to 6 weeks from the initial meeting to starting operations, including preparation and opening the operating account. Timing varies with the canton, document legalisation, bank checks and notary availability.",
-    de: "Bei einer GmbH oder AG dauert es für die Gründung einschliesslich der Formalitäten bis zum Handelsregistereintrag meist 1 bis 3 Wochen. In Genf sind vom Erstgespräch bis zum Betriebsbeginn einschliesslich Vorbereitung und Eröffnung des Geschäftskontos etwa 3 bis 6 Wochen einzuplanen. Die Dauer hängt vom Kanton, den Beglaubigungen, der Bank und den verfügbaren Notariatsterminen ab.",
-    es: "Para una Sàrl o una SA suelen transcurrir de 1 a 3 semanas para la constitución hasta la inscripción en el registro mercantil, con los trámites administrativos. En Ginebra, calcule de 3 a 6 semanas desde la primera consulta hasta el inicio de la actividad, incluida la preparación y la apertura de la cuenta corriente. Los plazos varían según el cantón, las legalizaciones, el banco y la disponibilidad del notario.",
-    pt: "Para uma Sàrl ou uma SA, conte em geral com 1 a 3 semanas para a constituição até à inscrição no registo comercial, com os trâmites administrativos. Em Genebra, preveja 3 a 6 semanas entre a primeira reunião e o início da atividade, incluindo a preparação e a abertura da conta à ordem. Os prazos variam consoante o cantão, as legalizações, o banco e a disponibilidade do notário.",
+    fr: "Pour une Sàrl ou une SA, Ark prévoit 1 à 3 semaines entre la réception du dossier complet et l’inscription au registre du commerce, uniquement dans les cas simples. À Genève, comptez à titre indicatif 3 à 6 semaines du premier entretien au démarrage de l’activité, préparation et ouverture du compte courant comprises. Le Portail PME de la Confédération précise que le traitement par le registre du commerce peut prendre plus de temps selon le dossier.",
+    en: "For a Sàrl or SA, Ark estimates 1 to 3 weeks from receipt of a complete file to entry in the commercial register only in straightforward cases. In Geneva, allow roughly 3 to 6 weeks from the first meeting to starting operations, including preparation and opening the operating account. The federal SME portal notes that commercial register processing can take longer depending on the case.",
+    de: "Nur bei einer unkomplizierten GmbH- oder AG-Gründung rechnet Ark mit 1 bis 3 Wochen vom Eingang der vollständigen Unterlagen bis zum Handelsregistereintrag. In Genf sind vom Erstgespräch bis zum Betriebsbeginn einschliesslich Vorbereitung und Eröffnung des Geschäftskontos etwa 3 bis 6 Wochen einzuplanen. Laut KMU-Portal des Bundes kann die Bearbeitung beim Handelsregister je nach Fall länger dauern.",
+    es: "Solo en casos sencillos de constitución de una Sàrl o SA, Ark estima de 1 a 3 semanas desde la recepción del expediente completo hasta la inscripción en el registro mercantil. En Ginebra, calcule unas 3 a 6 semanas desde la primera consulta hasta el inicio de la actividad, incluida la preparación y la apertura de la cuenta corriente. Según el portal de pymes de la Confederación, la tramitación en el registro mercantil puede tardar más según el caso.",
+    pt: "Apenas nos casos simples de constituição de uma Sàrl ou SA, a Ark estima um prazo de 1 a 3 semanas entre a receção do processo completo e a inscrição no registo comercial. Em Genebra, preveja cerca de 3 a 6 semanas entre a primeira reunião e o início da atividade, incluindo a preparação e a abertura da conta à ordem. Segundo o portal das PME da Confederação, o tratamento pelo registo comercial pode demorar mais consoante o caso.",
   },
 } satisfies Record<string, Record<Locale, string>>;
 

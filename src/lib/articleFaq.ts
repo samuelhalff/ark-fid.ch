@@ -1,47 +1,73 @@
+import type { Nodes, Paragraph } from "mdast";
+import remarkGfm from "remark-gfm";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
 import type { FAQEntry } from "./structuredData";
 
-const stripMarkdown = (value: string) =>
-  value
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/[*_`>]/g, "")
-    .replace(/^\s*[-•]\s+/gm, "")
-    .replace(/\s+/g, " ")
-    .trim();
+const markdown = unified().use(remarkParse).use(remarkGfm);
+const faqHeading = /\bFAQs?\b|Questions fréquentes|Frequently asked questions|Häufige Fragen|Preguntas frecuentes|Perguntas frequentes/i;
+const clean = (text: string) => text.replace(/[ \t\r\n]+/g, " ").trim();
 
-/**
- * Reads the visible FAQ of an article ("## FAQ ..." followed by "### question"
- * blocks) so the FAQPage JSON-LD always matches what the page shows.
- */
-/** "## FAQ…" or the localized "frequently asked questions" heading. */
-export const FAQ_HEADING =
-  /^##\s+(?:FAQ\b|Questions fréquentes|Frequently asked questions|Häufige Fragen|Preguntas frecuentes|Perguntas frequentes)/i;
+// Keep literal text (including case numbers and comparison operators). Only
+// separate blocks, so inline emphasis or links never split a word or punctuation.
+function plainText(node: Nodes): string {
+  if (node.type === "break") return " ";
+  if ("value" in node) return node.value;
+  if (!("children" in node)) return "";
+  const block = ["list", "listItem", "blockquote", "table", "tableRow"].includes(node.type);
+  return node.children.map(plainText).join(block ? " " : "");
+}
+
+// Older supplementary sections use bold questions in paragraphs or numbered lists.
+function boldQuestion(paragraph: Paragraph) {
+  const first = paragraph.children[0];
+  if (first?.type !== "strong") return;
+  const question = clean(plainText(first));
+  if (!/[?？]$/.test(question)) return;
+  return { question, answer: paragraph.children.slice(1).map(plainText).join("") };
+}
 
 export function extractFaqFromContent(content: string): FAQEntry[] {
-  const lines = content.split("\n");
-  const start = lines.findIndex((line) => FAQ_HEADING.test(line));
-  if (start === -1) return [];
   const entries: FAQEntry[] = [];
-  let question = "";
-  let answer: string[] = [];
-  const flush = () => {
-    const text = stripMarkdown(answer.join(" "));
-    if (question && text) entries.push({ question, answer: text });
-    question = "";
-    answer = [];
-  };
-  for (let i = start + 1; i < lines.length; i++) {
-    const line = lines[i];
-    if (/^##\s/.test(line) || /^---\s*$/.test(line)) break;
-    const heading = line.match(/^###\s+(.*)$/);
-    if (heading) {
-      flush();
-      question = stripMarkdown(heading[1].replace(/^\d+\.\s*/, ""));
-    } else if (question) {
-      answer.push(line);
+  let inFaq = false;
+  let current: FAQEntry | undefined;
+  for (const node of markdown.parse(content).children) {
+    if (node.type === "thematicBreak" || (node.type === "heading" && node.depth <= 2)) {
+      current = undefined;
+      inFaq = node.type === "heading" && node.depth === 2 && faqHeading.test(plainText(node));
+      continue;
     }
+    if (!inFaq) continue;
+    if (node.type === "heading" && node.depth === 3) {
+      const question = clean(plainText(node));
+      current = /[?？]$/.test(question) ? { question, answer: "" } : undefined;
+      if (current) entries.push(current);
+      continue;
+    }
+    if (node.type === "paragraph") {
+      const pair = boldQuestion(node);
+      if (pair) {
+        current = pair;
+        entries.push(pair);
+        continue;
+      }
+    }
+    if (node.type === "list") {
+      const pairs = node.children.flatMap(({ children }) => {
+        const first = children[0];
+        const pair = first?.type === "paragraph" && boldQuestion(first);
+        if (!pair) return [];
+        pair.answer += " " + children.slice(1).map(plainText).join(" ");
+        return [pair];
+      });
+      if (pairs.length) {
+        entries.push(...pairs);
+        current = undefined;
+        continue;
+      }
+    }
+    if (current) current.answer += " " + plainText(node);
   }
-  flush();
-  // Only real questions: a heading that does not end with "?" is a section
-  // title, not an FAQ entry.
-  return entries.filter((e) => /[?？]\s*$/.test(e.question));
+  return entries.map(({ question, answer }) => ({ question, answer: clean(answer) }))
+    .filter(({ answer }) => answer);
 }

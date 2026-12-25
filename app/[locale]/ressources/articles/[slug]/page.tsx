@@ -364,10 +364,9 @@ export default async function ArticlePage(props: Params) {
     timeRequired: reading?.timeRequiredISO,
   });
 
-  // Every article with a visible FAQ ("## FAQ" + "### question?" blocks)
-  // gets FAQPage JSON-LD built from that same text.
-  const faqEntries = extractFaqFromContent(article.content ?? "");
-  const faqJsonLd = faqEntries.length >= 3 ? buildFAQPage(faqEntries) : null;
+  // Include supplementary FAQ sections as well as the main questions.
+  const faqEntries = extractFaqFromContent(fullContent);
+  const faqJsonLd = faqEntries.length > 0 ? buildFAQPage(faqEntries) : null;
 
   return (
     <main className="max-w-3xl mx-auto px-5 py-12 mt-8 sm:px-8">
@@ -391,7 +390,7 @@ export default async function ArticlePage(props: Params) {
         <script
           type="application/ld+json"
           nonce={nonce}
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
         />
       )}
       <Breadcrumbs
@@ -572,7 +571,7 @@ export default async function ArticlePage(props: Params) {
                 secondaryText={
                   (servicePath && serviceCtaLabel) ||
                   (tRessources("ContextualCTA.SecondaryCTA") as string) ||
-                  "Instant estimate"
+                  "Immediate guidance"
                 }
                 secondaryHref={
                   servicePath && serviceCtaLabel
@@ -670,7 +669,7 @@ export default async function ArticlePage(props: Params) {
               }
               secondaryButtonText={
                 (tRessources("Contact.SecondaryButtonText") as string) ||
-                "Get an instant estimate"
+                "Get immediate guidance"
               }
               primaryCta="article_end_contact"
               secondaryCta="article_end_agent"
@@ -684,7 +683,7 @@ export default async function ArticlePage(props: Params) {
             title={assistantText("Title", "A question about your own situation?")}
             description={assistantText(
               "Description",
-              "Our assistant answers right away, estimates the cost of an engagement and passes your request to the team if you want.",
+              "Get immediate guidance without giving contact details. After the first reply, you can request a written offer or a callback.",
             )}
             buttonText={assistantText("PrimaryCTA", "Ask the assistant")}
             secondaryButtonText={assistantText("SecondaryCTA", "Write to the team")}

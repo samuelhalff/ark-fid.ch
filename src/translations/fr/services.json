@@ -39,7 +39,7 @@
     "Title": "Parler à un de nos experts",
     "Description": "Besoin d'un avis rapide ou d'un devis clair ? Notre équipe répond vite et va droit au but.",
     "PrimaryCTA": "Parler à un expert",
-    "SecondaryCTA": "Obtenir une estimation immédiate"
+    "SecondaryCTA": "Obtenir une réponse immédiate"
   },
   "ServiceRelated": {
     "Title": "Pour aller plus loin",
@@ -56,7 +56,7 @@
     "Title": "Nous contacter",
     "Description": "Décrivez-nous votre besoin et notre équipe vous répondra avec une proposition adaptée.",
     "PrimaryCTA": "Nous contacter",
-    "SecondaryCTA": "Estimation immédiate",
+    "SecondaryCTA": "Orientation immédiate",
     "TrustLine": ""
   },
   "GoogleReviews": {

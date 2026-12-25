@@ -1,8 +1,9 @@
 {
-    "Title": "Estimación inmediata",
-    "Subtitle": "Obtenga una estimación orientativa inmediata sin dar sus datos de contacto.",
+    "Title": "Orientación inmediata",
+    "Guidance": "Reciba orientación inmediata sin dar sus datos de contacto.",
+    "Subtitle": "Reciba orientación inmediata sin dar sus datos de contacto. Solo hay precios orientativos para el Pack Compta Starter, la constitución de una Sàrl o SA y la domiciliación.",
     "Intro": "Tras la primera respuesta, puede solicitar una oferta por escrito o pedir que le llamemos.",
-    "EstimateTitle": "Estimación orientativa",
+    "EstimateTitle": "Orientación inmediata",
     "EstimateTips": "Indique la forma jurídica y el volumen de trabajo.",
     "Lead": {
         "Title": "Hablar con nuestro asistente",
@@ -53,13 +54,13 @@
     "Suggestions": {
         "Title": "Ejemplos editables",
         "Items": [
-            "¿Cuánto cuesta la contabilidad de una Sàrl en Ginebra con 2 socios y 80 facturas al año?",
+            "¿Puede mi Sàrl de Ginebra contratar el Pack Compta Starter y cuánto cuesta?",
             "Somos dos fundadores de una SA en Ginebra. ¿El precio incluye notario y registro mercantil?",
             "Mi Sàrl no tiene oficinas. ¿Cuánto cuesta al año domiciliarla en Ginebra?"
         ],
         "ServiceContext": "Tu solicitud se refiere a: {service}",
         "ServiceItems": [
-            "¿Qué presupuesto necesito para el servicio de {service} para mi Sàrl de Ginebra con dos socios y sin empleados?",
+            "Dirijo una Sàrl en Ginebra. ¿Cuáles son los primeros pasos para el servicio de {service}?",
             "Dirijo una SA en Lausana con 5 empleados. ¿Qué documentos preparo para el servicio de {service}?",
             "Vivo en Francia y voy a constituir una Sàrl en Ginebra. ¿Puedo gestionar el servicio de {service} a distancia?"
         ]

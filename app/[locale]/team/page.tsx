@@ -284,7 +284,7 @@ export default async function TeamPage(
         }
         secondaryButtonText={
           (tRessources("Contact.SecondaryButtonText") as string) ||
-          "Get an instant estimate"
+          "Get immediate guidance"
         }
       />
       <PageFaq locale={params.locale as Locale} ns="team" />

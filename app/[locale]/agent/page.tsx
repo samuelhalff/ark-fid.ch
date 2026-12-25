@@ -76,14 +76,14 @@ export default async function AgentPage(
       item: `https://ark-fid.ch${localePrefix}/`,
     },
     {
-      name: text("Title", "Instant estimate"),
+      name: text("Title", "Immediate guidance"),
       item: `https://ark-fid.ch${localePrefix}/agent/`,
     },
   ]);
 
   const summary = `${text("Subtitle", "")} ${text("Intro", "")}`;
   const softwareAppJsonLd = buildSoftwareApplication({
-    name: text("Title", "Instant Estimate Assistant"),
+    name: text("Title", "Immediate guidance"),
     description: summary,
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web Browser",
@@ -98,7 +98,7 @@ export default async function AgentPage(
   });
 
   const serviceJsonLd = buildServiceSchema({
-    name: text("Title", "Instant Estimate Service"),
+    name: text("Title", "Immediate guidance"),
     description: summary,
     serviceType: "Financial Service",
     url: `https://ark-fid.ch${localePrefix}/agent/`,
@@ -224,7 +224,7 @@ export default async function AgentPage(
         <StructuredData nonce={nonce} data={[breadcrumbJsonLd, softwareAppJsonLd, serviceJsonLd]} />
         <div className="mx-auto w-full max-w-4xl px-5 sm:px-8">
           <h1 className="pt-6 text-3xl font-semibold tracking-tight sm:pt-10 sm:text-5xl">
-            {text("Title", "Instant estimate")}
+            {text("Title", "Immediate guidance")}
           </h1>
           <p className="my-4 max-w-[65ch] text-base leading-6">{summary}</p>
           <p data-agent-estimate-tips className="text-sm leading-6 text-muted-foreground">

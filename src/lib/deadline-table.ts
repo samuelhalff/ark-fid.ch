@@ -17,9 +17,20 @@ export function deadlineTable() {
       const labels = headers.map((cell) => cell.children.map((n) => n.type === "text" ? n.value : "").join("").trim());
       if (labels.length !== 3 || labels.some((label) => !label)) continue;
       table.properties.className = ["deadline-table"];
-      headers.forEach((cell) => { cell.properties.scope = "col"; });
+      // Mobile block layout can otherwise remove the native table roles.
+      table.properties.role = "table";
+      head.properties.role = body.properties.role = "rowgroup";
+      row.properties.role = "row";
+      for (const header of headers) {
+        header.properties.role = "columnheader";
+        header.properties.scope = "col";
+      }
       for (const step of elements(body, "tr")) {
-        elements(step, "td").forEach((cell, index) => { cell.properties.dataLabel = labels[index]; });
+        step.properties.role = "row";
+        elements(step, "td").forEach((cell, index) => {
+          cell.properties.role = "cell";
+          cell.properties.dataLabel = labels[index];
+        });
       }
     }
   };

@@ -8,6 +8,7 @@
   "ArticlesTitle": "Expert articles",
   "ReadArticle": "Read the article",
   "LoadMoreArticles": "Load more articles",
+  "CategoryFilter": "Filter articles by category",
   "ShowAllArticles": "Show all",
   "Share": {
     "Article": "Share this article",
@@ -3016,12 +3017,12 @@
     "Title": "Get in touch",
     "Description": "Our experts can help you understand the details and implications for your business. Get personalised advice tailored to your situation.",
     "ButtonText": "Contact our team",
-    "SecondaryButtonText": "Get an instant estimate"
+    "SecondaryButtonText": "Get immediate guidance"
   },
   "AssistantBlock": {
     "Eyebrow": "Ark assistant",
     "Title": "A question about your own situation?",
-    "Description": "Our assistant answers right away, estimates the cost of an engagement and passes your request to the team if you want.",
+    "Description": "Without giving contact details, you get immediate guidance. After the first reply, you can request a written offer or a callback.",
     "PrimaryCTA": "Ask the assistant",
     "SecondaryCTA": "Write to the team"
   },
@@ -3329,7 +3330,7 @@
     "Title": "Need help with this topic?",
     "Description": "Our experts are available for personalised guidance. First consultation free, no commitment.",
     "PrimaryCTA": "Contact us",
-    "SecondaryCTA": "Instant estimate",
+    "SecondaryCTA": "Immediate guidance",
     "Categories": {
       "tax": {
         "Title": "Optimise your taxes with an expert",
@@ -3526,6 +3527,7 @@
   "Loi fédérale sur la transparence des personnes morales (LTPM), consultation officielle": "Official consultation – LTPM (transparency of legal entities)",
   "Brochure «Droit révisé de la société anonyme» – EXPERTsuisse": "EXPERTsuisse Brochure – revised company law",
   "Categories": {
+    "general": "General",
     "all": "All",
     "accounting": "Accounting",
     "tax": "Tax",

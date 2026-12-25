@@ -1,18 +1,17 @@
 import type { Locale } from "@/src/lib/i18n-locales";
-import { getOfferScope, offerConditions, offerSummary, starterHeadline } from "@/src/lib/offers";
+import { getOfferScope, offerStatement, starterHeadline } from "@/src/lib/offers";
 import { localizePath } from "@/src/lib/paths";
 import { offerScopeId } from "./offer-scope";
 
 export function StarterPreview({ locale }: { locale: Locale }) {
   const scope = getOfferScope("accounting", locale)!;
   return (
-    <details className="mt-4 max-w-[58ch] border-l-2 border-primary pl-4 text-sm leading-6">
-      <summary className="cursor-pointer font-semibold">{offerSummary("accountingStarter", locale)}</summary>
-      {offerConditions("accountingStarter", locale).map((line) => <p key={line}>{line}</p>)}
+    <div className="mt-4 max-w-[58ch] border-l-2 border-primary pl-4 text-sm leading-6">
+      <p>{offerStatement("accountingStarter", locale)}</p>
       <a className="underline underline-offset-4" href={`/${locale}${localizePath("/services/accounting", locale)}/#${offerScopeId("accounting")}`}>
         {scope.title}
       </a>
-    </details>
+    </div>
   );
 }
 

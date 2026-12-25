@@ -254,7 +254,7 @@ function metaTitle(locale: PublicLocale, p: string): string {
 
 const nav = (locale: PublicLocale, key: string) => str(readNs(locale, "navbar")?.[key]);
 
-/** Same anonymous estimate and optional follow-up as the assistant banner. */
+/** Same anonymous guidance and optional follow-up as the assistant banner. */
 export function assistantSummary(l: PublicLocale): string {
   const agent = readNs(l, "agent");
   return [str(agent?.Subtitle), str(agent?.Intro)].join(" ");
@@ -265,8 +265,8 @@ const postal = `${ORG.address.streetAddress}, ${ORG.address.postalCode} ${ORG.ad
 function contactLead(l: PublicLocale): string {
   const assistant = pageUrl("/agent", l);
   return l === "fr"
-    ? frenchSpacing(`Utilisez le formulaire de contact de cette page ou l’assistant d’estimation immédiate (${assistant}). ${assistantSummary(l)} Téléphone : ${ORG.telephone}. E-mail : ${ORG.email}. Adresse : ${postal}.`)
-    : `Use the contact form on this page or the instant estimate assistant (${assistant}). ${assistantSummary(l)} Phone: ${ORG.telephone}. Email: ${ORG.email}. Address: ${postal}.`;
+    ? frenchSpacing(`Utilisez le formulaire de contact de cette page ou l’assistant en ligne (${assistant}). ${assistantSummary(l)} Téléphone : ${ORG.telephone}. E-mail : ${ORG.email}. Adresse : ${postal}.`)
+    : `Use the contact form on this page or the online assistant (${assistant}). ${assistantSummary(l)} Phone: ${ORG.telephone}. Email: ${ORG.email}. Address: ${postal}.`;
 }
 
 function agentLead(l: PublicLocale): string {
