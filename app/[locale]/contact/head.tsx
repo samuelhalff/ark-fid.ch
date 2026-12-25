@@ -1,5 +1,17 @@
-// No preconnect to Google: the map loads only after consent or a click,
-// and no Google connection may open before a choice or after a refusal.
 export default function Head() {
-  return null;
+  return (
+    <>
+      {/* Preconnect only on the contact page where Google Maps is expected */}
+      <link
+        rel="preconnect"
+        href="https://maps.gstatic.com"
+        crossOrigin="anonymous"
+      />
+      <link
+        rel="preconnect"
+        href="https://maps.googleapis.com"
+        crossOrigin="anonymous"
+      />
+    </>
+  );
 }

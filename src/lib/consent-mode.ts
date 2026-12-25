@@ -380,9 +380,9 @@ export function isPostHogBlocked(): boolean {
  * event: the defaults (CONSENT_DEFAULT_RULES, most specific region first),
  * then the stored choice as an update, the AI-assistant referrer as
  * ai_source, then gtag.js (GA4) and gtm.js are injected after the load event,
- * at the first gesture (or 8 s later), in idle time, and only once the stored
- * choice is 'accepted' (or when the visitor accepts later on the page, once).
- * Undecided, 'minimal' and 'declined' load nothing: no Google request at all.
+ * at the first gesture (or 8 s later), in idle time, unless the visitor
+ * refused ('minimal' or 'declined'): then nothing loads, no Google request at
+ * all. A refusal after the scripts loaded stops every further hit on the page.
  *
  * GTM runs on its own layer (GTM_DATA_LAYER); the same consent defaults and
  * the stored choice are pushed there too, before gtm.js.
@@ -455,6 +455,10 @@ export function buildConsentBootstrap(measurementId: string, gtmId?: string): st
     // Accepted later on the page: load the scripts then, once (after the page load).
     "if(accepted&&document.readyState==='complete')idle();",
     "if(!accepted){gtag('set','user_properties',{ai_source:null});gtag('set',{ai_source:null});g.push({ai_source:undefined});}",
+    // Refused after the scripts loaded on this page: GA's opt-out flag, and
+    // both queues stop forwarding anything, so no further hit leaves the page.
+    `if(accepted){delete window['ga-disable-'+${id}];}else{window['ga-disable-'+${id}]=true;`,
+    "if(loaded){var n=function(){return 0;};try{window.dataLayer.push=n;}catch(e){}try{g.push=n;}catch(e){}}}",
     "window.dispatchEvent(new CustomEvent('cookie-consent-changed',{detail:v}));}",
     "window.__applyConsent=apply;",
     // A refusal mirrored by another tab also wins over an unwritable acceptance cookie.
@@ -482,10 +486,10 @@ export function buildConsentBootstrap(measurementId: string, gtmId?: string): st
     "function add(src,ready){var s=document.createElement('script');s.async=true;s.src=src;if(nn)s.nonce=nn;",
     "s.onload=function(){var v=window.__consentFallback||stored();if(v&&v!==c)apply(v);ready();};",
     "(document.head||document.documentElement).appendChild(s);}",
-    // No Google request before a choice or after a refusal: the scripts load only
-    // once consent is 'accepted' (also no consent-mode cookieless pings).
+    // After a refusal ('minimal' or 'declined') no Google script loads, so no
+    // cookieless pings either. Undecided or accepted: the scripts load, once.
     "var loaded=false;",
-    "function ld(){if(window.__mesureInterne||loaded||c!=='accepted')return;loaded=true;",
+    "function ld(){if(window.__mesureInterne||loaded||(c&&c!=='accepted'))return;loaded=true;",
     `add('https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(${id}),function(){gaReady=true;gtag('js',new Date());gtag('config',${id});});`,
     ...(gtm
       ? [

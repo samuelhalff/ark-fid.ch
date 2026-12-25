@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from "react";
 // Type-only import: the server wrapper (and the registry data it reads) stays out of the client bundle.
 import type { GoogleMapProps } from "./GoogleMap";
-import { readConsentChoice } from "@/src/lib/consent-mode";
 
 type ClientProps = GoogleMapProps & { cid: string };
 
@@ -25,22 +24,10 @@ const GoogleMapClient: React.FC<ClientProps> = ({
   privacyMode = true,
   labels = {},
 }) => {
-  // No Google request before a choice or after a refusal: the map loads by
-  // itself only once cookies are accepted (and privacyMode is off); otherwise
-  // it waits for the visitor's click.
-  const [consented, setConsented] = useState(false);
+  const [consented, setConsented] = useState(!privacyMode);
   const [mounted, setMounted] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-    if (privacyMode) return;
-    if (readConsentChoice() === "accepted") setConsented(true);
-    const onChange = (e: Event) => {
-      if ((e as CustomEvent<string>).detail === "accepted") setConsented(true);
-    };
-    window.addEventListener("cookie-consent-changed", onChange);
-    return () => window.removeEventListener("cookie-consent-changed", onChange);
-  }, [privacyMode]);
+  useEffect(() => setMounted(true), []);
   const cidHex = BigInt(cid).toString(16);
   const mapSrc = `https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d2760.410640687776!2d${longitude}!3d${latitude}!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x478c65f758b086cb%3A0x${cidHex}!2sArk%20Fiduciaire%20SA!5e0!3m2!1sfr!2sch`;
   const listingUrl = `https://maps.google.com/?cid=${cid}`;
