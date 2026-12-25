@@ -39,13 +39,14 @@ test("guarded SSR preselects only allowlisted contact choices and keeps the call
   context.mock.method(require("next/headers"), "headers", async () => new Headers());
   const { default: ContactPage } = await import("../../app/[locale]/contact/page.tsx");
   for (const locale of LOCALES) {
-    const cases: [{ service?: string | string[]; intent?: string | string[] }, string, string][] = [
+    // No preselection without a valid arrival intent: the visitor must choose.
+    const cases: [{ service?: string | string[]; intent?: string | string[] }, string | undefined, string][] = [
       [{ intent: "offer", service: "outsourcing" }, "offer", "outsourcing"],
       [{ intent: "callback", service: "payroll" }, "callback", "payroll"],
       [{ intent: "offer" }, "offer", ""],
-      [{ intent: "invalid", service: "invalid" }, "general", ""],
-      [{ intent: ["offer", "callback"], service: ["payroll"] }, "general", ""],
-      [{}, "general", ""],
+      [{ intent: "invalid", service: "invalid" }, undefined, ""],
+      [{ intent: ["offer", "callback"], service: ["payroll"] }, undefined, ""],
+      [{}, undefined, ""],
     ];
     for (const [query, intent, subject] of cases) {
       const page = await ContactPage({ params: Promise.resolve({ locale }), searchParams: Promise.resolve(query) });

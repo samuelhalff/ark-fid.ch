@@ -103,7 +103,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
         <div className="grid items-start gap-8 sm:grid-cols-[auto_repeat(3,1fr)] sm:items-center sm:gap-10">
           <p
             id="affiliations-title"
-            className="font-mono text-[10px] uppercase leading-5 tracking-[0.14em] text-muted-foreground sm:max-w-[100px]"
+            className="text-sm font-semibold leading-5 text-foreground sm:max-w-[120px]"
           >
             {homeT("Trust.Eyebrow") as string}
           </p>

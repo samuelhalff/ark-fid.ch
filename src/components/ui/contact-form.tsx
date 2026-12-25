@@ -619,8 +619,9 @@ const ContactForm: FC<ContactFormProps> = ({
                   labels={strings.labels}
                   value={intent}
                   disabled={sending || !hydrated}
+                  error={fieldErrors.leadIntent?.message}
                   onChange={(value) => {
-                    form.setValue("leadIntent", value, { shouldDirty: true });
+                    form.setValue("leadIntent", value, { shouldDirty: true, shouldValidate: Boolean(fieldErrors.leadIntent) });
                     if (fieldErrors.phone) void form.trigger("phone");
                   }}
                 />

@@ -242,7 +242,8 @@ test("lazy and direct contact forms guard early activation without dimming the b
       const choices = DomUtils.getElementsByTagName("input", fieldset).filter(el => el.attribs.name === "leadIntent");
       assert.deepEqual(choices.map(el => el.attribs.value), ["general", "offer", "callback"]);
       assert.ok(choices.every(el => "disabled" in el.attribs));
-      assert.deepEqual(choices.map(el => "checked" in el.attribs), [true, false, false]);
+      assert.deepEqual(choices.map(el => "checked" in el.attribs), [false, false, false]);
+      assert.ok(choices.every(el => "required" in el.attribs));
       for (const key of ["messageHelp", "accountingHelp", "payrollHelp", "outsourcingHelp", "callbackHelp"] as const) {
         assert.ok(strings.labels[key]?.trim() && !strings.labels[key].startsWith("Form."), locale + key);
       }

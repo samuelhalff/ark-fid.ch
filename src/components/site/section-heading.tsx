@@ -43,7 +43,7 @@ export default function SectionHeading({
       {eyebrow ? (
         <div
           className={cn(
-            "text-[0.68rem] font-semibold uppercase tracking-[0.26em] text-brand-hover",
+            "text-sm font-semibold text-brand-hover",
             isCentered
               ? "grid grid-cols-[1.5rem_auto_1.5rem] items-center justify-center gap-3"
               : "inline-flex items-center justify-start gap-3",

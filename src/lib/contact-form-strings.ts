@@ -63,6 +63,7 @@ export function buildContactFormStrings(locale: Locale, t: Translate, tFooter: T
         (t("Errors.InvalidEmail") as string) || "Invalid email address",
       maxLength: (t("Errors.MaxLength") as string) || "Message is too long",
       nameTooLong: (t("Errors.NameTooLong") as string) || "Name is too long",
+      requestType: (t("Errors.RequestType") as string) || "Please choose what you would like",
       consent: (t("Errors.Consent") as string) || "Please provide consent",
     },
     toasts: {

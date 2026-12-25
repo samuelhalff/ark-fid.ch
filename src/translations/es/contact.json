@@ -74,6 +74,7 @@
         "InvalidEmail": "Por favor ingrese una dirección de correo válida",
         "MaxLength": "El mensaje no puede exceder 500 caracteres",
         "NameTooLong": "El nombre no puede exceder 120 caracteres",
+        "RequestType": "Elija el tipo de solicitud: una pregunta, una oferta por escrito o una llamada",
         "Consent": "Debe aceptar ser contactado"
     },
     "Contact": {
