@@ -1,5 +1,5 @@
-import { Metadata } from "next";
-import { Locale, locales } from "./i18n";
+import type { Metadata } from "next";
+import { type Locale, locales } from "./i18n";
 import { localizePath } from "./paths";
 import { hreflangFor } from "./hreflang";
 import { ogImageFor } from "./public-pages";

@@ -1,3 +1,4 @@
+import type { ServicePageConfig } from "../service-pages";
 import type { Locale } from "../i18n-locales";
 import { FEES, OFFERS, VAT_EXCLUDED, formatChf, offerStatement } from "../offers";
 
@@ -6,6 +7,12 @@ export type PriceCard = typeof cardKeys[number];
 
 export function isPriceCard(key: string): key is PriceCard {
   return cardKeys.some(id => id === key);
+}
+
+/** Service ids and registry offers do not always have the card's name. */
+export function servicePriceCard({ id, offer }: Pick<ServicePageConfig, "id" | "offer">): PriceCard | undefined {
+  const key = offer === "accountingStarter" ? "starter" : offer ?? id;
+  return isPriceCard(key) ? key : undefined;
 }
 
 /** A self-contained Markdown block. Only monthly rates have a 12-month equivalent. */

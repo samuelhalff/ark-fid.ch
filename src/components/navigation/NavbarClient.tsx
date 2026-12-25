@@ -5,7 +5,6 @@ import { WHATSAPP_URL } from "@/src/lib/whatsapp";
 import { trackEvent } from "@/src/lib/analytics";
 import Link from "next/link";
 import TrackedLink from "@/src/components/ui/tracked-link";
-import Defer from "@/src/components/Defer";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import ServicesDropdown from "@/src/components/navigation/ServicesDropdown";
@@ -200,11 +199,9 @@ export default function NavbarClient({
             >
               <WhatsAppIcon className="size-6" />
             </a>
-            {/* Reserve the trigger through both deferral and the media-query effect. */}
+            {/* Reserve the trigger until the media query resolves. */}
             <div className="w-11 shrink-0">
-              <Defer rootMargin="100px" idle={150} maxDelay={1800}>
-                <MobileMenuIsland locale={locale} navData={navData} />
-              </Defer>
+              <MobileMenuIsland locale={locale} navData={navData} />
             </div>
           </div>
         </div>

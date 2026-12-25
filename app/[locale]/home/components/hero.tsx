@@ -2,8 +2,6 @@
 import { Button } from "@/src/components/ui/button";
 import Link from "next/link";
 import TrackedLink from "@/src/components/ui/tracked-link";
-// import { useTranslation } from "react-i18next";
-// import "@/src/i18n";
 import { splitTitle } from "@/src/lib/typography";
 import GoogleRating from "@/src/components/ui/google-rating";
 
@@ -15,7 +13,6 @@ interface HeroFact {
 
 interface HeroProps {
   locale?: string;
-  heroIndex?: number; // kept for caller compatibility
   translations?: Record<string, string>; // server-provided translations to avoid hydration mismatch
   facts?: HeroFact[];
   /** Approved identity sentence shown under the H1 (direct answer). */
@@ -26,7 +23,6 @@ interface HeroProps {
 
 const Hero = ({ locale, translations, facts, directAnswer, offer, estimate }: HeroProps) => {
   const currentLocale = (locale || "fr") as string;
-  // const { t } = useTranslation("home");
   const t = (key: string) => translations?.[key] || key; // fallback to key if translation missing
   const localePrefix = currentLocale ? `/${currentLocale}` : "/fr";
 
@@ -34,19 +30,15 @@ const Hero = ({ locale, translations, facts, directAnswer, offer, estimate }: He
   const { title, subtitle } = splitTitle(rawTitle);
 
   return (
-    <section className="relative w-full bg-background px-5 pb-10 pt-4 sm:px-8 sm:pb-16 sm:pt-16 lg:pt-20">
-      <div className="mx-auto w-full max-w-[1240px]">
-        {/* No Reveal here: hiding the hero after hydration and fading it back
-            in pushed the mobile LCP to about 8 s. */}
-        <div className="max-w-5xl">
-          <h1 className="max-w-[14ch] text-balance text-[1.875rem] font-semibold leading-[1.02] min-[400px]:text-5xl tracking-tight text-foreground sm:text-6xl md:text-7xl lg:text-8xl">
+    <section className="mx-auto w-full max-w-[1240px] px-5 py-8 sm:px-8 lg:py-14">
+      <div className="grid items-center gap-5 lg:grid-cols-2 lg:gap-x-12">
+        <div className="min-w-0 lg:self-end">
+          <h1 className="text-balance text-4xl font-semibold leading-[1.04] tracking-tight text-foreground sm:text-6xl xl:text-[4.25rem]">
             {title}
             {subtitle ? (
               <>
                 <br />
-                <span className="text-brand-hover dark:text-brand">
-                  {subtitle}
-                </span>
+                <span className="text-brand-hover dark:text-brand">{subtitle}</span>
               </>
             ) : null}
           </h1>
@@ -55,17 +47,13 @@ const Hero = ({ locale, translations, facts, directAnswer, offer, estimate }: He
           {directAnswer ? (
             <p
               data-direct-answer
-              className="mt-3 max-w-[56ch] text-sm leading-6 text-muted-foreground sm:mt-8 sm:text-xl sm:leading-8"
+              className="mt-3 max-w-[56ch] text-sm leading-6 text-muted-foreground sm:mt-5 sm:text-lg sm:leading-7"
             >
               {directAnswer}
             </p>
           ) : null}
 
-          {offer}
-          <p id="instant-quote" className="mt-4 max-w-[62ch] scroll-mt-28 text-sm leading-6 text-muted-foreground">
-            {estimate}
-          </p>
-          <div className="mt-4 flex w-full flex-col sm:mt-6 items-stretch gap-2 sm:gap-3 sm:w-auto sm:flex-row sm:items-center">
+          <div className="mt-4 flex w-full flex-col sm:mt-6 items-stretch gap-2 sm:gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
             <Button
               asChild
               size="lg"
@@ -84,36 +72,38 @@ const Hero = ({ locale, translations, facts, directAnswer, offer, estimate }: He
             <Button
               asChild
               size="lg"
-              variant="secondary"
-              className="btn-secondary-cta w-full min-h-11 h-auto py-2 whitespace-normal text-center rounded-full px-6 text-base sm:w-auto"
+              variant="link"
+              className="underline underline-offset-4 w-full min-h-11 h-auto py-2 whitespace-normal text-center rounded-full px-2 text-sm sm:w-auto"
             >
-              <Link href={`${localePrefix}/contact/`} locale={locale}>
+              <Link prefetch={false} href={`${localePrefix}/contact/`} locale={locale}>
                 <span>{t("Hero.CTA")}</span>
               </Link>
             </Button>
           </div>
-
+        </div>
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">{offer}</div>
+        <div className="lg:self-start">
+          <p id="instant-quote" className="max-w-[60ch] scroll-mt-28 text-sm leading-6 text-muted-foreground">
+            {estimate}
+          </p>
           <GoogleRating locale={currentLocale} className="mt-6" />
-
-          {facts && facts.length > 0 && (
-            <div className="mt-8 hidden border-t border-border/50 pt-6 sm:grid gap-8 sm:mt-16 sm:pt-10 sm:grid-cols-3 sm:gap-10">
-              {facts.map((fact) => (
-                <div key={fact.label} className="flex flex-col gap-2">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                    {fact.label}
-                  </p>
-                  <p className="text-[28px] font-semibold leading-none tracking-[-0.025em] text-foreground sm:text-[32px]">
-                    {fact.value}
-                  </p>
-                  <p className="text-[13.5px] leading-[1.55] text-muted-foreground">
-                    {fact.sub}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       </div>
+      {facts && facts.length > 0 && (
+        <div className="mt-10 hidden border-t border-border/50 pt-6 sm:grid gap-8 sm:pt-7 sm:grid-cols-3 sm:gap-10">
+          {facts.map((fact) => (
+            <div key={fact.label} className="flex flex-col gap-2">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                {fact.label}
+              </p>
+              <p className="text-[28px] font-semibold leading-none tracking-[-0.025em] text-foreground sm:text-[32px]">
+                {fact.value}
+              </p>
+              <p className="text-[13.5px] leading-[1.55] text-muted-foreground">{fact.sub}</p>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 };

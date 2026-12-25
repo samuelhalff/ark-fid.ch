@@ -39,8 +39,8 @@ const ServiceRelatedArticles = async ({
       : "";
 
   return (
-    <section className="max-w-3xl space-y-4">
-      <h2 className="text-xl xs:text-2xl md:text-2xl font-bold tracking-tight">
+    <section className="grid items-start gap-6 lg:grid-cols-2 lg:gap-x-12">
+      <h2 className="text-2xl font-semibold tracking-tight lg:col-span-2">
         {tidyTitle(title)}
       </h2>
       {pillar ? (
@@ -65,9 +65,9 @@ const ServiceRelatedArticles = async ({
         </div>
       ) : null}
       {items.length > 0 ? (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-border">
           {items.map((article) => (
-            <li key={article.slug}>
+            <li key={article.slug} className="py-3">
               <Link
                 href={`/${activeLocale}/ressources/articles/${article.slug}/`}
                 className="font-medium text-brand-hover underline-offset-4 hover:underline"

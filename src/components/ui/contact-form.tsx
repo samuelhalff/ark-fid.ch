@@ -36,11 +36,10 @@ import {
   type Resolver,
 } from "react-hook-form";
 import type { z } from "zod";
+import { ContactNoScript, ContactRequest, ContactSubmit } from "./contact-request";
 import { Input } from "@/src/components/ui/input";
-import { Button } from "@/src/components/ui/button";
 import { Textarea } from "@/src/components/ui/textarea";
 import { Turnstile } from "@/src/components/tax-questionnaire/Turnstile";
-import { HydrationPending } from "@/src/components/ui/hydration-pending";
 import { useHydrated } from "@/src/lib/use-hydrated";
 import type { createContactFormSchema } from "@/src/lib/contact-form-schema";
 import { toContactServiceId } from "@/src/lib/contact-service";
@@ -61,6 +60,7 @@ const defaultValues = {
   message: "",
   consent: false,
   companyName: "",
+  leadIntent: "offer" as const,
   phone: "",
   subject: "",
   foundVia: "",
@@ -93,15 +93,27 @@ const loadValidation = () => {
   return validationPromise;
 };
 
+export type PendingField =
+  | { name: "submit" }
+  | (Pick<HTMLInputElement, "value" | "selectionStart" | "selectionEnd" | "selectionDirection"> & {
+      name: "firstName" | "email" | "message";
+    });
+
 interface ContactFormProps {
+  pendingField?: React.MutableRefObject<PendingField | null>;
   showTitle?: boolean;
   showSubtitle?: boolean;
   strings: {
     title: string;
     subtitle: string;
+    fallback: React.ComponentProps<typeof ContactNoScript>;
     labels: {
       name: string;
       companyName: string;
+      requestType: string;
+      offer: string;
+      callback: string;
+      callbackPhone: string;
       phone: string;
       subject?: string;
       email: string;
@@ -111,7 +123,12 @@ interface ContactFormProps {
       sending: string;
       /** One-line notice about the attribution sent with the message. */
       attributionNotice?: string;
-      messageHelp?: string;
+      loading: string;
+      messageHelp: string;
+      accountingHelp: string;
+      payrollHelp: string;
+      outsourcingHelp: string;
+      callbackHelp: string;
       requiredFields: string;
       extraDetails: string;
       dataUse: string;
@@ -160,6 +177,7 @@ interface ContactFormProps {
 }
 
 const ContactForm: FC<ContactFormProps> = ({
+  pendingField,
   showTitle = true,
   showSubtitle = true,
   strings,
@@ -214,6 +232,39 @@ const ContactForm: FC<ContactFormProps> = ({
     mode: "onTouched",
   });
 
+  const formRef = React.useRef<HTMLFormElement>(null);
+  React.useLayoutEffect(() => {
+    if (!pendingField?.current) return;
+    const previous = pendingField.current;
+    pendingField.current = null;
+    if (previous.name === "submit") {
+      formRef.current?.querySelector<HTMLButtonElement>('button[name="submit"]')?.focus({ preventScroll: true });
+      return;
+    }
+    const { name, value, selectionStart, selectionEnd, selectionDirection } = previous;
+    const field = formRef.current?.elements.namedItem(name);
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
+    // Keep a browser-prefilled value in sync with the controlled input.
+    if (value) {
+      form.setValue(name, value);
+      field.value = value;
+    }
+    field.focus({ preventScroll: true });
+    // Email inputs do not support the selection API.
+    if (selectionStart !== null && selectionEnd !== null && field.selectionStart !== null) {
+      field.setSelectionRange(selectionStart, selectionEnd, selectionDirection ?? "none");
+    }
+  }, [form, pendingField]);
+
+  const intent = form.watch("leadIntent");
+  const callback = intent === "callback";
+  const subject = form.watch("subject");
+  const { labels } = strings;
+  const messageHelp = callback ? labels.callbackHelp
+    : subject === "accounting" ? labels.accountingHelp
+    : subject === "payroll" ? labels.payrollHelp
+    : subject === "outsourcing" ? labels.outsourcingHelp
+    : labels.messageHelp;
   const foundViaValue = form.watch("foundVia");
 
   // The optional fields start folded; an error on one of them unfolds them.
@@ -224,14 +275,14 @@ const ContactForm: FC<ContactFormProps> = ({
     fieldErrors.root?.message ||
     (fieldErrors as Record<string, FieldError | undefined>)[VALIDATION_UNAVAILABLE]?.message;
   const optionalHasError = Boolean(
-    fieldErrors.companyName || fieldErrors.phone || fieldErrors.foundViaDetail
+    fieldErrors.companyName || (!callback && fieldErrors.phone) || fieldErrors.foundViaDetail
   );
   React.useEffect(() => {
     if (optionalHasError) setDetailsOpen(true);
   }, [optionalHasError]);
   // Also on every refused submit, in case the visitor folded them again.
   const openDetailsOnOptionalError = (errors: typeof fieldErrors) => {
-    if (errors.companyName || errors.phone || errors.foundViaDetail) {
+    if (errors.companyName || (!callback && errors.phone) || errors.foundViaDetail) {
       setDetailsOpen(true);
     }
   };
@@ -284,8 +335,6 @@ const ContactForm: FC<ContactFormProps> = ({
   };
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
-    if (submittingRef.current) return;
-    submittingRef.current = true;
     setSending(true);
     setSent(false);
     let errorType = "network";
@@ -372,13 +421,49 @@ const ContactForm: FC<ContactFormProps> = ({
         tokenRef.current = "";
         setCheckKey((current) => current + 1);
       }
-      submittingRef.current = false;
       setSending(false);
     }
   };
 
-  // Company, phone and "how did you find us": optional, shown in the
-  // disclosure below the message when a summary label is given.
+  // Lock before the lazy resolver runs, including simultaneous Enter and click.
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!hydrated || submittingRef.current) return;
+    submittingRef.current = true;
+    try {
+      await form.handleSubmit(onSubmit, openDetailsOnOptionalError)(event);
+    } finally {
+      submittingRef.current = false;
+    }
+  };
+
+  const phoneField = (
+    <FormField
+      control={form.control}
+      name="phone"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel className="form-label">
+            {callback ? `${strings.labels.callbackPhone} *` : strings.labels.phone}
+          </FormLabel>
+          <FormControl described={false}>
+            <Input
+              {...field}
+              type="tel"
+              required={callback}
+              autoComplete="tel"
+              placeholder={strings.placeholders.phone}
+              disabled={sending}
+              readOnly={!hydrated}
+              aria-busy={!hydrated || undefined}
+            />
+          </FormControl>
+          <FormMessage className="place-self-start text-primary-red m-1!" />
+        </FormItem>
+      )}
+    />
+  );
+
   const optionalFields = (
     <>
       <FormField
@@ -404,29 +489,7 @@ const ContactForm: FC<ContactFormProps> = ({
           </FormItem>
         )}
       />
-      <FormField
-        control={form.control}
-        name="phone"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel className="form-label">
-              {strings.labels.phone}
-            </FormLabel>
-            <FormControl described={false}>
-              <Input
-                {...field}
-                type="tel"
-                autoComplete="tel"
-                placeholder={strings.placeholders.phone}
-                disabled={sending}
-                readOnly={!hydrated}
-                aria-busy={!hydrated || undefined}
-              />
-            </FormControl>
-            <FormMessage className="place-self-start text-primary-red m-1!" />
-          </FormItem>
-        )}
-      />
+      {!callback && phoneField}
       {strings.foundVia ? (
         <div className="flex flex-col gap-3">
           <FormField
@@ -516,7 +579,7 @@ const ContactForm: FC<ContactFormProps> = ({
         </p>
       ) : null}
       <div className="flex items-center justify-center">
-        <Card className={cn("w-full max-w-[1200px] min-w-0 animate-in slide-in-from-bottom-7 duration-500", cardClassName)}>
+        <Card className={cn("w-full max-w-[1200px] min-w-0", cardClassName)}>
           <CardContent>
             {toaster.element}
             {sent ? (
@@ -529,12 +592,15 @@ const ContactForm: FC<ContactFormProps> = ({
                 {strings.toasts.success}
               </p>
             ) : null}
+            {!hydrated && <ContactNoScript {...strings.fallback} />}
             <Form {...form}>
               <form
+                ref={formRef}
                 className="ph-no-capture flex flex-col gap-5 [&_input]:border [&_input]:border-border [&_select]:border [&_select]:border-border [&_textarea]:border [&_textarea]:border-border"
                 noValidate
                 id="contact-form"
-                onSubmit={form.handleSubmit(onSubmit, openDetailsOnOptionalError)}
+                method={hydrated ? "post" : "dialog"}
+                onSubmit={submit}
                 onFocusCapture={handleFormFocus}
                 aria-busy={sending || !hydrated || undefined}
               >
@@ -656,6 +722,16 @@ const ContactForm: FC<ContactFormProps> = ({
                     }}
                   />
                 ) : null}
+                <ContactRequest
+                  labels={strings.labels}
+                  value={intent}
+                  disabled={sending || !hydrated}
+                  onChange={(value) => {
+                    form.setValue("leadIntent", value, { shouldDirty: true });
+                    if (fieldErrors.phone) void form.trigger("phone");
+                  }}
+                />
+                {callback && phoneField}
                 <FormField
                   control={form.control}
                   name="message"
@@ -665,10 +741,8 @@ const ContactForm: FC<ContactFormProps> = ({
                         {strings.labels.message}
                         <span className="text-green-600">*</span>
                       </FormLabel>
-                      {strings.labels.messageHelp && (
-                        <FormDescription className="leading-5 text-muted-foreground">{strings.labels.messageHelp}</FormDescription>
-                      )}
-                      <FormControl described={!!strings.labels.messageHelp}>
+                      <FormDescription className="leading-5 text-muted-foreground">{messageHelp}</FormDescription>
+                      <FormControl>
                         <Textarea
                           {...field}
                           required
@@ -730,7 +804,7 @@ const ContactForm: FC<ContactFormProps> = ({
                             className="mt-0.5 size-4 shrink-0 accent-primary focus-visible:ring-2 focus-visible:ring-brand"
                           />
                         </FormControl>
-                        <FormLabel className="block leading-5 hover:cursor-pointer">
+                        <FormLabel className="block leading-6 hover:cursor-pointer">
                           {strings.labels.consent}
                           <span className="text-green-600">*</span>
                         </FormLabel>
@@ -758,25 +832,14 @@ const ContactForm: FC<ContactFormProps> = ({
                     {formLevelError}
                   </p>
                 ) : null}
-                {/* isSubmitting also covers the first validation, while its
-                    code may still be downloading: no second send. */}
-                <Button
-                  type="submit"
-                  name="submit"
-                  disabled={sending || !hydrated || form.formState.isSubmitting}
-                  aria-busy={sending || !hydrated || undefined}
-                  style={{ cursor: "pointer" }}
-                >
-                  <HydrationPending hydrated={hydrated} />
+                <ContactSubmit labels={labels} hydrated={hydrated} busy={sending || form.formState.isSubmitting}>
                   {sending ? (
                     <span className="inline-flex items-center gap-2">
                       <CircleNotch className="size-4 animate-spin" aria-hidden />
-                      {strings.labels.sending || "Sending..."}
+                      {labels.sending}
                     </span>
-                  ) : (
-                    <>{strings.labels.submit}</>
-                  )}
-                </Button>
+                  ) : null}
+                </ContactSubmit>
               </form>
             </Form>
           </CardContent>

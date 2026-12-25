@@ -38,7 +38,6 @@ type ActionCardProps = {
   description?: ReactNode;
   href?: string;
   external?: boolean;
-  ariaLabel?: string;
   variant?: ActionCardVariant;
   className?: string;
 };
@@ -49,7 +48,6 @@ export function ActionCard({
   description,
   href,
   external,
-  ariaLabel,
   variant = "warm",
   className,
 }: ActionCardProps) {
@@ -95,7 +93,6 @@ export function ActionCard({
         href={href}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
-        aria-label={ariaLabel}
         className={classes}
       >
         {content}
@@ -107,7 +104,6 @@ export function ActionCard({
     <div
       data-surface="action-card"
       data-variant={variant}
-      aria-label={ariaLabel}
       className={classes}
     >
       {content}
@@ -207,7 +203,7 @@ export function CtaBanner({
           </p>
         ) : null}
         {(primary || secondary) ? (
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
             {primary ? (
               <Button
                 asChild
@@ -233,7 +229,7 @@ export function CtaBanner({
                 asChild
                 size="lg"
                 variant="secondary"
-                className="btn-secondary-cta w-full rounded-full sm:w-auto sm:min-w-[14rem]"
+                className="btn-secondary-cta h-auto min-h-11 w-full whitespace-normal rounded-full py-2 sm:w-auto sm:min-w-[14rem]"
               >
                 <TrackedLink
                   cta={secondary.cta}

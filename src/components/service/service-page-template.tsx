@@ -1,3 +1,4 @@
+import { servicePriceCard } from "@/src/lib/agent/fees";
 import { headers } from "next/headers";
 import StructuredData from "@/src/components/seo/StructuredData";
 import { FaqSection } from "@/src/components/site/page-faq";
@@ -37,12 +38,12 @@ type Props = {
 
 /**
  * One template for the 11 service pages, each fact said once, blocks in a
- * fixed order: hero (price and what it leaves out before the actions on offer
+ * fixed order: hero (actions, price and scope on offer
  * pages, then audience and next step) → breadcrumb (visible and JSON-LD from
  * one array) → what the price includes (offer pages) → scope and deliverables →
- * typical situations (illustrative) → compact mid-page prompt → onboarding,
+ * typical situations (illustrative) → onboarding,
  * process and costs → evidence (Google rating) → FAQ (visible and FAQPage from
- * the same entries) → one closing call to action → related reading.
+ * the same entries) → related reading → one closing call to action.
  * Everything is server-rendered.
  */
 export default async function ServicePageTemplate({
@@ -56,7 +57,6 @@ export default async function ServicePageTemplate({
   const nonce = (await headers()).get("x-nonce") || undefined;
   const t = await getTranslations(locale, config.namespace);
   const tNav = await getTranslations(locale, "navbar");
-  const tServices = await getTranslations(locale, "services");
   const agent = await getTranslations(locale, "agent");
   const tContact = await getTranslations(locale, "contact");
   const localePrefix = `/${locale}`;
@@ -69,9 +69,10 @@ export default async function ServicePageTemplate({
   // The Starter statement already lists every inclusion, exclusion and fee.
   const fullScopeInHero = config.offer === "accountingStarter";
   const offerScope = config.offer && !fullScopeInHero ? getOfferScope(config.namespace, locale) : null;
+  const card = servicePriceCard(config);
   const facts: HeroFacts = {
     audience,
-    estimate: `${agent(config.offer ? "Subtitle" : "Guidance")} ${agent("Intro")}`,
+    estimate: agent(card === "payroll" ? "PayrollGuidance" : card ? "Guidance" : "Tailored"),
     price: config.offer
       ? text(t, "TypicalSituations.PriceNote") || offerStatement(config.offer, locale)
       : undefined,
@@ -100,7 +101,7 @@ export default async function ServicePageTemplate({
         config={config}
         locale={locale}
         t={t}
-        instantQuote={text(tServices, "ExpertBanner.SecondaryCTA") || "Get immediate guidance"}
+        agent={agent}
         facts={facts}
       />
       <Breadcrumbs
@@ -108,8 +109,8 @@ export default async function ServicePageTemplate({
         nonce={nonce}
         className="mx-auto mb-6 mt-4 w-full max-w-[1240px] px-5 sm:px-8"
       />
-      <div data-service-content className="w-full px-5 py-12 sm:px-8 lg:py-16">
-        <div className="mx-auto w-full max-w-[1240px] space-y-16">
+      <div data-service-content className="mx-auto w-full max-w-[1240px] px-5 py-8 sm:px-8 lg:py-12">
+        <div className="space-y-10 lg:space-y-14">
           {!fullScopeInHero && config.offer ? <OfferScope ns={config.namespace} locale={locale} /> : null}
           <ServiceScope config={config} locale={locale} t={t} />
           <ServiceTypicalSituations locale={locale} ns={config.namespace} />
@@ -128,17 +129,17 @@ export default async function ServicePageTemplate({
         </div>
       </div>
       {faq ? <FaqSection faq={faq} intro={faqOverride?.intro} /> : null}
-      <div className="w-full px-5 pb-12 sm:px-8 lg:pb-16">
-        <div className="mx-auto w-full max-w-[1240px] space-y-16">
+      <div className="mx-auto w-full max-w-[1240px] px-5 pb-12 sm:px-8 lg:pb-16">
+        <div className="space-y-10 lg:space-y-14">
+          <ServiceRelatedArticles locale={locale} servicePath={config.basePath} />
           <ServiceExpertBanner
             locale={locale}
             service={config.id}
             className=""
             title={text(t, "Presentation.CalloutTitle") || undefined}
-            description={text(t, "Presentation.CalloutText") || undefined}
-            primaryLabel={text(t, "Presentation.CalloutCTA") || undefined}
+            description={text(t, "Presentation.CalloutText") || text(tContact, "Form.MessageHelp")}
+            primaryLabel={agent(card ? "Request" : "WrittenOffer")}
           />
-          <ServiceRelatedArticles locale={locale} servicePath={config.basePath} />
         </div>
       </div>
     </div>

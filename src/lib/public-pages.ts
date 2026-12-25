@@ -264,9 +264,10 @@ const ORG = arkOrganization;
 const postal = `${ORG.address.streetAddress}, ${ORG.address.postalCode} ${ORG.address.addressLocality}`;
 function contactLead(l: PublicLocale): string {
   const assistant = pageUrl("/agent", l);
+  const response = str(readNs(l, "contact")?.Subtitle);
   return l === "fr"
-    ? frenchSpacing(`Utilisez le formulaire de contact de cette page ou l’assistant en ligne (${assistant}). ${assistantSummary(l)} Téléphone : ${ORG.telephone}. E-mail : ${ORG.email}. Adresse : ${postal}.`)
-    : `Use the contact form on this page or the online assistant (${assistant}). ${assistantSummary(l)} Phone: ${ORG.telephone}. Email: ${ORG.email}. Address: ${postal}.`;
+    ? frenchSpacing(`Pour une réponse de notre équipe, indiquez votre nom et votre e-mail dans le formulaire de contact. ${response} Assistant en ligne (${assistant}) : ${assistantSummary(l)} Téléphone : ${ORG.telephone}. E-mail : ${ORG.email}. Adresse : ${postal}.`)
+    : `For a reply from our team, enter your name and email in the contact form. ${response} Online assistant (${assistant}): ${assistantSummary(l)} Phone: ${ORG.telephone}. Email: ${ORG.email}. Address: ${postal}.`;
 }
 
 function agentLead(l: PublicLocale): string {
@@ -331,7 +332,7 @@ const SPECS: Spec[] = [
   { path: "/services", rubric: (l) => nav(l, "Services"), lead: (l) => [offerStatement("accountingStarter", l), assistantSummary(l)].join(" "), sections: [{ ns: "servicesItems" }] },
   ...SERVICES.map(([p, ns]): Spec => ({ path: p, rubric: (l) => nav(l, "Services"), sections: [{ ns }], after: (l) => offerScopeMarkdown(ns, l) })),
   { path: "/partners", rubric: (l) => nav(l, "Our partners"), sections: [{ ns: "partners" }] },
-  { path: "/contact", rubric: (l) => nav(l, "Contact"), lead: (l) => contactLead(l), sections: [{ ns: "contact", only: ["Title", "Subtitle"] }] },
+  { path: "/contact", rubric: (l) => nav(l, "Contact"), lead: (l) => contactLead(l), sections: [{ ns: "contact", only: ["Title"] }] },
   { path: "/agent", rubric: (l) => nav(l, "Contact"), lead: (l) => agentLead(l), sections: [] },
   { path: "/ressources", rubric: (l) => nav(l, "Ressources"), sections: [{ ns: "ressources", only: ["IntroLead", "IntroText"] }],
     after: (l) => `[${str(readNs(l, "ressources")?.ArticlesTitle)}](${pageUrl("/ressources/articles", l)})` },

@@ -495,3 +495,22 @@ Les montants et les conditions restent dans `src/lib/offers.ts`. Les réponses 1
 - **Liquidation.** Le rapport r8, point 8, documente le retrait volontaire du communiqué `admin.ch/fr/newnsb/UDalr4CV5UX2_sLwdBHN_` sur la gestion durable des entreprises. Il ne justifiait aucune étape de la liquidation. Les références pertinentes du guide sont conservées.
 
 Les sources externes sont celles relevées dans la revue. La correction a été effectuée hors ligne.
+
+## Round 9 — assistant and contact
+
+Keys are available in French, English, German, Spanish and Portuguese.
+
+- `agent.Action` opens the assistant for questions and indicative estimates. It is primary on Home and in service introductions with a registry price card, including payroll.
+- `agent.Request` leads to the written offer or callback form. It is primary on Contact and closes priced service pages.
+- Services without a price card lead with `agent.WrittenOffer`. The secondary `agent.AskQuestion` links to the assistant. Both links keep the selected service.
+- `contact.Form.LoadError` explains a failed download and offers a retry or a call. `contact.Form.NoScript` introduces the phone and email links when JavaScript is off.
+- `contact.Form.Loading` explains an early activation. `contact.Form.MessageHelp`, `AccountingHelp`, `PayrollHelp`, `OutsourcingHelp` and `CallbackHelp` guide the message by subject and intent.
+- `agent.Scope` names the services with indicative prices. `agent.Tailored` describes guidance for other mandates.
+- `agent.Example` and `agent.ExampleQuestion` label a static illustration. The answer comes from `StarterPrice` and the offers registry. It never starts a conversation.
+- `accounting.Hero.Location` explains how the Geneva office serves clients in Vaud.
+
+### R9 review follow-up (fr, en, de, es, pt)
+
+- `contact.Form.RequestType`, `WrittenOffer` and `Callback` label the choice on Home, Services and Contact. `contact.Form.CallbackPhone` labels the required phone field for callbacks.
+- `agent.PayrollGuidance` distinguishes payroll estimates from individually quoted HR advice. `agent.Scope`, `agent.Subtitle` and the assistant metadata include payroll. `agent.Tailored` and the outsourcing FAQ explain the pricing limit.
+- The liquidation article uses the same deregistration citation as its deadline table. The distribution reference stays on article 745.

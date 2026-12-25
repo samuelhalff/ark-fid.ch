@@ -24,7 +24,7 @@
     },
     "/team": {
       "title": "A Nossa Equipa – Especialistas fiduciários | Ark Fiduciaire",
-      "description": "Uma equipa experiente em Genebra ao serviço das empresas na Suíça Romanda e internacionalmente.",
+      "description": "Conheça os quatro sócios e os especialistas em fiscalidade, contabilidade e gestão de projetos da nossa equipa de Genebra.",
       "keywords": "equipa fiduciária genebra, equipa fiduciária lausana, suíça romanda"
     },
     "/partners": {
@@ -43,9 +43,9 @@
       "keywords": "artigos fiduciários, guias práticos, contabilidade suíça, impostos, salários"
     },
     "/agent": {
-      "title": "Orientação imediata – Ark Fiduciaire",
-      "description": "Receba orientação imediata sem fornecer os seus dados de contacto. Os preços indicativos estão disponíveis apenas para o Pack Compta Starter, a constituição de uma Sàrl ou SA e a domiciliação. Após a primeira resposta, pode pedir uma proposta por escrito ou solicitar que lhe liguemos.",
-      "keywords": "Orientação imediata, Ark Fiduciaire"
+      "title": "Estime os custos com o assistente | Ark Fiduciaire",
+      "description": "Preços indicativos para o Pack Compta Starter, a folha de salários, a constituição de uma Sàrl ou SA e a domiciliação. Faça a sua pergunta sem dar os seus contactos.",
+      "keywords": "Perguntar ao assistente, Ark Fiduciaire"
     },
     "/services": {
       "title": "Serviços fiduciários em Genebra – Ark Fiduciaire",

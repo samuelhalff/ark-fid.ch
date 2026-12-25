@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { attributionSchema } from "./agent/request-validation";
 import { refusedInCookieHeader } from "./consent-mode";
-import { createLeadDedupe, submissionKey, toLeadRef, type LeadRef } from "./lead-contract";
-import { leadFields, submissionIdField } from "./lead-schema";
+import { createLeadDedupe, leadRequestMessage, submissionKey, toLeadRef, type LeadRef } from "./lead-contract";
+import { hasCallbackPhone, leadFields, submissionIdField } from "./lead-schema";
 import { FOUND_VIA_LABELS_FR, normalizeFoundVia } from "./found-via";
 import { createFormGuard, readBodyCapped } from "./form-guard";
 import { leadAttributionFields, type WebsiteLeadInput } from "./odoo/leads";
@@ -24,6 +24,7 @@ export const contactSchema = z.object({
   message: fields.message,
   consent: z.literal(true),
   companyName: fields.companyName,
+  leadIntent: fields.leadIntent,
   phone: fields.phone,
   subject: fields.subject,
   // First-touch attribution, only when the visitor has not refused cookies (src/lib/lead-contract.ts).
@@ -38,7 +39,7 @@ export const contactSchema = z.object({
   // Anti-abuse fields (src/lib/form-guard.ts): never sent to Odoo or Formspark.
   turnstileToken: z.string().max(4096).optional(),
   contactRef: z.unknown().optional(),
-});
+}).refine(hasCallbackPhone, { path: ["phone"] });
 
 export type ContactPayload = z.infer<typeof contactSchema>;
 /** What Formspark receives: the visitor's fields, without attribution ids or anti-abuse fields. */
@@ -129,6 +130,7 @@ export function createContactHandler(deps: ContactDeps) {
       phone: payload.phone,
       subject: payload.subject,
       message: payload.message,
+      ...(payload.leadIntent ? { intent: payload.leadIntent } : {}),
       foundVia,
       foundViaDetail,
     });
@@ -141,6 +143,7 @@ export function createContactHandler(deps: ContactDeps) {
 
     async function createLead(): Promise<LeadResult> {
       try {
+        const message = leadRequestMessage(payload.leadIntent, payload.message);
         const internal = INTERNAL_DOMAINS.has(getEmailDomain(payload.email));
         const lead = toLeadRef(await deps.createLead({
           name: payload.firstName,
@@ -148,7 +151,7 @@ export function createContactHandler(deps: ContactDeps) {
           companyName: payload.companyName || undefined,
           phone: payload.phone || undefined,
           subject: payload.subject || "Contact form",
-          message: payload.message,
+          message,
           sourceDetail: "contact_form",
           submission: submission ?? undefined,
           ...leadAttributionFields(attribution),
@@ -170,7 +173,7 @@ export function createContactHandler(deps: ContactDeps) {
               companyName: payload.companyName,
               phone: payload.phone,
               subject: payload.subject,
-              message: payload.message,
+              message,
               consent: payload.consent,
               ...(foundVia ? { foundVia: FOUND_VIA_LABELS_FR[foundVia], foundViaDetail } : {}),
             });

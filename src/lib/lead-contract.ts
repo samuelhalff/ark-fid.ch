@@ -78,6 +78,15 @@ export function fetchLead(input: RequestInfo | URL, init: RequestInit) {
   return fetch(input, { ...init, referrerPolicy: "origin" });
 }
 
+export const LEAD_INTENTS = ["offer", "callback"] as const;
+export type LeadIntent = (typeof LEAD_INTENTS)[number];
+
+/** Keep the visitor's service subject and put the request first in both notifications. */
+export function leadRequestMessage(intent: LeadIntent | undefined, message: string): string {
+  const line = intent === "callback" ? "Request: callback" : intent === "offer" ? "Request: written offer" : "";
+  return [line, message.trim()].filter(Boolean).join("\n\n");
+}
+
 export type LeadForm = "contact" | "agent_lead";
 export type LeadMethod = "contact_form" | "instant_quote";
 

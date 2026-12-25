@@ -156,6 +156,7 @@ export default async function RessourcesPage(
     ? requestedLocale
     : "fr";
   const tNav = await getTranslations(locale, "navbar");
+  const agent = await getTranslations(locale, "agent");
   const tRessources = await getTranslations(locale, "ressources");
 
   const ressources = await loadRessources(locale);
@@ -219,7 +220,7 @@ export default async function RessourcesPage(
   );
 
   return (
-    <div className="mx-auto max-w-[1240px] px-5 py-10 sm:px-8 relative z-0">
+    <div className="mx-auto max-w-[1240px] px-5 py-8 sm:px-8 lg:py-10 relative z-0">
       <script
         type="application/ld+json"
         nonce={nonce}
@@ -264,7 +265,7 @@ export default async function RessourcesPage(
           }}
         />
       )}
-      <nav aria-label={(tNav("Breadcrumb") as string) || "Breadcrumb"} className="mt-8 mb-8">
+      <nav aria-label={(tNav("Breadcrumb") as string) || "Breadcrumb"} className="mb-4">
         <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
           <li>
             <a
@@ -286,13 +287,13 @@ export default async function RessourcesPage(
           lead under the H1, then the list; the longer note follows it. */}
       <Reveal className="mb-8">
         <PageHero
-          eyebrow={ressources.IntroShort || "Ressources"}
           title={ressources.IntroTitle || "Resources"}
           description={ressources.IntroLead || ressources.IntroText || ""}
         />
+        <a className="inline-block text-sm underline underline-offset-4" href={`/${locale}/agent/`}>{agent("Action")}</a>
       </Reveal>
 
-      <section id="articles" className="mb-20">
+      <section id="articles" className="mb-12">
         <Reveal className="mb-6 max-w-3xl">
           <SectionHeading
             title={ressources.ArticlesTitle || "Articles"}
@@ -399,21 +400,12 @@ export default async function RessourcesPage(
 
       <ContactSection
         locale={locale}
-        title={
-          (tRessources("Contact.Title") as string) ||
-          "Questions about our resources?"
-        }
-        description={
-          (tRessources("Contact.Description") as string) ||
-          "Our experts are here to help you understand the details and implications for your business. Get personalized advice tailored to your situation."
-        }
-        buttonText={
-          (tRessources("Contact.ButtonText") as string) || "Contact Our Team"
-        }
-        secondaryButtonText={
-          (tRessources("Contact.SecondaryButtonText") as string) ||
-          "Get immediate guidance"
-        }
+        title={tRessources("AssistantBlock.Title")}
+        description={tRessources("AssistantBlock.Description")}
+        buttonText={agent("Action")}
+        primaryHref={`/${locale}/agent/`}
+        secondaryButtonText={agent("Request")}
+        secondaryHref={`/${locale}/contact/`}
       />
     </div>
   );

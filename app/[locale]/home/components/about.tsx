@@ -15,7 +15,7 @@ export default async function About() {
   const content = homeAboutParagraphs(t("About.Content"));
 
   return (
-    <section className="mx-auto flex w-full flex-col items-center bg-background px-5 py-14 sm:px-8 xs:py-20">
+    <section className="mx-auto flex w-full flex-col items-center max-w-[1240px] border-b border-border bg-background px-5 py-10 sm:px-8 lg:py-14">
       <div className="w-full max-w-[1240px]">
         <Reveal className="mb-8 max-w-3xl">
           <SectionHeading
@@ -32,8 +32,8 @@ export default async function About() {
             </Reveal>
           ) : null}
 
-          <div className="grid gap-4 md:grid-cols-2">
-            <Reveal className="space-y-4 rounded-2xl bg-surface-warm p-6 text-center shadow-sm sm:p-7">
+          <div className="grid gap-8 md:grid-cols-2 lg:gap-12">
+            <Reveal className="space-y-4 border-t border-border pt-5 text-left">
               <h3 className="text-2xl font-semibold leading-tight tracking-tight">
                 {tidyTitle(t("About.Quality.Title") as string)}
               </h3>
@@ -45,7 +45,7 @@ export default async function About() {
             </Reveal>
 
             <Reveal
-              className="space-y-4 rounded-2xl bg-surface-warm p-6 text-center shadow-sm sm:p-7"
+              className="space-y-4 border-t border-border pt-5 text-left"
               delay={0.08}
             >
               <h3 className="text-2xl font-semibold leading-tight tracking-tight">

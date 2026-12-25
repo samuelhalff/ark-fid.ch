@@ -1,14 +1,14 @@
 import { type Metadata } from "next";
-import { headers } from "next/headers";
+import { buildContactFormStrings } from "@/src/lib/contact-form-strings";
 import Hero from "@/app/[locale]/home/components/hero";
 import Services from "@/app/[locale]/home/components/services";
 import About from "@/app/[locale]/home/components/about";
 import FAQ from "@/app/[locale]/home/components/faq";
 import Testimonials from "@/app/[locale]/home/components/testimonials";
 import { generateMetadataForPage } from "@/src/lib/metadata";
-import { getTranslations, isValidLocale, type Locale } from "@/src/lib/i18n";
-import { CtaBanner } from "@/src/components/ui/surface";
-import { StarterPreview } from "@/src/components/service/starter-price";
+import { getTranslations, isValidLocale } from "@/src/lib/i18n";
+import ContactForm from "@/src/components/ui/lazy-contact-form";
+import EstimateExample from "@/src/components/agent/estimate-example";
 import { odooListing, zefixEntry, arkOrganization } from "@/src/lib/structuredData";
 import { homeDirectAnswer } from "@/src/lib/home-content";
 
@@ -32,7 +32,6 @@ export const revalidate = 172800; // 48 hours
 
 export default async function Home(props: { params: Promise<{ locale: string }> }) {
   const params = await props.params;
-  const nonce = (await headers()).get("x-nonce") || undefined;
   const requestedLocale = params.locale;
   const activeLocale = isValidLocale(requestedLocale) ? requestedLocale : "fr";
   const t = await getTranslations(activeLocale, "contact");
@@ -40,12 +39,8 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
   const agentT = await getTranslations(activeLocale, "agent");
   const heroTranslations = {
     "Hero.Title": homeT("Hero.Title"),
-    "Hero.CTA": homeT("Hero.CTA"),
-    "Hero.SecondaryCTA": homeT("Hero.SecondaryCTA"),
-    "Hero.ImageAlt": homeT("Hero.ImageAlt"),
-    "Hero.OdooListingBadge": homeT("Hero.OdooListingBadge"),
-    "Hero.OdooBadge": homeT("Hero.OdooBadge"),
-    "Hero.ScrollHint": homeT("Hero.ScrollHint"),
+    "Hero.CTA": agentT("Request"),
+    "Hero.SecondaryCTA": agentT("Action"),
   };
   const heroFacts = [
     {
@@ -64,13 +59,8 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
       sub: homeT("Hero.Facts.Solutions.Sub") as string,
     },
   ];
-  const localePrefix = `/${activeLocale}`;
-  // Choose a stable hero image index per request to avoid hydration mismatch
-  const indexSeed = (nonce || `${Date.now()}`)
-    .split("")
-    .reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  const heroIndex = indexSeed % 9; // there are 9 service hero images
-
+  const tFooter = await getTranslations(activeLocale, "footer");
+  const strings = buildContactFormStrings(activeLocale, t, tFooter);
   const trustItems = [
     {
       title: homeT("Trust.Sofit.Title") as string,
@@ -96,12 +86,11 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
       <section id="hero">
         <Hero
           locale={activeLocale}
-          heroIndex={heroIndex}
           translations={heroTranslations}
           facts={heroFacts}
           directAnswer={directAnswer}
-          offer={<StarterPreview locale={activeLocale} />}
-          estimate={`${agentT("Subtitle")} ${agentT("Intro")}`}
+          offer={<EstimateExample locale={activeLocale} />}
+          estimate={agentT("Scope")}
         />
       </section>
       <Services locale={activeLocale} />
@@ -151,22 +140,8 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
       </section>
       <FAQ />
       <Testimonials />
-      {/* Closing call to action, server-rendered: the former client-only
-          form left an empty placeholder until its script ran (cookies
-          refused, slow JS). The form lives on the contact page. */}
-      <section id="contact" className="mx-auto w-full max-w-[900px] px-5 pb-12 sm:px-8">
-        <CtaBanner
-          variant="warm"
-          className="rounded-[28px] p-6 sm:p-8"
-          title={t("Title") as string}
-          description={t("Subtitle") as string}
-          primary={{
-            href: `${localePrefix}/contact/`,
-            label: homeT("Hero.CTA") as string,
-            locale: activeLocale,
-            cta: "home_contact_primary",
-          }}
-        />
+      <section id="contact" className="mx-auto w-full max-w-3xl scroll-mt-24 px-5 pb-12 sm:px-8">
+        <ContactForm locale={activeLocale} strings={{ ...strings, title: agentT("Request") }} />
       </section>
     </div>
   );

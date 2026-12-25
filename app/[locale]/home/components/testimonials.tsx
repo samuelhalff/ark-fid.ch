@@ -31,7 +31,6 @@ export default async function Testimonials() {
 
   const eyebrow = (t("Eyebrow") as string) || "Client reviews";
   const title = (t("SectionTitle") as string) || "Testimonials";
-  const subtitle = (t("Subtitle") as string) || "";
   const googleLabel = (t("GoogleSource") as string) || "Google review";
   const readMore = (t("ReadMore") as string) || "Read more";
   const readLess = (t("ReadLess") as string) || "Show less";
@@ -61,7 +60,7 @@ export default async function Testimonials() {
   return (
     <section
       id="testimonials"
-      className="w-full py-12 xs:py-20 mb-10"
+      className="w-full py-10 lg:py-14"
       aria-labelledby="testimonials-heading"
     >
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
@@ -70,7 +69,6 @@ export default async function Testimonials() {
             titleId="testimonials-heading"
             eyebrow={eyebrow}
             title={tidyTitle(title)}
-            description={subtitle}
           />
         </Reveal>
       </div>

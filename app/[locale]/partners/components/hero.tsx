@@ -13,6 +13,7 @@ interface PartnersHeroProps {
 const PartnersHero = async ({ locale }: PartnersHeroProps) => {
   const currentLocale = (locale as Locale) || ("fr" as Locale);
   const t = await getTranslations(currentLocale, "partners");
+  const agent = await getTranslations(currentLocale, "agent");
   const localePrefix = locale ? `/${locale}` : "/fr";
 
   const heroSrc = "/assets/hero/services/corporate-hero.optimized.avif";
@@ -35,28 +36,14 @@ const PartnersHero = async ({ locale }: PartnersHeroProps) => {
           <p className="mt-7 max-w-[58ch] text-base leading-8 text-muted-foreground sm:text-lg">
             {t("IntroText")}
           </p>
-          <div className="mt-10 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
-            <a href={`${localePrefix}/contact/`} className="w-full sm:w-auto">
-              <Button
-                size="lg"
-                className="btn-main-cta w-full rounded-full bg-foreground px-6 text-base text-background transition-colors hover:text-white sm:w-auto"
-                style={{ cursor: "pointer" }}
-              >
-                <span>{t("Hero.CTA")}</span>
-                <IconHandshake className="h-5 w-5 ml-2" />
-              </Button>
-            </a>
-            <a href={`${localePrefix}/team/`} className="w-full sm:w-auto">
-              <Button
-                variant="outline"
-                size="lg"
-                className="btn-secondary-cta w-full rounded-full px-6 text-base sm:w-auto"
-                style={{ cursor: "pointer" }}
-              >
-                <IconUsers className="h-5 w-5 mr-2" />
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <Button asChild variant="brand" size="lg" className="btn-main-cta min-h-11 rounded-full">
+              <a href={`${localePrefix}/team/`}>
+                <IconUsers className="size-5" />
                 <span>{t("Hero.SecondaryCTA")}</span>
-              </Button>
-            </a>
+              </a>
+            </Button>
+            <a className="text-sm underline underline-offset-4" href={`${localePrefix}/contact/`}>{agent("Request")}</a>
           </div>
         </div>
         <div className="relative min-h-[320px] w-full overflow-hidden rounded-[28px] bg-muted/30 shadow-sm sm:min-h-[420px] lg:min-h-[520px]">

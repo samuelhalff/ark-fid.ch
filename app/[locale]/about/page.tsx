@@ -40,6 +40,7 @@ export default async function AboutUsPage(props: {
   const params = await props.params;
   const locale = (params?.locale as Locale) || "fr";
   const t = await getTranslations(locale, "about-us");
+  const agent = await getTranslations(locale, "agent");
   const tNav = await getTranslations(locale, "navbar");
   const baseUrl = "https://ark-fid.ch";
   const nonce = (await headers()).get("x-nonce") || undefined;
@@ -229,12 +230,12 @@ export default async function AboutUsPage(props: {
             </>
           }
           primary={{
-            href: `${localePrefix}/contact/`,
-            label: text("CTA.ContactButton", "Get in touch"),
-          }}
-          secondary={{
             href: `${localePrefix}/team/`,
             label: text("CTA.TeamButton", "Meet our team"),
+          }}
+          secondary={{
+            href: `${localePrefix}/contact/`,
+            label: agent("Request"),
           }}
         />
       </div>

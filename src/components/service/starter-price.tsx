@@ -1,17 +1,14 @@
 import type { Locale } from "@/src/lib/i18n-locales";
-import { getOfferScope, offerStatement, starterHeadline } from "@/src/lib/offers";
-import { localizePath } from "@/src/lib/paths";
-import { offerScopeId } from "./offer-scope";
-
+import { getOfferScope, offerConditions, offerSummary, starterHeadline } from "@/src/lib/offers";
+/** Complete, linked by the enclosing accounting directory entry. */
 export function StarterPreview({ locale }: { locale: Locale }) {
-  const scope = getOfferScope("accounting", locale)!;
+  const [extras, adjustment] = offerConditions("accountingStarter", locale);
   return (
-    <div className="mt-4 max-w-[58ch] border-l-2 border-primary pl-4 text-sm leading-6">
-      <p>{offerStatement("accountingStarter", locale)}</p>
-      <a className="underline underline-offset-4" href={`/${locale}${localizePath("/services/accounting", locale)}/#${offerScopeId("accounting")}`}>
-        {scope.title}
-      </a>
-    </div>
+    <span className="grid gap-2 text-sm leading-5">
+      <strong className="text-base leading-6">{offerSummary("accountingStarter", locale)}</strong>
+      <span>{extras}</span>
+      <span>{adjustment}</span>
+    </span>
   );
 }
 
@@ -21,15 +18,15 @@ export function StarterPrice({ locale }: { locale: Locale }) {
   return (
     <>
       <p className="text-xl font-semibold leading-7 tracking-tight">{starterHeadline(locale)}</p>
-      <dl className="mt-3 divide-y divide-border text-sm leading-5">
+      <dl className="mt-2 divide-y divide-border text-sm leading-5">
         {[
           { title: scope.includedTitle, lines: scope.included },
           { title: scope.excludedTitle, lines: scope.excluded },
           { title: conditions[locale], lines: [scope.note] },
         ].map(({ title, lines }) => (
-          <div key={title} className="grid gap-1 py-2 sm:grid-cols-[8rem_1fr]">
+          <div key={title} className="grid gap-1 py-1.5 sm:grid-cols-[7rem_1fr]">
             <dt className="font-semibold">{title}</dt>
-            <dd><ul className="list-disc space-y-1 pl-4">
+            <dd><ul className="list-disc pl-4">
               {lines.map((line) => <li key={line}>{line}</li>)}
             </ul></dd>
           </div>

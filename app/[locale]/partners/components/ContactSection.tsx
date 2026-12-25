@@ -13,7 +13,7 @@ const ContactSection = ({
   title: string;
   description: string;
   cta: string;
-  /** Optional "Get instant quote" CTA displayed next to the primary contact button */
+  /** Assistant action when supplied */
   secondaryCta?: string;
 }) => {
   const localePrefix = locale ? `/${locale}` : "/fr";
@@ -24,12 +24,8 @@ const ContactSection = ({
       icon={<AwardIcon className="size-12 text-brand-hover" />}
       title={title}
       description={description}
-      primary={{ label: cta, href: `${localePrefix}/contact/` }}
-      secondary={
-        secondaryCta
-          ? { label: secondaryCta, href: `${localePrefix}/agent/` }
-          : undefined
-      }
+      primary={secondaryCta ? { label: secondaryCta, href: `${localePrefix}/agent/` } : undefined}
+      secondary={{ label: cta, href: `${localePrefix}/contact/` }}
     />
   );
 };

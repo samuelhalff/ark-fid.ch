@@ -21,14 +21,14 @@ export async function FaqSection({ faq, intro }: { faq: PageFaqData; intro?: str
   if (!faq.entries.length) return null;
   const nonce = (await headers()).get("x-nonce") || undefined;
   return (
-    <section id="faq" className="mx-auto mb-10 w-full max-w-[1240px] px-5 py-8 sm:px-8 xs:py-16">
+    <section id="faq" className="mx-auto w-full max-w-[1240px] px-5 py-10 sm:px-8 lg:py-14">
       <StructuredData nonce={nonce} data={buildFAQPage(faq.entries)} />
       <SectionHeading eyebrow="FAQ" title={faq.title} description={intro} className="max-w-4xl" />
-      <div className="mx-auto mt-8 max-w-4xl space-y-4">
+      <div className="mx-auto mt-8 max-w-4xl divide-y divide-border border-y border-border">
         {faq.entries.map(({ question, answer }) => (
           <details data-faq
             key={question}
-            className="group rounded-[22px] bg-surface-warm px-5 py-4 shadow-sm transition-shadow open:shadow-md dark:bg-card"
+            className="group py-4"
           >
             <summary className="faq-summary flex cursor-pointer select-none items-center justify-between gap-4 py-1 pr-2">
               <h3 className="text-lg font-semibold leading-snug tracking-tight">{question}</h3>

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isImpossibleEmailDomain } from "./form-guard";
-import { leadFields } from "./lead-schema";
+import { hasCallbackPhone, leadFields } from "./lead-schema";
 
 /**
  * Browser-side schema of the contact form. Same fields, trimming and limits as
@@ -23,6 +23,7 @@ export const createContactFormSchema = (errors: {
       message: errors.invalidEmail,
     }),
     companyName: fields.companyName,
+    leadIntent: fields.leadIntent,
     phone: fields.phone,
     subject: fields.subject,
     // Optional, never validated: it must not block a submission.
@@ -32,5 +33,5 @@ export const createContactFormSchema = (errors: {
     consent: z.boolean().refine((val) => val === true, {
       message: errors.consent,
     }),
-  });
+  }).refine(hasCallbackPhone, { path: ["phone"], message: errors.required });
 };

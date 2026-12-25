@@ -94,6 +94,9 @@ test("the assistant is a request channel next to the contact form", () => {
     for (const p of ["/agent", "/contact"]) assert.ok(txt.includes(`](${pageUrl(p, l)})`), `llms.txt: ${l} ${p}`);
     assert.ok(full.includes(`URL: ${pageUrl("/agent", l)}`), `llms-full.txt: ${l} agent page`);
     const contact = full.split("\n---\n").find((b) => b.includes(`URL: ${pageUrl("/contact", l)}`));
+    const response = JSON.parse(fs.readFileSync(`src/translations/${l}/contact.json`, "utf8")).Subtitle;
+    assert.equal(contact?.split(response).length, 2, `${l} contact subtitle should appear once`);
+    assert.ok(contact?.includes(`${response} ${l === "fr" ? "Assistant en ligne" : "Online assistant"} (${pageUrl("/agent", l)})`));
     assert.ok(contact?.includes(pageUrl("/agent", l)), `llms-full.txt: ${l} contact page does not point to the assistant`);
   }
   const channels = txt.slice(txt.indexOf("## How to request a quote"));

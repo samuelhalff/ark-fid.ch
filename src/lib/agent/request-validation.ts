@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LEAD_LIMITS } from "../lead-contract";
+import { LEAD_INTENTS, LEAD_LIMITS } from "../lead-contract";
 import { leadFields, submissionIdField } from "../lead-schema";
 import { toContactServiceId } from "../contact-service";
 import { CANAUX, type Canal } from "../attribution";
@@ -23,7 +23,7 @@ const optionalTrimmedString = (max: number) =>
 
 
 /** What the visitor explicitly asked for with the assistant's lead dialog. */
-export const AGENT_LEAD_INTENTS = ["offer", "callback"] as const;
+export const AGENT_LEAD_INTENTS = LEAD_INTENTS;
 export type AgentLeadIntent = (typeof AGENT_LEAD_INTENTS)[number];
 
 /**

@@ -31,7 +31,7 @@
     },
     "/team": {
       "title": "Notre équipe – Experts fiduciaires | Ark Fiduciaire",
-      "description": "Une équipe expérimentée à Genève au service des entreprises en Suisse romande et à l’international.",
+      "description": "Notre équipe à Genève réunit quatre associés et des spécialistes de la fiscalité, de la comptabilité et de la gestion de projet.",
       "keywords": "équipe fiduciaire genève, équipe fiduciaire lausanne, suisse romande"
     },
     "/partners": {
@@ -50,9 +50,9 @@
       "keywords": "articles fiduciaires, guides pratiques, comptabilité suisse, fiscalité, paie"
     },
     "/agent": {
-      "title": "Orientation immédiate – Ark Fiduciaire",
-      "description": "Sans donner vos coordonnées, vous obtenez une première réponse immédiate. Les tarifs indicatifs concernent uniquement le Pack Compta Starter, la création de Sàrl ou de SA et la domiciliation. Après la première réponse, vous pouvez demander une offre écrite ou un rappel.",
-      "keywords": "Orientation immédiate, Ark Fiduciaire"
+      "title": "Estimez votre budget avec l’assistant | Ark Fiduciaire",
+      "description": "Tarifs indicatifs pour le Pack Compta Starter, la paie, la création de Sàrl ou de SA et la domiciliation. Posez votre question sans donner vos coordonnées.",
+      "keywords": "Interroger l’assistant, Ark Fiduciaire"
     },
     "/services": {
       "title": "Services fiduciaires à Genève | Ark Fiduciaire",

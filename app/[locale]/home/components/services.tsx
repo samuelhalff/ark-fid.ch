@@ -1,3 +1,4 @@
+import { StarterPreview } from "@/src/components/service/starter-price";
 import services from "@/app/[locale]/home/components/services-items";
 import Link from "next/link";
 import { buildInternalUrl } from "@/src/lib/paths";
@@ -30,7 +31,8 @@ const Services = async ({
   return (
     <section
       id="services"
-      className={flush ? "w-full py-8 lg:py-12" : "w-full px-5 py-16 sm:px-8 lg:py-20"}
+      // On desktop leave 3rem outside the 2rem padding for the floating shortcut.
+      className={flush ? "w-full pt-8 lg:pt-12" : "mx-auto w-full max-w-[1240px] px-5 py-10 sm:px-8 md:w-[calc(100%-6rem)] lg:py-14"}
     >
       <div className="mx-auto w-full max-w-[1240px]">
         {showHeading && (
@@ -48,7 +50,7 @@ const Services = async ({
             ) : null}
           </Reveal>
         )}
-        <div className="mt-8 grid grid-cols-1 gap-x-12 sm:mt-12 lg:grid-cols-2">
+        <div className={`grid grid-cols-1 gap-x-12 lg:grid-cols-2 ${showHeading ? "mt-8" : ""}`}>
           {services.map((service, index) => {
             const headingId = `service-card-${service.titleKey.replace(/\./g, "-")}`;
             const featured = index === 0;
@@ -73,7 +75,7 @@ const Services = async ({
                       {tItems(service.titleKey)}
                     </CardHeading>
                     <p className={`mt-2 text-sm leading-6 ${featured ? "lg:mt-0 sm:text-base" : "text-muted-foreground"}`}>
-                      {tItems(service.descriptionKey)}
+                      {featured && flush ? <StarterPreview locale={currentLocale} /> : tItems(service.descriptionKey)}
                     </p>
                   </div>
                   <ArrowUpRightIcon aria-hidden="true" className="mt-1 size-5" />

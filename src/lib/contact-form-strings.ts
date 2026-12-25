@@ -1,4 +1,5 @@
 import { buildFoundViaStrings } from "./found-via";
+import { arkOrganization } from "./structuredData";
 import type { Locale } from "./i18n-locales";
 
 type Translate = (key: string) => unknown;
@@ -10,13 +11,28 @@ export function buildContactFormStrings(locale: Locale, t: Translate, tFooter: T
       typeof t("Title") === "string" ? (t("Title") as string) : "Get in Touch",
     subtitle:
       typeof t("Subtitle") === "string" ? (t("Subtitle") as string) : "",
+    fallback: {
+      noScript: t("Form.NoScript") as string,
+      loadError: t("Form.LoadError") as string,
+      telephone: arkOrganization.telephone,
+      email: arkOrganization.email,
+    },
     labels: {
       name: (t("Form.Name") as string) || "Name",
       companyName:
         (t("Form.CompanyName") as string) || "Company Name (Optional)",
       phone: (t("Form.Phone") as string) || "Phone Number (Optional)",
+      requestType: t("Form.RequestType") as string,
+      offer: t("Form.WrittenOffer") as string,
+      callback: t("Form.Callback") as string,
+      callbackPhone: t("Form.CallbackPhone") as string,
       subject: t("Form.Subject") as string,
+      loading: t("Form.Loading") as string,
       messageHelp: t("Form.MessageHelp") as string,
+      accountingHelp: t("Form.AccountingHelp") as string,
+      payrollHelp: t("Form.PayrollHelp") as string,
+      outsourcingHelp: t("Form.OutsourcingHelp") as string,
+      callbackHelp: t("Form.CallbackHelp") as string,
       requiredFields: t("Form.RequiredFields") as string,
       extraDetails: t("Form.ExtraDetails") as string,
       dataUse: t("Form.DataUse") as string,

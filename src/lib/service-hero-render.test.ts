@@ -9,13 +9,14 @@ import { createElement } from "react";
 import { renderToReadableStream } from "react-dom/server";
 
 import { StarterPreview } from "../components/service/starter-price.tsx";
+import { servicePriceCard } from "./agent/fees.ts";
 import { getOfferScope, offerPrice, offerStatement } from "./offers.ts";
 import { deadlineTable } from "./deadline-table.ts";
 import { loadRessourcesData } from "./ressources.ts";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getTranslations } from "./i18n.ts";
-import { odooListing } from "./structuredData.ts";
+import { buildOrganizationGraph, odooListing } from "./structuredData.ts";
 import { SERVICE_PAGES } from "./service-pages.ts";
 
 const { default: ServiceHero } = await import("../components/service/service-hero.tsx");
@@ -26,7 +27,7 @@ async function render(id: keyof typeof SERVICE_PAGES, locale: (typeof LOCALES)[n
   const config = SERVICE_PAGES[id];
   const translate = t ?? (await getTranslations(locale, config.namespace));
   const stream = await renderToReadableStream(
-    createElement(ServiceHero, { config, locale, t: translate, instantQuote: "", facts: {} }),
+    createElement(ServiceHero, { config, locale, t: translate, agent: await getTranslations(locale, "agent"), facts: {} }),
   );
   await stream.allReady;
   return new Response(stream).text();
@@ -41,7 +42,7 @@ const heroImg = (html: string) => {
 };
 
 test("héros des pages de service : alt vide rendu, dans les 5 langues", async () => {
-  for (const id of ["accounting", "domiciliation"] as const) {
+  for (const id of ["incorporation", "domiciliation"] as const) {
     for (const locale of LOCALES) {
       const img = heroImg(await render(id, locale));
       assert.match(img, /\salt=""/, `${locale}/${id}: ${img.slice(0, 80)}`);
@@ -52,7 +53,7 @@ test("héros des pages de service : alt vide rendu, dans les 5 langues", async (
 
 test("héros des pages de service : une traduction d'alt ne peut pas réapparaître", async () => {
   const t = (key: string) => (/ImageAlt/.test(key) ? "Paysage décrit" : key);
-  assert.match(heroImg(await render("accounting", "fr", t)), /\salt=""/);
+  assert.match(heroImg(await render("incorporation", "fr", t)), /\salt=""/);
 });
 
 test("accounting heroes link to the Odoo accounting firm directory in every locale", async () => {
@@ -65,12 +66,12 @@ test("accounting heroes link to the Odoo accounting firm directory in every loca
   }
 });
 
-test("Starter headline, scope and fees are listed once before the actions", async () => {
+test("mobile accounting actions precede the complete Starter block, with pricing first from sm", async () => {
   for (const locale of LOCALES) {
     const price = offerPrice("accountingStarter", locale);
     const stream = await renderToReadableStream(createElement(ServiceHero, {
       config: SERVICE_PAGES.accounting, locale, t: await getTranslations(locale, "accounting"),
-      instantQuote: "Estimate", facts: { price: offerStatement("accountingStarter", locale), priceId: "offer-scope-accounting" },
+      agent: () => "Estimate", facts: { price: offerStatement("accountingStarter", locale), priceId: "offer-scope-accounting" },
     }));
     const html = (await new Response(stream).text()).replaceAll("&#x27;", "'");
     const scope = getOfferScope("accounting", locale)!;
@@ -78,7 +79,11 @@ test("Starter headline, scope and fees are listed once before the actions", asyn
     const block = html.slice(html.indexOf(price), html.indexOf("</dl>"));
     assert.equal(block.match(/<dt /g)?.length, 3);
     for (const line of [...scope.included, ...scope.excluded, scope.note!]) assert.ok(block.includes(line), line);
-    assert.ok(html.indexOf("</dl>") < html.indexOf("Estimate"));
+    const primary = html.indexOf("Estimate");
+    const secondary = html.search(/contact\/?\?service=accounting/);
+    assert.ok(primary > 0 && secondary > primary && secondary < html.indexOf("data-price-facts"), locale);
+    assert.match(html, /data-price-facts[^>]+sm:order-first/);
+    assert.doesNotMatch(block, /<details| hidden/);
   }
 });
 
@@ -86,7 +91,10 @@ test("Starter preview shows the complete registry statement without disclosure",
   for (const locale of LOCALES) {
     const stream = await renderToReadableStream(createElement(StarterPreview, { locale }));
     const html = (await new Response(stream).text()).replaceAll("&#x27;", "'");
-    assert.ok(html.includes(offerStatement("accountingStarter", locale)), locale);
+    const doc = parseDocument(html);
+    const lines = DomUtils.getElementsByTagName("span", doc)[0].children.map(node => DomUtils.textContent(node));
+    assert.equal(lines.length, 3);
+    assert.equal(lines.join(" "), offerStatement("accountingStarter", locale), locale);
     assert.doesNotMatch(html, /<details| hidden/);
   }
 });
@@ -94,6 +102,9 @@ test("Starter preview shows the complete registry statement without disclosure",
 test("each liquidation deadline cell carries its own translated column heading", async () => {
   for (const locale of LOCALES) {
     const article = loadRessourcesData(locale).Articles?.find((a) => a.slug === "liquidation-societe-suisse");
+    const refs = [...article!.content.matchAll(/\[([^\]]+)\]\([^)]*#art_(74[56])\)/g)];
+    assert.deepEqual(refs.slice(-2).map(m => m[2]), ["745", "746"], locale);
+    assert.equal(refs.at(-1)?.[1], locale === "de" ? "Art. 746 OR" : "art. 746 CO");
     const stream = await renderToReadableStream(createElement(ReactMarkdown, {
       remarkPlugins: [remarkGfm], rehypePlugins: [deadlineTable],
     }, article!.content));
@@ -127,4 +138,107 @@ test("the resource selector has a localized name distinct from its All option", 
     assert.ok(option, locale);
     assert.equal(DomUtils.textContent(option), `${categories.general} (1)`, locale);
   }
+});
+
+
+test("all service heroes rank contextual links by registry card, including payroll", async () => {
+  for (const locale of LOCALES) {
+    const agent = await getTranslations(locale, "agent");
+    for (const config of Object.values(SERVICE_PAGES)) {
+      const { id } = config;
+      const html = await render(id, locale);
+      if (id === "accounting" || id === "outsourcing") assert.doesNotMatch(html, /fetchPriority="high"/);
+      const links = DomUtils.getElementsByTagName("a", parseDocument(html)).filter(el => el.attribs.href.includes("?service="));
+      const expected = servicePriceCard(config)
+        ? [["agent", "Action"], ["contact", "Request"]]
+        : [["contact", "WrittenOffer"], ["agent", "AskQuestion"]];
+      assert.equal(links.length, 2, id);
+      for (const [i, [path, key]] of expected.entries()) {
+        const link = links[i];
+        assert.equal(link.attribs.href.replace("/?", "?"), `/${locale}/${path}?service=${id}`);
+        assert.equal(link.attribs.class.includes("btn-main-cta"), i === 0);
+        assert.notEqual(agent(key), key);
+        assert.equal(DomUtils.textContent(link), agent(key), locale + id);
+      }
+    }
+  }
+});
+
+test("the assistant example is static and carries one complete Starter offer", async () => {
+  const { default: EstimateExample } = await import("../components/agent/estimate-example.tsx");
+  for (const locale of LOCALES) {
+    const t = await getTranslations(locale, "agent");
+    const stream = await renderToReadableStream(createElement(EstimateExample, { locale }));
+    const html = await new Response(stream).text();
+    const content = DomUtils.textContent(parseDocument(html));
+    const scope = getOfferScope("accounting", locale)!;
+    assert.ok(content.includes(t("Example")) && content.includes(t("ExampleQuestion")));
+    assert.equal(content.split(offerPrice("accountingStarter", locale)).length, 2);
+    for (const line of [...scope.included, ...scope.excluded, scope.note!]) assert.ok(content.includes(line), line);
+    assert.doesNotMatch(html, /<form|<button|<input|<details/);
+  }
+});
+
+test("lazy and direct contact forms guard early activation without dimming the button", async () => {
+  const { default: InlineForm } = await import("../components/ui/lazy-contact-form.tsx");
+  const { default: ContactForm } = await import("../components/ui/contact-form.tsx");
+  const { buildContactFormStrings } = await import("./contact-form-strings.ts");
+  for (const locale of LOCALES) {
+    const strings = buildContactFormStrings(locale, await getTranslations(locale, "contact"), await getTranslations(locale, "footer"));
+    for (const element of [createElement(InlineForm, { locale, strings }), createElement(ContactForm, { strings })]) {
+      const stream = await renderToReadableStream(element);
+      const html = await new Response(stream).text();
+      assert.doesNotMatch(html, /<div hidden|<template|animate-pulse|min-h-96/);
+      const doc = parseDocument(html);
+      const [fallback] = DomUtils.getElementsByTagName("noscript", doc);
+      for (const message of [strings.fallback.noScript, strings.fallback.loadError]) {
+        assert.ok(message?.trim() && !message.startsWith("Form."), locale);
+      }
+      assert.ok(DomUtils.textContent(fallback).includes(strings.fallback.noScript));
+      assert.deepEqual(DomUtils.getElementsByTagName("a", fallback).map(a => a.attribs.href),
+        ["tel:+41225125050", "mailto:info@ark-fid.ch"]);
+      assert.match(DomUtils.textContent(fallback), /#contact-form\[method="dialog"\] \{ display: none;/);
+      const forms = DomUtils.getElementsByTagName("form", doc);
+      assert.equal(forms.length, 1);
+      const [form] = forms;
+      assert.equal(form.attribs["aria-busy"], "true");
+      assert.equal(form.attribs.id, "contact-form");
+      for (const [name, label] of Object.entries({
+        firstName: strings.labels.name, email: strings.labels.email,
+        message: strings.labels.message, consent: strings.labels.consent,
+      })) {
+        const field = DomUtils.findOne(el => el.attribs.name === name, form.children);
+        assert.ok(field && ("readonly" in field.attribs || "disabled" in field.attribs), name);
+        assert.ok(field.parent && DomUtils.textContent(field.parent).includes(label), label);
+      }
+      const choices = DomUtils.getElementsByTagName("input", form).filter(el => el.attribs.name === "leadIntent");
+      assert.deepEqual(choices.map(el => el.attribs.value), ["offer", "callback"]);
+      assert.ok(choices.every(el => "disabled" in el.attribs));
+      assert.deepEqual(choices.map(el => "checked" in el.attribs), [true, false]);
+      for (const key of ["messageHelp", "accountingHelp", "payrollHelp", "outsourcingHelp", "callbackHelp"] as const) {
+        assert.ok(strings.labels[key]?.trim() && !strings.labels[key].startsWith("Form."), locale + key);
+      }
+      const [submit] = DomUtils.getElementsByTagName("button", form);
+      assert.ok(html.indexOf('name="leadIntent"') < html.indexOf('name="message"'));
+      assert.equal(form.attribs.method, "dialog");
+      assert.equal(submit.attribs.type, "button");
+      assert.equal(submit.attribs["aria-disabled"], "true");
+      assert.ok("data-contact-pending" in submit.attribs);
+      assert.ok(!("disabled" in submit.attribs));
+      assert.match(submit.attribs.class, /bg-brand/);
+      const notice = DomUtils.findOne(el => el.attribs.id === submit.attribs["aria-describedby"], form.children);
+      assert.ok(notice && "hidden" in notice.attribs && notice.attribs.role === "status");
+      assert.equal(DomUtils.textContent(notice), strings.labels.loading);
+      assert.notEqual(strings.labels.loading, "Form.Loading");
+      if (locale === "fr") assert.equal(strings.labels.loading, "Chargement du formulaire…");
+      assert.ok(DomUtils.textContent(submit).includes(strings.labels.submit));
+    }
+  }
+});
+
+test("Italian is a team language only, for both customer service channels", () => {
+  const org = buildOrganizationGraph()["@graph"].find(node => "contactPoint" in node)!;
+  assert.ok(org.knowsLanguage.includes("it"));
+  assert.equal(org.contactPoint.length, 2);
+  for (const channel of org.contactPoint) assert.deepEqual(channel.availableLanguage, LOCALES);
 });

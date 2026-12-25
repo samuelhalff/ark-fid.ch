@@ -1,7 +1,7 @@
-import { createLeadDedupe, leadFingerprint, submissionKey, toLeadRef, type LeadRef } from "../lead-contract";
+import { createLeadDedupe, leadFingerprint, leadRequestMessage as agentLeadMessage, submissionKey, toLeadRef, type LeadRef } from "../lead-contract";
 import { leadAttributionFields, type WebsiteLeadInput } from "../odoo/leads";
 import { checkedTranscript } from "./pricing";
-import type { AgentChatRequest, AgentLeadIntent } from "./request-validation";
+import type { AgentChatRequest } from "./request-validation";
 
 /**
  * Lead-only confirmation of the assistant (POST /api/agent/chat with leadOnly),
@@ -38,16 +38,7 @@ export type AgentLeadDeps = {
   dedupe?: ReturnType<typeof createLeadDedupe<LeadConfirmation>>;
 };
 
-const INTENT_LINES: Record<AgentLeadIntent, string> = {
-  offer: "Request: written offer",
-  callback: "Request: callback",
-};
-
-/** First line of the lead's message: what the visitor asked for, then their first question. */
-export function agentLeadMessage(intent: AgentLeadIntent | undefined, leadMessage: string): string {
-  const line = intent ? INTENT_LINES[intent] : "";
-  return [line, leadMessage.trim()].filter(Boolean).join("\n\n");
-}
+export { agentLeadMessage };
 
 /**
  * What Odoo receives for an assistant lead (no anti-abuse field, no session token):

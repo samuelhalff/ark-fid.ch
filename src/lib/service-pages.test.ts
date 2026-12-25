@@ -10,6 +10,7 @@ import path from "node:path";
 import { SERVICE_PAGES, dedupeLongForm, readLongFormSections, splitSentences, AUDIENCE_TITLE, SEARCH_INTENT_TITLE } from "./service-pages.ts";
 import { buildContactFormStrings } from "./contact-form-strings.ts";
 import { CONTACT_SERVICE_IDS } from "./contact-service.ts";
+import { servicePriceCard } from "./agent/fees.ts";
 import { OFFER_LIST } from "./offers.ts";
 
 const LOCALES = ["fr", "en", "de", "es", "pt"] as const;
@@ -24,7 +25,7 @@ test("shared contact form has localized disclosure, privacy link and field label
       return (key: string) => key.split(".").reduce((obj, k) => obj?.[k], data);
     };
     const { labels } = buildContactFormStrings(locale, translate("contact"), translate("footer"));
-    for (const key of ["dataUse", "privacy", "requiredFields", "extraDetails"] as const) {
+    for (const key of ["dataUse", "privacy", "requiredFields", "extraDetails", "requestType", "offer", "callback", "callbackPhone"] as const) {
       assert.ok(labels[key]?.trim(), `${locale}: missing ${key}`);
     }
     assert.equal(labels.privacyHref, `/${locale}/legal/privacy/`);
@@ -110,4 +111,22 @@ test("hero landscapes are decorative: empty alt text, no translated alt that cou
   }
   // The partners hero shows the corporate landscape; a missing key would render "Hero.ImageAlt".
   for (const l of LOCALES) assert.equal(read(l, "partners").Hero.ImageAlt, "", `${l}/partners: decorative hero needs alt=""`);
+});
+
+test("assistant estimates follow supported cards, including payroll processing", () => {
+  const cards = Object.values(SERVICE_PAGES).flatMap(config => {
+    const card = servicePriceCard(config);
+    return card ? [[config.id, card]] : [];
+  });
+  assert.deepEqual(Object.fromEntries(cards), {
+    accounting: "starter", domiciliation: "domiciliation", incorporation: "sarlFormation", payroll: "payroll",
+  });
+  const payroll = { fr: "paie", en: "payroll", de: "Lohnbuchhaltung", es: "nóminas", pt: "folha de salários" };
+  for (const locale of LOCALES) {
+    const agent = read(locale, "agent");
+    assert.equal(read(locale, "metadata").pages["/agent"].description, agent.Scope);
+    for (const text of [agent.Scope, agent.Subtitle]) assert.ok(text.includes(payroll[locale]), locale);
+    assert.ok(agent.PayrollGuidance && agent.PayrollGuidance !== agent.Tailored);
+    assert.ok(JSON.stringify(read(locale, "outsourcing")).includes(agent.Tailored), locale);
+  }
 });

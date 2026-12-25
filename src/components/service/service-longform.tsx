@@ -13,9 +13,9 @@ export default function ServiceLongForm({ title, sections }: { title: string; se
       <h2 id="service-approach-title" className={`mb-6 ${blockTitleClass}`}>
         {tidyTitle(title)}
       </h2>
-      <div className="max-w-3xl space-y-10 text-base leading-8 text-muted-foreground">
+      <div className="grid gap-8 text-base leading-7 text-muted-foreground lg:grid-cols-2 lg:gap-x-12">
         {sections.map((section, index) => (
-          <div key={index} className="space-y-4">
+          <div key={index} className="space-y-3 border-t border-border pt-5">
             {section.title ? (
               <h3 className="text-lg font-bold text-foreground">{tidyTitle(section.title)}</h3>
             ) : null}

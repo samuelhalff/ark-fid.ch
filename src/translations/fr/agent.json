@@ -1,10 +1,19 @@
 {
-    "Title": "Orientation immédiate",
+    "Action": "Interroger l’assistant",
+    "AskQuestion": "Poser une question",
+    "WrittenOffer": "Demander une offre écrite",
+    "Request": "Demander une offre ou un rappel",
+    "Example": "Exemple de réponse de l’assistant",
+    "ExampleQuestion": "Notre Sàrl à Genève compte deux associés, 150 écritures par an, aucun salarié et pas de TVA. Quel budget prévoir pour la comptabilité ?",
+    "Scope": "Tarifs indicatifs pour le Pack Compta Starter, la paie, la création de Sàrl ou de SA et la domiciliation. Posez votre question sans donner vos coordonnées.",
+    "Tailored": "L’assistant vous guide sans chiffrer ce mandat. Pour une offre sur mesure, précisez les tâches, leur volume et leur fréquence.",
+    "Title": "Estimez votre budget avec l’assistant",
+    "PayrollGuidance": "L’assistant peut estimer le coût du traitement des salaires. Le conseil RH fait l’objet d’une offre sur mesure.",
     "Guidance": "Sans donner vos coordonnées, vous obtenez une première réponse immédiate.",
-    "Subtitle": "Sans donner vos coordonnées, vous obtenez une première réponse immédiate. Les tarifs indicatifs concernent uniquement le Pack Compta Starter, la création de Sàrl ou de SA et la domiciliation.",
+    "Subtitle": "Sans donner vos coordonnées, vous obtenez une première réponse immédiate. Les tarifs indicatifs concernent uniquement le Pack Compta Starter, la paie, la création de Sàrl ou de SA et la domiciliation.",
     "Intro": "Après la première réponse, vous pouvez demander une offre écrite ou un rappel.",
     "EstimateTitle": "Orientation immédiate",
-    "EstimateTips": "Indiquez votre forme juridique et le volume à traiter.",
+    "EstimateTips": "Pour la comptabilité, indiquez le nombre d’écritures par an. Pour une création ou une domiciliation, précisez la forme juridique et le canton.",
     "Lead": {
         "Title": "Parler à notre agent",
         "Description": "Indiquez votre nom et votre e-mail pour recevoir une réponse écrite.",
@@ -55,7 +64,7 @@
     "Suggestions": {
         "Title": "Exemples à adapter",
         "Items": [
-            "Ma Sàrl à Genève peut-elle bénéficier du Pack Compta Starter et à quel prix ?",
+            "Combien coûte le Pack Compta Starter pour une Sàrl avec 120 écritures par an ?",
             "Nous sommes deux à créer une SA à Genève. Le prix inclut-il le notaire et le registre du commerce ?",
             "Ma Sàrl sans locaux a besoin d’une adresse à Genève. Quel est le tarif annuel de domiciliation ?"
         ],

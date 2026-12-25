@@ -1,10 +1,19 @@
 {
-    "Title": "Immediate guidance",
+    "Action": "Ask the assistant",
+    "AskQuestion": "Ask a question",
+    "WrittenOffer": "Request a written offer",
+    "Request": "Request an offer or a callback",
+    "Example": "Example assistant reply",
+    "ExampleQuestion": "Our Geneva Sàrl has two partners, 150 entries a year, no employees and no VAT registration. What should we budget for accounting?",
+    "Scope": "Get indicative prices for Pack Compta Starter, payroll processing, Sàrl or SA formation and domiciliation. Ask a question without giving contact details.",
+    "Tailored": "The assistant can guide you but cannot price this service. For a tailored quote, tell the team which tasks you need, the volume and how often.",
+    "Title": "Estimate your costs with the assistant",
+    "PayrollGuidance": "The assistant can estimate payroll processing costs. HR advice is quoted separately.",
     "Guidance": "Without giving contact details, you get immediate guidance.",
-    "Subtitle": "Without giving contact details, you get immediate guidance. Indicative prices are available only for Pack Compta Starter, Sàrl or SA formation and domiciliation.",
+    "Subtitle": "Without giving contact details, you get immediate guidance. Indicative prices are available only for Pack Compta Starter, payroll processing, Sàrl or SA formation and domiciliation.",
     "Intro": "After the first reply, you can request a written offer or a callback.",
     "EstimateTitle": "Immediate guidance",
-    "EstimateTips": "Include your legal form and workload.",
+    "EstimateTips": "For accounting, give your annual entry count. For formation or domiciliation, specify the legal structure and canton.",
     "Lead": {
         "Title": "Speak to our agent",
         "Description": "Enter your name and e-mail to get a written answer.",
@@ -55,7 +64,7 @@
     "Suggestions": {
         "Title": "Editable examples",
         "Items": [
-            "Is my Geneva Sàrl eligible for Pack Compta Starter and what does it cost?",
+            "How much is Pack Compta Starter for a Sàrl with 120 entries a year?",
             "Two of us are forming an SA in Geneva. Does the price include notary and register fees?",
             "My Sàrl has no premises. What is the annual fee for a registered address in Geneva?"
         ],

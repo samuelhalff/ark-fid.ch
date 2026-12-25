@@ -21,7 +21,7 @@ export default async function FAQ() {
   return (
     <div
       id="faq"
-      className="mx-auto mb-10 w-full max-w-[1240px] px-5 py-8 sm:px-8 xs:py-16"
+      className="mx-auto w-full max-w-[1240px] px-5 py-10 sm:px-8 lg:py-14"
     >
       <StructuredData nonce={nonce} data={buildFAQPage(faq.entries)} />
       <Reveal className="max-w-4xl mx-auto">
