@@ -1,14 +1,17 @@
 /**
  * First-party lead attribution (first touch of the current visit).
  *
- * What is kept: landing pathname, referrer origin (external sites only),
- * allowlisted utm_* values, gclid and a trail of up to 20 visited pathnames.
- * Never full URLs or query strings.
+ * What is kept (Sam, 23.11.2026, frozen rule): the first-touch channel, the
+ * referrer origin (external sites only; sent as its domain), the allowlisted
+ * utm_* values, the landing pathname and the AI assistant label. Never the
+ * list of visited pages, the gclid, full URLs, query strings or typed values.
  *
- * Where it lives: in memory for every visitor (survives client-side
- * navigation, lost on reload). Mirrored to sessionStorage only while the
- * visitor has accepted cookies. It leaves the browser only when the visitor
- * submits a lead form or the assistant, with a notice next to the button.
+ * Where it lives: in memory (survives client-side navigation, lost on
+ * reload), mirrored to sessionStorage, only while the visitor has not refused
+ * cookies. « Refuser » wipes both, and after a refusal nothing is recorded nor
+ * attached to a lead (leadAttributionPayload). It leaves the browser only
+ * when the visitor submits the contact form or asks the assistant for an
+ * offer or a callback, with a notice next to the button.
  *
  * Analytics (Sam, 23.11.2026, same rule as guide-assurance.ch): unless the
  * visitor refused, lead and conversion events (CONVERSION_EVENTS) carry the
@@ -30,13 +33,25 @@ export type AttributionUtm = {
 
 export type Attribution = {
   landingPage: string;
+  /** Origin of the external referrer (https://host), or "". */
   referrer: string;
   utm: AttributionUtm;
-  gclid: string;
-  pages: string[];
-  /** Acquisition channel of the first page (canalAcquisition); analytics only, never sent with a lead. */
+  /** Acquisition channel of the first page (canalAcquisition). */
   canal?: Canal;
-  /** AI assistant label (detectAiSource in consent-mode); analytics only. */
+  /** AI assistant label (detectAiSource in consent-mode). */
+  aiSource?: string;
+};
+
+/**
+ * What a lead carries (contact form and assistant), only when the visitor has
+ * not refused: the first-touch channel, the referring domain (host only), the
+ * utm_* values, the landing pathname and the AI label. Empty values left out.
+ */
+export type LeadAttribution = {
+  canal?: Canal;
+  referrerDomain?: string;
+  utm?: Partial<AttributionUtm>;
+  landingPage?: string;
   aiSource?: string;
 };
 
@@ -92,7 +107,6 @@ export function canalAcquisition(referrer: string, search: string, currentHost: 
 }
 
 export const ATTRIBUTION_STORAGE_KEY = "leadAttribution";
-export const ATTRIBUTION_MAX_PAGES = 20;
 export const ATTRIBUTION_MAX_PATH = 200;
 export const ATTRIBUTION_MAX_PARAM = 150;
 
@@ -143,34 +157,21 @@ export function createAttribution(href: string, referrer: string, aiSource = "")
   try {
     url = new URL(href);
   } catch {
-    return { landingPage: "", referrer: "", utm: emptyUtm(), gclid: "", pages: [] };
+    return { landingPage: "", referrer: "", utm: emptyUtm() };
   }
   const ai = sanitizeAttributionParam(aiSource, 40);
   const utm = emptyUtm();
   for (const key of UTM_KEYS) {
     utm[key] = sanitizeAttributionParam(url.searchParams.get(`utm_${key}`));
   }
-  const landingPage = cleanPathname(url.pathname);
   return {
-    landingPage,
+    landingPage: cleanPathname(url.pathname),
     referrer: referrerOrigin(referrer, url.hostname),
     utm,
-    gclid: sanitizeAttributionParam(url.searchParams.get("gclid"), 200),
-    pages: landingPage ? [landingPage] : [],
+    // A paid click id only classifies the channel ("payant"); it is never kept.
     canal: canalAcquisition(referrer, url.search, url.hostname, ai),
     ...(ai ? { aiSource: ai } : {}),
   };
-}
-
-/** Appends a pathname once (deduplicated), capped at ATTRIBUTION_MAX_PAGES. */
-export function addAttributionPage(
-  attribution: Attribution,
-  pathname: string,
-): Attribution {
-  const path = cleanPathname(pathname);
-  if (!path || attribution.pages.includes(path)) return attribution;
-  if (attribution.pages.length >= ATTRIBUTION_MAX_PAGES) return attribution;
-  return { ...attribution, pages: [...attribution.pages, path] };
 }
 
 /** Validates a value read back from storage; returns null if unusable. */
@@ -183,19 +184,14 @@ export function parseStoredAttribution(raw: unknown): Attribution | null {
     for (const key of UTM_KEYS) {
       utm[key] = sanitizeAttributionParam(data.utm?.[key]);
     }
-    const pages = Array.isArray(data.pages)
-      ? Array.from(new Set(data.pages.map(cleanPathname).filter(Boolean))).slice(
-          0,
-          ATTRIBUTION_MAX_PAGES,
-        )
-      : [];
     const referrer = sanitizeAttributionParam(data.referrer);
-    const gclid = sanitizeAttributionParam(data.gclid, 200);
     const aiSource = sanitizeAttributionParam(data.aiSource, 40);
-    // Copies stored before the channel existed: derived from what was kept.
+    // Copies stored before the channel existed (they may hold a gclid and a
+    // page trail): the channel is derived, the gclid and the trail dropped.
+    const legacy = data as { gclid?: unknown };
     const search = new URLSearchParams();
     for (const key of UTM_KEYS) if (utm[key]) search.set(`utm_${key}`, utm[key]);
-    if (gclid) search.set("gclid", gclid);
+    if (sanitizeAttributionParam(legacy.gclid, 200)) search.set("gclid", "1");
     const canal = CANAUX.includes(data.canal as Canal)
       ? (data.canal as Canal)
       : canalAcquisition(referrer, search.toString(), "", aiSource);
@@ -203,8 +199,6 @@ export function parseStoredAttribution(raw: unknown): Attribution | null {
       landingPage: cleanPathname(data.landingPage),
       referrer,
       utm,
-      gclid,
-      pages,
       canal,
       ...(aiSource ? { aiSource } : {}),
     };
@@ -216,7 +210,7 @@ export function parseStoredAttribution(raw: unknown): Attribution | null {
 /**
  * First-touch properties for analytics conversion events (GA4 and PostHog):
  * canal, referent_domaine (host only), page_arrivee (pathname only), utm_*
- * and ai_source. Never the page trail, the gclid or anything typed.
+ * and ai_source. Never a page list, a gclid or anything typed.
  */
 export function analyticsAttribution(a: Attribution | null | undefined): Record<string, string> {
   if (!a || !a.canal) return {};
@@ -276,11 +270,17 @@ function persist(consented: boolean) {
 }
 
 /**
- * Records a page view; initialises first touch on the first call.
+ * Records a page view; initialises first touch on the first call. Nothing is
+ * recorded while the visitor has refused (consented = hasEffectiveConsent()).
  * aiSource: detectAiSource(document.referrer, utm_source), from the caller.
  */
-export function recordAttributionPage(pathname: string, consented: boolean, aiSource = "") {
+export function recordAttributionPage(_pathname: string, consented: boolean, aiSource = "") {
   if (typeof window === "undefined") return;
+  if (!consented) {
+    current = null;
+    persist(false);
+    return;
+  }
   try {
     if (!current) {
       let stored: Attribution | null = null;
@@ -295,16 +295,16 @@ export function recordAttributionPage(pathname: string, consented: boolean, aiSo
       }
       current = stored || createAttribution(window.location.href, document.referrer, aiSource);
     }
-    current = addAttributionPage(current, pathname);
     persist(consented);
   } catch {
     // Attribution must never break navigation.
   }
 }
 
-/** Called when the cookie choice changes: write or wipe the session copy. */
+/** Called when the cookie choice changes: write the session copy, or wipe it and the memory copy. */
 export function syncAttributionStorage(consented: boolean) {
   if (typeof window === "undefined") return;
+  if (!consented) current = null;
   persist(consented);
 }
 
@@ -322,35 +322,40 @@ export function getAnalyticsAttribution(consented: boolean): Record<string, stri
 }
 
 /**
- * Fields sent with a lead submission (no channel, no AI label). After
- * "Refuser" (consented = false) the gclid, the utm_* values and the page
- * trail are dropped, so they never reach Odoo; only the landing pathname
- * and the referring origin remain.
+ * What a lead carries (LeadAttribution). After « Refuser » (consented =
+ * false): nothing at all, undefined. Otherwise the first-touch channel, the
+ * referring domain, the utm_* values, the landing pathname and the AI label,
+ * empty values left out; never a page list, a gclid or a full URL.
  */
-export function leadAttributionPayload(a: Attribution, consented: boolean): Attribution {
-  const { landingPage, referrer, utm, gclid, pages } = a;
-  if (!consented) return { landingPage, referrer, utm: emptyUtm(), gclid: "", pages: [] };
-  return { landingPage, referrer, utm: { ...utm }, gclid, pages: [...pages] };
+export function leadAttributionPayload(
+  a: Attribution | null | undefined,
+  consented: boolean,
+): LeadAttribution | undefined {
+  if (!consented || !a) return undefined;
+  const out: LeadAttribution = {};
+  if (a.canal && CANAUX.includes(a.canal)) out.canal = a.canal;
+  const domain = referrerDomain(a.referrer, "");
+  if (domain) out.referrerDomain = domain;
+  const utm: Partial<AttributionUtm> = {};
+  for (const key of UTM_KEYS) {
+    const value = sanitizeAttributionParam(a.utm?.[key]);
+    if (value) utm[key] = value;
+  }
+  if (Object.keys(utm).length) out.utm = utm;
+  const landingPage = cleanPathname(a.landingPage);
+  if (landingPage) out.landingPage = landingPage;
+  const ai = sanitizeAttributionParam(a.aiSource, 40);
+  if (ai) out.aiSource = ai;
+  return Object.keys(out).length ? out : undefined;
 }
 
-/** consented = hasEffectiveConsent(), from the caller. */
-export function getAttributionPayload(consented: boolean): Attribution {
+/** consented = hasEffectiveConsent(), read by the caller at submit time. */
+export function getAttributionPayload(consented: boolean): LeadAttribution | undefined {
+  if (!consented) return undefined;
   const a =
     current ||
-    (typeof window === "undefined"
-      ? { landingPage: "", referrer: "", utm: emptyUtm(), gclid: "", pages: [] }
-      : createAttribution(window.location.href, document.referrer));
+    (typeof window === "undefined" ? null : createAttribution(window.location.href, document.referrer));
   return leadAttributionPayload(a, consented);
-}
-
-/** Current page as origin + pathname (no query string or hash). */
-export function currentPageUrl(): string {
-  if (typeof window === "undefined") return "";
-  try {
-    return `${window.location.origin}${cleanPathname(window.location.pathname)}`;
-  } catch {
-    return "";
-  }
 }
 
 /** Test hook. */

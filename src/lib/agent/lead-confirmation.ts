@@ -1,6 +1,6 @@
 import { createLeadDedupe, submissionKey, toLeadRef, type LeadRef } from "../lead-contract";
-import type { WebsiteLeadInput } from "../odoo/leads";
-import type { AgentChatRequest } from "./request-validation";
+import { leadAttributionFields, type WebsiteLeadInput } from "../odoo/leads";
+import type { AgentChatRequest, AgentLeadIntent } from "./request-validation";
 
 /**
  * Lead-only confirmation of the assistant (POST /api/agent/chat with leadOnly),
@@ -36,25 +36,37 @@ export type AgentLeadDeps = {
   dedupe?: ReturnType<typeof createLeadDedupe<LeadConfirmation>>;
 };
 
-/** What Odoo receives for an assistant lead (no anti-abuse field, no session token). */
+const INTENT_LINES: Record<AgentLeadIntent, string> = {
+  offer: "Request: written offer",
+  callback: "Request: callback",
+};
+
+/** First line of the lead's message: what the visitor asked for, then their first question. */
+export function agentLeadMessage(intent: AgentLeadIntent | undefined, leadMessage: string): string {
+  const line = intent ? INTENT_LINES[intent] : "";
+  return [line, leadMessage.trim()].filter(Boolean).join("\n\n");
+}
+
+/**
+ * What Odoo receives for an assistant lead (no anti-abuse field, no session token):
+ * the contact details, the request (offer or callback), the conversation so far as the
+ * visitor had it with the assistant, and the first-touch attribution only when the
+ * visitor has not refused cookies (absent otherwise, src/lib/lead-contract.ts).
+ */
 export function agentLeadInput(payload: AgentChatRequest, message: string, submission?: string): WebsiteLeadInput {
+  const transcript = (payload.messages ?? []).map(({ role, content }) => ({ role, content }));
   return {
     name: payload.name,
-    email: payload.email,
+    email: payload.email ?? "",
     companyName: payload.companyName,
     phone: payload.phone,
     // Service page the visitor came from (allowlisted id), as the contact form's subject.
     subject: payload.service || undefined,
-    message,
+    message: agentLeadMessage(payload.leadIntent, message),
     sourceDetail: "instant_quote",
     submission,
-    pageUrl: payload.pageUrl,
-    referrer: payload.referrer,
-    gaClientId: payload.gaClientId,
-    utm: payload.utm,
-    landingPage: payload.attribution?.landingPage || undefined,
-    gclid: payload.attribution?.gclid || undefined,
-    pagesViewed: payload.attribution?.pages,
+    ...leadAttributionFields(payload.attribution),
+    ...(transcript.length ? { transcript } : {}),
   };
 }
 
@@ -66,8 +78,9 @@ export function agentSubmissionKey(payload: AgentChatRequest, leadMessage: strin
     companyName: payload.companyName,
     phone: payload.phone,
     leadMessage,
-    // Only when given: without a service the identity stays the one of earlier versions.
+    // Only when given: without them the identity stays the one of earlier versions.
     ...(payload.service ? { service: payload.service } : {}),
+    ...(payload.leadIntent ? { intent: payload.leadIntent } : {}),
     sessionId: payload.sessionId,
   });
 }
@@ -82,7 +95,7 @@ export function createAgentLeadConfirmer(deps: AgentLeadDeps) {
     submission: string | null,
     persistentSession: boolean,
   ): Promise<LeadConfirmation> {
-    if (deps.isInternal(payload.email)) {
+    if (deps.isInternal(payload.email ?? "")) {
       const synthetic = deps.syntheticSession();
       return { status: 200, body: { ok: true, leadId: synthetic.leadId, leadToken: synthetic.leadToken } };
     }
@@ -110,7 +123,7 @@ export function createAgentLeadConfirmer(deps: AgentLeadDeps) {
     // Notified once, with the lead's creation: a lead found by its identity was notified then.
     if (!lead.existing && deps.notify) {
       try {
-        await deps.notify(payload, leadMessage);
+        await deps.notify(payload, agentLeadMessage(payload.leadIntent, leadMessage));
       } catch {
         // The lead is in Odoo; a lost notification never fails the confirmation.
       }

@@ -32,7 +32,7 @@
         "Error": "Falha ao enviar mensagem. Tente novamente.",
         "VerificationError": "Não foi possível concluir a verificação. Tente novamente ou escreva para info@ark-fid.ch.",
         "RateLimited": "Demasiados envios a partir da sua ligação. Tente mais tarde ou escreva para info@ark-fid.ch.",
-        "AttributionNotice": "Junto com sua mensagem, enviamos também como você chegou ao nosso site: o site de origem e a primeira página visitada, além da campanha e das páginas vistas durante esta visita, exceto se você recusou os cookies. Detalhes na nossa política de privacidade.",
+        "AttributionNotice": "Junto com sua solicitação, enviamos também como você chegou ao nosso site (canal de chegada, site de origem, campanha, primeira página visitada), exceto se você recusou os cookies: nunca a lista de páginas vistas. Detalhes na nossa política de privacidade.",
         "FoundVia": {
             "Label": "Como nos encontrou? (opcional)",
             "Placeholder": "Escolher",

@@ -2,8 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  ATTRIBUTION_MAX_PAGES,
-  addAttributionPage,
   analyticsAttribution,
   canalAcquisition,
   isConversionEvent,
@@ -27,8 +25,9 @@ test("createAttribution keeps pathname, allowlisted params and referrer origin o
   assert.equal(a.utm.source, "google");
   assert.equal(a.utm.medium, "cpc");
   assert.equal(a.utm.campaign, "bbrand/b");
-  assert.equal(a.gclid, "abc.123");
-  assert.deepEqual(a.pages, ["/fr/services/"]);
+  assert.equal(a.canal, "payant", "the click id classifies the channel");
+  assert.equal(JSON.stringify(a).includes("abc.123"), false, "the gclid is never kept");
+  assert.equal("pages" in a, false, "no page list");
   assert.equal(JSON.stringify(a).includes("email"), false);
   assert.equal(JSON.stringify(a).includes("q="), false);
 });
@@ -38,16 +37,6 @@ test("same-site and non-http referrers are dropped", () => {
   assert.equal(referrerOrigin("android-app://com.google", "ark-fid.ch"), "");
   assert.equal(referrerOrigin("not a url", "ark-fid.ch"), "");
   assert.equal(referrerOrigin("https://linkedin.com/feed/x", "ark-fid.ch"), "https://linkedin.com");
-});
-
-test("page trail is deduplicated, query-free and capped", () => {
-  let a = createAttribution("https://ark-fid.ch/fr/", "");
-  a = addAttributionPage(a, "/fr/");
-  a = addAttributionPage(a, "/fr/contact/?x=1#y");
-  a = addAttributionPage(a, "/fr/contact/");
-  assert.deepEqual(a.pages, ["/fr/", "/fr/contact/"]);
-  for (let i = 0; i < 40; i += 1) a = addAttributionPage(a, `/fr/p${i}`);
-  assert.equal(a.pages.length, ATTRIBUTION_MAX_PAGES);
 });
 
 test("cleanPathname rejects non-paths and strips query/hash", () => {
@@ -69,7 +58,10 @@ test("parseStoredAttribution re-validates stored data", () => {
   assert.ok(parsed);
   assert.equal(parsed.landingPage, "/fr/");
   assert.equal(parsed.utm.source, "ab");
-  assert.deepEqual(parsed.pages, ["/a", "/b"]);
+  // An older copy's gclid and page trail are dropped; the gclid still says "payant".
+  assert.equal(parsed.canal, "payant");
+  assert.equal("pages" in parsed, false);
+  assert.equal(JSON.stringify(parsed).includes('"g"'), false);
   assert.equal(parseStoredAttribution("{broken"), null);
   assert.equal(parseStoredAttribution(null), null);
 });
@@ -110,14 +102,13 @@ test("analyticsAttribution: channel, domain, landing pathname, utm and AI label 
   assert.deepEqual(analyticsAttribution(null), {});
 });
 
-test("stored copies keep or derive the channel; the lead payload shape is unchanged", () => {
+test("stored copies keep or derive the channel", () => {
   const stored = parseStoredAttribution(JSON.stringify({ landingPage: "/fr/", referrer: "https://www.google.com", utm: {}, gclid: "", pages: ["/fr/"] }));
   assert.equal(stored?.canal, "google");
   const kept = parseStoredAttribution(JSON.stringify({ landingPage: "/fr/", referrer: "", utm: {}, canal: "ia", aiSource: "perplexity", pages: [] }));
   assert.equal(kept?.canal, "ia");
   assert.equal(kept?.aiSource, "perplexity");
   assert.equal(parseStoredAttribution(JSON.stringify({ landingPage: "/", canal: "nimporte" }))?.canal, "direct");
-  assert.deepEqual(Object.keys(getAttributionPayload(true)).sort(), ["gclid", "landingPage", "pages", "referrer", "utm"]);
 });
 
 test("conversion events carry the same attribution; own properties win; others unchanged", () => {
@@ -136,24 +127,36 @@ test("conversion events carry the same attribution; own properties win; others u
   assert.deepEqual(withConversionAttribution("generate_lead", { form_id: "contact" }, {}), { form_id: "contact" }, "refused: unchanged");
 });
 
-test("lead payload after Refuser: no gclid, no utm (campaign) and no page trail reach the CRM", () => {
-  let a = createAttribution(
+const LEAD_FIELDS = ["aiSource", "canal", "landingPage", "referrerDomain", "utm"];
+
+test("lead payload, accepted (or no choice yet): only channel, referring domain, utm, landing path and AI label", () => {
+  const a = createAttribution(
+    "https://ark-fid.ch/fr/?utm_source=google&utm_medium=cpc&utm_campaign=fiduciaire-geneve&gclid=TEST123&email=a@b.ch",
+    "https://www.google.com/search?q=fiduciaire",
+  );
+  const accepted = leadAttributionPayload(a, true);
+  assert.deepEqual(accepted, {
+    canal: "payant",
+    referrerDomain: "google.com",
+    utm: { source: "google", medium: "cpc", campaign: "fiduciaire-geneve" },
+    landingPage: "/fr/",
+  });
+  for (const key of Object.keys(accepted ?? {})) assert.ok(LEAD_FIELDS.includes(key), key);
+  const text = JSON.stringify(accepted);
+  for (const forbidden of ["TEST123", "gclid", "pages", "a@b.ch", "q=", "https://"]) {
+    assert.equal(text.includes(forbidden), false, forbidden);
+  }
+  const ai = leadAttributionPayload(createAttribution("https://ark-fid.ch/de/?utm_source=chatgpt.com", "", "chatgpt"), true);
+  assert.deepEqual(ai, { canal: "ia", utm: { source: "chatgpt.com" }, landingPage: "/de/", aiSource: "chatgpt" });
+});
+
+test("lead payload after Refuser: nothing at all, during the visit or from a stored refusal", () => {
+  const a = createAttribution(
     "https://ark-fid.ch/fr/?utm_source=google&utm_medium=cpc&utm_campaign=fiduciaire-geneve&gclid=TEST123",
     "https://www.google.com/",
+    "chatgpt",
   );
-  a = addAttributionPage(a, "/fr/services/comptabilite/");
-  const accepted = leadAttributionPayload(a, true);
-  assert.equal(accepted.gclid, "TEST123");
-  assert.equal(accepted.utm.campaign, "fiduciaire-geneve");
-  assert.deepEqual(accepted.pages, ["/fr/", "/fr/services/comptabilite/"]);
-  const refused = leadAttributionPayload(a, false);
-  assert.equal(refused.gclid, "");
-  assert.deepEqual(refused.utm, { source: "", medium: "", campaign: "", term: "", content: "" });
-  assert.deepEqual(refused.pages, []);
-  assert.equal(refused.landingPage, "/fr/");
-  assert.equal(JSON.stringify(refused).includes("TEST123"), false);
-  assert.equal(JSON.stringify(refused).includes("fiduciaire-geneve"), false);
+  assert.equal(leadAttributionPayload(a, false), undefined);
   // Outside a browser the runtime getter follows the same rule.
-  assert.equal(getAttributionPayload(false).gclid, "");
-  assert.deepEqual(getAttributionPayload(false).pages, []);
+  assert.equal(getAttributionPayload(false), undefined);
 });

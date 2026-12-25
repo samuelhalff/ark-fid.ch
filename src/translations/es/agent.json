@@ -4,23 +4,32 @@
     "Intro": "Describe tu necesidad y recibe los próximos pasos.",
     "EstimateTips": "Para una estimación útil, indica el servicio, la forma jurídica y el tamaño de tu actividad (transacciones o facturas al mes, número de empleados). La respuesta es orientativa.",
     "Lead": {
-        "Title": "Abrir el chat",
-        "Description": "Introduce tu nombre y tu correo para acceder al chat.",
-        "Helper": "Lo usamos para enviarte la estimación y contactarte si es necesario.",
+        "Title": "Hablar con nuestro asistente",
+        "Description": "Indique su nombre y su correo para recibir una respuesta por escrito.",
+        "Helper": "Los usamos solo para responder a esta solicitud.",
         "VerificationLabel": "Verificación",
         "VerificationRequired": "Completa la verificación.",
         "Fields": {
             "Name": "Nombre",
-            "Email": "Correo"
+            "Email": "Correo",
+            "Phone": "Teléfono"
         },
         "Placeholders": {
             "Name": "Tu nombre",
-            "Email": "correo@ejemplo.com"
+            "Email": "correo@ejemplo.com",
+            "Phone": "+41..."
         },
-        "Button": "Abrir el chat",
+        "Button": "Enviar mi solicitud",
         "Cancel": "Cancelar",
-        "Notice": "Antes de la primera respuesta, te pedimos tu nombre y tu correo.",
-        "Confirmed": "Chat listo"
+        "Notice": "Haga su pregunta sin identificarse. Solo le pedimos sus datos si desea una oferta escrita o que le llamemos.",
+        "Confirmed": "Gracias, Ark Fiduciaire ha recibido su solicitud. Solemos responder en 24 horas. Puede continuar la conversación aquí.",
+        "OfferButton": "Recibir una oferta escrita",
+        "CallbackButton": "Que me llamen",
+        "ActionsLabel": "Dar seguimiento a esta conversación",
+        "OfferTitle": "Recibir una oferta escrita",
+        "OfferDescription": "Indique su nombre y su correo. Le enviaremos una oferta escrita a partir de esta conversación, que se adjunta a su solicitud.",
+        "CallbackTitle": "Que me llamen",
+        "CallbackDescription": "Indique su nombre, su correo y su número de teléfono. Le llamaremos sobre esta conversación, que se adjunta a su solicitud."
     },
     "Chat": {
         "Placeholder": "Describe tu solicitud...",
@@ -54,5 +63,5 @@
         ]
     },
     "Disclaimer": "Las respuestas son orientativas y serán confirmadas por un especialista.",
-    "AttributionNotice": "Junto con su solicitud enviamos también cómo llegó a nuestro sitio: el sitio de origen y la primera página visitada, además de la campaña y las páginas vistas durante esta visita, salvo si ha rechazado las cookies. Más detalles en nuestra política de privacidad."
+    "AttributionNotice": "Junto con su solicitud enviamos también cómo llegó a nuestro sitio (canal de llegada, sitio de origen, campaña, primera página visitada), salvo si ha rechazado las cookies: nunca la lista de páginas vistas. Más detalles en nuestra política de privacidad."
 }

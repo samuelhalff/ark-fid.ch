@@ -32,7 +32,7 @@
         "Error": "Fehler beim Senden der Nachricht. Bitte versuchen Sie es erneut.",
         "VerificationError": "Überprüfung nicht möglich. Bitte versuchen Sie es erneut oder schreiben Sie an info@ark-fid.ch.",
         "RateLimited": "Zu viele Nachrichten von Ihrem Anschluss. Bitte versuchen Sie es später erneut oder schreiben Sie an info@ark-fid.ch.",
-        "AttributionNotice": "Mit Ihrer Nachricht übermitteln wir auch, wie Sie auf unsere Website gekommen sind: verweisende Website und erste besuchte Seite sowie, sofern Sie Cookies nicht abgelehnt haben, die Kampagne und die während dieses Besuchs angesehenen Seiten. Details in unserer Datenschutzerklärung.",
+        "AttributionNotice": "Mit Ihrer Anfrage übermitteln wir auch, wie Sie auf unsere Website gekommen sind (Zugangskanal, verweisende Website, Kampagne, erste besuchte Seite), ausser wenn Sie Cookies abgelehnt haben: nie die Liste der angesehenen Seiten. Details in unserer Datenschutzerklärung.",
         "FoundVia": {
             "Label": "Wie haben Sie uns gefunden? (optional)",
             "Placeholder": "Auswählen",

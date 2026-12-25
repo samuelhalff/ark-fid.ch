@@ -21,13 +21,13 @@ test("route de l'assistant : messages et instructions seuls, sans e-mail, télé
   assert.doesNotMatch(route, /Client details|`(Email|Phone|Company|Name): \$\{/);
 });
 
-test("politique de confidentialité : messages transmis tels qu'écrits, coordonnées de l'identification non ajoutées", () => {
+test("politique de confidentialité : messages transmis tels qu'écrits, questions sans identification, coordonnées de la demande non ajoutées", () => {
   const expected: Record<string, RegExp[]> = {
-    fr: [/transmis tels que vous les écrivez/, /étape d'identification ne sont pas ajoutées/],
-    en: [/sent as you write them/, /identification step are not added/],
-    de: [/so übermittelt werden, wie Sie sie schreiben/, /Identifikationsschritt erfassten Kontaktdaten werden dem Gespräch nicht hinzugefügt/],
-    es: [/transmitidos tal como los escribe/, /paso de identificación no se añaden/],
-    pt: [/transmitidas tal como as escreve/, /passo de identificação não são acrescentados/],
+    fr: [/transmis tels que vous les écrivez/, /coordonnées saisies pour demander une offre ou un rappel ne sont pas ajoutées/, /sans vous identifier/],
+    en: [/sent as you write them/, /details entered to ask for an offer or a callback are not added/, /without identifying yourself/],
+    de: [/so übermittelt werden, wie Sie sie schreiben/, /Kontaktdaten, die Sie für eine Offerte oder einen Rückruf angeben, werden dem Gespräch nicht hinzugefügt/, /ohne sich zu identifizieren/],
+    es: [/transmitidos tal como los escribe/, /introducidos para pedir una oferta o una llamada no se añaden/, /sin identificarse/],
+    pt: [/transmitidas tal como as escreve/, /introduzidos para pedir uma proposta ou um contacto telefónico não são acrescentados/, /sem se identificar/],
   };
   for (const [locale, patterns] of Object.entries(expected)) {
     const legal = readFileSync(new URL(`../../translations/${locale}/legal.json`, import.meta.url), "utf8");

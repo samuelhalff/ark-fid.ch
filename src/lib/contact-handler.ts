@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { attributionSchema } from "./agent/request-validation";
+import { refusedInCookieHeader } from "./consent-mode";
 import { createLeadDedupe, submissionKey, toLeadRef, type LeadRef } from "./lead-contract";
 import { leadFields, submissionIdField } from "./lead-schema";
 import { FOUND_VIA_LABELS_FR, normalizeFoundVia } from "./found-via";
 import { createFormGuard, readBodyCapped } from "./form-guard";
-import type { WebsiteLeadInput } from "./odoo/leads";
+import { leadAttributionFields, type WebsiteLeadInput } from "./odoo/leads";
 
 /**
  * POST /api/contact: the decisions, with the outside calls (Odoo, Formspark) passed in so the unit
@@ -25,14 +26,8 @@ export const contactSchema = z.object({
   companyName: fields.companyName,
   phone: fields.phone,
   subject: fields.subject,
-  pageUrl: z.string().trim().max(600).optional().or(z.literal("")),
-  referrer: z.string().trim().max(600).optional().or(z.literal("")),
-  gaClientId: z
-    .string()
-    .trim()
-    .regex(/^\d{1,20}\.\d{1,20}$/)
-    .optional()
-    .or(z.literal("")),
+  // First-touch attribution, only when the visitor has not refused cookies (src/lib/lead-contract.ts).
+  // A page address, referrer URL, GA client id, gclid or page list from an older page is dropped here.
   attribution: attributionSchema,
   // Optional « Comment nous avez-vous trouvés ? »: accepted as anything and
   // normalised below, so it can never turn a valid lead into a 400.
@@ -116,7 +111,9 @@ export function createContactHandler(deps: ContactDeps) {
       );
     }
 
-    const { submissionId, gaClientId, attribution } = payload;
+    const { submissionId } = payload;
+    // A refusal stored in the cookies wins over what the page sent.
+    const attribution = refusedInCookieHeader(request.headers.get("cookie")) ? undefined : payload.attribution;
     const { foundVia, foundViaDetail } = normalizeFoundVia(payload.foundVia, payload.foundViaDetail);
 
     // A retry of the same submission (same id and same fields) gets the first result back: one lead,
@@ -152,13 +149,7 @@ export function createContactHandler(deps: ContactDeps) {
           message: payload.message,
           sourceDetail: "contact_form",
           submission: submission ?? undefined,
-          pageUrl: payload.pageUrl,
-          referrer: payload.referrer,
-          gaClientId: gaClientId || undefined,
-          utm: attribution?.utm,
-          landingPage: attribution?.landingPage || undefined,
-          gclid: attribution?.gclid || undefined,
-          pagesViewed: attribution?.pages,
+          ...leadAttributionFields(attribution),
           foundVia,
           foundViaDetail,
         }));

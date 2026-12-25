@@ -4,23 +4,32 @@
     "Intro": "Descreva a sua necessidade e receba os próximos passos.",
     "EstimateTips": "Para uma estimativa útil, indique o serviço, a forma jurídica e a dimensão da sua atividade (transações ou faturas por mês, número de colaboradores). A resposta é indicativa.",
     "Lead": {
-        "Title": "Abrir o chat",
-        "Description": "Indique o seu nome e o seu e-mail para aceder ao chat.",
-        "Helper": "Usamos para enviar a estimativa e contactar se necessário.",
+        "Title": "Falar com o nosso assistente",
+        "Description": "Indique o seu nome e o seu e-mail para receber uma resposta por escrito.",
+        "Helper": "Usamos estes dados apenas para responder a este pedido.",
         "VerificationLabel": "Verificação",
         "VerificationRequired": "Conclua a verificação.",
         "Fields": {
             "Name": "Nome",
-            "Email": "E-mail"
+            "Email": "E-mail",
+            "Phone": "Telefone"
         },
         "Placeholders": {
             "Name": "O seu nome",
-            "Email": "email@exemplo.com"
+            "Email": "email@exemplo.com",
+            "Phone": "+41..."
         },
-        "Button": "Abrir o chat",
+        "Button": "Enviar o meu pedido",
         "Cancel": "Cancelar",
-        "Notice": "Antes da primeira resposta, pedimos o seu nome e o seu e-mail.",
-        "Confirmed": "Chat pronto"
+        "Notice": "Faça a sua pergunta sem se identificar. Só pedimos os seus dados se quiser uma proposta escrita ou que o contactemos por telefone.",
+        "Confirmed": "Obrigado, a Ark Fiduciaire recebeu o seu pedido. Normalmente respondemos em 24 horas. Pode continuar a conversa aqui.",
+        "OfferButton": "Receber uma proposta escrita",
+        "CallbackButton": "Pedir um contacto telefónico",
+        "ActionsLabel": "Dar seguimento a esta conversa",
+        "OfferTitle": "Receber uma proposta escrita",
+        "OfferDescription": "Indique o seu nome e o seu e-mail. Enviamos-lhe uma proposta escrita com base nesta conversa, que é anexada ao seu pedido.",
+        "CallbackTitle": "Pedir um contacto telefónico",
+        "CallbackDescription": "Indique o seu nome, o seu e-mail e o seu número de telefone. Contactamo-lo por telefone sobre esta conversa, que é anexada ao seu pedido."
     },
     "Chat": {
         "Placeholder": "Descreva o seu pedido...",
@@ -54,5 +63,5 @@
         ]
     },
     "Disclaimer": "As respostas são indicativas e serão confirmadas por um especialista.",
-    "AttributionNotice": "Junto com sua solicitação, enviamos também como você chegou ao nosso site: o site de origem e a primeira página visitada, além da campanha e das páginas vistas durante esta visita, exceto se você recusou os cookies. Detalhes na nossa política de privacidade."
+    "AttributionNotice": "Junto com sua solicitação, enviamos também como você chegou ao nosso site (canal de chegada, site de origem, campanha, primeira página visitada), exceto se você recusou os cookies: nunca a lista de páginas vistas. Detalhes na nossa política de privacidade."
 }

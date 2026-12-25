@@ -2,6 +2,7 @@ import { z } from "zod";
 import { LEAD_LIMITS } from "../lead-contract";
 import { leadFields, submissionIdField } from "../lead-schema";
 import { toContactServiceId } from "../contact-service";
+import { CANAUX, type Canal } from "../attribution";
 
 export const AGENT_CHAT_MAX_MESSAGES = 12;
 export const AGENT_CHAT_MESSAGE_MAX_LENGTH = 2000;
@@ -19,21 +20,18 @@ const optionalTrimmedString = (max: number) =>
   z.preprocess(emptyToUndefined, z.string().trim().max(max).optional());
 
 
-const utmSchema = z
-  .object({
-    source: optionalTrimmedString(160),
-    medium: optionalTrimmedString(160),
-    campaign: optionalTrimmedString(200),
-    term: optionalTrimmedString(160),
-    content: optionalTrimmedString(200),
-  })
-  .optional();
+/** What the visitor explicitly asked for with the assistant's lead dialog. */
+export const AGENT_LEAD_INTENTS = ["offer", "callback"] as const;
+export type AgentLeadIntent = (typeof AGENT_LEAD_INTENTS)[number];
 
 /**
  * Server-side validation for the first-party attribution sent with lead
- * submissions (see src/lib/attribution.ts). Values are attacker-controlled:
- * bounded lengths, pathnames only, and the lead formatter strips markup.
- * Invalid attribution is dropped (`.catch`) so it can never cost a lead.
+ * submissions (src/lib/attribution.ts, LeadAttribution). Values are
+ * attacker-controlled: bounded lengths, a known channel, a bare host, a
+ * pathname only; the lead formatter strips markup. Unknown keys (a gclid, a
+ * page list, a full referrer, a GA client id from an older page) are dropped,
+ * so they never reach Odoo. Invalid attribution is dropped (`.catch`) so it can
+ * never cost a lead.
  */
 const attributionString = (max: number) =>
   z.preprocess(
@@ -49,8 +47,15 @@ const attributionPathname = z
 
 export const attributionSchema = z
   .object({
-    landingPage: attributionPathname.optional().or(z.literal("")),
-    referrer: attributionString(150),
+    canal: z.enum(CANAUX as unknown as [Canal, ...Canal[]]).optional().catch(undefined),
+    referrerDomain: z
+      .string()
+      .trim()
+      .max(100)
+      .regex(/^[a-z0-9.-]+$/i)
+      .optional()
+      .catch(undefined),
+    landingPage: attributionPathname.optional().or(z.literal("")).catch(undefined),
     utm: z
       .object({
         source: attributionString(150),
@@ -60,9 +65,9 @@ export const attributionSchema = z
         content: attributionString(150),
       })
       .partial()
-      .optional(),
-    gclid: attributionString(200),
-    pages: z.array(attributionPathname).max(20).optional(),
+      .optional()
+      .catch(undefined),
+    aiSource: z.string().trim().max(40).regex(/^[a-z0-9_.-]*$/i).optional().catch(undefined),
   })
   .optional()
   .catch(undefined);
@@ -74,9 +79,22 @@ export const agentChatMessageSchema = z.object({
   content: z.string().trim().min(1),
 });
 
+/**
+ * Three kinds of request (app/api/agent/chat/route.ts):
+ *   - anonymousStart: Turnstile token only; answers a signed anonymous session.
+ *     No name, no e-mail, nothing stored, no lead.
+ *   - chat (no leadOnly): messages with a session (anonymous, or the one a lead
+ *     confirmation returned). Anonymous messages go to the model only.
+ *   - leadOnly: the visitor clicked « Recevoir une offre écrite » or « Être
+ *     rappelé » and confirmed the dialog: name, e-mail (and phone for a
+ *     callback), the conversation so far, Turnstile. The only request that
+ *     creates a lead.
+ */
 export const agentChatRequestSchema = z
   .object({
-    email: lead.email,
+    email: z.preprocess(emptyToUndefined, lead.email.optional()),
+    anonymousStart: z.boolean().optional(),
+    leadIntent: z.enum(AGENT_LEAD_INTENTS).optional(),
     name: z.preprocess(emptyToUndefined, lead.optionalName),
     companyName: z.preprocess(emptyToUndefined, lead.companyName),
     phone: z.preprocess(emptyToUndefined, lead.phone),
@@ -96,18 +114,10 @@ export const agentChatRequestSchema = z
     // Service page the visitor came from (?service=<id>), allowlisted as the contact form's
     // preselect (src/lib/contact-service.ts); anything else is dropped, never a refused lead.
     service: z.preprocess((value) => toContactServiceId(value) ?? undefined, z.string().optional()),
-    pageUrl: optionalTrimmedString(600),
-    referrer: optionalTrimmedString(600),
-    utm: utmSchema,
+    // First-touch attribution, only with a lead and only when the visitor has not refused
+    // cookies (src/lib/lead-contract.ts). Page addresses, GA client ids, gclids and page lists
+    // from an older page are unknown keys, dropped here.
     attribution: attributionSchema,
-    gaClientId: z.preprocess(
-      emptyToUndefined,
-      z
-        .string()
-        .trim()
-        .regex(/^\d{1,20}\.\d{1,20}$/)
-        .optional(),
-    ),
     turnstileToken: z.preprocess(
       emptyToUndefined,
       z.string().trim().min(1).optional(),
@@ -115,7 +125,33 @@ export const agentChatRequestSchema = z
   })
   .superRefine((value, ctx) => {
     const messages = value.messages ?? [];
-    if (!value.leadOnly && messages.length < 1) {
+    if (value.anonymousStart) {
+      if (value.leadOnly) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "anonymousStart excludes leadOnly", path: ["anonymousStart"] });
+      }
+      return;
+    }
+    if (value.leadOnly) {
+      // A lead only on an explicit request, with the details it needs.
+      if (!value.email) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "email required", path: ["email"] });
+      }
+      if (!value.leadIntent) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "leadIntent required", path: ["leadIntent"] });
+      }
+      if (value.leadIntent === "callback" && !value.phone) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "phone required for a callback", path: ["phone"] });
+      }
+      if (!value.name) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "name required", path: ["name"] });
+      }
+      // Asked from the conversation (the buttons appear after the first answer): it carries it.
+      if (!messages.some((message) => message.role === "user")) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "conversation required", path: ["messages"] });
+      }
+      return;
+    }
+    if (messages.length < 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "messages must include at least one item",
