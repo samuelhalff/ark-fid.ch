@@ -128,3 +128,10 @@ test("aucune capture ni rejeu d'événements dans le chargeur différé", () => 
   const loader = src("./defer-next-scripts.ts");
   assert.doesNotMatch(loader, /addEventListener|preventDefault|requestSubmit|dispatchEvent/);
 });
+
+test("contact : erreur persistante et accessible au clavier à côté du bouton de renvoi", () => {
+  const form = src("../components/ui/contact-form.tsx");
+  assert.match(form, /form\.setError\("root", \{ type: "send", message \}\)/);
+  assert.match(form, /ref=\{failureRef\} tabIndex=\{-1\} role="alert"[\s\S]{0,250}<ContactSubmit/);
+  assert.doesNotMatch(form, /useLazyToaster/);
+});
