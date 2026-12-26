@@ -272,7 +272,7 @@ const TEXT = {
       "- **Révisions** : une publication annulée ou corrigée après l'extraction peut modifier légèrement les chiffres. Chaque rapport conserve les chiffres de sa date d'extraction.",
     ].join("\n"),
     hCite: () => "## Citer ces données",
-    cite: (f, L, S, slug) => `Les journalistes et chercheurs peuvent reprendre ces chiffres en citant la source :\n\n> Ark Fiduciaire, « Créations d'entreprises à Genève et en Suisse romande, statistiques mensuelles », d'après la Feuille officielle suisse du commerce (FOSC), données de ${L.month}. ${articleUrl("fr", slug)}\n\nDonnées au format CSV : [historique complet](${PAGES.creations.csvHistory}) et [${L.month}](${PAGES.creations.csvMonth(f.T)}).`,
+    cite: (f, L, S, slug) => `Les journalistes et chercheurs peuvent reprendre ces chiffres en citant la source :\n\n> Ark Fiduciaire, « Créations d'entreprises à Genève et en Suisse romande, statistiques mensuelles », d'après la Feuille officielle suisse du commerce (FOSC), données de ${L.month}. ${articleUrl("fr", slug)}\n\nDonnées au format CSV : [historique complet](${PAGES.creations.csvHistory}) et [${L.month}](${PAGES.creations.csvMonth(f.T)}).\n\nPour Genève et Vaud, le [baromètre des entreprises](/fr/barometre-entreprises-geneve-vaud/) suit chaque mois depuis 2019 les inscriptions par forme juridique, les radiations et les faillites de sociétés comptées une fois par société.`,
     hSeeAlso: () => "## Voir aussi",
     seeAlso: () => [
       `- [Faillites à Genève et en Suisse romande : statistiques mensuelles](/ressources/articles/${PAGES.faillites.slug})`,
@@ -334,7 +334,7 @@ const TEXT = {
       "- **Revisions**: a publication cancelled or corrected after retrieval may slightly change the figures. Each report keeps the figures as of its retrieval date.",
     ].join("\n"),
     hCite: () => "## Cite this data",
-    cite: (f, L, S, slug) => `Journalists and researchers may use these figures with the following attribution:\n\n> Ark Fiduciaire, "New companies in Geneva and French-speaking Switzerland, monthly statistics", based on the Swiss Official Gazette of Commerce (SOGC), data for ${L.month}. ${articleUrl("en", slug)}\n\nData in CSV format: [full history](${PAGES.creations.csvHistory}) and [${L.month}](${PAGES.creations.csvMonth(f.T)}).`,
+    cite: (f, L, S, slug) => `Journalists and researchers may use these figures with the following attribution:\n\n> Ark Fiduciaire, "New companies in Geneva and French-speaking Switzerland, monthly statistics", based on the Swiss Official Gazette of Commerce (SOGC), data for ${L.month}. ${articleUrl("en", slug)}\n\nData in CSV format: [full history](${PAGES.creations.csvHistory}) and [${L.month}](${PAGES.creations.csvMonth(f.T)}).\n\nFor Geneva and Vaud, the [company barometer](/en/barometre-entreprises-geneve-vaud/) tracks monthly since 2019 new entries by legal form, deletions and company bankruptcies counted once per company.`,
     hSeeAlso: () => "## See also",
     seeAlso: () => [
       `- [Bankruptcies in Geneva and French-speaking Switzerland: monthly statistics](/ressources/articles/${PAGES.faillites.slug})`,
@@ -396,7 +396,7 @@ const TEXT = {
       "- **Revisionen**: Eine nach dem Abruf annullierte oder berichtigte Publikation kann die Zahlen leicht verändern. Jeder Bericht behält die Zahlen seines Abrufdatums.",
     ].join("\n"),
     hCite: () => "## Diese Daten zitieren",
-    cite: (f, L, S, slug) => `Journalistinnen, Journalisten und Forschende können diese Zahlen mit folgender Quellenangabe verwenden:\n\n> Ark Fiduciaire, „Firmengründungen in Genf und der Westschweiz, monatliche Statistik“, gestützt auf das Schweizerische Handelsamtsblatt (SHAB), Daten für ${L.month}. ${articleUrl("de", slug)}\n\nDaten im CSV-Format: [vollständige Zeitreihe](${PAGES.creations.csvHistory}) und [${L.month}](${PAGES.creations.csvMonth(f.T)}).`,
+    cite: (f, L, S, slug) => `Journalistinnen, Journalisten und Forschende können diese Zahlen mit folgender Quellenangabe verwenden:\n\n> Ark Fiduciaire, „Firmengründungen in Genf und der Westschweiz, monatliche Statistik“, gestützt auf das Schweizerische Handelsamtsblatt (SHAB), Daten für ${L.month}. ${articleUrl("de", slug)}\n\nDaten im CSV-Format: [vollständige Zeitreihe](${PAGES.creations.csvHistory}) und [${L.month}](${PAGES.creations.csvMonth(f.T)}).\n\nFür Genf und Waadt verfolgt das [Unternehmensbarometer](/de/barometre-entreprises-geneve-vaud/) seit 2019 monatlich Eintragungen nach Rechtsform, Löschungen und Firmenkonkurse, je Firma einmal gezählt.`,
     hSeeAlso: () => "## Siehe auch",
     seeAlso: () => [
       `- [Konkurse in Genf und der Westschweiz: monatliche Statistik](/ressources/articles/${PAGES.faillites.slug})`,
@@ -622,7 +622,7 @@ const FAILLITES_TEXT = {
       "- **Révisions** : une publication annulée ou corrigée après l'extraction peut modifier légèrement les chiffres.",
     ].join("\n"),
     hCite: () => "## Citer ces données",
-    cite: (b, L, S, slug) => `Les journalistes et chercheurs peuvent reprendre ces chiffres en citant la source :\n\n> Ark Fiduciaire, « Faillites à Genève et en Suisse romande, statistiques mensuelles », d'après la Feuille officielle suisse du commerce (FOSC), données de ${L.month}. ${articleUrl("fr", slug)}\n\nDonnées au format CSV : [historique complet](${PAGES.faillites.csvHistory}) et [${L.month}](${PAGES.faillites.csvMonth(b.T)}).`,
+    cite: (b, L, S, slug) => `Les journalistes et chercheurs peuvent reprendre ces chiffres en citant la source :\n\n> Ark Fiduciaire, « Faillites à Genève et en Suisse romande, statistiques mensuelles », d'après la Feuille officielle suisse du commerce (FOSC), données de ${L.month}. ${articleUrl("fr", slug)}\n\nDonnées au format CSV : [historique complet](${PAGES.faillites.csvHistory}) et [${L.month}](${PAGES.faillites.csvMonth(b.T)}).\n\nPour Genève et Vaud, le [baromètre des entreprises](/fr/barometre-entreprises-geneve-vaud/) suit chaque mois depuis 2019 les inscriptions par forme juridique, les radiations et les faillites de sociétés comptées une fois par société.`,
     hSeeAlso: () => "## Voir aussi",
     seeAlso: () => [
       `- [Créations d'entreprises à Genève et en Suisse romande : statistiques mensuelles](/ressources/articles/${PAGES.creations.slug})`,
@@ -680,7 +680,7 @@ const FAILLITES_TEXT = {
       "- **Revisions**: a publication cancelled or corrected after retrieval may slightly change the figures.",
     ].join("\n"),
     hCite: () => "## Cite this data",
-    cite: (b, L, S, slug) => `Journalists and researchers may use these figures with the following attribution:\n\n> Ark Fiduciaire, "Bankruptcies in Geneva and French-speaking Switzerland, monthly statistics", based on the Swiss Official Gazette of Commerce (SOGC), data for ${L.month}. ${articleUrl("en", slug)}\n\nData in CSV format: [full history](${PAGES.faillites.csvHistory}) and [${L.month}](${PAGES.faillites.csvMonth(b.T)}).`,
+    cite: (b, L, S, slug) => `Journalists and researchers may use these figures with the following attribution:\n\n> Ark Fiduciaire, "Bankruptcies in Geneva and French-speaking Switzerland, monthly statistics", based on the Swiss Official Gazette of Commerce (SOGC), data for ${L.month}. ${articleUrl("en", slug)}\n\nData in CSV format: [full history](${PAGES.faillites.csvHistory}) and [${L.month}](${PAGES.faillites.csvMonth(b.T)}).\n\nFor Geneva and Vaud, the [company barometer](/en/barometre-entreprises-geneve-vaud/) tracks monthly since 2019 new entries by legal form, deletions and company bankruptcies counted once per company.`,
     hSeeAlso: () => "## See also",
     seeAlso: () => [
       `- [New companies in Geneva and French-speaking Switzerland: monthly statistics](/ressources/articles/${PAGES.creations.slug})`,
@@ -738,7 +738,7 @@ const FAILLITES_TEXT = {
       "- **Revisionen**: Eine nach dem Abruf annullierte oder berichtigte Publikation kann die Zahlen leicht verändern.",
     ].join("\n"),
     hCite: () => "## Diese Daten zitieren",
-    cite: (b, L, S, slug) => `Journalistinnen, Journalisten und Forschende können diese Zahlen mit folgender Quellenangabe verwenden:\n\n> Ark Fiduciaire, „Konkurse in Genf und der Westschweiz, monatliche Statistik“, gestützt auf das Schweizerische Handelsamtsblatt (SHAB), Daten für ${L.month}. ${articleUrl("de", slug)}\n\nDaten im CSV-Format: [vollständige Zeitreihe](${PAGES.faillites.csvHistory}) und [${L.month}](${PAGES.faillites.csvMonth(b.T)}).`,
+    cite: (b, L, S, slug) => `Journalistinnen, Journalisten und Forschende können diese Zahlen mit folgender Quellenangabe verwenden:\n\n> Ark Fiduciaire, „Konkurse in Genf und der Westschweiz, monatliche Statistik“, gestützt auf das Schweizerische Handelsamtsblatt (SHAB), Daten für ${L.month}. ${articleUrl("de", slug)}\n\nDaten im CSV-Format: [vollständige Zeitreihe](${PAGES.faillites.csvHistory}) und [${L.month}](${PAGES.faillites.csvMonth(b.T)}).\n\nFür Genf und Waadt verfolgt das [Unternehmensbarometer](/de/barometre-entreprises-geneve-vaud/) seit 2019 monatlich Eintragungen nach Rechtsform, Löschungen und Firmenkonkurse, je Firma einmal gezählt.`,
     hSeeAlso: () => "## Siehe auch",
     seeAlso: () => [
       `- [Firmengründungen in Genf und der Westschweiz: monatliche Statistik](/ressources/articles/${PAGES.creations.slug})`,

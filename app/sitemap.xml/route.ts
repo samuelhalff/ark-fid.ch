@@ -6,6 +6,7 @@ import { teamMembers, getMemberSlug } from "@/src/lib/team";
 import { getArticle, getArticles, getIndexableLocalesForSlug } from "@/src/lib/articles";
 import lbaMeta from "@/src/lba/meta.json";
 import { MODELES_LASTMOD, MODELES_LOCALES, modeleSlugs } from "@/src/lib/modeles";
+import barometre from "@/public/assets/data/barometre/barometre-ge-vd.json";
 
 const BASE = "https://ark-fid.ch";
 const LBA_BASE = "https://lba.ark-fid.ch";
@@ -65,6 +66,12 @@ const servicePaths: PathEntry[] = [
   { path: "/services/immigration", date: "2026-12-24" },
 ];
 
+// Barometer (fr/en/de): lastmod = date the monthly data last changed
+// (public/assets/data/barometre/barometre-ge-vd.json, written by scripts/barometre/build.mjs).
+const dataPaths: PathEntry[] = [
+  { path: "/barometre-entreprises-geneve-vaud", date: barometre.updated, locales: ["fr", "en", "de"] },
+];
+
 // Free templates (src/data/modeles/<locale>.json): written in fr, en and de only.
 const modelePaths: PathEntry[] = ["/modeles", ...modeleSlugs().map((s) => `/modeles/${s}`)].map((path) => ({
   path,
@@ -116,6 +123,7 @@ function getSitemapPaths(sitemapLocales: readonly Locale[]) {
     ...staticPaths.map(toPathEntry),
     ...servicePaths.map(toPathEntry),
     ...modelePaths.map(toPathEntry),
+    ...dataPaths.map(toPathEntry),
     ...teamPaths.map(toPathEntry),
     ...ressourcesArticles,
   ] as SitemapPath[];
