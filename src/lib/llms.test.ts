@@ -15,6 +15,7 @@ import { formation, formationSummary } from "./formation.ts";
 import { buildAgentSystemPrompt } from "./agent/system-prompt.ts";
 import { llmsTxt } from "./llms.ts";
 import { llmsFullTxt } from "./llms-full.ts";
+import { PAGE_PATH as barometerPath } from "./barometre.ts";
 import { getModeles } from "./modeles.ts";
 import { PUBLIC_LOCALES, canonicalLinks, canonicalUrl, pageUrl, publicPages } from "./public-pages.ts";
 import { fillOfferTokens, offerPrice, offerStatement, payrollStatement } from "./offers.ts";
@@ -23,11 +24,12 @@ const txt = llmsTxt();
 const full = llmsFullTxt();
 
 /** Canonical URLs of the exported pages (built like the pages' canonical and hreflang), plus the article index
- *  and the free templates (/modeles/, same path in every language, trailing slash). */
+ *  the company barometer and the free templates (/modeles/, same path in every language, trailing slash). */
 const CANONICAL = new Set(
   PUBLIC_LOCALES.flatMap((l) => [
     ...publicPages(l).map((p) => p.url),
     pageUrl("/ressources/articles", l),
+    pageUrl(barometerPath, l),
     `https://ark-fid.ch/${l}/modeles/`,
     ...getModeles(l).templates.map((t) => `https://ark-fid.ch/${l}/modeles/${t.slug}/`),
   ]),

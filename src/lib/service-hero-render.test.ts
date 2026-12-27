@@ -281,7 +281,12 @@ test("the home scope lists the supported cards and a separate written-offer rout
     const doc = parseDocument(await new Response(stream).text());
     const descriptions = DomUtils.getElementsByTagName("dd", doc);
     assert.equal(descriptions.length, 2);
-    const labels = DomUtils.textContent(descriptions[0]).split(" · ");
+    const links = DomUtils.getElementsByTagName("a", descriptions[0]);
+    const { buildInternalUrl } = await import("./paths.ts");
+    const pages = ["payroll", "accounting", "domiciliation", "incorporation"];
+    assert.deepEqual(links.map(a => a.attribs.href), pages.map(page => buildInternalUrl(`/services/${page}`, locale)));
+    const labels = links.flatMap(a => DomUtils.textContent(a).split(" · "));
+    assert.ok(labels.every(name => name.trim().length > 0));
     assert.equal(new Set(labels).size, cardKeys.length);
     assert.ok(labels.includes("Pack Compta Starter"));
     assert.ok(DomUtils.textContent(descriptions[1]).trim());

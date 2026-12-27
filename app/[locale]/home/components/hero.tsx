@@ -32,9 +32,9 @@ const Hero = ({ locale, translations, facts, directAnswer, offer, estimate }: He
 
   return (
     <section className="mx-auto w-full max-w-[1240px] px-5 py-8 sm:px-8 lg:py-14">
-      <div className="grid items-center gap-5 lg:grid-cols-2 lg:gap-x-12">
-        <div className="min-w-0 lg:self-end">
-          <h1 className="text-balance text-4xl font-semibold leading-[1.04] tracking-tight text-foreground sm:text-6xl xl:text-[4.25rem]">
+      <div className="grid items-center gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-x-14 lg:gap-y-9">
+        <div className="min-w-0">
+          <h1 className="max-w-[14ch] text-balance text-4xl font-semibold leading-[1.04] tracking-tight text-foreground sm:text-6xl xl:text-[4.25rem]">
             {title}
             {subtitle ? (
               <>
@@ -81,12 +81,12 @@ const Hero = ({ locale, translations, facts, directAnswer, offer, estimate }: He
               </Link>
             </Button>
           </div>
+          <GoogleRating locale={currentLocale} className="mt-3 min-h-8 sm:mt-4" />
         </div>
-        <div className="lg:self-start">
+        <div className="min-w-0">{offer}</div>
+        <div className="min-w-0 border-t border-border pt-5 lg:col-span-2 lg:pt-6">
           {estimate}
-          <GoogleRating locale={currentLocale} className="mt-3 sm:mt-6" />
         </div>
-        <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">{offer}</div>
       </div>
       {facts && facts.length > 0 && (
         // One plain sentence instead of a three-figure row (fewer template motifs).

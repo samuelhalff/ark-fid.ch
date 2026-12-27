@@ -45,7 +45,6 @@ import { Textarea } from "@/src/components/ui/textarea";
 import { Turnstile } from "@/src/components/tax-questionnaire/Turnstile";
 import { useHydrated } from "@/src/lib/use-hydrated";
 import type { createContactFormSchema } from "@/src/lib/contact-form-schema";
-import { useLazyToaster } from "@/src/components/ui/lazy-toaster";
 import React from "react";
 import { CaretDown as ChevronDownIcon, CircleNotch } from "@/src/components/icons/lite-icons";
 
@@ -221,17 +220,6 @@ const ContactForm: FC<ContactFormProps> = ({
       return inner(values, context, options);
     };
   }, [strings.errors, strings.toasts.error]);
-  const toaster = useLazyToaster({
-    position: "top-center",
-    containerAriaLabel: strings.toasts.notifications,
-    toastOptions: {
-      style: {
-        marginTop: "1rem",
-      },
-    },
-    expand: true,
-    richColors: true,
-  });
 
   const hydrated = useHydrated();
   const form = useForm<FormValues>({
@@ -278,10 +266,17 @@ const ContactForm: FC<ContactFormProps> = ({
   // The optional fields start folded; an error on one of them unfolds them.
   const [detailsOpen, setDetailsOpen] = React.useState(false);
   const fieldErrors = form.formState.errors;
-  // Shown only when the lazily loaded checks or toasts could not be fetched.
+  // Keep the failure next to the retry action until the next attempt.
+  const failureRef = React.useRef<HTMLParagraphElement>(null);
   const formLevelError =
     fieldErrors.root?.message ||
     (fieldErrors as Record<string, FieldError | undefined>)[VALIDATION_UNAVAILABLE]?.message;
+  React.useEffect(() => {
+    if (!formLevelError || sending) return;
+    if (document.activeElement === document.body || formRef.current?.contains(document.activeElement)) {
+      failureRef.current?.focus();
+    }
+  }, [formLevelError, sending]);
   const optionalHasError = Boolean(
     fieldErrors.companyName || (!callback && fieldErrors.phone) || fieldErrors.foundViaDetail
   );
@@ -320,7 +315,6 @@ const ContactForm: FC<ContactFormProps> = ({
   const handleFormFocus = () => {
     if (formStartTracked.current) return;
     void loadValidation().catch(() => {});
-    toaster.preload();
     formStartTracked.current = true;
     setCheckStarted(true);
     trackEvent("contact_form_start", { form_id: "contact" });
@@ -405,10 +399,7 @@ const ContactForm: FC<ContactFormProps> = ({
           : failure === "rateLimited"
             ? strings.toasts.rateLimited
             : strings.toasts.error) || "Something went wrong.";
-      toaster.ready().then(
-        ({ toast }) => toast.error(message),
-        () => form.setError("root", { type: "send", message }),
-      );
+      form.setError("root", { type: "send", message });
     } finally {
       if (tokenSent) {
         tokenRef.current = "";
@@ -576,7 +567,6 @@ const ContactForm: FC<ContactFormProps> = ({
       <div className="flex items-center justify-center">
         <Card className={cn("w-full max-w-[1200px] min-w-0", cardClassName)}>
           <CardContent>
-            {toaster.element}
             {sent ? (
               <p
                 ref={sentRef}
@@ -826,7 +816,7 @@ const ContactForm: FC<ContactFormProps> = ({
                   />
                 ) : null}
                 {formLevelError ? (
-                  <p role="alert" className="text-sm text-destructive">
+                  <p ref={failureRef} tabIndex={-1} role="alert" className="scroll-mt-32 text-sm text-destructive">
                     {formLevelError}
                   </p>
                 ) : null}
