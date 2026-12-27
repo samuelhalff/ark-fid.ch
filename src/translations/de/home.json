@@ -4,6 +4,7 @@
         "Description": "Fiduziarische Betreuung in Genf und der Romandie. Buchhaltung, Steuern, Lohnadministration, Domizilierung und ERP-Beratung für Schweizer und internationale Unternehmen."
     },
     "Hero": {
+        "Eyebrow": "",
         "Title": "Treuhanddienste in Genf – Vertrauenspartner für KMU",
         "Description": "Fiduziarische Unterstützung mit schweizerischer Präzision und digitaler Effizienz für Buchhaltung, Steuern, Lohnwesen und Unternehmensführung von der Gründung bis zur Expansion.",
         "CTA": "Kontakt aufnehmen",
@@ -50,11 +51,11 @@
         ],
         "Quality": {
             "Title": "Arbeitsweise",
-            "Content": "Wir führen die Buchhaltung nach dem Obligationenrecht und, wenn Ihre Gesellschaft sie anwendet, nach Swiss GAAP FER oder IFRS. Jedes Dossier ist dokumentiert, damit Revisionsstelle und Behörden die Belege fristgerecht erhalten."
+            "Content": "Wir führen die Buchhaltung nach dem Obligationenrecht und, wenn Ihre Gesellschaft sie anwendet, nach Swiss GAAP FER oder IFRS. Die Belege sind so abgelegt, dass Revisionsstelle und Behörden sie fristgerecht erhalten."
         },
         "Innovation": {
             "Title": "Technologiegetriebene Lösungen",
-            "Content": "Wir setzen Odoo und KI-Werkzeuge für wiederkehrende Arbeiten ein: Belegerfassung, Bankabstimmungen, Dashboards. Ihr Dossier betreut weiterhin eine Person im Team, die Sie kennen."
+            "Content": "Odoo und KI-Werkzeuge übernehmen die wiederkehrenden Arbeiten: Belegerfassung, Bankabstimmungen, Dashboards. Ihr Dossier betreut eine Person im Team, die Sie kennen."
         }
     },
     "FAQ": {

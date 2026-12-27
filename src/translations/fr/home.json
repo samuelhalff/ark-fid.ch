@@ -4,6 +4,7 @@
         "Description": "Soutien fiduciaire expert à Genève et en Suisse romande. Comptabilité, fiscalité, salaires, domiciliation et accompagnement ERP pour aider les entreprises suisses et internationales à rester conformes et à croître sereinement."
     },
     "Hero": {
+        "Eyebrow": "Fiduciaire à Genève",
         "Title": "Comptabilité, fiscalité, tranquillité.",
         "Description": "Une fiduciaire genevoise complète, exécutée avec précision suisse et la vitesse des outils numériques modernes pour accompagner PME, entrepreneurs et familles.",
         "CTA": "Nous contacter",
@@ -56,11 +57,11 @@
         ],
         "Quality": {
             "Title": "Méthode de travail",
-            "Content": "Nous tenons les comptes selon le Code des obligations et, lorsque votre société les applique, selon Swiss GAAP FER ou IFRS. Chaque dossier est documenté pour que l'organe de révision et les autorités disposent des pièces dans les délais."
+            "Content": "Les comptes sont tenus selon le Code des obligations et, lorsque votre société les applique, selon Swiss GAAP FER ou IFRS. Les pièces sont classées pour parvenir à temps à l'organe de révision et aux autorités."
         },
         "Innovation": {
             "Title": "Solutions technologiques",
-            "Content": "Nous utilisons Odoo et des outils d'IA pour les tâches répétitives : saisie des pièces, rapprochements bancaires, tableaux de bord. Le suivi de votre dossier reste assuré par une personne de l'équipe, que vous connaissez."
+            "Content": "Odoo et des outils d'IA prennent en charge les tâches répétitives : saisie des pièces, rapprochements bancaires, tableaux de bord. Une personne de l'équipe, que vous connaissez, suit votre dossier."
         }
     },
     "FAQ": {
