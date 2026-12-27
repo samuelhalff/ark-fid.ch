@@ -176,23 +176,6 @@ test("all service heroes rank contextual links by registry card, including payro
   }
 });
 
-test("the static example links its monthly and first-year prices to the full accounting terms", async () => {
-  const { default: EstimateExample } = await import("../components/agent/estimate-example.tsx");
-  for (const locale of LOCALES) {
-    const t = await getTranslations(locale, "agent");
-    const stream = await renderToReadableStream(createElement(EstimateExample, { locale }));
-    const html = await new Response(stream).text();
-    const content = DomUtils.textContent(parseDocument(html));
-    const scope = getOfferScope("accounting", locale)!;
-    assert.ok(content.includes(t("Example")) && content.includes(t("ExampleQuestion")));
-    assert.equal(content.split(offerPrice("accountingStarter", locale)).length, 2);
-    assert.ok(content.includes(starterFirstYearTotal(locale)) && content.includes(VAT_EXCLUDED[locale]));
-    for (const line of [...scope.excluded, scope.note!]) assert.ok(!content.includes(line), line);
-    assert.match(html, /href="[^"]+#offer-scope-accounting"/);
-    assert.doesNotMatch(html, /<form|<button|<input|<details/);
-  }
-});
-
 test("lazy and direct contact forms guard early activation without dimming the button", async () => {
   const { default: InlineForm } = await import("../components/ui/lazy-contact-form.tsx");
   const { default: ContactForm } = await import("../components/ui/contact-form.tsx");

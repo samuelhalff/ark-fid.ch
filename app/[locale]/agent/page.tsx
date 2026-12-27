@@ -2,7 +2,6 @@ import { PriceQualification } from "@/src/components/agent/estimate-scope";
 import { servicePriceCard } from "@/src/lib/agent/fees";
 import { toContactServiceId } from "@/src/lib/contact-service";
 import { SERVICE_PAGES } from "@/src/lib/service-pages";
-import EstimateExample from "@/src/components/agent/estimate-example";
 import { headers } from "next/headers";
 import { Metadata } from "next";
 import StructuredData from "@/src/components/seo/StructuredData";
@@ -180,8 +179,8 @@ export default async function AgentPage(props: {
       <div className="agent-page-dim" aria-hidden="true" />
       <div className="agent-page-content group/chat">
         <StructuredData nonce={nonce} data={[breadcrumbJsonLd, softwareAppJsonLd, serviceJsonLd]} />
-        <div className="mx-auto grid w-full max-w-[1240px] items-start gap-6 pb-12 pt-8 lg:grid-cols-[1.2fr_1fr] lg:pt-14 has-[[role=log]:not([hidden])]:block">
-          <div className="min-w-0">
+        <div className="mx-auto w-full max-w-[1240px] pb-12 pt-8 lg:pt-14">
+          <div className="min-w-0 max-w-[52rem] group-has-[[role=log]:not([hidden])]/chat:max-w-none">
             <div className="px-5 sm:px-8">
               <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
                 {t(tailored ? "EstimateTitle" : "Title")}
@@ -197,9 +196,6 @@ export default async function AgentPage(props: {
               service={service}
               contextTitle={contextTitle}
             />
-          </div>
-          <div className="px-5 sm:px-8 lg:pl-0 group-has-[[role=log]:not([hidden])]/chat:hidden">
-            <EstimateExample locale={locale} />
           </div>
         </div>
       </div>
