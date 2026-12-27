@@ -509,6 +509,7 @@ Keys are available in French, English, German, Spanish and Portuguese.
 - `contact.Form.Loading` explains an early activation. `contact.Form.MessageHelp`, `AccountingHelp`, `PayrollHelp`, `OutsourcingHelp` and `CallbackHelp` guide the message by subject and intent.
 - `agent.Scope` names the services with indicative prices. `agent.Tailored` describes guidance for other mandates.
 - `agent.Example` and `agent.ExampleQuestion` were removed with the static assistant example (27 Dec 2026).
+- `faq.More` labels the folded questions of the home FAQ. `home.Hero.Facts` was removed with the hero sentence (27 Dec 2026).
 - `accounting.Hero.Location` explains how the Geneva office serves clients in Vaud.
 
 ### R9 review follow-up (fr, en, de, es, pt)

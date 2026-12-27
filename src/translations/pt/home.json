@@ -13,24 +13,7 @@
         "OdooBadge": "Soluções digitais e ERP",
         "OdooListingBadge": "Odoo Official Partner",
         "ImageAlt": "Profissionais da Ark Fiduciaire a prestar serviços fiduciários, contabilísticos e fiscais a empresas suíças",
-        "ScrollHint": "Descobrir mais",
-        "Facts": {
-            "Implantation": {
-                "Label": "// Localização",
-                "Value": "Genebra",
-                "Sub": "Presença na Suíça romanda para PMEs suíças e empresas internacionais."
-            },
-            "Expertises": {
-                "Label": "// Serviços",
-                "Value": "Contab. · Fiscal · RH",
-                "Sub": "Contabilidade, fiscalidade, salários, corporate, domiciliação e ERP."
-            },
-            "Solutions": {
-                "Label": "// Tecnologia",
-                "Value": "Odoo · IA",
-                "Sub": "Usamos o Odoo e a IA para automatizar tarefas repetitivas."
-            }
-        }
+        "ScrollHint": "Descobrir mais"
     },
     "Services": {
         "Eyebrow": "Serviços",

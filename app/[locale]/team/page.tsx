@@ -64,6 +64,13 @@ export default async function TeamPage(
     const value = tBios(key) as string;
     return value && value !== key ? value : fallback;
   };
+  // Bar admission and diplomas (team-details.json), as on the member pages.
+  const tDetails = await getTranslations(locale, "team-details");
+  const qualifications = (slug: string, member: (typeof teamMembers)[number]) =>
+    (["credentials", "education"] as const).flatMap((field) => {
+      const value = tDetails(`Details.${slug}.${field}`) as unknown;
+      return Array.isArray(value) ? (value as string[]) : member[field] ?? [];
+    }).slice(0, 2);
   const nonce = (await headers()).get("x-nonce") || undefined;
   const baseUrl = "https://ark-fid.ch";
   const localePrefix = params?.locale ? `/${params.locale}` : "/fr";
@@ -171,6 +178,7 @@ export default async function TeamPage(
         {orderedTeamMembers.map((member, index) => {
           const slug = getMemberSlug(member);
           const bioShort = localBio(slug, member.bioShort);
+          const titles = qualifications(slug, member);
           return (
             <Reveal key={member.name} delay={Math.min(index * 0.05, 0.25)}>
               <Link
@@ -214,6 +222,11 @@ export default async function TeamPage(
                         {(t(`Role.${member.role}`) as string) || member.role}
                       </p>
                     </div>
+                    {titles.length ? (
+                      <ul className="text-sm font-medium leading-6 text-foreground">
+                        {titles.map((title) => <li key={title}>{title}</li>)}
+                      </ul>
+                    ) : null}
                     {bioShort ? (
                       <p className="text-sm leading-6 text-muted-foreground">
                         {bioShort}

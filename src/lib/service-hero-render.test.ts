@@ -256,22 +256,30 @@ test("Italian is a team language only, for both customer service channels", () =
   for (const channel of org.contactPoint) assert.deepEqual(channel.availableLanguage, LOCALES);
 });
 
-test("the home scope lists the supported cards and a separate written-offer route", async () => {
+test("the home price list shows every published price, excluding VAT, and the written-offer route", async () => {
   const { EstimateScope } = await import("../components/agent/estimate-scope.tsx");
   const { cardKeys } = await import("./agent/fees.ts");
   for (const locale of LOCALES) {
     const stream = await renderToReadableStream(createElement(EstimateScope, { locale }));
     const doc = parseDocument(await new Response(stream).text());
-    const descriptions = DomUtils.getElementsByTagName("dd", doc);
-    assert.equal(descriptions.length, 2);
-    const links = DomUtils.getElementsByTagName("a", descriptions[0]);
+    const rows = DomUtils.getElementsByTagName("li", doc);
     const { buildInternalUrl } = await import("./paths.ts");
-    const pages = ["payroll", "accounting", "domiciliation", "incorporation"];
-    assert.deepEqual(links.map(a => a.attribs.href), pages.map(page => buildInternalUrl(`/services/${page}`, locale)));
-    const labels = links.flatMap(a => DomUtils.textContent(a).split(" · "));
-    assert.ok(labels.every(name => name.trim().length > 0));
-    assert.equal(new Set(labels).size, cardKeys.length);
-    assert.ok(labels.includes("Pack Compta Starter"));
-    assert.ok(DomUtils.textContent(descriptions[1]).trim());
+    // One row per service; company formation covers two price cards.
+    assert.equal(rows.length, cardKeys.length - 1);
+    const expected = {
+      accounting: [offerPrice("accountingStarter", locale), starterFirstYearTotal(locale), formatChf(FEES.fileOpening, locale), String(STARTER_ENTRIES_PER_YEAR)],
+      payroll: [formatChf(FEES.payrollPerEmployeeMonth, locale)],
+      domiciliation: [offerPrice("domiciliation", locale)],
+      incorporation: [offerPrice("sarlFormation", locale), offerPrice("saFormation", locale)],
+    };
+    const links = rows.map(row => DomUtils.getElementsByTagName("a", row)[0]);
+    assert.deepEqual(links.map(a => a.attribs.href), Object.keys(expected).map(page => buildInternalUrl(`/services/${page}`, locale)));
+    Object.values(expected).forEach((prices, i) => {
+      for (const price of prices) assert.ok(DomUtils.textContent(rows[i]).includes(price), `${locale}: ${price}`);
+    });
+    assert.ok(DomUtils.textContent(links[0]).includes("Pack Compta Starter"));
+    const [heading, , other] = DomUtils.getElementsByTagName("p", doc).map(p => DomUtils.textContent(p));
+    assert.ok(heading.includes(VAT_EXCLUDED[locale]));
+    assert.ok(other.trim());
   }
 });

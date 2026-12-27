@@ -34,7 +34,14 @@ export default async function FAQ() {
       {/* No "last updated" date: none is recorded for these answers, and the
           render date would claim a revision that did not happen. */}
 
-      <FaqList entries={faq.entries} className="mx-auto mt-8 max-w-4xl" />
+      <FaqList entries={faq.entries.slice(0, faq.firstCount)} className="mx-auto mt-8 max-w-4xl" />
+      {/* Native disclosure: the folded answers stay in the HTML. */}
+      <details className="mx-auto max-w-4xl">
+        <summary className="inline-flex min-h-12 cursor-pointer items-center py-3 text-sm font-medium underline underline-offset-4">
+          {faq.more} ({faq.entries.length - faq.firstCount})
+        </summary>
+        <FaqList entries={faq.entries.slice(faq.firstCount)} />
+      </details>
     </div>
   );
 }

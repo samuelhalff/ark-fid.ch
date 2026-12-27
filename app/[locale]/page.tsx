@@ -42,23 +42,6 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
     "Hero.CTA": agentT("WrittenOffer"),
     "Hero.SecondaryCTA": agentT("Action"),
   };
-  const heroFacts = [
-    {
-      label: homeT("Hero.Facts.Implantation.Label") as string,
-      value: homeT("Hero.Facts.Implantation.Value") as string,
-      sub: homeT("Hero.Facts.Implantation.Sub") as string,
-    },
-    {
-      label: homeT("Hero.Facts.Expertises.Label") as string,
-      value: homeT("Hero.Facts.Expertises.Value") as string,
-      sub: homeT("Hero.Facts.Expertises.Sub") as string,
-    },
-    {
-      label: homeT("Hero.Facts.Solutions.Label") as string,
-      value: homeT("Hero.Facts.Solutions.Value") as string,
-      sub: homeT("Hero.Facts.Solutions.Sub") as string,
-    },
-  ];
   const tFooter = await getTranslations(activeLocale, "footer");
   const strings = buildContactFormStrings(activeLocale, t, tFooter);
   const trustItems = [
@@ -87,7 +70,6 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
         <Hero
           locale={activeLocale}
           translations={heroTranslations}
-          facts={heroFacts}
           directAnswer={directAnswer}
           estimate={<EstimateScope locale={activeLocale} />}
         />
@@ -137,11 +119,11 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
       <section id="about">
         <About />
       </section>
-      <FAQ />
       <Testimonials />
       <section id="contact" className="mx-auto w-full max-w-3xl scroll-mt-24 px-5 pb-12 sm:px-8">
         <ContactForm locale={activeLocale} strings={strings} />
       </section>
+      <FAQ />
     </div>
   );
 }

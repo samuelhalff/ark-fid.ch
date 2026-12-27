@@ -4,19 +4,44 @@ import {
   starterHeadline, STARTER_ENTRIES_PER_YEAR, VAT_EXCLUDED,
 } from "@/src/lib/offers";
 
+type Localized = Record<Locale, string>;
+
+/** Units and terms shared by the services directory and the home price list. */
+export const PAYROLL_UNIT: Localized = {
+  fr: "par employé et par mois", en: "per employee per month", de: "pro Person und Monat",
+  es: "por empleado y mes", pt: "por pessoa e por mês",
+};
+export const DOMICILE_UNIT: Localized = {
+  fr: "par année civile", en: "per calendar year", de: "pro Kalenderjahr",
+  es: "por año natural", pt: "por ano civil",
+};
+export const FORMATION_TERMS: Localized = {
+  fr: "Notaire inclus, registre en sus", en: "Notary included, registry fees extra",
+  de: "Inkl. Notar, zzgl. Registergebühren", es: "Notario incluido, registro aparte",
+  pt: "Notário incluído, registo à parte",
+};
+/** "Sàrl CHF … · SA CHF …" */
+export const formationPrices = (locale: Locale) =>
+  `${locale === "de" ? "GmbH" : "Sàrl"} ${offerPrice("sarlFormation", locale)} · ${locale === "de" ? "AG" : "SA"} ${offerPrice("saFormation", locale)}`;
+
 /** Both figures exclude VAT. The first year includes the one-off opening fee. */
-export function StarterPreview({ locale }: { locale: Locale }) {
+export function starterTerms(locale: Locale): [month: string, year: string, terms: string] {
   const price = offerPrice("accountingStarter", locale);
   const total = starterFirstYearTotal(locale);
   const opening = formatChf(FEES.fileOpening, locale);
   const limit = STARTER_ENTRIES_PER_YEAR;
-  const [month, year, terms] = {
+  const text: Record<Locale, [string, string, string]> = {
     fr: [`Dès ${price}/mois`, `1re année dès ${total}`, `dont ${opening} d’ouverture · jusqu’à ${limit} écritures/an`],
     en: [`From ${price}/month`, `First year from ${total}`, `including the ${opening} opening fee · up to ${limit} entries/year`],
     de: [`Ab ${price}/Monat`, `Erstes Jahr ab ${total}`, `inkl. ${opening} Dossiereröffnung · bis zu ${limit} Buchungen/Jahr`],
     es: [`Desde ${price}/mes`, `Primer año desde ${total}`, `incluye ${opening} de apertura · hasta ${limit} asientos/año`],
     pt: [`Desde ${price}/mês`, `Primeiro ano desde ${total}`, `inclui ${opening} de abertura · até ${limit} lançamentos/ano`],
-  }[locale];
+  };
+  return text[locale];
+}
+
+export function StarterPreview({ locale }: { locale: Locale }) {
+  const [month, year, terms] = starterTerms(locale);
   return (
     <span className="grid">
       <strong>{month} · {VAT_EXCLUDED[locale]}</strong>
@@ -31,33 +56,17 @@ export function DirectoryPrice({ href, locale, quote }: { href: string; locale: 
   switch (href) {
     case "/services/accounting":
       return <StarterPreview locale={locale} />;
-    case "/services/payroll": {
-      const unit = {
-        fr: "par employé et par mois", en: "per employee per month", de: "pro Person und Monat",
-        es: "por empleado y mes", pt: "por pessoa e por mês",
-      }[locale];
-      return <>{formatChf(FEES.payrollPerEmployeeMonth, locale)} {unit} · {vat}</>;
-    }
-    case "/services/incorporation": {
-      const terms = {
-        fr: "Notaire inclus, registre en sus", en: "Notary included, registry fees extra",
-        de: "Inkl. Notar, zzgl. Registergebühren", es: "Notario incluido, registro aparte",
-        pt: "Notário incluído, registo à parte",
-      }[locale];
+    case "/services/payroll":
+      return <>{formatChf(FEES.payrollPerEmployeeMonth, locale)} {PAYROLL_UNIT[locale]} · {vat}</>;
+    case "/services/incorporation":
       return (
         <>
-          {locale === "de" ? "GmbH" : "Sàrl"} {offerPrice("sarlFormation", locale)} · {locale === "de" ? "AG" : "SA"} {offerPrice("saFormation", locale)}
-          <span className="block text-xs font-normal">{terms} · {vat}</span>
+          {formationPrices(locale)}
+          <span className="block text-xs font-normal">{FORMATION_TERMS[locale]} · {vat}</span>
         </>
       );
-    }
-    case "/services/domiciliation": {
-      const unit = {
-        fr: "par année civile", en: "per calendar year", de: "pro Kalenderjahr",
-        es: "por año natural", pt: "por ano civil",
-      }[locale];
-      return <>{offerPrice("domiciliation", locale)} {unit} · {vat}</>;
-    }
+    case "/services/domiciliation":
+      return <>{offerPrice("domiciliation", locale)} {DOMICILE_UNIT[locale]} · {vat}</>;
     default:
       return <>{quote}</>;
   }
