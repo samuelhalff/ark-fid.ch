@@ -5,7 +5,6 @@ import { getHomeFaq } from "@/src/lib/page-faq";
 import { buildFAQPage } from "@/src/lib/structuredData";
 import StructuredData from "@/src/components/seo/StructuredData";
 import SectionHeading from "@/src/components/site/section-heading";
-import Reveal from "@/src/components/motion/reveal";
 import FaqList from "@/src/components/site/faq-list";
 
 /**
@@ -24,13 +23,13 @@ export default async function FAQ() {
       className="mx-auto w-full max-w-[1240px] px-5 py-10 sm:px-8 lg:py-14"
     >
       <StructuredData nonce={nonce} data={buildFAQPage(faq.entries)} />
-      <Reveal className="max-w-4xl mx-auto">
+      <div className="max-w-4xl mx-auto">
         <SectionHeading
           eyebrow="FAQ"
           title={tidyTitle(faq.title)}
           description={faq.subtitle}
         />
-      </Reveal>
+      </div>
       {/* No "last updated" date: none is recorded for these answers, and the
           render date would claim a revision that did not happen. */}
 

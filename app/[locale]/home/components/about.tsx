@@ -4,7 +4,6 @@ import { homeAboutParagraphs } from "@/src/lib/home-content";
 import ContextualLinksServer from "@/src/components/ui/contextual-links-server";
 import SectionHeading from "@/src/components/site/section-heading";
 import StructuredCopy from "@/src/components/site/structured-copy";
-import Reveal from "@/src/components/motion/reveal";
 
 export default async function About() {
   const locale: Locale = await getCurrentLocale();
@@ -17,23 +16,23 @@ export default async function About() {
   return (
     <section className="mx-auto flex w-full flex-col items-center max-w-[1240px] border-b border-border bg-background px-5 py-10 sm:px-8 lg:py-14">
       <div className="w-full max-w-[1240px]">
-        <Reveal className="mb-8 max-w-3xl">
+        <div className="mb-8 max-w-3xl">
           <SectionHeading
             eyebrow={(t("About.Eyebrow") as string) || (t("About.Title") as string)}
             title={tidyTitle(t("About.Title") as string)}
             align="left"
           />
-        </Reveal>
+        </div>
 
         <div className="w-full space-y-10 text-left">
           {content.length ? (
-            <Reveal>
+            <div>
               <StructuredCopy paragraphs={content} locale={locale} />
-            </Reveal>
+            </div>
           ) : null}
 
           <div className="grid gap-8 md:grid-cols-2 lg:gap-12">
-            <Reveal className="space-y-4 border-t border-border pt-5 text-left">
+            <div className="space-y-4 border-t border-border pt-5 text-left">
               <h3 className="text-2xl font-semibold leading-tight tracking-tight">
                 {tidyTitle(t("About.Quality.Title") as string)}
               </h3>
@@ -42,11 +41,11 @@ export default async function About() {
                   {(t("About.Quality.Content") as unknown) as string}
                 </ContextualLinksServer>
               </div>
-            </Reveal>
+            </div>
 
-            <Reveal
+            <div
               className="space-y-4 border-t border-border pt-5 text-left"
-              delay={0.08}
+             
             >
               <h3 className="text-2xl font-semibold leading-tight tracking-tight">
                 {tidyTitle(t("About.Innovation.Title") as string)}
@@ -56,7 +55,7 @@ export default async function About() {
                   {(t("About.Innovation.Content") as unknown) as string}
                 </ContextualLinksServer>
               </div>
-            </Reveal>
+            </div>
           </div>
         </div>
       </div>

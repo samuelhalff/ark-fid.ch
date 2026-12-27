@@ -3,7 +3,6 @@ import { getTranslations, getCurrentLocale, type Locale } from "@/src/lib/i18n";
 import { tidyTitle } from "@/src/lib/typography";
 import GoogleReviewsBadge from "@/src/components/ui/google-reviews-badge";
 import SectionHeading from "@/src/components/site/section-heading";
-import Reveal from "@/src/components/motion/reveal";
 import { GOOGLE_PROFILE_URL } from "@/src/lib/google-rating";
 import { GOOGLE_REVIEWS, type ReviewLocale } from "@/src/lib/google-reviews";
 
@@ -64,29 +63,29 @@ export default async function Testimonials() {
       aria-labelledby="testimonials-heading"
     >
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-        <Reveal className="mb-12 max-w-4xl" delay={0.04}>
+        <div className="mb-12 max-w-4xl">
           <SectionHeading
             align="left"
             titleId="testimonials-heading"
             eyebrow={eyebrow}
             title={tidyTitle(title)}
           />
-        </Reveal>
+        </div>
       </div>
 
-      <Reveal delay={0.08}>
+      <div>
         <TestimonialsCarousel
           testimonials={items}
           label={title}
           readMore={readMore}
           readLess={readLess}
         />
-      </Reveal>
+      </div>
 
       {/* Google Reviews badge — social proof */}
-      <Reveal className="flex justify-center mt-8" delay={0.1}>
+      <div className="flex justify-center mt-8">
         <GoogleReviewsBadge locale={locale} />
-      </Reveal>
+      </div>
     </section>
   );
 }

@@ -5,7 +5,6 @@ import { buildInternalUrl } from "@/src/lib/paths";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { tidyTitle } from "@/src/lib/typography";
 import SectionHeading from "@/src/components/site/section-heading";
-import Reveal from "@/src/components/motion/reveal";
 import { ArrowUpRight as ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
 
 interface ServicesProps {
@@ -37,7 +36,7 @@ const Services = async ({
     >
       <div className="mx-auto w-full max-w-[1240px]">
         {showHeading && (
-          <Reveal className="grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.7fr)] md:items-end">
+          <div className="grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.7fr)] md:items-end">
             <SectionHeading
               eyebrow={tHome("Services.Eyebrow") !== tHome("Services.Title") ? tHome("Services.Eyebrow") as string : undefined}
               title={tidyTitle(tHome("Services.Title") as string)}
@@ -49,13 +48,13 @@ const Services = async ({
                 {tHome("Services.Subtitle")}
               </p>
             ) : null}
-          </Reveal>
+          </div>
         )}
         <div className={`grid grid-cols-1 gap-x-12 lg:grid-cols-2 ${showHeading ? "mt-5 sm:mt-8" : "auto-rows-fr"}`}>
           {services.map((service) => {
             const headingId = `service-card-${service.titleKey.replace(/\./g, "-")}`;
             return (
-              <Reveal key={service.titleKey} className="h-full border-b border-border">
+              <div key={service.titleKey} className="h-full border-b border-border">
                 <Link
                   href={buildInternalUrl(service.href, currentLocale)}
                   prefetch={false}
@@ -79,7 +78,7 @@ const Services = async ({
                     </p>
                   )}
                 </Link>
-              </Reveal>
+              </div>
             );
           })}
         </div>
