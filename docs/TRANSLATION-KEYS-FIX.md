@@ -508,7 +508,7 @@ Keys are available in French, English, German, Spanish and Portuguese.
 - `contact.Form.LoadError` explains a failed download and offers a retry or a call. `contact.Form.NoScript` introduces the phone and email links when JavaScript is off.
 - `contact.Form.Loading` explains an early activation. `contact.Form.MessageHelp`, `AccountingHelp`, `PayrollHelp`, `OutsourcingHelp` and `CallbackHelp` guide the message by subject and intent.
 - `agent.Scope` names the services with indicative prices. `agent.Tailored` describes guidance for other mandates.
-- `agent.Example` and `agent.ExampleQuestion` label a static illustration. The two amounts come from `StarterPreview` and the offers registry. The link opens the full accounting terms. It never starts a conversation.
+- `agent.Example` and `agent.ExampleQuestion` were removed with the static assistant example (27 Dec 2026).
 - `accounting.Hero.Location` explains how the Geneva office serves clients in Vaud.
 
 ### R9 review follow-up (fr, en, de, es, pt)

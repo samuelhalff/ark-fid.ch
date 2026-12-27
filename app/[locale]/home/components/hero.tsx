@@ -18,11 +18,10 @@ interface HeroProps {
   facts?: HeroFact[];
   /** Approved identity sentence shown under the H1 (direct answer). */
   directAnswer?: string;
-  offer: React.ReactNode;
   estimate: React.ReactNode;
 }
 
-const Hero = ({ locale, translations, facts, directAnswer, offer, estimate }: HeroProps) => {
+const Hero = ({ locale, translations, facts, directAnswer, estimate }: HeroProps) => {
   const currentLocale = (locale || "fr") as string;
   const t = (key: string) => translations?.[key] || key; // fallback to key if translation missing
   const localePrefix = currentLocale ? `/${currentLocale}` : "/fr";
@@ -32,9 +31,9 @@ const Hero = ({ locale, translations, facts, directAnswer, offer, estimate }: He
 
   return (
     <section className="mx-auto w-full max-w-[1240px] px-5 py-8 sm:px-8 lg:py-14">
-      <div className="grid items-center gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-x-14 lg:gap-y-9">
+      <div className="grid gap-6 lg:gap-9">
         <div className="min-w-0">
-          <h1 className="max-w-[14ch] text-balance text-4xl font-semibold leading-[1.04] tracking-tight text-foreground sm:text-6xl xl:text-[4.25rem]">
+          <h1 className="max-w-[20ch] text-balance text-4xl font-semibold leading-[1.04] tracking-tight text-foreground sm:text-6xl xl:text-[4.25rem]">
             {title}
             {subtitle ? (
               <>
@@ -83,8 +82,7 @@ const Hero = ({ locale, translations, facts, directAnswer, offer, estimate }: He
           </div>
           <GoogleRating locale={currentLocale} className="mt-3 min-h-8 sm:mt-4" />
         </div>
-        <div className="min-w-0">{offer}</div>
-        <div className="min-w-0 border-t border-border pt-5 lg:col-span-2 lg:pt-6">
+        <div className="min-w-0 border-t border-border pt-5 lg:pt-6">
           {estimate}
         </div>
       </div>
