@@ -15,7 +15,7 @@ const canonicalLocale: Locale = "fr";
 // French translation file, git history), never the build date. Update the
 // page's date in the same commit as a substantive content change.
 // Team member pages: src/translations/fr/team-bios.json and team-details.json.
-const TEAM_LASTMOD = "2026-12-24"; // team-details.json, team-bios.json (member FAQs)
+const TEAM_LASTMOD = "2026-12-27"; // team-details.json, team-bios.json (member FAQs, short bios)
 
 function getPlaceholderLocales(): Set<string> {
   const raw = process.env.PLACEHOLDER_LOCALES || "";
@@ -37,7 +37,7 @@ const staticPaths: PathEntry[] = [
   { path: "/services", date: "2026-12-25" }, // services.json, Starter and contact form
   { path: "/ressources", date: "2026-12-25" }, // ressources.json, article summaries
   { path: "/ressources/articles", date: "2026-12-22" }, // ressources.json (article index)
-  { path: "/contact", date: "2026-12-25" }, // contact and estimate options
+  { path: "/contact", date: "2026-12-27" }, // contact and estimate options
   { path: "/agent", date: "2026-12-25" }, // agent.json, estimate and written offer
   { path: "/team", date: "2026-12-27" }, // team.json, team-bios.json, team-details.json (qualifications on the list)
   { path: "/partners", date: "2026-11-23" }, // partners.json

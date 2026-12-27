@@ -4,8 +4,8 @@
     "Role": {
         "Partner": "Partner",
         "ManagingPartner": "Geschäftsführender Partner",
-        "Tax": "Steuern",
-        "ProjectManager": "Projektleitung",
+        "Tax": "Steuerexperte",
+        "ProjectManager": "Projektmanagerin",
         "OfficeManager": "Büroleitung",
         "SeniorAccountant": "Senior-Buchhalter",
         "Associate": "Mitarbeiterin"

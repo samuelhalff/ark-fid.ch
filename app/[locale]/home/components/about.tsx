@@ -13,6 +13,7 @@ export default async function About() {
   // Paragraphs kept on the home page (shared with /llms-full.txt): see
   // HOME_ABOUT_PARAGRAPHS; the two cards below carry the section.
   const content = homeAboutParagraphs(t("About.Content"));
+  const reasons = (t("About.Reasons") as unknown) as string[];
 
   return (
     <section className="mx-auto flex w-full flex-col items-center max-w-[1240px] border-b border-border bg-background px-5 py-10 sm:px-8 lg:py-14">
@@ -31,6 +32,14 @@ export default async function About() {
               <StructuredCopy paragraphs={content} locale={locale} />
             </div>
           ) : null}
+
+          <ul className="grid gap-4 md:grid-cols-3 md:gap-8">
+            {reasons.map((reason) => (
+              <li key={reason} className="border-l-2 border-brand pl-3 text-base leading-7 text-foreground">
+                {reason}
+              </li>
+            ))}
+          </ul>
 
           <PartnerStrip locale={locale} />
 

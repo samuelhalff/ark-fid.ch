@@ -49,13 +49,18 @@
             "Wir klären, wer welche Aufgabe betreut und welche Fristen anstehen.",
             "Ark Fiduciaire wählen bedeutet, sich mit einer Treuhandfirma zusammenzuschliessen, die Schweizer Präzision, innovative Werkzeuge und menschliche Unterstützung verbindet. Wir übernehmen Buchhaltung, Steuern, Lohnwesen und Unternehmensadministration, damit Sie sich auf Strategie, Ihre Kunden und nachhaltiges Wachstum konzentrieren können."
         ],
+        "Reasons": [
+            "Alle vier Partner haben das Genfer Anwaltspatent.",
+            "Unsere Richtpreise sind veröffentlicht: Buchhaltung, Lohnbuchhaltung, Domizilierung und Firmengründung.",
+            "Eine Person aus dem Team, die Sie kennen, betreut Ihr Dossier."
+        ],
         "Quality": {
             "Title": "Arbeitsweise",
             "Content": "Wir führen die Buchhaltung nach dem Obligationenrecht und, wenn Ihre Gesellschaft sie anwendet, nach Swiss GAAP FER oder IFRS. Die Belege sind so abgelegt, dass Revisionsstelle und Behörden sie fristgerecht erhalten."
         },
         "Innovation": {
             "Title": "Technologiegetriebene Lösungen",
-            "Content": "Odoo und KI-Werkzeuge übernehmen die wiederkehrenden Arbeiten: Belegerfassung, Bankabstimmungen, Dashboards. Ihr Dossier betreut eine Person im Team, die Sie kennen."
+            "Content": "Odoo und KI-Werkzeuge übernehmen die wiederkehrenden Arbeiten: Belegerfassung, Bankabstimmungen, Dashboards."
         }
     },
     "FAQ": {

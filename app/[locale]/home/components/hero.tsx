@@ -25,9 +25,9 @@ const Hero = ({ locale, translations, directAnswer, eyebrow, estimate }: HeroPro
 
   return (
     <section className="mx-auto w-full max-w-[1240px] px-5 py-8 sm:px-8 lg:py-14">
-      <div className="grid gap-6 lg:gap-9">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
         <div className="min-w-0">
-          <h1 className="max-w-[20ch] text-balance text-4xl font-semibold leading-[1.04] tracking-tight text-foreground sm:text-6xl xl:text-[4.25rem]">
+          <h1 className="max-w-[20ch] text-balance text-4xl font-semibold leading-[1.04] tracking-tight text-foreground sm:text-6xl lg:text-5xl xl:text-6xl">
             {eyebrow ? (
               <>
                 <span className="eyebrow mb-3 block leading-5 tracking-normal">{eyebrow}</span>{" "}
@@ -86,7 +86,7 @@ const Hero = ({ locale, translations, directAnswer, eyebrow, estimate }: HeroPro
           </div>
           <GoogleRating locale={currentLocale} className="mt-3 min-h-8 sm:mt-4" />
         </div>
-        <div className="min-w-0 border-t border-border pt-5 lg:pt-6">
+        <div className="min-w-0 border-t border-border pt-5 lg:border-t-0 lg:pt-2">
           {estimate}
         </div>
       </div>

@@ -13,10 +13,10 @@
     },
     "Form": {
         "Name": "Prénom",
-        "LastName": "Nom de famille (optionnel)",
+        "LastName": "Nom de famille (facultatif)",
         "Email": "E-mail",
-        "CompanyName": "Nom de l'entreprise (optionnel)",
-        "Phone": "Numéro de téléphone (optionnel)",
+        "CompanyName": "Nom de l'entreprise (facultatif)",
+        "Phone": "Numéro de téléphone (facultatif)",
         "Message": "Message",
         "RequestType": "Que souhaitez-vous ?",
         "Title": "Écrivez-nous",
@@ -41,7 +41,7 @@
         "Placeholders": {
             "Name": "Votre prénom",
             "Email": "votre@email.com",
-            "CompanyName": "Entreprise (optionnel)",
+            "CompanyName": "Entreprise (facultatif)",
             "Phone": "+41...",
             "Message": "Votre message..."
         },

@@ -60,7 +60,7 @@ export default function ServicesDropdown({
         />
       </Link>
       <div
-        className={`absolute left-0 top-full z-50 w-[min(92vw,720px)] rounded-md bg-background pt-2 shadow-xl transition-opacity duration-150 ${
+        className={`absolute left-1/2 top-full z-50 w-[min(92vw,720px)] -translate-x-1/2 rounded-md bg-background pt-2 shadow-xl transition-opacity duration-150 ${
           open ? "opacity-100 visible" : "opacity-0 invisible"
         }`}
       >
