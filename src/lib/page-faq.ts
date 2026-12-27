@@ -50,7 +50,10 @@ export function getPageFaq(locale: Locale, ns: string, memberSlug?: string): Pag
 /** Highest question number read from faq.json (Question1/Answer1 … Question16/Answer16). */
 const HOME_FAQ_MAX = 16;
 
-export type HomeFaq = PageFaq & { subtitle: string };
+/** Questions shown first on the home page, in this order; the others are folded under "More". */
+const HOME_FAQ_FIRST = [15, 9, 7, 1, 11, 10];
+
+export type HomeFaq = PageFaq & { subtitle: string; more: string; firstCount: number };
 
 /**
  * Home page FAQ (faq.json: Title, Subtitle, QuestionN/AnswerN). The same
@@ -60,14 +63,16 @@ export type HomeFaq = PageFaq & { subtitle: string };
 export function parseHomeFaq(raw: Record<string, unknown> | null): HomeFaq | null {
   if (!raw) return null;
   const s = (v: unknown) => (typeof v === "string" ? v.trim() : "");
-  const entries: FAQEntry[] = [];
-  for (let i = 1; i <= HOME_FAQ_MAX; i++) {
+  const read = (i: number): FAQEntry[] => {
     const question = s(raw[`Question${i}`]);
     const answer = s(raw[`Answer${i}`]);
-    if (question && answer) entries.push({ question, answer });
-  }
+    return question && answer ? [{ question, answer }] : [];
+  };
+  const all = Array.from({ length: HOME_FAQ_MAX }, (_, i) => i + 1);
+  const first = HOME_FAQ_FIRST.flatMap(read);
+  const entries = [...first, ...all.filter((i) => !HOME_FAQ_FIRST.includes(i)).flatMap(read)];
   if (!entries.length) return null;
-  return { title: s(raw.Title) || "FAQ", subtitle: s(raw.Subtitle), entries };
+  return { title: s(raw.Title) || "FAQ", subtitle: s(raw.Subtitle), more: s(raw.More), firstCount: first.length, entries };
 }
 
 export function getHomeFaq(locale: Locale): HomeFaq | null {

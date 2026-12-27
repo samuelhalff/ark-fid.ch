@@ -1,7 +1,8 @@
 import { buildInternalUrl } from "@/src/lib/paths";
 import { cardKeys } from "@/src/lib/agent/fees";
 import type { Locale } from "@/src/lib/i18n-locales";
-import { offerName } from "@/src/lib/offers";
+import { FEES, formatChf, offerName, offerPrice, VAT_EXCLUDED } from "@/src/lib/offers";
+import { DOMICILE_UNIT, FORMATION_TERMS, formationPrices, PAYROLL_UNIT, starterTerms } from "@/src/components/service/starter-price";
 
 const labels = {
   fr: ["Tarifs indicatifs", "Paie", "Offre écrite", "Fiscalité, externalisation, conseil RH et autres mandats."],
@@ -26,35 +27,50 @@ export function PriceQualification({ locale }: { locale: Locale }) {
   );
 }
 
+const FORMATION: Record<Locale, string> = {
+  fr: "Création de société",
+  en: "Company formation",
+  de: "Firmengründung",
+  es: "Constitución de sociedad",
+  pt: "Constituição de sociedade",
+};
+
+/** Home hero: the published prices as a plain list, one link per service. */
 export function EstimateScope({ locale }: { locale: Locale }) {
   const [prices, , written, other] = labels[locale];
-  const [payroll, starter, domicile, sarl, sa] = priceLabels(locale);
-  const links = [
-    ["payroll", payroll],
-    ["accounting", starter],
-    ["domiciliation", domicile],
-    ["incorporation", [sarl, sa].join(" · ")],
+  const [payroll, starter, domicile] = priceLabels(locale);
+  const [month, year, starterConditions] = starterTerms(locale);
+  const rows = [
+    { service: "accounting", label: starter, price: month, terms: `${year}, ${starterConditions}` },
+    { service: "payroll", label: payroll, price: `${formatChf(FEES.payrollPerEmployeeMonth, locale)} ${PAYROLL_UNIT[locale]}` },
+    { service: "domiciliation", label: domicile, price: `${offerPrice("domiciliation", locale)} ${DOMICILE_UNIT[locale]}` },
+    { service: "incorporation", label: FORMATION[locale], price: formationPrices(locale), terms: FORMATION_TERMS[locale] },
   ];
   return (
-    <dl id="instant-quote" className="grid scroll-mt-28 gap-4 text-sm leading-5 lg:grid-cols-[2fr_1fr] lg:gap-10">
+    <div id="instant-quote" className="grid scroll-mt-28 gap-5 text-sm leading-5 lg:grid-cols-[2fr_1fr] lg:gap-10">
       <div>
-        <dt className="font-semibold">{prices}</dt>
-        <dd className="mt-1 flex flex-wrap gap-x-5">
-          {links.map(([service, label]) => (
-            <a
-              key={service}
-              className="inline-flex min-h-10 items-center py-1 underline decoration-brand underline-offset-4 hover:text-brand-hover focus-visible:outline-offset-2"
-              href={buildInternalUrl(`/services/${service}`, locale)}
-            >
-              {label}
-            </a>
+        <p className="font-semibold">{prices}, {VAT_EXCLUDED[locale]}</p>
+        <ul className="mt-1 divide-y divide-border">
+          {rows.map(({ service, label, price, terms }) => (
+            <li key={service} className="flex flex-col items-start py-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-x-6">
+              <a
+                className="inline-flex min-h-10 items-center underline decoration-brand underline-offset-4 hover:text-brand-hover focus-visible:outline-offset-2"
+                href={buildInternalUrl(`/services/${service}`, locale)}
+              >
+                {label}
+              </a>
+              <span className="pb-1 tabular-nums sm:text-right">
+                {price}
+                {terms ? <span className="block text-xs text-muted-foreground">{terms}</span> : null}
+              </span>
+            </li>
           ))}
-        </dd>
+        </ul>
       </div>
       <div>
-        <dt className="font-semibold">{written}</dt>
-        <dd className="mt-1 text-muted-foreground lg:mt-3">{other}</dd>
+        <p className="font-semibold">{written}</p>
+        <p className="mt-1 text-muted-foreground lg:mt-3">{other}</p>
       </div>
-    </dl>
+    </div>
   );
 }
