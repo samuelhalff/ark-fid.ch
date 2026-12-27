@@ -1,35 +1,35 @@
 {
     "Bios": {
         "hassan-barbir": {
-            "short": "Partner. Advises corporate and private clients, including foundations and trusts. Acts as director for international companies.",
+            "short": "Advises corporate and private clients, including foundations and trusts. Acts as director for international companies.",
             "long": "Advises corporate and private clients on accounting, tax, payroll and corporate matters (incorporation, shareholder structure and agreements). Works with entities such as foundations and trusts. Advises on tax questions and reorganizations. Acts as director on boards of international companies."
         },
         "samuel-halff": {
-            "short": "Managing partner. Advises corporate and private clients. Acts as director for international groups.",
+            "short": "Advises corporate and private clients. Acts as director for international groups.",
             "long": "Leads the firm. Advises corporate and private clients on accounting, tax, payroll and corporate matters (incorporation, shareholder structure and agreements). Acts as director for international groups. Engineers AI solutions to streamline firm processes and reporting."
         },
         "rodrigue-sperisen": {
-            "short": "Partner. Advises corporate and private clients. International tax and succession.",
+            "short": "Advises corporate and private clients. International tax and succession.",
             "long": "Advises corporate and private clients on accounting, tax and corporate matters. Focus on international tax. Specialises in trusts and inheritance matters. Designs clear governance and ownership frameworks."
         },
         "lassana-dioum": {
-            "short": "Partner and tax specialist. Advises corporate and private clients on tax and accounting. Acts as director for international companies.",
+            "short": "Tax specialist. Advises corporate and private clients on tax and accounting. Acts as director for international companies.",
             "long": "Tax specialist advising corporate and private clients on direct and indirect tax. Supports accounting and compliance from a tax perspective. Coordinates filings and rulings across jurisdictions. Acts as director for international companies."
         },
         "anthony-touboul": {
-            "short": "Tax expert. Human capital and employment taxation. Swiss lump‑sum taxation (forfait). Supports corporate and individual tax compliance. Acts as director for local and international companies."
+            "short": "Human capital and employment taxation. Swiss lump‑sum taxation (forfait). Supports corporate and individual tax compliance. Acts as director for local and international companies."
         },
         "celeste-leal": {
-            "short": "Project manager. Drives client and internal projects, supports the team and keeps execution smooth."
+            "short": "Drives client and internal projects, supports the team and keeps execution smooth."
         },
         "sebastien-gallie": {
-            "short": "Senior accountant and payroll manager. Handles bookkeeping, monthly closes and reporting. Checks the figures and keeps deliverables on schedule."
+            "short": "Payroll manager. Handles bookkeeping, monthly closes and reporting. Checks the figures and keeps deliverables on schedule."
         },
         "catia-cardoso": {
-            "short": "Associate supporting administrative and accounting operations for day-to-day client needs."
+            "short": "Supports administrative and accounting operations for day-to-day client needs."
         },
         "dima-ukbabe": {
-            "short": "Office manager. In charge of administration and accounting, supporting day-to-day client operations."
+            "short": "In charge of administration and accounting, supporting day-to-day client operations."
         }
     }
 }

@@ -47,14 +47,14 @@ export function EstimateScope({ locale }: { locale: Locale }) {
     { service: "incorporation", label: FORMATION[locale], price: formationPrices(locale), terms: FORMATION_TERMS[locale] },
   ];
   return (
-    <div id="instant-quote" className="grid scroll-mt-28 gap-5 text-sm leading-5 lg:grid-cols-[2fr_1fr] lg:gap-10">
+    <div id="instant-quote" className="grid scroll-mt-28 gap-5 text-sm leading-5 lg:gap-3">
       <div>
         <p className="font-semibold">{prices}, {VAT_EXCLUDED[locale]}</p>
         <ul className="mt-1 divide-y divide-border">
           {rows.map(({ service, label, price, terms }) => (
             <li key={service} className="flex flex-col items-start py-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-x-6">
               <a
-                className="inline-flex min-h-10 items-center underline decoration-brand underline-offset-4 hover:text-brand-hover focus-visible:outline-offset-2"
+                className="inline-flex min-h-10 items-center sm:shrink-0 underline decoration-brand underline-offset-4 hover:text-brand-hover focus-visible:outline-offset-2"
                 href={buildInternalUrl(`/services/${service}`, locale)}
               >
                 {label}
@@ -67,9 +67,9 @@ export function EstimateScope({ locale }: { locale: Locale }) {
           ))}
         </ul>
       </div>
-      <div>
+      <div className="lg:border-t lg:border-border lg:pt-3">
         <p className="font-semibold">{written}</p>
-        <p className="mt-1 text-muted-foreground lg:mt-3">{other}</p>
+        <p className="mt-1 text-muted-foreground">{other}</p>
       </div>
     </div>
   );

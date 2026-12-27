@@ -1,35 +1,35 @@
 {
     "Bios": {
         "hassan-barbir": {
-            "short": "Partner. Berät Unternehmen und Privatkunden, auch Stiftungen und Trusts. Verwaltungsrat internationaler Gesellschaften.",
+            "short": "Berät Unternehmen und Privatkunden, auch Stiftungen und Trusts. Verwaltungsrat internationaler Gesellschaften.",
             "long": "Berät zu Rechnungswesen, Steuern, Lohn und Gesellschaftsrecht (Gründung, Aktionärsstruktur und Vereinbarungen). Begleitet Stiftungen und Trusts. Beantwortet Steuerfragen und Reorganisationen. Tritt als Verwaltungsrat in internationalen Unternehmen auf."
         },
         "samuel-halff": {
-            "short": "Managing Partner. Berät Unternehmen und Privatkunden. Verwaltungsrat internationaler Gruppen.",
+            "short": "Berät Unternehmen und Privatkunden. Verwaltungsrat internationaler Gruppen.",
             "long": "Leitet die Kanzlei. Berät zu Rechnungswesen, Steuern, Lohn und Gesellschaftsrecht (Gründung, Aktionärsstruktur und Vereinbarungen). Ist Verwaltungsrat internationaler Gruppen. Entwickelt KI‑Lösungen für effizientere Prozesse und Reporting."
         },
         "rodrigue-sperisen": {
-            "short": "Partner. Berät Unternehmen und Privatkunden. Internationale Steuern und Nachfolge.",
+            "short": "Berät Unternehmen und Privatkunden. Internationale Steuern und Nachfolge.",
             "long": "Berät zu Rechnungswesen, Steuern und Gesellschaftsrecht. Schwerpunkt internationale Steuern. Spezialisiert auf Trusts und Erbschaftsrecht. Entwickelt klare Governance‑ und Eigentumsstrukturen."
         },
         "lassana-dioum": {
-            "short": "Partner und Steuerspezialist. Berät Unternehmen und Privatkunden zu Steuern und Rechnungswesen. Verwaltungsrat internationaler Unternehmen.",
+            "short": "Steuerspezialist. Berät Unternehmen und Privatkunden zu Steuern und Rechnungswesen. Verwaltungsrat internationaler Unternehmen.",
             "long": "Steuerexperte, der Unternehmen und Privatkunden in Fragen der direkten und indirekten Besteuerung berät. Unterstützt Buchhaltung und Compliance aus steuerlicher Sicht. Koordiniert Steuererklärungen und verbindliche Auskünfte in verschiedenen Jurisdiktionen. Tritt als Geschäftsführer internationaler Unternehmen auf."
         },
         "anthony-touboul": {
-            "short": "Steuerexperte. Personal‑ und Vergütungssteuern. Schweizer Pauschalbesteuerung. Unterstützt die Steuerkonformität von Unternehmen und Privatpersonen. Tritt als Verwaltungsrat für lokale und internationale Unternehmen auf."
+            "short": "Personal‑ und Vergütungssteuern. Schweizer Pauschalbesteuerung. Unterstützt die Steuerkonformität von Unternehmen und Privatpersonen. Tritt als Verwaltungsrat für lokale und internationale Unternehmen auf."
         },
         "celeste-leal": {
-            "short": "Projektmanagerin. Steuert Kunden- und interne Projekte, unterstützt das Team und sorgt für reibungslose Umsetzung."
+            "short": "Steuert Kunden- und interne Projekte, unterstützt das Team und sorgt für reibungslose Umsetzung."
         },
         "sebastien-gallie": {
-            "short": "Senior‑Buchhalter und Payroll‑Manager. Verantwortlich für Buchhaltung, Monatsabschlüsse und Reporting. Prüft die Zahlen und achtet auf die Termine."
+            "short": "Payroll‑Manager. Verantwortlich für Buchhaltung, Monatsabschlüsse und Reporting. Prüft die Zahlen und achtet auf die Termine."
         },
         "catia-cardoso": {
-            "short": "Associate für administrative und buchhalterische Abläufe. Unterstützt den täglichen Kundenbetrieb."
+            "short": "Administrative und buchhalterische Abläufe. Unterstützt den täglichen Kundenbetrieb."
         },
         "dima-ukbabe": {
-            "short": "Büroleitung. Verantwortlich für Administration und Buchhaltung, unterstützt das Tagesgeschäft der Kunden."
+            "short": "Verantwortlich für Administration und Buchhaltung, unterstützt das Tagesgeschäft der Kunden."
         }
     }
 }

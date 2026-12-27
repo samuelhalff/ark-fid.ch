@@ -16,6 +16,7 @@ import {
   teamMembers,
   getMemberSlug,
   getTeamMembersSortedByLastName,
+  isPartnerRole,
   localizeLanguageName,
 } from "@/src/lib/team";
 import { teamImageMap } from "@/src/lib/teamImages";
@@ -76,7 +77,10 @@ export default async function TeamPage(
   const localePrefix = params?.locale ? `/${params.locale}` : "/fr";
 
   const title = t("Title") as string;
-  const orderedTeamMembers = getTeamMembersSortedByLastName(teamMembers);
+  // Partners first, then the others, each group by last name.
+  const orderedTeamMembers = getTeamMembersSortedByLastName(teamMembers).sort(
+    (a, b) => Number(isPartnerRole(b.role)) - Number(isPartnerRole(a.role)),
+  );
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",

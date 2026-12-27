@@ -49,13 +49,18 @@
             "Indicamos quién se ocupa de cada tarea y los próximos plazos.",
             "Elegir Ark Fiduciaire significa asociarse con una firma fiduciaria que combina precisión suiza, herramientas innovadoras y apoyo humano. Nos encargamos de la contabilidad, fiscalidad, nóminas y administración corporativa para que pueda concentrarse en la estrategia, sus clientes y un crecimiento sostenible."
         ],
+        "Reasons": [
+            "Los cuatro socios son abogados colegiados de Ginebra.",
+            "Nuestros precios orientativos están publicados: contabilidad, nóminas, domiciliación y constitución de sociedades.",
+            "Una persona del equipo, a la que usted conoce, sigue su expediente."
+        ],
         "Quality": {
             "Title": "Método de trabajo",
             "Content": "Llevamos la contabilidad según el Código de obligaciones y, cuando su sociedad las aplica, según Swiss GAAP FER o IFRS. Los justificantes se archivan para que el órgano de revisión y las autoridades los reciban a tiempo."
         },
         "Innovation": {
             "Title": "Soluciones impulsadas por tecnología",
-            "Content": "Odoo y herramientas de IA se ocupan de las tareas repetitivas: registro de documentos, conciliaciones bancarias, cuadros de mando. Una persona del equipo que usted conoce sigue su expediente."
+            "Content": "Odoo y herramientas de IA se ocupan de las tareas repetitivas: registro de documentos, conciliaciones bancarias, cuadros de mando."
         }
     },
     "FAQ": {

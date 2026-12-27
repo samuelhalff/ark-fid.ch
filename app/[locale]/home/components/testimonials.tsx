@@ -36,7 +36,10 @@ export default async function Testimonials() {
   const monthYear = new Intl.DateTimeFormat(DATE_LOCALES[locale] ?? "fr-CH", { month: "short", year: "numeric", timeZone: "UTC" });
   // Real Google reviews only (src/lib/google-reviews.ts): the original text is
   // always shown; other languages get a labelled translation under it.
-  const items = GOOGLE_REVIEWS.map((review) => {
+  // Reviews written in the page language first; the sort is stable, so the
+  // order of GOOGLE_REVIEWS is kept within each group.
+  const ordered = [...GOOGLE_REVIEWS].sort((a, b) => Number(b.lang === locale) - Number(a.lang === locale));
+  const items = ordered.map((review) => {
     const translation = review.lang !== locale ? review.translations[locale as ReviewLocale] : undefined;
     const fromKey = `TranslatedFrom.${review.lang}`;
     const fromLabel = t(fromKey);

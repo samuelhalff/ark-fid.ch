@@ -55,13 +55,18 @@
             "Notre accompagnement ERP avec Odoo comprend l'implémentation, la personnalisation, la formation et le support technique. Nous intégrons vos processus comptables, de gestion et opérationnels dans une plateforme unifiée pour améliorer l'efficacité et la visibilité.",
             "Les services de corporate governance incluent la constitution de sociétés, les modifications statutaires, les assemblées générales, la tenue des registres légaux et le secrétariat juridique."
         ],
+        "Reasons": [
+            "Les quatre associés sont avocats au barreau de Genève.",
+            "Nos tarifs indicatifs sont publiés : comptabilité, paie, domiciliation et création de société.",
+            "Une personne de l’équipe, que vous connaissez, suit votre dossier."
+        ],
         "Quality": {
             "Title": "Méthode de travail",
             "Content": "Les comptes sont tenus selon le Code des obligations et, lorsque votre société les applique, selon Swiss GAAP FER ou IFRS. Les pièces sont classées pour parvenir à temps à l'organe de révision et aux autorités."
         },
         "Innovation": {
             "Title": "Solutions technologiques",
-            "Content": "Odoo et des outils d'IA prennent en charge les tâches répétitives : saisie des pièces, rapprochements bancaires, tableaux de bord. Une personne de l'équipe, que vous connaissez, suit votre dossier."
+            "Content": "Odoo et des outils d'IA prennent en charge les tâches répétitives : saisie des pièces, rapprochements bancaires, tableaux de bord."
         }
     },
     "FAQ": {

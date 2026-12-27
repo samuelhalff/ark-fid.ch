@@ -49,13 +49,18 @@
             "Indicamos quem acompanha cada tarefa e os próximos prazos.",
             "Escolher a Ark Fiduciaire significa associar-se a uma firma fiduciária que combina precisão suíça, ferramentas inovadoras e apoio humano. Tratamos da contabilidade, fiscalidade, salários e administração empresarial para que possa concentrar-se na estratégia, nos seus clientes e num crescimento sustentável."
         ],
+        "Reasons": [
+            "Os quatro sócios estão inscritos na Ordem dos Advogados de Genebra.",
+            "Os nossos preços indicativos estão publicados: contabilidade, salários, domiciliação e constituição de sociedades.",
+            "Uma pessoa da equipa, que conhece, acompanha o seu processo."
+        ],
         "Quality": {
             "Title": "Método de trabalho",
             "Content": "Mantemos a contabilidade segundo o Código das Obrigações e, quando a sua sociedade as aplica, segundo as normas Swiss GAAP FER ou IFRS. Os comprovativos são arquivados para que o órgão de revisão e as autoridades os recebam a tempo."
         },
         "Innovation": {
             "Title": "Soluções impulsionadas por tecnologia",
-            "Content": "O Odoo e ferramentas de IA tratam das tarefas repetitivas: registo de documentos, reconciliações bancárias, painéis de controlo. Uma pessoa da equipa que conhece acompanha o seu processo."
+            "Content": "O Odoo e ferramentas de IA tratam das tarefas repetitivas: registo de documentos, reconciliações bancárias, painéis de controlo."
         }
     },
     "FAQ": {

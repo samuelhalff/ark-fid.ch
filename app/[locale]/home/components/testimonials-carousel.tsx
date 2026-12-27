@@ -137,7 +137,7 @@ export default function TestimonialsCarousel({
   readLess,
   label,
 }: TestimonialsCarouselProps) {
-  // Display order is the order of src/lib/google-reviews.ts.
+  // Display order is set by the server (testimonials.tsx).
   const orderedTestimonials = testimonials;
 
   // Duplicate for seamless loop

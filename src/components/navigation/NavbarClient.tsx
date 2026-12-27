@@ -121,7 +121,6 @@ export default function NavbarClient({
                       isSection(`${localePrefix}/agent`) ? activeClasses : ""
                     }`}
                   >
-                    <span aria-hidden="true" className="mr-1">{"\u26A1"}</span>
                     {navData.labels.agent}
                   </TrackedLink>
                 </li>
