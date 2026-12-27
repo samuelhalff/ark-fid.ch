@@ -182,11 +182,11 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
           <div
             ref={dialogRef}
             tabIndex={-1}
-            className="outline-none mx-2 mb-2 max-w-4xl rounded-lg border-t border-border bg-card p-3 shadow-lg sm:mx-auto sm:mb-4 sm:p-4"
+            className="outline-none w-full border-t border-border bg-card px-3 py-2 shadow-lg sm:px-6 sm:py-3"
           >
-            <div className="flex flex-col gap-2 sm:gap-3 md:flex-row md:items-center md:justify-between">
-              <div className="text-xs leading-snug sm:text-sm sm:leading-relaxed">
-                <p id="cookie-consent-title" className="font-medium mb-0.5 sm:mb-1">
+            <div className="mx-auto flex max-w-[1240px] flex-col gap-1.5 md:flex-row md:items-center md:justify-between md:gap-6">
+              <div className="text-xs leading-[1.3] sm:text-sm sm:leading-snug">
+                <p id="cookie-consent-title" className="font-medium sm:mb-0.5">
                   {labels.Title}
                 </p>
                 <p>
@@ -206,7 +206,7 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
                   type="button"
                   data-consent="minimal"
                   onClick={enableMinimal}
-                  className="inline-flex items-center justify-center rounded-md bg-surface-warm px-3 py-2 text-sm max-sm:py-1.5 shadow-sm hover:bg-muted"
+                  className="inline-flex items-center justify-center rounded-md bg-surface-warm px-3 py-2 text-sm max-sm:min-h-11 shadow-sm hover:bg-muted"
                 >
                   {minimalLabel}
                 </button>
@@ -214,7 +214,7 @@ export default function CookieConsent({ locale = "fr", labels }: Props) {
                   type="button"
                   data-consent="accepted"
                   onClick={accept}
-                  className="inline-flex items-center justify-center rounded-md bg-primary px-3 py-2 text-sm max-sm:py-1.5 text-primary-foreground hover:opacity-90"
+                  className="inline-flex items-center justify-center rounded-md bg-primary px-3 py-2 text-sm max-sm:min-h-11 text-primary-foreground hover:opacity-90"
                 >
                   {fullLabel}
                 </button>

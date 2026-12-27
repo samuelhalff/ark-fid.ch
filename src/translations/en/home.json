@@ -4,6 +4,7 @@
         "Description": "Expert fiduciary support in Geneva and French-speaking Switzerland. Accounting, tax, payroll, domiciliation and ERP advisory that help Swiss and international companies stay compliant and grow confidently."
     },
     "Hero": {
+        "Eyebrow": "",
         "Title": "Fiduciary services in Geneva – trusted partner for SMEs",
         "Description": "Expert fiduciary support that blends Swiss precision with digital efficiency, covering accounting, tax, payroll and corporate governance from launch to expansion.",
         "CTA": "Contact us",
@@ -50,11 +51,11 @@
         ],
         "Quality": {
             "Title": "How we work",
-            "Content": "We keep the books under the Swiss Code of Obligations and, where your company applies them, under Swiss GAAP FER or IFRS. Every file is documented so that the auditor and the authorities receive the supporting documents on time."
+            "Content": "We keep the books under the Swiss Code of Obligations and, where your company applies them, Swiss GAAP FER or IFRS. Documents are filed so the auditor and the authorities receive them on time."
         },
         "Innovation": {
             "Title": "Technology-driven solutions",
-            "Content": "We use Odoo and AI tools for repetitive work: document entry, bank reconciliations, dashboards. Your file is still handled by a named person in the team."
+            "Content": "Odoo and AI tools handle the repetitive work: document entry, bank reconciliations, dashboards. A named person in the team looks after your file."
         }
     },
     "FAQ": {

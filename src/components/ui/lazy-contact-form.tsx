@@ -35,15 +35,9 @@ export default function LazyContactForm({
         <CardContent>
           <ContactNoScript {...strings.fallback} />
           <form method="dialog" id="contact-form" aria-busy="true" className="ph-no-capture flex flex-col gap-5 text-sm">
-            <div className="flex flex-wrap justify-between gap-1 text-muted-foreground">
-              <p>{labels.requiredFields}</p>
-              <p role="status">
-                {loading}{" "}
-                <a href="tel:+41225125050" className="underline">
-                  {strings.fallback.telephone}
-                </a>
-              </p>
-            </div>
+            <p className="text-sm text-muted-foreground">{labels.requiredFields}</p>
+            {/* Read by screen readers only: the fields below stay locked until the form is ready. */}
+            <p role="status" className="sr-only">{loading}</p>
             <ContactRequest labels={labels} disabled />
             <div className="grid gap-4 sm:grid-cols-2">
               {(["name", "lastName"] as const).map((key) => (

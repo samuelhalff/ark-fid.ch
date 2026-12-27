@@ -156,27 +156,30 @@ export default async function ContactPage(
               title={strings.bookingButton}
               description={strings.bookingDescription}
             />
-            <ActionCard
-              href={WHATSAPP_URL}
-              external
-              variant="plain"
-              icon={<WhatsAppIcon className="size-5" />}
-              title={strings.whatsappBadge}
-              description={WHATSAPP_NUMBER}
-            />
-            <ActionCard
-              variant="plain"
-              icon={<PhoneIcon className="size-5" />}
-              title={strings.callLabel}
-              description={
-                <a
-                  href="tel:+41225125050"
-                  className="transition-colors hover:text-foreground"
-                >
-                  +41 22 512 50 50
-                </a>
-              }
-            />
+            {/* Below lg, the channel row above the form already gives both. */}
+            <div className="contents max-lg:hidden">
+              <ActionCard
+                href={WHATSAPP_URL}
+                external
+                variant="plain"
+                icon={<WhatsAppIcon className="size-5" />}
+                title={strings.whatsappBadge}
+                description={WHATSAPP_NUMBER}
+              />
+              <ActionCard
+                variant="plain"
+                icon={<PhoneIcon className="size-5" />}
+                title={strings.callLabel}
+                description={
+                  <a
+                    href="tel:+41225125050"
+                    className="transition-colors hover:text-foreground"
+                  >
+                    +41 22 512 50 50
+                  </a>
+                }
+              />
+            </div>
           </div>
           <p className="px-2 text-sm leading-6 text-muted-foreground">
             <a href={`${localePrefix}/agent/`} className="font-medium text-foreground underline underline-offset-4">{agent("Action")}</a>

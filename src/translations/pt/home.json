@@ -4,6 +4,7 @@
         "Description": "Aconselhamento fiduciário em Genebra e na Suíça francófona. Contabilidade, impostos, folha de pagamento, domiciliação e consultoria ERP para empresas suíças e internacionais."
     },
     "Hero": {
+        "Eyebrow": "",
         "Title": "Serviços Fiduciários em Genebra – Parceiro de Confiança para PMEs",
         "Description": "Acompanhamento fiduciário com precisão suíça e eficiência digital para gerir contabilidade, fiscalidade, folha de pagamento e governação corporativa desde a criação até à expansão.",
         "CTA": "Contactar",
@@ -50,11 +51,11 @@
         ],
         "Quality": {
             "Title": "Método de trabalho",
-            "Content": "Mantemos a contabilidade segundo o Código das Obrigações e, quando a sua sociedade as aplica, segundo as normas Swiss GAAP FER ou IFRS. Cada processo é documentado para que o órgão de revisão e as autoridades recebam os comprovativos dentro dos prazos."
+            "Content": "Mantemos a contabilidade segundo o Código das Obrigações e, quando a sua sociedade as aplica, segundo as normas Swiss GAAP FER ou IFRS. Os comprovativos são arquivados para que o órgão de revisão e as autoridades os recebam a tempo."
         },
         "Innovation": {
             "Title": "Soluções impulsionadas por tecnologia",
-            "Content": "Usamos o Odoo e ferramentas de IA nas tarefas repetitivas: registo de documentos, reconciliações bancárias, painéis de controlo. O seu processo continua a ser acompanhado por uma pessoa da equipa que conhece."
+            "Content": "O Odoo e ferramentas de IA tratam das tarefas repetitivas: registo de documentos, reconciliações bancárias, painéis de controlo. Uma pessoa da equipa que conhece acompanha o seu processo."
         }
     },
     "FAQ": {

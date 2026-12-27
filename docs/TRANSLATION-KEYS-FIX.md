@@ -511,6 +511,7 @@ Keys are available in French, English, German, Spanish and Portuguese.
 - `agent.Example` and `agent.ExampleQuestion` were removed with the static assistant example (27 Dec 2026).
 - `faq.More` labels the folded questions of the home FAQ. `home.Hero.Facts` was removed with the hero sentence (27 Dec 2026).
 - `accounting.Hero.Location` explains how the Geneva office serves clients in Vaud.
+- `home.Hero.Eyebrow` is the line above the home H1, inside the `h1` (27 Dec 2026). French only: the other titles already name Geneva, so the key is empty there.
 
 ### R9 review follow-up (fr, en, de, es, pt)
 

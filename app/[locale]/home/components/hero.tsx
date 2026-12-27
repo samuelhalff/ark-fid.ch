@@ -10,10 +10,12 @@ interface HeroProps {
   translations?: Record<string, string>; // server-provided translations to avoid hydration mismatch
   /** Approved identity sentence shown under the H1 (direct answer). */
   directAnswer?: string;
+  /** Line above the title, part of the h1; empty where the title already names the city. */
+  eyebrow?: string;
   estimate: React.ReactNode;
 }
 
-const Hero = ({ locale, translations, directAnswer, estimate }: HeroProps) => {
+const Hero = ({ locale, translations, directAnswer, eyebrow, estimate }: HeroProps) => {
   const currentLocale = (locale || "fr") as string;
   const t = (key: string) => translations?.[key] || key; // fallback to key if translation missing
   const localePrefix = currentLocale ? `/${currentLocale}` : "/fr";
@@ -26,6 +28,11 @@ const Hero = ({ locale, translations, directAnswer, estimate }: HeroProps) => {
       <div className="grid gap-6 lg:gap-9">
         <div className="min-w-0">
           <h1 className="max-w-[20ch] text-balance text-4xl font-semibold leading-[1.04] tracking-tight text-foreground sm:text-6xl xl:text-[4.25rem]">
+            {eyebrow ? (
+              <>
+                <span className="eyebrow mb-3 block leading-5 tracking-normal">{eyebrow}</span>{" "}
+              </>
+            ) : null}
             {title}
             {subtitle ? (
               <>

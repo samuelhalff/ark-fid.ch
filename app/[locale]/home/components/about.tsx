@@ -4,6 +4,7 @@ import { homeAboutParagraphs } from "@/src/lib/home-content";
 import ContextualLinksServer from "@/src/components/ui/contextual-links-server";
 import SectionHeading from "@/src/components/site/section-heading";
 import StructuredCopy from "@/src/components/site/structured-copy";
+import PartnerStrip from "@/src/components/site/partner-strip";
 
 export default async function About() {
   const locale: Locale = await getCurrentLocale();
@@ -30,6 +31,8 @@ export default async function About() {
               <StructuredCopy paragraphs={content} locale={locale} />
             </div>
           ) : null}
+
+          <PartnerStrip locale={locale} />
 
           <div className="grid gap-8 md:grid-cols-2 lg:gap-12">
             <div className="space-y-4 border-t border-border pt-5 text-left">

@@ -42,6 +42,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
     "Hero.CTA": agentT("WrittenOffer"),
     "Hero.SecondaryCTA": agentT("Action"),
   };
+  const eyebrow = homeT("Hero.Eyebrow") as string;
   const tFooter = await getTranslations(activeLocale, "footer");
   const strings = buildContactFormStrings(activeLocale, t, tFooter);
   const trustItems = [
@@ -71,6 +72,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
           locale={activeLocale}
           translations={heroTranslations}
           directAnswer={directAnswer}
+          eyebrow={eyebrow === "Hero.Eyebrow" ? "" : eyebrow}
           estimate={<EstimateScope locale={activeLocale} />}
         />
       </section>

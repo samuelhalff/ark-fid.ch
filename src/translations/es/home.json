@@ -4,6 +4,7 @@
         "Description": "Asesoramiento fiduciario en Ginebra y la Suiza francófona. Contabilidad, fiscalidad, nóminas, domiciliación y consultoría ERP para empresas suizas e internacionales."
     },
     "Hero": {
+        "Eyebrow": "",
         "Title": "Servicios Fiduciarios en Ginebra – Socio de Confianza para PYMES",
         "Description": "Acompañamiento fiduciario con precisión suiza y eficiencia digital para gestionar contabilidad, impuestos, nóminas y gobierno corporativo desde la creación hasta la expansión.",
         "CTA": "Contactar",
@@ -50,11 +51,11 @@
         ],
         "Quality": {
             "Title": "Método de trabajo",
-            "Content": "Llevamos la contabilidad según el Código de obligaciones y, cuando su sociedad las aplica, según Swiss GAAP FER o IFRS. Cada expediente está documentado para que el órgano de revisión y las autoridades reciban los justificantes a tiempo."
+            "Content": "Llevamos la contabilidad según el Código de obligaciones y, cuando su sociedad las aplica, según Swiss GAAP FER o IFRS. Los justificantes se archivan para que el órgano de revisión y las autoridades los reciban a tiempo."
         },
         "Innovation": {
             "Title": "Soluciones impulsadas por tecnología",
-            "Content": "Usamos Odoo y herramientas de IA para las tareas repetitivas: registro de documentos, conciliaciones bancarias, cuadros de mando. Su expediente lo sigue llevando una persona del equipo que usted conoce."
+            "Content": "Odoo y herramientas de IA se ocupan de las tareas repetitivas: registro de documentos, conciliaciones bancarias, cuadros de mando. Una persona del equipo que usted conoce sigue su expediente."
         }
     },
     "FAQ": {
