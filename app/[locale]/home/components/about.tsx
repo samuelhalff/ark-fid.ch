@@ -45,7 +45,6 @@ export default async function About() {
 
             <div
               className="space-y-4 border-t border-border pt-5 text-left"
-             
             >
               <h3 className="text-2xl font-semibold leading-tight tracking-tight">
                 {tidyTitle(t("About.Innovation.Title") as string)}

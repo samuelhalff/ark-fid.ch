@@ -1,27 +1,19 @@
 import { contactHref } from "@/src/lib/contact-service";
 // Server component: no client hooks, translations provided by server
 import { Button } from "@/src/components/ui/button";
-import Link from "next/link";
 import TrackedLink from "@/src/components/ui/tracked-link";
 import { splitTitle } from "@/src/lib/typography";
 import GoogleRating from "@/src/components/ui/google-rating";
 
-interface HeroFact {
-  label: string;
-  value: string;
-  sub: string;
-}
-
 interface HeroProps {
   locale?: string;
   translations?: Record<string, string>; // server-provided translations to avoid hydration mismatch
-  facts?: HeroFact[];
   /** Approved identity sentence shown under the H1 (direct answer). */
   directAnswer?: string;
   estimate: React.ReactNode;
 }
 
-const Hero = ({ locale, translations, facts, directAnswer, estimate }: HeroProps) => {
+const Hero = ({ locale, translations, directAnswer, estimate }: HeroProps) => {
   const currentLocale = (locale || "fr") as string;
   const t = (key: string) => translations?.[key] || key; // fallback to key if translation missing
   const localePrefix = currentLocale ? `/${currentLocale}` : "/fr";
@@ -61,12 +53,12 @@ const Hero = ({ locale, translations, facts, directAnswer, estimate }: HeroProps
               className="btn-main-cta w-full min-h-11 h-auto py-2 whitespace-normal text-center rounded-full px-6 text-base transition-colors sm:w-auto"
             >
               <TrackedLink
-                cta="home_hero_agent"
-                href={`${localePrefix}/agent/`}
+                cta="home_hero_offer"
+                href={contactHref(localePrefix, null, "offer")}
                 locale={locale}
                 prefetch={false}
               >
-                <span>{t("Hero.SecondaryCTA")}</span>
+                <span>{t("Hero.CTA")}</span>
               </TrackedLink>
             </Button>
             <Button
@@ -75,9 +67,14 @@ const Hero = ({ locale, translations, facts, directAnswer, estimate }: HeroProps
               variant="link"
               className="underline underline-offset-4 w-full min-h-11 h-auto py-2 whitespace-normal text-center rounded-full px-2 text-sm sm:w-auto"
             >
-              <Link prefetch={false} href={contactHref(localePrefix, null, "offer")} locale={locale}>
-                <span>{t("Hero.CTA")}</span>
-              </Link>
+              <TrackedLink
+                cta="home_hero_agent"
+                href={`${localePrefix}/agent/`}
+                locale={locale}
+                prefetch={false}
+              >
+                <span>{t("Hero.SecondaryCTA")}</span>
+              </TrackedLink>
             </Button>
           </div>
           <GoogleRating locale={currentLocale} className="mt-3 min-h-8 sm:mt-4" />
@@ -86,12 +83,6 @@ const Hero = ({ locale, translations, facts, directAnswer, estimate }: HeroProps
           {estimate}
         </div>
       </div>
-      {facts && facts.length > 0 && (
-        // One plain sentence instead of a three-figure row (fewer template motifs).
-        <p className="mt-10 hidden max-w-3xl border-t border-border/50 pt-6 text-[15px] leading-relaxed text-muted-foreground sm:block sm:pt-7">
-          {facts[0].sub}
-        </p>
-      )}
     </section>
   );
 };

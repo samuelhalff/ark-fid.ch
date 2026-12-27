@@ -29,7 +29,7 @@ function getPlaceholderLocales(): Set<string> {
 
 // static routes (content date in brackets: source translation file)
 const staticPaths: PathEntry[] = [
-  { path: "/", date: "2026-12-25" }, // home.json, faq.json
+  { path: "/", date: "2026-12-27" }, // home.json, faq.json
   { path: "/about", date: "2026-12-24" }, // about-us.json (tools described concretely)
   // Real profiles exist in French and English only (ai-profile.json); the other
   // languages fall back to English, so they are not listed.
@@ -39,7 +39,7 @@ const staticPaths: PathEntry[] = [
   { path: "/ressources/articles", date: "2026-12-22" }, // ressources.json (article index)
   { path: "/contact", date: "2026-12-25" }, // contact and estimate options
   { path: "/agent", date: "2026-12-25" }, // agent.json, estimate and written offer
-  { path: "/team", date: "2026-12-24" }, // team.json, team-bios.json (French bios on the list)
+  { path: "/team", date: "2026-12-27" }, // team.json, team-bios.json, team-details.json (qualifications on the list)
   { path: "/partners", date: "2026-11-23" }, // partners.json
   { path: "/legal/terms", date: "2026-12-08" }, // legal.json
   { path: "/legal/privacy", date: "2026-12-24" }, // privacy.json, legal.json (attribution after Refuser)
