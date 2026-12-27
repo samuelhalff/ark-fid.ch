@@ -331,20 +331,20 @@ export default async function RessourcesPage(
           {/* Full directory, one native disclosure per category: every
               article link stays in the HTML without repeating the list above
               at full length. */}
-          <div className="grid items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid items-start gap-x-8 md:grid-cols-2 lg:grid-cols-3">
             {articlesByCategory.map((category) => (
               <details
                 key={category.id}
                 data-resource-directory
-                className="group rounded-2xl bg-surface-warm px-4 py-3 shadow-sm dark:bg-card"
+                className="group border-b border-border py-2"
               >
-                <summary className="flex list-none cursor-pointer select-none items-center [&::-webkit-details-marker]:hidden justify-between gap-3 rounded-sm py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
-                  <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <summary className="flex list-none cursor-pointer select-none items-center [&::-webkit-details-marker]:hidden min-h-11 justify-between gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                  <h3 className="text-base font-semibold text-foreground">
                     {category.label ||
                       categoryLabels[category.id as ResourceCategoryId] ||
                       fallbackCategoryLabel(category.id)}
-                    <span className="ml-2 font-normal tabular-nums">
-                      ({category.articles.length})
+                    <span className="ml-2 text-sm font-normal tabular-nums text-muted-foreground">
+                      {category.articles.length}
                     </span>
                   </h3>
                   <CaretDown
@@ -391,7 +391,7 @@ export default async function RessourcesPage(
               <a
                 key={item.href}
                 href={item.href}
-                className="inline-flex items-center rounded-full bg-surface-warm px-3 py-1.5 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground shadow-sm transition-colors hover:text-brand-hover"
+                className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-medium text-foreground transition-colors hover:border-foreground/40 hover:bg-muted"
               >
                 {item.label}
               </a>

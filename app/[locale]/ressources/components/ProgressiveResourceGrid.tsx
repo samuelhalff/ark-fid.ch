@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import LoadMoreControls from "@/src/components/ui/load-more-controls";
+import { cn } from "@/src/lib/utils";
 import ResourceGrid from "./ResourceGrid";
 import {
   buildResourceCategories,
@@ -66,21 +67,44 @@ export default function ProgressiveResourceGrid({
     setVisibleCount(Math.min(step, nextTotal));
   };
 
+  const countOf = (id: string) =>
+    articles.filter((article) => categories.bySlug[article.slug] === id).length;
+  const filters: { id: ResourceCategoryId | "all"; label: string; count: number }[] = [
+    { id: "all", label: categoryLabels.all, count: articles.length },
+    ...categories.items
+      .map(({ id, label }) => ({ id: id as ResourceCategoryId, label, count: countOf(id) }))
+      .sort((a, b) => b.count - a.count),
+  ];
+
   return (
     <>
-      <select
+      {/* Every topic is visible with its size; one row to swipe on phones, wrapped above. */}
+      <div
+        role="group"
         aria-label={categoryFilter}
-        className="mb-6 min-h-12 w-full rounded-xl border border-border bg-background px-4 font-medium sm:max-w-sm"
-        value={activeCategory}
-        onChange={(event) => setFilter(event.currentTarget.value as ResourceCategoryId | "all")}
+        className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
       >
-        <option value="all">{categoryLabels.all} ({articles.length})</option>
-        {categories.items.map(({ id, label }) => (
-          <option key={id} value={id}>
-            {label} ({articles.filter((article) => categories.bySlug[article.slug] === id).length})
-          </option>
-        ))}
-      </select>
+        {filters.map(({ id, label, count }) => {
+          const active = id === activeCategory;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setFilter(id)}
+              className={cn(
+                "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                active
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border bg-background text-foreground hover:border-foreground/40 hover:bg-muted"
+              )}
+            >
+              {label}
+              <span className={cn("tabular-nums", active ? "text-muted-inverse" : "text-muted-foreground")}>{count}</span>
+            </button>
+          );
+        })}
+      </div>
       <ResourceGrid
         articles={filteredArticles}
         locale={locale}

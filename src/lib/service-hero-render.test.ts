@@ -130,7 +130,7 @@ test("each liquidation deadline cell carries its own translated column heading",
   }
 });
 
-test("the resource selector has a localized name distinct from its All option", async () => {
+test("the resource filter has a localized name distinct from its All option", async () => {
   const { default: Grid } = await import("../../app/[locale]/ressources/components/ProgressiveResourceGrid.tsx");
   for (const locale of LOCALES) {
     const t = await getTranslations(locale, "ressources");
@@ -144,11 +144,11 @@ test("the resource selector has a localized name distinct from its All option", 
       loadMoreLabel: t("LoadMoreArticles"), showAllLabel: t("ShowAllArticles"),
     }));
     const doc = parseDocument(await new Response(stream).text());
-    const [select] = DomUtils.getElementsByTagName("select", doc);
-    assert.equal(select.attribs["aria-label"], label, locale);
-    const option = DomUtils.getElementsByTagName("option", select).find((o) => o.attribs.value === "general");
-    assert.ok(option, locale);
-    assert.equal(DomUtils.textContent(option), `${categories.general} (1)`, locale);
+    const [group] = DomUtils.find((n) => n.type === "tag" && n.attribs.role === "group", [doc], true, 1);
+    assert.equal(group.attribs["aria-label"], label, locale);
+    const buttons = DomUtils.getElementsByTagName("button", group);
+    assert.deepEqual(buttons.map((b) => [DomUtils.textContent(b), b.attribs["aria-pressed"]]),
+      [[`${categories.all}1`, "true"], [`${categories.general}1`, "false"]], locale);
   }
 });
 

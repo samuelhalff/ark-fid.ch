@@ -430,7 +430,7 @@ export default async function ArticlePage(props: Params) {
       )}
       {contents.length >= 3 && (
         <details className="mb-5 rounded-xl bg-surface-warm px-5 py-3">
-          <summary className="cursor-pointer font-semibold">{tRessources("Contents") as string}</summary>
+          <summary className="disclosure font-semibold">{tRessources("Contents") as string}</summary>
           <nav aria-label={tRessources("Contents") as string}>
             <ol className="mt-3 list-decimal space-y-2 pl-5">
               {contents.map(({ id, title }) => (
