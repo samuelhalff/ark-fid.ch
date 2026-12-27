@@ -27,7 +27,6 @@ export default function MobileMenuIsland({
   locale?: string;
   navData: NavData;
 }) {
-  const [shouldRender, setShouldRender] = useState(false);
   const [Panel, setPanel] = useState<MobileMenuPanel | null>(null);
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -42,7 +41,6 @@ export default function MobileMenuIsland({
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
     const update = () => {
-      setShouldRender(mq.matches);
       if (!mq.matches) setOpen(false);
     };
     update();
@@ -54,8 +52,6 @@ export default function MobileMenuIsland({
       return () => mq.removeListener(update);
     }
   }, []);
-
-  if (!shouldRender) return null;
 
   // Pressed before the panel's code arrived: opening, not open yet.
   const pending = open && !Panel;

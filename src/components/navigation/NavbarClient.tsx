@@ -70,7 +70,7 @@ export default function NavbarClient({
                 height={32}
                 alt="Ark Fiduciaire"
                 decoding="async"
-                loading="lazy"
+                loading="eager"
                 data-nimg="1"
                 style={{ color: "transparent" }}
               />
@@ -82,7 +82,7 @@ export default function NavbarClient({
                 height={32}
                 alt="Ark Fiduciaire"
                 decoding="async"
-                loading="lazy"
+                loading="eager"
                 data-nimg="1"
                 style={{ color: "transparent" }}
               />
@@ -187,7 +187,7 @@ export default function NavbarClient({
             </nav>
           </div>
 
-          {/* Mobile menu (client-only, deferred with safety maxDelay) */}
+          {/* Mobile trigger is server-rendered; the panel loads on intent. */}
           <div className="flex items-center gap-1 md:hidden">
             <a
               href={WHATSAPP_URL}
@@ -199,7 +199,7 @@ export default function NavbarClient({
             >
               <WhatsAppIcon className="size-6" />
             </a>
-            {/* Reserve the trigger until the media query resolves. */}
+            {/* Reserve a stable trigger width at every hydration stage. */}
             <div className="w-11 shrink-0">
               <MobileMenuIsland locale={locale} navData={navData} />
             </div>
