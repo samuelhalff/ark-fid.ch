@@ -54,6 +54,27 @@ env:
   GIT_CONFIG_VALUE_0: main
 
 jobs:
+  # Full test suite. The .ts test files need Node's built-in TypeScript support
+  # (Node >=22). The build and production stay on Node 20, the hosting version.
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ["test", "test:unit"]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "latest"
+          cache: "npm"
+      - name: Install dependencies (package.json pins Node 20 for production)
+        run: npm ci --engine-strict=false --prefer-offline --no-audit --no-fund
+      - run: npm run ${{ matrix.suite }}
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -79,8 +100,7 @@ jobs:
 
       # No standalone tsc: `next build` type-checks (typescript.ignoreBuildErrors
       # is not set), so a separate pass duplicated ~9s of work.
-      # Only the plain-JS guardrails tests run here: test:unit uses .ts test
-      # files via Node type-stripping, which needs Node >=22 (CI is Node 20).
+      # Only the plain-JS guardrails run here; the `tests` job runs the full suite.
       - name: Fast safety checks (article guardrails)
         run: npm run test:guardrails
 
