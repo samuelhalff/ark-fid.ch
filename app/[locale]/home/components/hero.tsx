@@ -30,7 +30,7 @@ const Hero = ({ locale, translations, directAnswer, eyebrow, estimate }: HeroPro
           <h1 className="max-w-[20ch] text-balance text-4xl font-semibold leading-[1.04] tracking-tight text-foreground sm:text-6xl xl:text-[4.25rem]">
             {eyebrow ? (
               <>
-                <span className="eyebrow mb-3 block">{eyebrow}</span>{" "}
+                <span className="eyebrow mb-3 block leading-5 tracking-normal">{eyebrow}</span>{" "}
               </>
             ) : null}
             {title}
