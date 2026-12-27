@@ -23,6 +23,7 @@ import ServiceHero, { type HeroFacts } from "./service-hero";
 import ServiceScope from "./service-scope";
 import OfferScope, { offerScopeId } from "./offer-scope";
 import ServiceLongForm from "./service-longform";
+import ServiceReferences from "./service-references";
 import { text } from "./text";
 
 type Props = {
@@ -145,6 +146,7 @@ export default async function ServicePageTemplate({
       <div className="mx-auto w-full max-w-[1240px] px-5 pb-12 sm:px-8 lg:pb-16">
         <div className="space-y-10 lg:space-y-14">
           <ServiceRelatedArticles locale={locale} servicePath={config.basePath} />
+          <ServiceReferences service={config.id} locale={locale} />
           <ServiceExpertBanner
             locale={locale}
             service={config.id}
