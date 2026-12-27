@@ -792,7 +792,7 @@ const ContactForm: FC<ContactFormProps> = ({
                             className="mt-0.5 size-4 shrink-0 accent-primary focus-visible:ring-2 focus-visible:ring-brand"
                           />
                         </FormControl>
-                        <FormLabel className="block leading-6 hover:cursor-pointer">
+                        <FormLabel className="!block !leading-6 hover:cursor-pointer">
                           {strings.labels.consent}
                           <span className="text-brand-hover dark:text-brand">*</span>
                         </FormLabel>
@@ -803,7 +803,7 @@ const ContactForm: FC<ContactFormProps> = ({
                 />
                 {strings.labels.attributionNotice ? (
                   <details className="text-sm leading-6 text-muted-foreground">
-                    <summary className="cursor-pointer font-medium text-foreground">{strings.labels.dataUse}</summary>
+                    <summary className="disclosure font-medium text-foreground">{strings.labels.dataUse}</summary>
                     <p className="mt-2">{strings.labels.attributionNotice}</p>
                     <a className="underline underline-offset-4" href={strings.labels.privacyHref}>{strings.labels.privacy}</a>
                   </details>

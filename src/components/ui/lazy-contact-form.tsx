@@ -105,7 +105,7 @@ export default function LazyContactForm({
               {labels.consent} *
             </label>
             <details inert>
-              <summary>{labels.dataUse}</summary>
+              <summary className="disclosure">{labels.dataUse}</summary>
               <p>{labels.attributionNotice}</p>
             </details>
             <ContactSubmit labels={labels} />

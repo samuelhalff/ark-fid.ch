@@ -769,3 +769,67 @@ summary.faq-summary:focus-visible {
     break-inside: avoid;
   }
 }
+
+/* Dropdowns: the open list uses the site's own style. Browsers without base-select keep the system list. */
+@supports (appearance: base-select) {
+  select:not([multiple], [aria-hidden]),
+  select:not([multiple], [aria-hidden])::picker(select) { appearance: base-select; }
+  select:not([multiple], [aria-hidden]) { align-items: center; cursor: pointer; }
+  select:not([multiple], [aria-hidden])::picker-icon { display: none; }
+  select::picker(select) {
+    box-sizing: border-box;
+    max-height: min(24rem, 60vh);
+    margin-block: 6px;
+    padding: 6px;
+    border: 1px solid oklch(var(--border));
+    border-radius: 12px;
+    background: oklch(var(--popover));
+    color: oklch(var(--popover-foreground));
+    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.28);
+  }
+  select:not([multiple]) option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: oklch(var(--popover-foreground));
+    font-weight: 400;
+    white-space: normal;
+    cursor: pointer;
+  }
+  select:not([multiple]) option:is(:hover, :focus-visible) { background: oklch(var(--muted)); outline: none; }
+  select:not([multiple]) option:focus-visible { box-shadow: inset 0 0 0 2px oklch(var(--ring)); }
+  select:not([multiple]) option:checked { font-weight: 600; }
+  select:not([multiple]) option::checkmark { order: 1; margin-left: auto; color: oklch(var(--brand)); }
+  select:not([multiple]) option:is([value=""], :disabled) { color: oklch(var(--muted-foreground)); }
+  select:not([multiple]) option[value=""]::checkmark { visibility: hidden; }
+  select:not([multiple]) option[value=""]:disabled { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    select::picker(select) { opacity: 0; transition: opacity 120ms ease-out, display 120ms allow-discrete, overlay 120ms allow-discrete; }
+    select:open::picker(select) { opacity: 1; }
+    @starting-style { select:open::picker(select) { opacity: 0; } }
+  }
+}
+
+/* One chevron for every disclosure instead of the browser's triangle. */
+summary.disclosure { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; list-style: none; cursor: pointer; }
+summary.disclosure::-webkit-details-marker { display: none; }
+summary.disclosure::after {
+  content: "";
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  opacity: 0.65;
+  -webkit-mask: var(--disclosure-chevron) center / contain no-repeat;
+  mask: var(--disclosure-chevron) center / contain no-repeat;
+  --disclosure-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}
+details[open] > summary.disclosure::after { transform: rotate(180deg); }
+summary.disclosure:focus-visible { outline: 2px solid oklch(var(--ring)); outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: no-preference) { summary.disclosure::after { transition: transform 180ms ease-out; } }
+@media (forced-colors: active) { summary.disclosure::after { background: CanvasText; } }
+/* Labels that wrap onto two lines stay readable. */
+.form-label { line-height: 1.35; }
