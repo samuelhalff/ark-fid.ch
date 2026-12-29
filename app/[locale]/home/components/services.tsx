@@ -5,7 +5,6 @@ import { buildInternalUrl } from "@/src/lib/paths";
 import { getTranslations, type Locale } from "@/src/lib/i18n";
 import { tidyTitle } from "@/src/lib/typography";
 import SectionHeading from "@/src/components/site/section-heading";
-import { ArrowUpRight as ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
 
 interface ServicesProps {
   showSubtitle?: boolean;
@@ -59,16 +58,15 @@ const Services = async ({
                   href={buildInternalUrl(service.href, currentLocale)}
                   prefetch={false}
                   data-service-card
-                  className="group grid h-full grid-cols-[auto_minmax(0,1fr)_auto] content-center items-center gap-x-3 gap-y-1 py-4 text-foreground focus-visible:ring-2 focus-visible:ring-brand sm:gap-x-4 sm:py-5"
+                  className="group grid h-full grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-x-3 gap-y-1 py-4 text-foreground focus-visible:ring-2 focus-visible:ring-brand sm:gap-x-4 sm:py-5"
                 >
                   <span aria-hidden="true">{service.icon}</span>
                   <CardHeading
                     id={headingId}
-                    className="break-words text-xl font-semibold leading-tight tracking-tight underline-offset-4 group-hover:underline sm:text-2xl"
+                    className="break-words text-xl font-semibold leading-tight tracking-tight underline decoration-border underline-offset-4 group-hover:decoration-current group-focus-visible:decoration-current sm:text-2xl"
                   >
                     {tItems(service.titleKey)}
                   </CardHeading>
-                  <ArrowUpRightIcon aria-hidden="true" className="size-5" />
                   <p className="col-span-full text-sm leading-5 text-muted-foreground sm:col-start-2">
                     {directory ? directory(`Directory.${service.href.split("/").pop()}`) : tItems(service.descriptionKey)}
                   </p>
