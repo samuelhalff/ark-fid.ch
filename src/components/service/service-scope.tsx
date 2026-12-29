@@ -100,12 +100,9 @@ export default function ServiceScope({
       {steps.length > 0 && (
         <div>
           <h3 className={blockTitleClass}>{text(t, "Presentation.Handover.Title")}</h3>
-          <ol className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map((step, index) => (
-              <li key={step} className="flex gap-4 border-t border-border pt-4 leading-6 lg:block">
-                <span aria-hidden="true" className="block text-2xl font-semibold tabular-nums text-brand-hover lg:mb-3">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
+          <ol className="mt-6 grid list-none gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map((step) => (
+              <li key={step} className="border-t border-border pt-4 leading-6">
                 {step}
               </li>
             ))}
