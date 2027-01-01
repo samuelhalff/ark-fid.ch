@@ -138,6 +138,10 @@
         {
           "labelKey": "Portal PYME de la Confederación",
           "url": "https://www.kmu.admin.ch/fr"
+        },
+        {
+          "labelKey": "Portail PME de la Confédération",
+          "url": "https://www.kmu.admin.ch/kmu/fr/home.html"
         }
       ],
       "category": "general",
@@ -206,6 +210,10 @@
         {
           "labelKey": "Impuestos - Portal oficial suizo (ch.ch)",
           "url": "https://www.ch.ch/fr/impots-et-finances/"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -233,6 +241,10 @@
         {
           "labelKey": "Portal PYME - Fiscalidad",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -258,6 +270,10 @@
         {
           "labelKey": "Portal PYME - Fiscalidad",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -286,6 +302,10 @@
         {
           "labelKey": "Portal PYME - Fiscalidad",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -314,6 +334,10 @@
         {
           "labelKey": "Portal PYME - Fiscalidad",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -342,6 +366,10 @@
         {
           "labelKey": "Portal PYME - Fiscalidad",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -368,6 +396,10 @@
         {
           "labelKey": "Portal PYME - Fiscalidad",
           "url": "https://www.kmu.admin.ch/fr/la-liste-des-impots-pour-les-entrepreneurs"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -416,7 +448,11 @@
       "references": [
         {
           "labelKey": "Fedlex, art. 65a LIVA",
-          "url": "https://www.fedlex.admin.ch/eli/cc/2009/615/fr#art_65a"
+          "url": "https://www.fedlex.admin.ch/eli/cc/2009/615/fr"
+        },
+        {
+          "labelKey": "Impôts - Portail officiel suisse (ch.ch)",
+          "url": "https://www.ch.ch/fr/impots/"
         }
       ],
       "category": "tax",
@@ -589,10 +625,6 @@
         {
           "labelKey": "Registro Mercantil - Cantón de Ginebra",
           "url": "https://www.ge.ch/organisation/ocirt-registre-du-commerce-rc"
-        },
-        {
-          "labelKey": "Registre du commerce - Canton de Genève",
-          "url": "https://www.ge.ch/organisation/registre-du-commerce"
         }
       ],
       "category": "corporate",
@@ -1414,7 +1446,7 @@
         },
         {
           "labelKey": "Código de las obligaciones, art. 736–746 (disolución y liquidación de la SA) – fedlex.admin.ch",
-          "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr#art_736"
+          "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/fr"
         },
         {
           "labelKey": "Procedimiento de quiebra: desarrollo (liquidación, etapas, plazos) – kmu.admin.ch",
