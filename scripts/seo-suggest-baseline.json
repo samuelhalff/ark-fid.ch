@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T06:13:14.400Z",
+  "generatedAt": "2027-01-01T06:13:01.087Z",
   "config": {
     "maxSuggestions": 10,
     "driftRatio": 0.4,
@@ -202,7 +202,9 @@
             "comptabilité pme genève sàrl",
             "répétiteur comptabilité genève"
           ],
-          "bing": []
+          "bing": [
+            "comptabilité genève"
+          ]
         }
       },
       "/services/taxes": {
@@ -214,7 +216,9 @@
             "taxes genève",
             "formation fiscalité genève"
           ],
-          "bing": []
+          "bing": [
+            "fiscalité genève"
+          ]
         }
       },
       "/services/payroll": {
@@ -246,7 +250,9 @@
             "domiciliation fiscale genève",
             "domiciliation indépendant genève"
           ],
-          "bing": []
+          "bing": [
+            "domiciliation genève"
+          ]
         }
       },
       "/services/incorporation": {
@@ -281,7 +287,9 @@
             "intégrateur odoo genève",
             "fiduciaire odoo genève"
           ],
-          "bing": []
+          "bing": [
+            "odoo genève"
+          ]
         }
       },
       "/services/family-office": {
@@ -298,7 +306,12 @@
             "multi family office suisse",
             "salaire family office suisse"
           ],
-          "bing": []
+          "bing": [
+            "family office suisse",
+            "family office suisse romande",
+            "palms family office suisse sa",
+            "multi family office suisse"
+          ]
         }
       },
       "/services/immigration": {
@@ -315,7 +328,16 @@
             "immigration suisse par nationalité",
             "immigration suisse statistique"
           ],
-          "bing": []
+          "bing": [
+            "immigration suisse",
+            "immigration suisse site officiel",
+            "immigration suisse 2026",
+            "immigration suisse 2025",
+            "immigration suisse 2024",
+            "immigration suisse en france",
+            "immigration en suisse pour travailler",
+            "immigration en suisse"
+          ]
         }
       }
     },
@@ -334,7 +356,18 @@
             "accountant geneva il",
             "accountant geneva al"
           ],
-          "bing": []
+          "bing": [
+            "accounting general ledger",
+            "accounting generalist",
+            "accounting general journal",
+            "accounting general entries",
+            "accounting general ledger template",
+            "accounting generalist job description",
+            "accounting generalist salary",
+            "accounting general affairs",
+            "accounting general ledger explained",
+            "accounting general ledger account numbers"
+          ]
         }
       },
       "/services/taxes": {
@@ -360,7 +393,15 @@
             "sps switzerland payroll services sa",
             "daily wages in switzerland"
           ],
-          "bing": []
+          "bing": [
+            "payroll switzerland",
+            "numeriq payroll switzerland",
+            "switzerland payroll in sap",
+            "switzerland payroll services",
+            "payroll companies switzerland",
+            "payroll calculator switzerland",
+            "shadow switzerland payroll"
+          ]
         }
       },
       "/services/corporate": {
@@ -375,7 +416,9 @@
       "/services/domiciliation": {
         "domiciliation geneva": {
           "google": [],
-          "bing": []
+          "bing": [
+            "domiciliation gennevilliers"
+          ]
         }
       },
       "/services/incorporation": {
@@ -387,7 +430,18 @@
       "/services/outsourcing": {
         "back office outsourcing switzerland": {
           "google": [],
-          "bing": []
+          "bing": [
+            "back office outsourcing services",
+            "back office outsourcing companies",
+            "backoffice outsourcing services usa",
+            "back office bookkeeping outsourcing",
+            "back office support solutions",
+            "back office software for recruitment",
+            "outsourced back office management ltd",
+            "outsource back office operations",
+            "office and back office support south africa",
+            "the back office company nz"
+          ]
         }
       },
       "/services/mergers-acquisitions": {
@@ -404,7 +458,13 @@
             "ubs m&a switzerland",
             "kpmg switzerland m&a"
           ],
-          "bing": []
+          "bing": [
+            "m&a switzerland",
+            "h and m switzerland",
+            "h and m switzerland online shop",
+            "h and m home switzerland",
+            "m&a and private equity market in switzerland"
+          ]
         }
       },
       "/services/odoo": {
@@ -427,7 +487,16 @@
             "marcuard family office switzerland",
             "jacobs family office switzerland"
           ],
-          "bing": []
+          "bing": [
+            "family office switzerland",
+            "family office switzerland ag",
+            "worrall family office switzerland",
+            "tomlinson family office switzerland",
+            "longbow family office switzerland",
+            "switzerland family office tax pdf",
+            "family office events switzerland",
+            "single family office switzerland"
+          ]
         }
       },
       "/services/immigration": {
@@ -436,15 +505,26 @@
             "swiss immigration policy",
             "swiss immigration",
             "swiss immigration to the us",
-            "swiss immigration to america 1700s",
             "swiss immigration to america 1800s",
-            "swiss immigration laws",
+            "swiss immigration law",
             "swiss immigration process",
+            "swiss immigration to america 1700s",
             "swiss immigration referendum",
             "swiss immigration surrey",
             "swiss immigration canada"
           ],
-          "bing": []
+          "bing": [
+            "swiss immigration",
+            "swiss immigration process",
+            "swiss immigration rules",
+            "swiss immigration policy",
+            "swiss immigration benefits",
+            "swiss immigration office",
+            "swiss immigration for students",
+            "swiss immigration requirements",
+            "swiss immigration lawyer",
+            "swiss immigration to ohio"
+          ]
         }
       }
     },
@@ -452,13 +532,35 @@
       "/services/accounting": {
         "buchhaltung genf": {
           "google": [],
-          "bing": []
+          "bing": [
+            "buchhaltung englisch",
+            "buchhaltung generalumkehr",
+            "buchhaltung genossenschaften besonderheiten",
+            "buchhaltung agenda",
+            "buchhaltung gif",
+            "buchhaltung englisch lernen",
+            "buchhaltung englisch fachbegriffe",
+            "buchhaltung englisch grundlagen",
+            "buchhaltung englisch vokabeln",
+            "buchhaltung englisch begriffe"
+          ]
         }
       },
       "/services/taxes": {
         "steuerberatung genf": {
           "google": [],
-          "bing": []
+          "bing": [
+            "steuerberatung gandler",
+            "steuerberatung eggenfelden",
+            "steuerberatung gifhorn",
+            "steuerberatung gansen",
+            "steuerberatung enge",
+            "steuerberatung englisch",
+            "steuerberatung gansen dillingen",
+            "steuerberatung engel",
+            "steuerberatung english",
+            "steuerberatung grenchen"
+          ]
         }
       },
       "/services/payroll": {
@@ -475,7 +577,9 @@
             "odoo lohnbuchhaltung schweiz",
             "kurs lohnbuchhaltung schweiz"
           ],
-          "bing": []
+          "bing": [
+            "lohnbuchhaltung schweiz"
+          ]
         }
       },
       "/services/corporate": {
@@ -493,7 +597,11 @@
       "/services/incorporation": {
         "firmengründung genf": {
           "google": [],
-          "bing": []
+          "bing": [
+            "firmengründung englisch",
+            "firmengründung englisch kreuzworträtsel",
+            "firmengründung georgien"
+          ]
         }
       },
       "/services/outsourcing": {
@@ -516,13 +624,29 @@
             "m&a analyst schweiz",
             "m&a advisory schweiz"
           ],
-          "bing": []
+          "bing": [
+            "m&a schweiz",
+            "h und m schweiz online",
+            "m&a jobs schweiz",
+            "clearwater m&a schweiz"
+          ]
         }
       },
       "/services/odoo": {
         "odoo genf": {
           "google": [],
-          "bing": []
+          "bing": [
+            "odoo generate sample data",
+            "odoo generic modules",
+            "odoo general settings",
+            "odoo generate report",
+            "odoo general ledger",
+            "odoo general standards",
+            "odoo agenda",
+            "odoo general atlantic",
+            "odoo gandhinagar",
+            "odoo gandhinagar event"
+          ]
         }
       },
       "/services/family-office": {
@@ -539,7 +663,11 @@
             "family office gründen schweiz",
             "family office bremer schweiz gmbh"
           ],
-          "bing": []
+          "bing": [
+            "family office schweiz",
+            "family office schweiz gmbh",
+            "family office verband schweiz"
+          ]
         }
       },
       "/services/immigration": {
@@ -555,7 +683,10 @@
             "thailand immigration schweiz",
             "eu immigration schweiz sem ch"
           ],
-          "bing": []
+          "bing": [
+            "schweiz immigration",
+            "schweiz emigration"
+          ]
         }
       }
     },
@@ -563,7 +694,18 @@
       "/services/accounting": {
         "contabilidad ginebra": {
           "google": [],
-          "bing": []
+          "bing": [
+            "contabilidad general",
+            "contabilidad general pdf",
+            "contabilidad general pdf basico",
+            "contabilidad general pdf gratis",
+            "contabilidad general inacap",
+            "contabilidad general libro",
+            "contabilidad general concepto",
+            "contabilidad general que es",
+            "contabilidad general 1",
+            "contabilidad general libro pdf"
+          ]
         }
       },
       "/services/taxes": {
@@ -607,13 +749,26 @@
           "google": [
             "m suiza"
           ],
-          "bing": []
+          "bing": [
+            "m&a suisse",
+            "m&a suez",
+            "m&a switzerland"
+          ]
         }
       },
       "/services/odoo": {
         "odoo ginebra": {
           "google": [],
-          "bing": []
+          "bing": [
+            "odoo generate sample data",
+            "odoo general settings",
+            "odoo generate report",
+            "odoo general ledger",
+            "odoo general standards",
+            "odoo general atlantic",
+            "odoo gebruiker toevoegen",
+            "odoo girardin"
+          ]
         }
       },
       "/services/family-office": {
@@ -622,7 +777,13 @@
             "family office suiza",
             "family office hispano suiza ag"
           ],
-          "bing": []
+          "bing": [
+            "family office size",
+            "family office suisse",
+            "family office suisse romande",
+            "family office switzerland",
+            "family office switzerland ag"
+          ]
         }
       },
       "/services/immigration": {
@@ -639,7 +800,13 @@
             "suiza inmigración musulmana",
             "suiza inmigracion ilegal"
           ],
-          "bing": []
+          "bing": [
+            "immigration suitability",
+            "immigration suitability rules",
+            "immigration suitability grounds",
+            "immigration switzerland",
+            "immigration switzerland requirements"
+          ]
         }
       }
     },
@@ -647,7 +814,10 @@
       "/services/accounting": {
         "contabilidade genebra": {
           "google": [],
-          "bing": []
+          "bing": [
+            "contabilidade genesis",
+            "contabilidad general unid"
+          ]
         }
       },
       "/services/taxes": {
@@ -683,328 +853,146 @@
       "/services/outsourcing": {
         "outsourcing back office suíça": {
           "google": [],
-          "bing": []
+          "bing": [
+            "back office outsourcing services",
+            "back office outsourcing companies",
+            "backoffice outsourcing services usa",
+            "outsource back office operations",
+            "southcall business outsourcing inc"
+          ]
         }
       },
       "/services/mergers-acquisitions": {
         "m&a suíça": {
           "google": [],
-          "bing": []
+          "bing": [
+            "m&a succeed",
+            "m&a success fee",
+            "m&a success powered by advanced analytics",
+            "m&a suisse",
+            "m&a supply",
+            "m&a socal",
+            "m&a socal 2026",
+            "m&a supply company inc",
+            "m&a summit",
+            "m&a support services"
+          ]
         }
       },
       "/services/odoo": {
         "odoo genebra": {
           "google": [],
-          "bing": []
+          "bing": [
+            "odoo generate sample data",
+            "odoo general settings",
+            "odoo generate report",
+            "odoo general ledger",
+            "odoo general standards",
+            "odoo general atlantic",
+            "odoo generic modules"
+          ]
         }
       },
       "/services/family-office": {
         "family office suíça": {
           "google": [],
-          "bing": []
+          "bing": [
+            "family office socials",
+            "family office social fos",
+            "family office sic code",
+            "family office suisse",
+            "family office suisse romande",
+            "family office summit 2026",
+            "family office summit",
+            "family office su lin",
+            "family office support",
+            "family office super summit 2026"
+          ]
         }
       },
       "/services/immigration": {
         "imigração suíça": {
           "google": [
             "imigração suiça",
-            "imigração suiça no brasil",
+            "imigração suíça no brasil",
             "imigração suíça no rio de janeiro",
             "imigração suíça no espírito santo",
             "imigração suiça aeroporto",
             "imigração para suíça",
             "programa de imigração suíça"
           ],
-          "bing": []
+          "bing": [
+            "imigração suíça"
+          ]
         }
       }
     }
   },
   "errors": {
     "fr": {
-      "/services/accounting": {
-        "comptabilité genève": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/taxes": {
-        "fiscalité genève": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/payroll": {
-        "gestion salaires suisse": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/corporate": {
-        "administration corporate suisse": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/domiciliation": {
-        "domiciliation genève": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/incorporation": {
-        "création société genève": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/outsourcing": {
-        "externalisation comptable suisse": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/mergers-acquisitions": {
-        "fusion acquisition suisse": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/odoo": {
-        "odoo genève": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/family-office": {
-        "family office suisse": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/immigration": {
-        "immigration suisse": {
-          "bing": "Unexpected end of JSON input"
-        }
-      }
+      "/services/accounting": {},
+      "/services/taxes": {},
+      "/services/payroll": {},
+      "/services/corporate": {},
+      "/services/domiciliation": {},
+      "/services/incorporation": {},
+      "/services/outsourcing": {},
+      "/services/mergers-acquisitions": {},
+      "/services/odoo": {},
+      "/services/family-office": {},
+      "/services/immigration": {}
     },
     "en": {
-      "/services/accounting": {
-        "accounting geneva": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/taxes": {
-        "tax advice geneva": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/payroll": {
-        "payroll switzerland": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/corporate": {
-        "corporate administration switzerland": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/domiciliation": {
-        "domiciliation geneva": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/incorporation": {
-        "company incorporation geneva": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/outsourcing": {
-        "back office outsourcing switzerland": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/mergers-acquisitions": {
-        "m&a switzerland": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/odoo": {
-        "odoo geneva": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/family-office": {
-        "family office switzerland": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/immigration": {
-        "swiss immigration": {
-          "bing": "Unexpected end of JSON input"
-        }
-      }
+      "/services/accounting": {},
+      "/services/taxes": {},
+      "/services/payroll": {},
+      "/services/corporate": {},
+      "/services/domiciliation": {},
+      "/services/incorporation": {},
+      "/services/outsourcing": {},
+      "/services/mergers-acquisitions": {},
+      "/services/odoo": {},
+      "/services/family-office": {},
+      "/services/immigration": {}
     },
     "de": {
-      "/services/accounting": {
-        "buchhaltung genf": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/taxes": {
-        "steuerberatung genf": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/payroll": {
-        "lohnbuchhaltung schweiz": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/corporate": {
-        "corporate administration schweiz": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/domiciliation": {
-        "domizilierung genf": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/incorporation": {
-        "firmengründung genf": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/outsourcing": {
-        "backoffice outsourcing schweiz": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/mergers-acquisitions": {
-        "m&a schweiz": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/odoo": {
-        "odoo genf": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/family-office": {
-        "family office schweiz": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/immigration": {
-        "schweiz immigration": {
-          "bing": "Unexpected end of JSON input"
-        }
-      }
+      "/services/accounting": {},
+      "/services/taxes": {},
+      "/services/payroll": {},
+      "/services/corporate": {},
+      "/services/domiciliation": {},
+      "/services/incorporation": {},
+      "/services/outsourcing": {},
+      "/services/mergers-acquisitions": {},
+      "/services/odoo": {},
+      "/services/family-office": {},
+      "/services/immigration": {}
     },
     "es": {
-      "/services/accounting": {
-        "contabilidad ginebra": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/taxes": {
-        "asesoría fiscal ginebra": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/payroll": {
-        "gestión nóminas suiza": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/corporate": {
-        "administración corporativa suiza": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/domiciliation": {
-        "domiciliación ginebra": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/incorporation": {
-        "constitución sociedad ginebra": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/outsourcing": {
-        "externalización back office suiza": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/mergers-acquisitions": {
-        "m&a suiza": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/odoo": {
-        "odoo ginebra": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/family-office": {
-        "family office suiza": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/immigration": {
-        "inmigración suiza": {
-          "bing": "Unexpected end of JSON input"
-        }
-      }
+      "/services/accounting": {},
+      "/services/taxes": {},
+      "/services/payroll": {},
+      "/services/corporate": {},
+      "/services/domiciliation": {},
+      "/services/incorporation": {},
+      "/services/outsourcing": {},
+      "/services/mergers-acquisitions": {},
+      "/services/odoo": {},
+      "/services/family-office": {},
+      "/services/immigration": {}
     },
     "pt": {
-      "/services/accounting": {
-        "contabilidade genebra": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/taxes": {
-        "consultoria fiscal genebra": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/payroll": {
-        "folha salarial suíça": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/corporate": {
-        "administração corporate suíça": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/domiciliation": {
-        "domiciliação genebra": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/incorporation": {
-        "constituição empresa genebra": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/outsourcing": {
-        "outsourcing back office suíça": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/mergers-acquisitions": {
-        "m&a suíça": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/odoo": {
-        "odoo genebra": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/family-office": {
-        "family office suíça": {
-          "bing": "Unexpected end of JSON input"
-        }
-      },
-      "/services/immigration": {
-        "imigração suíça": {
-          "bing": "Unexpected end of JSON input"
-        }
-      }
+      "/services/accounting": {},
+      "/services/taxes": {},
+      "/services/payroll": {},
+      "/services/corporate": {},
+      "/services/domiciliation": {},
+      "/services/incorporation": {},
+      "/services/outsourcing": {},
+      "/services/mergers-acquisitions": {},
+      "/services/odoo": {},
+      "/services/family-office": {},
+      "/services/immigration": {}
     }
   }
 }
